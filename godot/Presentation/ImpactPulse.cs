@@ -6,6 +6,8 @@ namespace Empire.Presentation;
 /// <summary>Open impact silhouette sampled by the existing damage clock, never a second timeline.</summary>
 public partial class ImpactPulse : Node2D
 {
+    public bool Painted { get; init; }
+
     public void Sample(double progress)
     {
         var t = (float)progress;
@@ -15,6 +17,21 @@ public partial class ImpactPulse : Node2D
 
     public override void _Draw()
     {
+        if (Painted)
+        {
+            // The same expansion/fade clock drives a chunky inked strike.
+            for (var index = 0; index < 7; index++)
+            {
+                var ray = Vector2.FromAngle(index * Mathf.Tau / 7 + .22f);
+                var flank = ray.Orthogonal() * 2.5f;
+                var inner = 12 + index % 2 * 4;
+                var outer = 28 + index % 3 * 3;
+                DrawColoredPolygon(new[] { ray * inner, ray * (outer - 4) + flank,
+                    ray * outer, ray * (outer - 4) - flank }, new Color("#663b2d"));
+                DrawLine(ray * (inner + 2), ray * (outer - 4), new Color("#ffda83"), 2, true);
+            }
+            return;
+        }
         var ink = new Color("#3b2830", .8f);
         var light = new Color("#fff0cf", 1);
         for (var index = 0; index < 6; index++)

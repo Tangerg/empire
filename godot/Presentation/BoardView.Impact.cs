@@ -26,10 +26,11 @@ public partial class BoardView
                 sprite.SetMeta("frame", 0);
                 effect.AddChild(sprite);
             }
+            var cartoon = _scene?.CartoonGroundPath is not null;
             HealingAura? aura = null;
             if (healing)
             {
-                aura = new HealingAura { Name = "Aura" };
+                aura = new HealingAura { Name = "Aura", Painted = cartoon };
                 effect.AddChild(aura);
             }
             var number = NumberLabel((healing ? "+" : "-") + amount.ToString(CultureInfo.InvariantCulture),
@@ -40,7 +41,7 @@ public partial class BoardView
             Polygon2D? burst = null;
             if (!healing)
             {
-                pulse = new ImpactPulse { Name = "Pulse", Position = new Vector2(0, -12) };
+                pulse = new ImpactPulse { Name = "Pulse", Position = new Vector2(0, -12), Painted = cartoon };
                 effect.AddChild(pulse);
                 effect.MoveChild(pulse, 0);
                 burst = new Polygon2D

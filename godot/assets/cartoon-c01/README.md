@@ -133,3 +133,25 @@ was retested successfully through real mouse input. Transient battle log
 and artwork notices are moved into the clear center lane of the compact
 HUD instead of covering objective text. Later-level HUD layouts and scenery
 pointer policy remain unchanged.
+
+## Moving river and painted combat feedback
+
+The river surface now moves continuously in the real scene. A static,
+render-once mask is drawn from the same row-derived river ribbon and
+bridge deck geometry as the ground art. The already-projected depth
+strips share a single canvas shader material. The shader animates only
+the masked water pixels in world-anchored logical coordinates; it does
+not redraw the ground or alter the canonical board, hit tests, bridges,
+depth partitions or rules. Clay facets and a mossy lip break up the
+uniform banks. The existing impact and healing nodes gain a C01-only
+painted silhouette (inked golden strike rays and rising green/gold
+recovery stars), sampled by their unchanged committed event clocks.
+Other chapters retain their existing materials and effect appearance.
+
+Native settled-board capture recorded 36 actual frames. Comparing
+the first and last frame, the sampled river patch changed by up to
+26 color levels while the sampled grass and bridge-deck patches were
+pixel-identical. These are visual witnesses, not a GPU performance
+benchmark. The 14 mission contracts, both deterministic winning routes
+with unchanged victory hashes, and all sixteen presentation projections
+passed. Normal build and editor import succeeded.

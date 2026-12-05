@@ -80,7 +80,9 @@ public partial class CartoonGroundView : BoardGroundView
             ZAsRelative = false, ZIndex = -4096
         };
         replacement.AddChild(backdrop);
-        replacement.AddChild(ProjectedGround.Create(new(projection, field), logical, size));
+        replacement.AddChild(ProjectedGround.Create(new(projection, field), logical, size,
+            (new CartoonField { Tiles = tiles, MapSize = size, Art = _art, WaterMask = true },
+                GD.Load<Shader>("res://assets/cartoon-c01/river_surface.gdshader"))));
         if (_authoredGround is not null)
         {
             _authoredGround.GetParent().RemoveChild(_authoredGround);
@@ -116,6 +118,7 @@ internal partial class CartoonField : Node2D
     public string[] Tiles { get; init; } = Array.Empty<string>();
     public Vector2I MapSize { get; init; }
     public bool Backdrop { get; init; }
+    public bool WaterMask { get; init; }
     public CartoonGroundDocument Art { get; init; } = null!;
     private Texture2D? _grass;
     private Texture2D? _water;
@@ -125,6 +128,11 @@ internal partial class CartoonField : Node2D
 
     public override void _Draw()
     {
+        if (WaterMask)
+        {
+            DrawRiver();
+            return;
+        }
         const float cell = BoardProjection.TileSize;
         var size = (Vector2)MapSize * cell;
         _grass ??= ResourceLoader.Load<Texture2D>(Art.Grass);
@@ -178,9 +186,34 @@ internal partial class CartoonField : Node2D
             }
         var points = smooth.ToArray();
         var width = (rows[0].End - rows[0].Start) * cell;
-        DrawColoredPolygon(RiverRibbon(points, width + 30), new Color("#527239"));
+        if (WaterMask)
+        {
+            // Same channel and crossing geometry as the static artwork. Soft inner bank
+            // falloff keeps moving highlights off the dark contours and bridge decks.
+            DrawColoredPolygon(RiverRibbon(points, width - 6), new Color(.25f, .25f, .25f));
+            DrawColoredPolygon(RiverRibbon(points, width - 12), new Color(.65f, .65f, .65f));
+            DrawColoredPolygon(RiverRibbon(points, width - 20), Colors.White);
+            foreach (var row in rows.Where(row => row.Bridge))
+                DrawRect(BridgeDeck(row.Start, row.End, row.Y).Grow(2), Colors.Black);
+            return;
+        }
+        DrawColoredPolygon(RiverRibbon(points, width + 34), new Color("#587a39"));
         _earth ??= ResourceLoader.Load<Texture2D>(Art.Earth);
-        DrawMaterial(RiverRibbon(points, width + 23), _earth);
+        DrawMaterial(RiverRibbon(points, width + 26), _earth);
+        // Break the exposed clay into broad, irregular plates instead of leaving
+        // a uniform ribbon of texture. All contours share the river edge function.
+        for (var i = 2; i < points.Length - 3; i += 3)
+            foreach (var side in new[] { -1, 1 })
+            {
+                var a = RiverEdge(points[i], width + 24, side);
+                var b = RiverEdge(points[i + 3], width + 24, side);
+                var c = RiverEdge(points[i + 3], width + 5, side);
+                var d = RiverEdge(points[i], width + 5, side);
+                var shade = .5f + .5f * Mathf.Sin(i * 2.17f + side);
+                DrawColoredPolygon(new[] { a, b, c, d }, new Color("#573d36", .12f + shade * .18f));
+                DrawLine(a, d, new Color("#553f32", .66f), 1.3f, true);
+                DrawLine(a, b, new Color("#94ad4f", .72f), 2.1f, true);
+            }
         DrawColoredPolygon(RiverRibbon(points, width + 4), new Color("#225b5d"));
         _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
         DrawColoredPolygon(RiverRibbon(points, width), new Color("#399fa1"));
@@ -201,17 +234,23 @@ internal partial class CartoonField : Node2D
         }
         if (!Backdrop)
             foreach (var row in rows.Where(row => row.Bridge))
-                DrawBridge(new Rect2(row.Start * cell - 9, row.Y * cell - 7,
-                    (row.End - row.Start) * cell + 18, cell + 14));
+                DrawBridge(BridgeDeck(row.Start, row.End, row.Y));
     }
 
     private static Vector2[] RiverRibbon(Vector2[] points, float width)
     {
         // The channel is row-monotone; horizontal edge offsets cannot fold over on sharp bends.
-        Vector2 Edge(Vector2 point, int side) => point + Vector2.Right * side *
-            (width / 2 + 3.5f * Mathf.Sin(point.Y * .052f + side) + 2.4f * Mathf.Sin(point.Y * .17f + side));
-        return points.Select(point => Edge(point, -1))
-            .Concat(points.Reverse().Select(point => Edge(point, 1))).ToArray();
+        return points.Select(point => RiverEdge(point, width, -1))
+            .Concat(points.Reverse().Select(point => RiverEdge(point, width, 1))).ToArray();
+    }
+
+    private static Vector2 RiverEdge(Vector2 point, float width, int side) => point + Vector2.Right * side *
+        (width / 2 + 3.5f * Mathf.Sin(point.Y * .052f + side) + 2.4f * Mathf.Sin(point.Y * .17f + side));
+
+    private static Rect2 BridgeDeck(int start, int end, int row)
+    {
+        const float cell = BoardProjection.TileSize;
+        return new Rect2(start * cell - 9, row * cell - 7, (end - start) * cell + 18, cell + 14);
     }
 
     private void DrawBridge(Rect2 deck)

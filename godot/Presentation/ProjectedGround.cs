@@ -17,12 +17,14 @@ internal sealed record GroundSurfaceRules(BoardProjection Projection, CliffSurfa
 internal partial class ProjectedGround : Node2D
 {
     private SubViewport? _viewport;
+    private SubViewport? _waterMask;
+    private ShaderMaterial? _waterMaterial;
     private readonly List<Polygon2D> _surfaces = new();
     private BoardProjection? _projection;
     private CliffSurfaceMaterial? _cliff;
     private readonly Dictionary<(Vector2 Logical, Vector2 Projected), Color> _shades = new();
 
-    internal static ProjectedGround Create(GroundSurfaceRules rules, Node2D logicalGround, Vector2I size)
+    internal static ProjectedGround Create(GroundSurfaceRules rules, Node2D logicalGround, Vector2I size, (Node2D Mask, Shader Shader)? waterSurface = null)
     {
         var projection = rules.Projection;
         var result = new ProjectedGround { Name = "ProjectedGround", _cliff = rules.Cliff, _projection = projection };
@@ -41,6 +43,24 @@ internal partial class ProjectedGround : Node2D
             result.AddChild(result._viewport);
             logicalGround.Scale = Vector2.One * density;
             result._viewport.AddChild(logicalGround);
+            if (waterSurface is { } water)
+            {
+                result._waterMask = new SubViewport
+                {
+                    Name = "WaterMask", Disable3D = true, TransparentBg = true,
+                    Size = size * 32,
+                    RenderTargetUpdateMode = SubViewport.UpdateMode.Once,
+                    RenderTargetClearMode = SubViewport.ClearMode.Always,
+                };
+                result.AddChild(result._waterMask);
+                result._waterMask.AddChild(water.Mask);
+                result._waterMaterial = new ShaderMaterial
+                {
+                    Shader = water.Shader
+                };
+                result._waterMaterial.SetShaderParameter("water_mask", result._waterMask.GetTexture());
+                result._waterMaterial.SetShaderParameter("logical_size", (Vector2)size * 32);
+            }
             var normals = new Dictionary<(Vector2 Logical, Vector2 Projected), Vector3>();
             foreach (var triangle in projection.Triangles)
             {
@@ -78,6 +98,8 @@ internal partial class ProjectedGround : Node2D
             result.Free();
             if (GodotObject.IsInstanceValid(logicalGround) && logicalGround.GetParent() is null)
                 logicalGround.Free();
+            if (waterSurface is { } surface && GodotObject.IsInstanceValid(surface.Mask) && surface.Mask.GetParent() is null)
+                surface.Mask.Free();
             throw;
         }
     }
@@ -123,6 +145,7 @@ internal partial class ProjectedGround : Node2D
                 polygon.UV = uv.ToArray();
                 polygon.VertexColors = colors.ToArray();
                 polygon.Texture = texture;
+                polygon.Material = _waterMaterial;
                 polygon.TextureFilter = CanvasItem.TextureFilterEnum.Linear;
                 polygon.ZIndex = projection.LayerAtDepth(strip.StartDepth, BoardDepthLayer.Surface);
             }
@@ -164,6 +187,7 @@ internal partial class ProjectedGround : Node2D
         {
             foreach (var surface in replacements)
             {
+                surface.Material = null;
                 surface.Texture = null;
                 surface.Free();
             }
@@ -219,6 +243,7 @@ internal partial class ProjectedGround : Node2D
         foreach (var surface in _surfaces)
             if (GodotObject.IsInstanceValid(surface))
             {
+                surface.Material = null;
                 surface.Texture = null;
                 RemoveChild(surface);
                 surface.Free();
@@ -241,5 +266,14 @@ internal partial class ProjectedGround : Node2D
         if (GodotObject.IsInstanceValid(_viewport))
             _viewport!.Free();
         _viewport = null;
+        if (_waterMaterial is not null)
+        {
+            _waterMaterial.SetShaderParameter("water_mask", default(Variant));
+            _waterMaterial.Dispose();
+            _waterMaterial = null;
+        }
+        if (GodotObject.IsInstanceValid(_waterMask))
+            _waterMask!.Free();
+        _waterMask = null;
     }
 }
