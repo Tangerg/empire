@@ -9,12 +9,15 @@ namespace Empire.Presentation;
 
 public sealed record CartoonTrail(float Width, float[][] Points);
 public sealed record CartoonClearing(float[] Center, float[] Radius);
+public sealed record CartoonGroundPatch(float[] Center, float[] Radius, string Color, bool Backdrop);
 
 public sealed class CartoonGroundDocument
 {
     public string Grass { get; init; } = "";
     public string Earth { get; init; } = "";
     public string Water { get; init; } = "";
+    public string Path { get; init; } = "";
+    public CartoonGroundPatch[] Patches { get; init; } = Array.Empty<CartoonGroundPatch>();
     public float RiverWidth { get; init; }
     public CartoonClearing[] Clearings { get; init; } = Array.Empty<CartoonClearing>();
     public Dictionary<string, string> SiteArt { get; init; } = new(StringComparer.Ordinal);
@@ -117,6 +120,7 @@ internal partial class CartoonField : Node2D
     public CartoonGroundDocument Art { get; init; } = null!;
     private Texture2D? _grass;
     private Texture2D? _water;
+    private Texture2D? _path;
 
     public override void _Draw()
     {
@@ -126,6 +130,12 @@ internal partial class CartoonField : Node2D
         TextureRepeat = TextureRepeatEnum.Enabled;
         var groundRect = new Rect2(Vector2.Zero, size);
         DrawTextureRect(_grass, Backdrop ? groundRect.Grow(_grass.GetWidth()) : groundRect, true);
+        foreach (var patch in Art.Patches.Where(patch => patch.Backdrop == Backdrop))
+        {
+            var color = new Color(patch.Color);
+            DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1.08f), new Color(color, .22f));
+            DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1), new Color(color, .36f));
+        }
         if (!Backdrop)
         {
             DrawTrails();
@@ -145,14 +155,14 @@ internal partial class CartoonField : Node2D
         DrawColoredPolygon(Ribbon(course, Art.RiverWidth + 3, 1.0f), new Color("#285e64"));
         var water = Ribbon(course, Art.RiverWidth, 1.0f);
         _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
-        var uv = water.Select(p => p / _water.GetSize()).ToArray();
-        DrawPolygon(water, new Color[] { Colors.White }, uv, _water);
+        DrawMaterial(water, _water);
     }
 
     private void DrawTrails()
     {
         var paths = Art.Trails.Select(trail => (Curve: Smooth(trail.Points.Select(CellPoint).ToArray(), 12), trail.Width)).ToArray();
-        var clearings = Art.Clearings.Select(clearing => Clearing(clearing, 1)).ToArray();
+        var clearings = Art.Clearings.Select(clearing => OrganicEllipse(clearing.Center, clearing.Radius, 1)).ToArray();
+        _path ??= ResourceLoader.Load<Texture2D>(Art.Path);
         // Paint all path borders first so intersections read as continuous earth, not overlapping strips.
         foreach (var (curve, width) in paths)
         {
@@ -160,14 +170,15 @@ internal partial class CartoonField : Node2D
             DrawPathCaps(curve, (width + 7) / 2, new Color("#b69a54"));
         }
         foreach (var clearing in Art.Clearings)
-            DrawColoredPolygon(Clearing(clearing, 1.07f), new Color("#b69a54"));
+            DrawColoredPolygon(OrganicEllipse(clearing.Center, clearing.Radius, 1.07f), new Color("#b69a54"));
         foreach (var (curve, width) in paths)
         {
-            DrawColoredPolygon(Ribbon(curve, width, .6f), new Color("#e2be76"));
-            DrawPathCaps(curve, width / 2, new Color("#e2be76"));
+            DrawMaterial(Ribbon(curve, width, .6f), _path);
+            DrawMaterial(Disc(curve[0], width / 2), _path);
+            DrawMaterial(Disc(curve[^1], width / 2), _path);
         }
         foreach (var clearing in clearings)
-            DrawColoredPolygon(clearing, new Color("#e2be76"));
+            DrawMaterial(clearing, _path);
         // Subtle sand freckles stay in the trail interior; no tactical-grid imitation.
         foreach (var (curve, width) in paths)
             for (var i = 3; i < curve.Length - 3; i += 8)
@@ -186,10 +197,16 @@ internal partial class CartoonField : Node2D
 
     private static Vector2 CellPoint(float[] point) => new Vector2(point[0], point[1]) * BoardProjection.TileSize;
 
-    private static Vector2[] Clearing(CartoonClearing clearing, float scale)
+    private void DrawMaterial(Vector2[] points, Texture2D texture) =>
+        DrawPolygon(points, new Color[] { Colors.White }, points.Select(point => point / texture.GetSize()).ToArray(), texture);
+
+    private static Vector2[] Disc(Vector2 center, float radius) => Enumerable.Range(0, 32)
+        .Select(i => center + Vector2.FromAngle(i * Mathf.Tau / 32) * radius).ToArray();
+
+    private static Vector2[] OrganicEllipse(float[] centerCells, float[] radiusCells, float scale)
     {
-        var center = CellPoint(clearing.Center);
-        var radius = CellPoint(clearing.Radius) * scale;
+        var center = CellPoint(centerCells);
+        var radius = CellPoint(radiusCells) * scale;
         return Enumerable.Range(0, 40).Select(i =>
         {
             var angle = i * Mathf.Tau / 40;

@@ -18,7 +18,8 @@ public sealed record RuntimeEnvironmentCell(
     Vector2 Anchor,
     Vector2 GroundFront,
     Vector2I? Footprint,
-    float PresentationScale);
+    float PresentationScale,
+    CanvasItem.TextureFilterEnum TextureFilter);
 
 public sealed record RuntimeEnvironmentAtlas(EnvironmentAtlasRecord Spec, string ResourcePath, float PixelDensity);
 
@@ -59,6 +60,7 @@ public sealed class EnvironmentCatalog
                 || path.Contains("..", StringComparison.Ordinal))
                 throw new InvalidOperationException($"Environment resource path escaped assets: {path}");
             _atlases.Add(atlas.Id, new RuntimeEnvironmentAtlas(atlas, path, (float)density));
+            var filter = RasterResources.Filter(atlas.TextureFilter, atlas.Id);
             for (var declaredIndex = 0; declaredIndex < atlas.Cells.Count; declaredIndex++)
             {
                 var cell = atlas.Cells[declaredIndex];
@@ -73,7 +75,7 @@ public sealed class EnvironmentCatalog
                 RasterResources.Positive(cell.PresentationScale, $"presentation scale of {cell.Id}");
                 var resolved = new RuntimeEnvironmentCell(cell.Id, atlas.Id, path, index,
                     atlas.Columns, atlas.Rows, atlas.CellWidth, atlas.CellHeight, (float)density,
-                    anchor, groundFront, RasterResources.Footprint(cell.Footprint, cell.Id), (float)cell.PresentationScale);
+                    anchor, groundFront, RasterResources.Footprint(cell.Footprint, cell.Id), (float)cell.PresentationScale, filter);
                 if (!_cells.TryAdd(cell.Id, resolved))
                     throw new InvalidOperationException($"Duplicate authored environment cell: {cell.Id}");
             }
@@ -135,6 +137,7 @@ public sealed class EnvironmentCatalog
             cell.CellWidth, cell.CellHeight, cell.Columns, cell.Index, cell.PixelDensity);
         var sprite = RasterResources.Sprite(texture, cell.Anchor, cell.PixelDensity,
             cell.PresentationScale * placementScale);
+        sprite.TextureFilter = cell.TextureFilter;
         SpriteGroundContact.Attach(sprite, cell.GroundFront * cell.PixelDensity);
         // Authored environment flips mirror inside the original frame, not around the foot.
         sprite.FlipH = flip;

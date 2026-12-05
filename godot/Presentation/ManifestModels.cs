@@ -245,6 +245,7 @@ public sealed class EnvironmentAtlasRecord
     {
         get; init;
     }
+    public string TextureFilter { get; init; } = "nearest";
     public int Columns
     {
         get; init;

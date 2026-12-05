@@ -38,3 +38,10 @@ same real campaign entry. At 1280×720 all 19 actors appeared; Torren's actual
 selection, movement and Wait changed the captured contact from (320, 380) to
 (360, 380), then Undo restored the opening contact. The water and terrain
 textures persisted during the selected frame; no runtime error was logged.
+
+The next material pass uses a dedicated hand-drawn earth path texture, broad
+forest-floor color patches, and environment sprites sampled at their authored
+2× logical density with linear filtering rather than shrinking full source
+images by a second presentation scale. The original tactical layout remains
+intact. The same normal native entry, 19 opening figures, select, Wait and Undo
+were verified again at 1280×720.

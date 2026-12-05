@@ -328,12 +328,7 @@ public sealed class AssetCatalog
         var category = basis?.Category ?? record.Category ?? "";
         var effect = category == "fx";
         var order = record.FrameOrder ?? record.StateOrder ?? Array.Empty<string>();
-        var filter = record.TextureFilter switch
-        {
-            "nearest" => CanvasItem.TextureFilterEnum.Nearest,
-            "linear" => CanvasItem.TextureFilterEnum.Linear,
-            _ => throw new InvalidOperationException($"Unsupported authored texture filter: {identity}/{record.TextureFilter}.")
-        };
+        var filter = RasterResources.Filter(record.TextureFilter, identity);
         Rect2[]? regions = null;
         if (record.FrameRegions is { } authoredRegions)
         {
@@ -445,6 +440,13 @@ internal sealed class RasterResources
         _frames.Add(key, frame);
         return frame;
     }
+
+    public static CanvasItem.TextureFilterEnum Filter(string value, string identity) => value switch
+    {
+        "nearest" => CanvasItem.TextureFilterEnum.Nearest,
+        "linear" => CanvasItem.TextureFilterEnum.Linear,
+        _ => throw new InvalidOperationException($"Unsupported authored texture filter: {identity}/{value}.")
+    };
 
     public static Sprite2D Sprite(AtlasTexture texture, Vector2 anchor, float density, float scale) =>
         new()
