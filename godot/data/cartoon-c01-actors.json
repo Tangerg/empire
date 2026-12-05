@@ -5,87 +5,453 @@
       "topicId": "C01-UNIT-BANNER-GUARD",
       "resourcePath": "res://assets/cartoon-c01/actors/captain.png",
       "pixelDensity": 1,
-      "frames": 4,
+      "frames": 12,
       "frameOrder": [
         "idle",
+        "idle-breath",
         "walk-a",
-        "attack",
-        "walk-b"
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
       ],
-      "frameWidth": 256,
-      "frameHeight": 244,
-      "anchor": [
-        128,
-        230
-      ],
-      "groundFront": [
-        128,
-        230
-      ],
-      "physicalWidth": 1024,
+      "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.285,
+      "presentationScale": 0.2959,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "939fd51ce17789508c3d117e8f88a2b87ba674ac5ac52bb8dcbc8720eb6fcbbf"
+      "sha256": "808b25e80298386194f72a1ae65d7f0bc7da011555ad17960bff9f47b341e046",
+      "frameRegions": [
+        [
+          0,
+          0,
+          256,
+          244
+        ],
+        [
+          256,
+          0,
+          256,
+          244
+        ],
+        [
+          512,
+          0,
+          256,
+          244
+        ],
+        [
+          768,
+          0,
+          256,
+          244
+        ],
+        [
+          1024,
+          0,
+          256,
+          244
+        ],
+        [
+          1280,
+          0,
+          256,
+          244
+        ],
+        [
+          1536,
+          0,
+          256,
+          244
+        ],
+        [
+          1792,
+          0,
+          256,
+          244
+        ],
+        [
+          2048,
+          0,
+          256,
+          244
+        ],
+        [
+          2304,
+          0,
+          256,
+          244
+        ],
+        [
+          2560,
+          0,
+          256,
+          244
+        ],
+        [
+          2816,
+          0,
+          256,
+          244
+        ]
+      ],
+      "frameAnchors": [
+        [
+          132.0,
+          230
+        ],
+        [
+          135.0,
+          230
+        ],
+        [
+          155.0,
+          230
+        ],
+        [
+          154.0,
+          230
+        ],
+        [
+          145.0,
+          230
+        ],
+        [
+          112,
+          230
+        ],
+        [
+          133.0,
+          230
+        ],
+        [
+          147.0,
+          230
+        ],
+        [
+          120.0,
+          230
+        ],
+        [
+          103.0,
+          230
+        ],
+        [
+          127.5,
+          230
+        ],
+        [
+          141.0,
+          230
+        ]
+      ]
     },
     {
       "id": "cartoon-c01-c01-unit-heavy-knight-knight",
       "topicId": "C01-UNIT-HEAVY-KNIGHT",
       "resourcePath": "res://assets/cartoon-c01/actors/knight.png",
       "pixelDensity": 1,
-      "frames": 4,
+      "frames": 12,
       "frameOrder": [
         "idle",
+        "idle-breath",
         "walk-a",
-        "attack",
-        "walk-b"
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
       ],
-      "frameWidth": 256,
-      "frameHeight": 244,
-      "anchor": [
-        128,
-        230
-      ],
-      "groundFront": [
-        128,
-        230
-      ],
-      "physicalWidth": 1024,
+      "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.255,
+      "presentationScale": 0.3065,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "01083792cf8febb0ac70193c477fe001a20126a383ca20db7ca9207f50675e3f"
+      "sha256": "96c0d8fdde1fe4eadd597a24afd199795c7f4ee99bab4385faf56e40a15469a4",
+      "frameRegions": [
+        [
+          0,
+          0,
+          256,
+          244
+        ],
+        [
+          256,
+          0,
+          256,
+          244
+        ],
+        [
+          512,
+          0,
+          256,
+          244
+        ],
+        [
+          768,
+          0,
+          256,
+          244
+        ],
+        [
+          1024,
+          0,
+          256,
+          244
+        ],
+        [
+          1280,
+          0,
+          256,
+          244
+        ],
+        [
+          1536,
+          0,
+          256,
+          244
+        ],
+        [
+          1792,
+          0,
+          256,
+          244
+        ],
+        [
+          2048,
+          0,
+          256,
+          244
+        ],
+        [
+          2304,
+          0,
+          256,
+          244
+        ],
+        [
+          2560,
+          0,
+          256,
+          244
+        ],
+        [
+          2816,
+          0,
+          256,
+          244
+        ]
+      ],
+      "frameAnchors": [
+        [
+          139.0,
+          230
+        ],
+        [
+          144.0,
+          230
+        ],
+        [
+          124.0,
+          230
+        ],
+        [
+          150.0,
+          230
+        ],
+        [
+          121.0,
+          230
+        ],
+        [
+          90,
+          230
+        ],
+        [
+          103,
+          230
+        ],
+        [
+          117.5,
+          230
+        ],
+        [
+          127.0,
+          230
+        ],
+        [
+          117.0,
+          230
+        ],
+        [
+          128.0,
+          230
+        ],
+        [
+          144.0,
+          230
+        ]
+      ]
     },
     {
       "id": "cartoon-c01-c01-unit-legion-shield-red-captain",
       "topicId": "C01-UNIT-LEGION-SHIELD",
       "resourcePath": "res://assets/cartoon-c01/actors/red-captain.png",
       "pixelDensity": 1,
-      "frames": 4,
+      "frames": 12,
       "frameOrder": [
         "idle",
+        "idle-breath",
         "walk-a",
-        "attack",
-        "walk-b"
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
       ],
-      "frameWidth": 256,
-      "frameHeight": 244,
-      "anchor": [
-        128,
-        230
-      ],
-      "groundFront": [
-        128,
-        230
-      ],
-      "physicalWidth": 1024,
+      "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.255,
+      "presentationScale": 0.3314,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "9f205b22225b688fa1032dfdcc50c4f73410cfaeffbfd9049074c2f2b4c4fa99"
+      "sha256": "ea56577b9c27bbb5b29a223ac54ea2839b192c3d36e9a8955d6f3ddde1eb0ee1",
+      "frameRegions": [
+        [
+          0,
+          0,
+          256,
+          244
+        ],
+        [
+          256,
+          0,
+          256,
+          244
+        ],
+        [
+          512,
+          0,
+          256,
+          244
+        ],
+        [
+          768,
+          0,
+          256,
+          244
+        ],
+        [
+          1024,
+          0,
+          256,
+          244
+        ],
+        [
+          1280,
+          0,
+          256,
+          244
+        ],
+        [
+          1536,
+          0,
+          256,
+          244
+        ],
+        [
+          1792,
+          0,
+          256,
+          244
+        ],
+        [
+          2048,
+          0,
+          256,
+          244
+        ],
+        [
+          2304,
+          0,
+          256,
+          244
+        ],
+        [
+          2560,
+          0,
+          256,
+          244
+        ],
+        [
+          2816,
+          0,
+          256,
+          244
+        ]
+      ],
+      "frameAnchors": [
+        [
+          121.0,
+          230
+        ],
+        [
+          122.0,
+          230
+        ],
+        [
+          156.0,
+          230
+        ],
+        [
+          148.0,
+          230
+        ],
+        [
+          93.0,
+          230
+        ],
+        [
+          110,
+          230
+        ],
+        [
+          104,
+          230
+        ],
+        [
+          112.0,
+          230
+        ],
+        [
+          134.0,
+          230
+        ],
+        [
+          105.0,
+          230
+        ],
+        [
+          127.5,
+          230
+        ],
+        [
+          133.0,
+          230
+        ]
+      ]
     },
     {
       "id": "cartoon-c01-c01-unit-swordsman-soldier",
@@ -121,29 +487,151 @@
       "topicId": "C01-UNIT-BANNER-GUARD",
       "resourcePath": "res://assets/cartoon-c01/actors/banner.png",
       "pixelDensity": 1,
-      "frames": 4,
+      "frames": 12,
       "frameOrder": [
         "idle",
+        "idle-breath",
         "walk-a",
-        "attack",
-        "walk-b"
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
       ],
-      "frameWidth": 256,
-      "frameHeight": 244,
-      "anchor": [
-        128,
-        230
-      ],
-      "groundFront": [
-        128,
-        230
-      ],
-      "physicalWidth": 1024,
+      "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.255,
+      "presentationScale": 0.2995,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "b1493083bd76d6f27c946c44982fcb28453c3294bee45a41eb5bab68b8da3c1a"
+      "sha256": "9086a091aa3229ba40eba8d84ef15cfd6c45ab8b88766ddb6f5c8eb4178ef730",
+      "frameRegions": [
+        [
+          0,
+          0,
+          256,
+          244
+        ],
+        [
+          256,
+          0,
+          256,
+          244
+        ],
+        [
+          512,
+          0,
+          256,
+          244
+        ],
+        [
+          768,
+          0,
+          256,
+          244
+        ],
+        [
+          1024,
+          0,
+          256,
+          244
+        ],
+        [
+          1280,
+          0,
+          256,
+          244
+        ],
+        [
+          1536,
+          0,
+          256,
+          244
+        ],
+        [
+          1792,
+          0,
+          256,
+          244
+        ],
+        [
+          2048,
+          0,
+          256,
+          244
+        ],
+        [
+          2304,
+          0,
+          256,
+          244
+        ],
+        [
+          2560,
+          0,
+          256,
+          244
+        ],
+        [
+          2816,
+          0,
+          256,
+          244
+        ]
+      ],
+      "frameAnchors": [
+        [
+          124.0,
+          230
+        ],
+        [
+          132.5,
+          230
+        ],
+        [
+          128.0,
+          230
+        ],
+        [
+          143.0,
+          230
+        ],
+        [
+          116.0,
+          230
+        ],
+        [
+          97,
+          230
+        ],
+        [
+          96,
+          230
+        ],
+        [
+          126.0,
+          230
+        ],
+        [
+          119.0,
+          230
+        ],
+        [
+          114.0,
+          230
+        ],
+        [
+          126.5,
+          230
+        ],
+        [
+          113.0,
+          230
+        ]
+      ]
     },
     {
       "id": "cartoon-c01-c01-unit-archer-archer",
@@ -295,64 +783,6 @@
           230
         ]
       ]
-    },
-    {
-      "id": "cartoon-c01-c01-unit-knight-knight",
-      "topicId": "C01-UNIT-KNIGHT",
-      "resourcePath": "res://assets/cartoon-c01/actors/knight.png",
-      "pixelDensity": 1,
-      "frames": 4,
-      "frameOrder": [
-        "idle",
-        "walk-a",
-        "attack",
-        "walk-b"
-      ],
-      "frameWidth": 256,
-      "frameHeight": 244,
-      "anchor": [
-        128,
-        230
-      ],
-      "groundFront": [
-        128,
-        230
-      ],
-      "physicalWidth": 1024,
-      "physicalHeight": 244,
-      "presentationScale": 0.255,
-      "textureFilter": "linear",
-      "preserveAuthoredPalette": true,
-      "sha256": "01083792cf8febb0ac70193c477fe001a20126a383ca20db7ca9207f50675e3f"
-    },
-    {
-      "id": "cartoon-c01-c01-unit-legion-shield-knight",
-      "topicId": "C01-UNIT-LEGION-SHIELD",
-      "resourcePath": "res://assets/cartoon-c01/actors/knight.png",
-      "pixelDensity": 1,
-      "frames": 4,
-      "frameOrder": [
-        "idle",
-        "walk-a",
-        "attack",
-        "walk-b"
-      ],
-      "frameWidth": 256,
-      "frameHeight": 244,
-      "anchor": [
-        128,
-        230
-      ],
-      "groundFront": [
-        128,
-        230
-      ],
-      "physicalWidth": 1024,
-      "physicalHeight": 244,
-      "presentationScale": 0.255,
-      "textureFilter": "linear",
-      "preserveAuthoredPalette": true,
-      "sha256": "01083792cf8febb0ac70193c477fe001a20126a383ca20db7ca9207f50675e3f"
     },
     {
       "id": "cartoon-c01-c01-unit-gravekeeper-healer",
@@ -661,87 +1091,453 @@
       "topicId": "C01-UNIT-LEGION-SHIELD",
       "resourcePath": "res://assets/cartoon-c01/actors/red-shield.png",
       "pixelDensity": 1,
-      "frames": 4,
+      "frames": 12,
       "frameOrder": [
         "idle",
+        "idle-breath",
         "walk-a",
-        "attack",
-        "walk-b"
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
       ],
-      "frameWidth": 256,
-      "frameHeight": 244,
-      "anchor": [
-        128,
-        230
-      ],
-      "groundFront": [
-        128,
-        230
-      ],
-      "physicalWidth": 1024,
+      "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.255,
+      "presentationScale": 0.3005,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "1a617ba5cc09953d90b006530bbb51cadb3b0a078bcfcdab69dd94ee8e1268e8"
+      "sha256": "98b9d892d090fbd0a6a124abba6f78faac49899aafbd479744c91628e5c5a7c6",
+      "frameRegions": [
+        [
+          0,
+          0,
+          256,
+          244
+        ],
+        [
+          256,
+          0,
+          256,
+          244
+        ],
+        [
+          512,
+          0,
+          256,
+          244
+        ],
+        [
+          768,
+          0,
+          256,
+          244
+        ],
+        [
+          1024,
+          0,
+          256,
+          244
+        ],
+        [
+          1280,
+          0,
+          256,
+          244
+        ],
+        [
+          1536,
+          0,
+          256,
+          244
+        ],
+        [
+          1792,
+          0,
+          256,
+          244
+        ],
+        [
+          2048,
+          0,
+          256,
+          244
+        ],
+        [
+          2304,
+          0,
+          256,
+          244
+        ],
+        [
+          2560,
+          0,
+          256,
+          244
+        ],
+        [
+          2816,
+          0,
+          256,
+          244
+        ]
+      ],
+      "frameAnchors": [
+        [
+          112.0,
+          230
+        ],
+        [
+          122.0,
+          230
+        ],
+        [
+          113.0,
+          230
+        ],
+        [
+          125.0,
+          230
+        ],
+        [
+          99.0,
+          230
+        ],
+        [
+          99.0,
+          230
+        ],
+        [
+          95,
+          230
+        ],
+        [
+          128.5,
+          230
+        ],
+        [
+          122.0,
+          230
+        ],
+        [
+          129.0,
+          230
+        ],
+        [
+          127.5,
+          230
+        ],
+        [
+          140.0,
+          230
+        ]
+      ]
     },
     {
       "id": "cartoon-c01-c01-unit-swordsman-red-soldier",
       "topicId": "C01-UNIT-SWORDSMAN",
       "resourcePath": "res://assets/cartoon-c01/actors/red-soldier.png",
       "pixelDensity": 1,
-      "frames": 4,
+      "frames": 12,
       "frameOrder": [
         "idle",
+        "idle-breath",
         "walk-a",
-        "attack",
-        "walk-b"
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
       ],
-      "frameWidth": 256,
-      "frameHeight": 244,
-      "anchor": [
-        128,
-        230
-      ],
-      "groundFront": [
-        128,
-        230
-      ],
-      "physicalWidth": 1024,
+      "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.255,
+      "presentationScale": 0.2755,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "707685a6e73d54197c1ff243b8b0b2da73502ffa144dc4638cd6f458c03d691c"
+      "sha256": "3ad0cb91047226a3e2d7ac970aaa54ffa062d8fa6e11738404d0fdf2b7715988",
+      "frameRegions": [
+        [
+          0,
+          0,
+          256,
+          244
+        ],
+        [
+          256,
+          0,
+          256,
+          244
+        ],
+        [
+          512,
+          0,
+          256,
+          244
+        ],
+        [
+          768,
+          0,
+          256,
+          244
+        ],
+        [
+          1024,
+          0,
+          256,
+          244
+        ],
+        [
+          1280,
+          0,
+          256,
+          244
+        ],
+        [
+          1536,
+          0,
+          256,
+          244
+        ],
+        [
+          1792,
+          0,
+          256,
+          244
+        ],
+        [
+          2048,
+          0,
+          256,
+          244
+        ],
+        [
+          2304,
+          0,
+          256,
+          244
+        ],
+        [
+          2560,
+          0,
+          256,
+          244
+        ],
+        [
+          2816,
+          0,
+          256,
+          244
+        ]
+      ],
+      "frameAnchors": [
+        [
+          112.0,
+          230
+        ],
+        [
+          115.0,
+          230
+        ],
+        [
+          133.0,
+          230
+        ],
+        [
+          149.0,
+          230
+        ],
+        [
+          99.0,
+          230
+        ],
+        [
+          108,
+          230
+        ],
+        [
+          117.0,
+          230
+        ],
+        [
+          105.0,
+          230
+        ],
+        [
+          121.0,
+          230
+        ],
+        [
+          125.0,
+          230
+        ],
+        [
+          127.0,
+          230
+        ],
+        [
+          113.5,
+          230
+        ]
+      ]
     },
     {
       "id": "cartoon-c01-c01-unit-archer-red-archer",
       "topicId": "C01-UNIT-ARCHER",
       "resourcePath": "res://assets/cartoon-c01/actors/red-archer.png",
       "pixelDensity": 1,
-      "frames": 4,
+      "frames": 12,
       "frameOrder": [
         "idle",
+        "idle-breath",
         "walk-a",
-        "attack",
-        "walk-b"
+        "walk-b",
+        "attack-ready",
+        "attack-windup",
+        "attack-release",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
       ],
-      "frameWidth": 256,
-      "frameHeight": 244,
-      "anchor": [
-        128,
-        230
-      ],
-      "groundFront": [
-        128,
-        230
-      ],
-      "physicalWidth": 1024,
+      "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.255,
+      "presentationScale": 0.2835,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "24602d5ec89d442629e8ac69935954a9f520b37a5f646570ee2b3acd800fdca6"
+      "sha256": "7891b7d8154fa7f3e2001e103e6c7cabc6459391f67fa6fd434a3f4f3cc4a127",
+      "frameRegions": [
+        [
+          0,
+          0,
+          256,
+          244
+        ],
+        [
+          256,
+          0,
+          256,
+          244
+        ],
+        [
+          512,
+          0,
+          256,
+          244
+        ],
+        [
+          768,
+          0,
+          256,
+          244
+        ],
+        [
+          1024,
+          0,
+          256,
+          244
+        ],
+        [
+          1280,
+          0,
+          256,
+          244
+        ],
+        [
+          1536,
+          0,
+          256,
+          244
+        ],
+        [
+          1792,
+          0,
+          256,
+          244
+        ],
+        [
+          2048,
+          0,
+          256,
+          244
+        ],
+        [
+          2304,
+          0,
+          256,
+          244
+        ],
+        [
+          2560,
+          0,
+          256,
+          244
+        ],
+        [
+          2816,
+          0,
+          256,
+          244
+        ]
+      ],
+      "frameAnchors": [
+        [
+          118.0,
+          230
+        ],
+        [
+          117.0,
+          230
+        ],
+        [
+          136.0,
+          230
+        ],
+        [
+          136.0,
+          230
+        ],
+        [
+          120.0,
+          230
+        ],
+        [
+          119.0,
+          230
+        ],
+        [
+          116.0,
+          230
+        ],
+        [
+          119.0,
+          230
+        ],
+        [
+          125.0,
+          230
+        ],
+        [
+          114.0,
+          230
+        ],
+        [
+          127.5,
+          230
+        ],
+        [
+          111.0,
+          230
+        ]
+      ]
     }
   ],
   "units": {
@@ -749,36 +1545,36 @@
       "topicId": "C01-UNIT-BANNER-GUARD",
       "appearanceId": "cartoon-c01-c01-unit-banner-guard-captain",
       "actionClips": {
-        "attack": "static.attack",
-        "idle": "static.idle",
-        "move": "legacy.move",
-        "hit": "static.hit",
-        "death": "static.death",
-        "celebrate": "static.celebrate"
+        "attack": "cartoon-c01.melee",
+        "idle": "cartoon-c01.breathe",
+        "move": "cartoon-c01.walk",
+        "hit": "cartoon-c01.hit",
+        "death": "cartoon-c01.fall",
+        "celebrate": "cartoon-c01.cheer"
       }
     },
     "c01.roderick": {
       "topicId": "C01-UNIT-HEAVY-KNIGHT",
       "appearanceId": "cartoon-c01-c01-unit-heavy-knight-knight",
       "actionClips": {
-        "attack": "static.attack",
-        "idle": "static.idle",
-        "move": "legacy.move",
-        "hit": "static.hit",
-        "death": "static.death",
-        "celebrate": "static.celebrate"
+        "attack": "cartoon-c01.melee",
+        "idle": "cartoon-c01.breathe",
+        "move": "cartoon-c01.walk",
+        "hit": "cartoon-c01.hit",
+        "death": "cartoon-c01.fall",
+        "celebrate": "cartoon-c01.cheer"
       }
     },
     "c01.cain": {
       "topicId": "C01-UNIT-LEGION-SHIELD",
       "appearanceId": "cartoon-c01-c01-unit-legion-shield-red-captain",
       "actionClips": {
-        "attack": "static.attack",
-        "idle": "static.idle",
-        "move": "legacy.move",
-        "hit": "static.hit",
-        "death": "static.death",
-        "celebrate": "static.celebrate"
+        "attack": "cartoon-c01.melee",
+        "idle": "cartoon-c01.breathe",
+        "move": "cartoon-c01.walk",
+        "hit": "cartoon-c01.hit",
+        "death": "cartoon-c01.fall",
+        "celebrate": "cartoon-c01.cheer"
       }
     },
     "c01.swordsman": {
@@ -797,12 +1593,12 @@
       "topicId": "C01-UNIT-BANNER-GUARD",
       "appearanceId": "cartoon-c01-c01-unit-banner-guard-banner",
       "actionClips": {
-        "attack": "static.attack",
-        "idle": "static.idle",
-        "move": "legacy.move",
-        "hit": "static.hit",
-        "death": "static.death",
-        "celebrate": "static.celebrate"
+        "attack": "cartoon-c01.melee",
+        "idle": "cartoon-c01.breathe",
+        "move": "cartoon-c01.walk",
+        "hit": "cartoon-c01.hit",
+        "death": "cartoon-c01.fall",
+        "celebrate": "cartoon-c01.cheer"
       }
     },
     "c01.archer": {
@@ -821,24 +1617,24 @@
       "topicId": "C01-UNIT-KNIGHT",
       "appearanceId": "cartoon-c01-c01-unit-knight-knight",
       "actionClips": {
-        "attack": "static.attack",
-        "idle": "static.idle",
-        "move": "legacy.move",
-        "hit": "static.hit",
-        "death": "static.death",
-        "celebrate": "static.celebrate"
+        "attack": "cartoon-c01.melee",
+        "idle": "cartoon-c01.breathe",
+        "move": "cartoon-c01.walk",
+        "hit": "cartoon-c01.hit",
+        "death": "cartoon-c01.fall",
+        "celebrate": "cartoon-c01.cheer"
       }
     },
     "c01.legion-shield": {
       "topicId": "C01-UNIT-LEGION-SHIELD",
       "appearanceId": "cartoon-c01-c01-unit-legion-shield-knight",
       "actionClips": {
-        "attack": "static.attack",
-        "idle": "static.idle",
-        "move": "legacy.move",
-        "hit": "static.hit",
-        "death": "static.death",
-        "celebrate": "static.celebrate"
+        "attack": "cartoon-c01.melee",
+        "idle": "cartoon-c01.breathe",
+        "move": "cartoon-c01.walk",
+        "hit": "cartoon-c01.hit",
+        "death": "cartoon-c01.fall",
+        "celebrate": "cartoon-c01.cheer"
       }
     },
     "c01.gravekeeper": {
@@ -861,12 +1657,12 @@
         "topicId": "C01-UNIT-BANNER-GUARD",
         "appearanceId": "cartoon-c01-c01-unit-banner-guard-captain",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.melee",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     },
@@ -876,7 +1672,7 @@
         "topicId": "C01-UNIT-SWORDSMAN",
         "appearanceId": "cartoon-c01-c01-unit-swordsman-scout",
         "actionClips": {
-          "attack": "cartoon-c01.slash",
+          "attack": "cartoon-c01.melee",
           "idle": "cartoon-c01.breathe",
           "move": "cartoon-c01.walk",
           "hit": "cartoon-c01.hit",
@@ -921,12 +1717,12 @@
         "topicId": "C01-UNIT-HEAVY-KNIGHT",
         "appearanceId": "cartoon-c01-c01-unit-heavy-knight-knight",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.melee",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     },
@@ -951,12 +1747,12 @@
         "topicId": "C01-UNIT-BANNER-GUARD",
         "appearanceId": "cartoon-c01-c01-unit-banner-guard-banner",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.melee",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     },
@@ -966,12 +1762,12 @@
         "topicId": "C01-UNIT-BANNER-GUARD",
         "appearanceId": "cartoon-c01-c01-unit-banner-guard-banner",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.melee",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     },
@@ -996,12 +1792,12 @@
         "topicId": "C01-UNIT-LEGION-SHIELD",
         "appearanceId": "cartoon-c01-c01-unit-legion-shield-knight",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.melee",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     },
@@ -1011,12 +1807,12 @@
         "topicId": "C01-UNIT-KNIGHT",
         "appearanceId": "cartoon-c01-c01-unit-knight-knight",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.melee",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     },
@@ -1026,12 +1822,12 @@
         "topicId": "C01-UNIT-LEGION-SHIELD",
         "appearanceId": "cartoon-c01-c01-unit-legion-shield-red-shield",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.melee",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     },
@@ -1041,12 +1837,12 @@
         "topicId": "C01-UNIT-SWORDSMAN",
         "appearanceId": "cartoon-c01-c01-unit-swordsman-red-soldier",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.melee",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     },
@@ -1056,12 +1852,12 @@
         "topicId": "C01-UNIT-ARCHER",
         "appearanceId": "cartoon-c01-c01-unit-archer-red-archer",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.ranged",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     },
@@ -1071,12 +1867,12 @@
         "topicId": "C01-UNIT-LEGION-SHIELD",
         "appearanceId": "cartoon-c01-c01-unit-legion-shield-red-captain",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.melee",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     },
@@ -1086,12 +1882,12 @@
         "topicId": "C01-UNIT-LEGION-SHIELD",
         "appearanceId": "cartoon-c01-c01-unit-legion-shield-red-shield",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.melee",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     },
@@ -1101,12 +1897,12 @@
         "topicId": "C01-UNIT-SWORDSMAN",
         "appearanceId": "cartoon-c01-c01-unit-swordsman-red-soldier",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.melee",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     },
@@ -1116,12 +1912,12 @@
         "topicId": "C01-UNIT-ARCHER",
         "appearanceId": "cartoon-c01-c01-unit-archer-red-archer",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.ranged",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     },
@@ -1131,12 +1927,12 @@
         "topicId": "C01-UNIT-ARCHER",
         "appearanceId": "cartoon-c01-c01-unit-archer-red-archer",
         "actionClips": {
-          "attack": "static.attack",
-          "idle": "static.idle",
-          "move": "legacy.move",
-          "hit": "static.hit",
-          "death": "static.death",
-          "celebrate": "static.celebrate"
+          "attack": "cartoon-c01.ranged",
+          "idle": "cartoon-c01.breathe",
+          "move": "cartoon-c01.walk",
+          "hit": "cartoon-c01.hit",
+          "death": "cartoon-c01.fall",
+          "celebrate": "cartoon-c01.cheer"
         }
       }
     }
@@ -1203,29 +1999,6 @@
         }
       ],
       "releaseMs": 320,
-      "showAccent": false
-    },
-    "cartoon-c01.slash": {
-      "unit": "milliseconds",
-      "frames": [
-        {
-          "frame": "attack-ready",
-          "span": 140
-        },
-        {
-          "frame": "attack-release",
-          "span": 90
-        },
-        {
-          "frame": "attack-follow-through",
-          "span": 120
-        },
-        {
-          "frame": "attack-recover",
-          "span": 130
-        }
-      ],
-      "releaseMs": 140,
       "showAccent": false
     },
     "cartoon-c01.channel": {
@@ -1301,6 +2074,39 @@
           "span": 180
         }
       ]
+    },
+    "cartoon-c01.melee": {
+      "unit": "milliseconds",
+      "frames": [
+        {
+          "frame": "attack-ready",
+          "span": 140
+        },
+        {
+          "frame": "attack-release",
+          "span": 90
+        },
+        {
+          "frame": "attack-follow-through",
+          "span": 120
+        },
+        {
+          "frame": "attack-recover",
+          "span": 130
+        }
+      ],
+      "releaseMs": 140,
+      "showAccent": false
+    }
+  },
+  "sharedAppearances": {
+    "cartoon-c01-c01-unit-knight-knight": {
+      "topicId": "C01-UNIT-KNIGHT",
+      "sourceAppearanceId": "cartoon-c01-c01-unit-heavy-knight-knight"
+    },
+    "cartoon-c01-c01-unit-legion-shield-knight": {
+      "topicId": "C01-UNIT-LEGION-SHIELD",
+      "sourceAppearanceId": "cartoon-c01-c01-unit-heavy-knight-knight"
     }
   }
 }

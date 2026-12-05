@@ -5,7 +5,7 @@ These are independent RGBA environment illustrations, independent actor strips, 
 repeatable grass ground texture, and a small authored earth-side material. The
 concept image is an art target, not a screenshot and is never used as the battle
 background. Connected-component extraction removes the chroma field from the
-source sprite sheets. Torren, the blue archer and the field cleric now have twelve separately illustrated poses. Laiya has four separately illustrated poses; the remaining role action sets are separate work items. Other generic actor strips still use standing artwork with presentation-only body motion.
+source sprite sheets. Every one of the 19 actually deployed C01 units now uses a twelve-pose illustrated action sheet. Ten distinct role sheets cover the roster; the shared blue knight geometry has one source for its three canonical unit topics. An unused generic blue swordsman sheet retains its previous static strip and is not deployed in C01.
 
 The scenario stays the canonical C01 36×30 board. `data/scenes/c01-01.json`
 places props, `cartoon-c01-ground.json` selects the ground materials and illustration
@@ -106,3 +106,30 @@ and idle indices; damage appeared after release. The new art is in the real
 runtime, not a composed concept image. The other two new roles have verified
 clip and resource contracts; a full native action walkthrough for those roles
 and the remaining actor appearances is not yet claimed.
+
+
+## Full deployed-roster action pass
+
+Seven additional original sheets supply 84 independently illustrated poses:
+Laiya, blue flag guard, heavy blue knight, imperial shield guard, imperial
+swordsman, imperial archer and Cain. Together with Torren, blue archer and
+cleric, the 19 deployed units share ten distinct 12-pose illustration sets
+(120 poses). Common scene-local clip schedules remain authoritative; the
+knight sheet owns pose geometry once through explicit same-sheet
+appearance bindings that retain distinct unit topics and footprints.
+
+A genuine deterministic C01 route was replayed to native manual checkpoints
+before orders 45, 69 and 74, verifying the opponent's live decisions and
+unchanged final victory hash. With the real game loaded via F9, the player
+selected and committed the guard melee attack, Torren's sword attack and
+cleric heal using actual pointer input. The native captures show attack
+release, recoil and counterattack frames, 17 damage from Torren and 30
+healing from the cleric. The captures are native viewport frames, not
+concept art or fabricated battle states. The cleric's destination initially
+could not be clicked because an opaque decorative rock blocked ground
+picking: the C01 scene now uses noninteractive standing art for decorations,
+while actor and site picking remain explicit. The same legal ground cell
+was retested successfully through real mouse input. Transient battle log
+and artwork notices are moved into the clear center lane of the compact
+HUD instead of covering objective text. Later-level HUD layouts and scenery
+pointer policy remain unchanged.

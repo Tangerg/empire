@@ -304,6 +304,7 @@ public partial class BattleScreen : Control
         _hudProfile = TacticalHudPresentation.Resolve(authoredScene);
         _hud.ConfigurePresentation(_hudProfile);
         Theme = _hudProfile.PlainSurfaces ? TacticalHudStyle.CreatePlain() : TacticalHudStyle.Create();
+        ConfigureFeedbackLayout();
         _session = session;
         _tactical = new TacticalSelectionController(_session.GetTacticalQueries(_tacticalBinding));
         _applicationBusy = false;
@@ -878,7 +879,6 @@ public partial class BattleScreen : Control
         _eventLog.AddThemeColorOverride("font_shadow_color", new Color("#15130c"));
         _eventLog.AddThemeConstantOverride("shadow_outline_size", 2);
         AddChild(_eventLog);
-        OverlayRect(_eventLog, 0, 0, 0, 0, 28, 104, 324, 148);
         _coverage = Wrapped("");
         _coverage.Name = "ArtworkNotice";
         _coverage.AddThemeFontSizeOverride("font_size", 12);
@@ -889,10 +889,26 @@ public partial class BattleScreen : Control
         _coverage.MouseFilter = MouseFilterEnum.Ignore;
         _coverage.Visible = false;
         AddChild(_coverage);
-        // This is a direct overlay child, not container-managed: give wrapping an
-        // explicit reading width below the event log, clear of battle controls.
-        OverlayRect(_coverage, 0, 0, 0, 0, 28, 152, 324, 190);
+        ConfigureFeedbackLayout();
         ResizeHud();
+    }
+
+    private void ConfigureFeedbackLayout()
+    {
+        // The compact forest HUD occupies the left column; keep transient journal
+        // and artwork notices in the open center lane, not on top of objective text.
+        if (_hudProfile.PlainSurfaces)
+        {
+            OverlayRect(_eventLog, .5f, 0, .5f, 0, -164, 8, 164, 50);
+            OverlayRect(_coverage, .5f, 0, .5f, 0, -164, 52, 164, 88);
+            _eventLog.HorizontalAlignment = _coverage.HorizontalAlignment = HorizontalAlignment.Center;
+        }
+        else
+        {
+            OverlayRect(_eventLog, 0, 0, 0, 0, 28, 104, 324, 148);
+            OverlayRect(_coverage, 0, 0, 0, 0, 28, 152, 324, 190);
+            _eventLog.HorizontalAlignment = _coverage.HorizontalAlignment = HorizontalAlignment.Left;
+        }
     }
 
     private static void OverlayRect(Control control, float left, float top, float right, float bottom, float x1, float y1, float x2, float y2)

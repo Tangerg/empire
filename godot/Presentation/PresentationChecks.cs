@@ -41,13 +41,18 @@ public partial class PresentationChecks : Node
     {
         var scene = AuthoredScene.Load("res://data/scenes/c01-01.json");
         var catalog = AssetCatalog.Load(actorArtPath: scene.ActorArtPath);
-        foreach (var (type, key) in new[]
+        var level = BattleTextChecks.OpeningLevel();
+        var engine = new BattleEngine(PresentationJson.Load<JsonArray>("res://data/content-packs.json"));
+        var roster = engine.CreateState(level)["units"]!.AsArray().OfType<JsonObject>().ToArray();
+        var sheets = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+        foreach (var unit in roster)
         {
-            ("c01.swordsman", "campaign-torren"),
-            ("c01.archer", "village-runner"),
-            ("c01.gravekeeper", "field-cleric")
-        })
-        {
+            var type = unit["type"]!.GetValue<string>();
+            var key = unit["key"]!.GetValue<string>();
+            var body = catalog.ResolveUnit(type, key);
+            Require(body.FrameCount == 12 && body.FrameRegions?.Count == 12 && body.FrameAnchors?.Count == 12,
+                "Every deployed C01 unit must have an independently authored, ground-registered twelve-pose body.");
+            sheets.Add(body.ResourcePath);
             var attack = catalog.ResolveUnitClip(type, "attack", ActorClipUnit.Milliseconds, key);
             var release = attack.RequireRelease();
             Require(attack.Asset.FrameOrder[attack.FrameAt(release)] == "attack-release"
@@ -64,7 +69,15 @@ public partial class PresentationChecks : Node
                 Require(catalog.ResolveUnitClip(type, action, ActorClipUnit.Milliseconds, key).FrameIndices.Distinct().Count() > 1,
                     "C01 action portraits must represent independently illustrated poses.");
         }
-        GD.Print("C01 illustrated action release and pose contracts passed.");
+        var knight = catalog.ResolveUnit("c01.knight", "field-knight");
+        var guard = catalog.ResolveUnit("c01.legion-shield", "camp-guard");
+        var roderick = catalog.ResolveUnit("c01.roderick", "roderick-reserve");
+        Require(knight.ResourcePath == guard.ResourcePath && guard.ResourcePath == roderick.ResourcePath
+            && knight.TopicId != guard.TopicId && guard.TopicId != roderick.TopicId
+            && ReferenceEquals(knight.FrameAnchors, guard.FrameAnchors)
+            && ReferenceEquals(guard.FrameAnchors, roderick.FrameAnchors),
+            "Shared knight artwork must keep distinct unit topics while sourcing pose geometry once.");
+        GD.Print($"C01 illustrated action release and pose contracts passed: {roster.Length} deployed actors, {sheets.Count} distinct sheets.");
     }
 
     private void CheckCoveredTerrainActors()

@@ -24,10 +24,13 @@ public sealed class SceneActorArt
 {
     public int[]? PortraitRegion { get; init; }
     public List<AssetRecord> Assets { get; init; } = new();
+    public Dictionary<string, SharedActorAppearance> SharedAppearances { get; init; } = new();
     public Dictionary<string, ActorClipRecord> ActorClips { get; init; } = new();
     public Dictionary<string, UnitArtBinding> Units { get; init; } = new();
     public Dictionary<string, ActorArtBinding> Actors { get; init; } = new();
 }
+
+public sealed record SharedActorAppearance(string TopicId, string SourceAppearanceId);
 
 public sealed class ActorClipRecord
 {

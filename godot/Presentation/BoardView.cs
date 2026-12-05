@@ -175,7 +175,8 @@ public partial class BoardView : Node2D
                             break;
                         case "under-units":
                             standing.AddChild(sprite);
-                            entries.Add(new StandingEntry(sprite, sprite.Position, 2, index, new SpriteStandingVisual(sprite)));
+                            entries.Add(new StandingEntry(sprite, sprite.Position, 2, index,
+                                new SpriteStandingVisual(sprite, receivesPointer: scene.CartoonGroundPath is null)));
                             break;
                         case "over-units":
                             frame.AddChild(sprite);

@@ -85,7 +85,8 @@ public sealed class AssetCatalog
         get;
     }
 
-    public AssetCatalog(AssetManifest manifest, ArtBindings bindings)
+    public AssetCatalog(AssetManifest manifest, ArtBindings bindings,
+        IReadOnlyDictionary<string, SharedActorAppearance>? sharedAppearances = null)
     {
         if (manifest.Schema != 2 || manifest.LogicalTileSize <= 0)
             throw new InvalidOperationException("Unsupported selected-assets schema or logical tile size.");
@@ -111,6 +112,19 @@ public sealed class AssetCatalog
             if (!_variants.TryAdd(record.Id!, asset))
                 throw new InvalidOperationException($"Duplicate selected variant: {record.Id}");
         }
+        if (sharedAppearances is not null)
+            foreach (var (id, binding) in sharedAppearances)
+            {
+                if (string.IsNullOrWhiteSpace(id) || binding is null
+                    || sharedAppearances.ContainsKey(binding.SourceAppearanceId)
+                    || !_topics.TryGetValue(binding.TopicId, out var basis)
+                    || !_variants.TryGetValue(binding.SourceAppearanceId, out var source)
+                    || basis.Category is not ("combat-unit" or "mission-unit")
+                    || source.Category != basis.Category)
+                    throw new InvalidOperationException($"Invalid shared actor appearance: {id}.");
+                if (!_variants.TryAdd(id, source with { Identity = id, TopicId = basis.TopicId, Footprint = basis.Footprint }))
+                    throw new InvalidOperationException($"Duplicate selected variant: {id}");
+            }
         foreach (var (id, binding) in _structures)
         {
             if (string.IsNullOrWhiteSpace(id) || binding is null)
@@ -154,7 +168,7 @@ public sealed class AssetCatalog
             foreach (var (key, actor) in art.Actors)
                 bindings.Actors[key] = actor;
         }
-        return new AssetCatalog(manifest, bindings) { SceneArt = art };
+        return new AssetCatalog(manifest, bindings, art?.SharedAppearances) { SceneArt = art };
     }
 
     public RuntimeAsset ResolveTopic(string topicId) =>

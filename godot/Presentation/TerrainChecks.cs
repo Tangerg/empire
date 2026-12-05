@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using Empire.Core.Engine;
 using Empire.Core.Geometry;
 using Empire.Core.Tactics;
+using Empire.Presentation.Tactical;
 using Godot;
 
 namespace Empire.Presentation;
@@ -67,7 +68,13 @@ internal static class TerrainChecks
                 Require(board.Diagnostics.Contains("Authored scene is marked runtimeReady=false in the source document.") == !scene.RuntimeReady,
                     "Scene review diagnostics must reflect the actual authored metadata.");
                 if (scene.LevelId == "c01-01")
+                {
                     CheckCurrentC01Crossings(engine, state);
+                    // This bank cell is canonically walkable even when the illustrated rock overlaps it.
+                    var bank = new BoardCell(18, 18);
+                    Require(board.Pick(board.Projection.CellCenter(new Coord(bank.X, bank.Y))) == TacticalHit.Ground(bank),
+                        "C01 decorative bank scenery must not make a legal ground cell unclickable.");
+                }
                 GD.Print($"Authored scene projection: {scene.LevelId}, {board.ProjectionUnitCount} actors, {board.Diagnostics.Count} diagnostics.");
             }
             finally { parent.RemoveChild(board); board.Free(); }
