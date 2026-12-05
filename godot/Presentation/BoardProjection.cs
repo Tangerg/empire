@@ -69,6 +69,7 @@ public sealed class BoardProjection
 {
     public const float TileSize = 32f;
     public const float HeightStep = 12f;
+    public float ElevationStep => _plane.ElevationStep;
     private const float Epsilon = 0.0001f;
     private readonly ITacticalGrid _grid;
     private readonly HashSet<Coord> _playable;
@@ -263,7 +264,7 @@ public sealed class BoardProjection
         }
         Faces = faces.AsReadOnly();
         Triangles = triangles.AsReadOnly();
-        var overlapReach = (heights.Max() - (double)heights.Min()) * HeightStep;
+        var overlapReach = (heights.Max() - (double)heights.Min()) * ElevationStep;
         foreach (var triangle in _cells.Values.SelectMany(fan => fan))
         {
             if (Cross(triangle.LogicalB - triangle.LogicalA, triangle.LogicalC - triangle.LogicalA)
@@ -557,7 +558,7 @@ public sealed class BoardProjection
     }
 
     private Vector2 GroundPlane(Vector2 point) => _plane.Ground(point);
-    private Vector2 Raise(Vector2 point, float height) => GroundPlane(point) + _plane.Origin - new Vector2(0, height * HeightStep);
+    private Vector2 Raise(Vector2 point, float height) => GroundPlane(point) + _plane.Origin - new Vector2(0, height * ElevationStep);
     private static Vector2 Pixel(TilePoint point) => new((float)point.X * TileSize, (float)point.Y * TileSize);
     private static float Cross(Vector2 a, Vector2 b) => a.X * b.Y - a.Y * b.X;
     private static Vector2 Blend(Vector2 a, Vector2 b, Vector2 c, Vector3 weights) => a * weights.X + b * weights.Y + c * weights.Z;

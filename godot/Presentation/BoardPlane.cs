@@ -21,21 +21,23 @@ public sealed class BoardPlane
     {
         get;
     }
+    public float ElevationStep { get; }
     public Vector2 CanvasSize
     {
         get;
     }
 
-    public BoardPlane(Vector2 basisX, Vector2 basisY, Vector2 origin, Vector2 canvasSize)
+    public BoardPlane(Vector2 basisX, Vector2 basisY, Vector2 origin, Vector2 canvasSize, float elevationStep = BoardProjection.HeightStep)
     {
         if (!basisX.IsFinite() || !basisY.IsFinite() || !origin.IsFinite() || !canvasSize.IsFinite()
             || basisX.Cross(basisY) <= 0.0001f || basisX.Y < 0 || basisY.Y <= 0
-            || canvasSize.X <= 0 || canvasSize.Y <= 0)
+            || canvasSize.X <= 0 || canvasSize.Y <= 0 || !float.IsFinite(elevationStep) || elevationStep <= 0)
             throw new ArgumentException("Ground registration requires finite, forward, nondegenerate axes and a positive canvas.");
         BasisX = basisX;
         BasisY = basisY;
         Origin = origin;
         CanvasSize = canvasSize;
+        ElevationStep = elevationStep;
     }
 
     public Vector2 Ground(Vector2 logicalPixel) => BasisX * logicalPixel.X + BasisY * logicalPixel.Y;

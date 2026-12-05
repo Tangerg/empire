@@ -85,7 +85,7 @@ public sealed class MiniatureBoardGeometry
     }
 
     public Vector3 Point(Vector2 logical, Vector2 projected) => new(logical.X / BoardProjection.TileSize,
-        Projection.SurfaceHeight(logical, projected) / BoardProjection.HeightStep * ElevationStep,
+        Projection.SurfaceHeight(logical, projected) / Projection.ElevationStep * ElevationStep,
         logical.Y / BoardProjection.TileSize);
 
     public Vector3 Contact(BoardCell cell)

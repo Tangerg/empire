@@ -69,7 +69,7 @@ public abstract class RegisteredGroundDocument
         {
             foreach (var height in new[] { minimumHeight, maximumHeight })
             {
-                var point = plane.Ground(corner) + plane.Origin - Vector2.Down * height * BoardProjection.HeightStep;
+                var point = plane.Ground(corner) + plane.Origin - Vector2.Down * height * plane.ElevationStep;
                 if (point.X < 0 || point.Y < 0 || point.X > plane.CanvasSize.X || point.Y > plane.CanvasSize.Y)
                     throw new InvalidOperationException("Registered tactical surface lies outside the registered canvas.");
             }

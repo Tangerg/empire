@@ -5,12 +5,15 @@
     "props": "e4dbd9539168db4377dcc9de84b2a51da8c4063493e723ca98968bc53321dcf6",
     "actors": "61bad03a44684663e4d874bfe088ded386fde49ddda2f75ea399b95b4cb32d49",
     "grass": "ed5099dc63824d76ffa9d48da18ee9cf3d9b6b5d7351682afb1e0f3f4ea5740f",
-    "additional-props": "bf759bc1ad21d3fc49a873e4a788626e35a838aac5004cfd27d0956a30456ef1"
+    "additional-props": "bf759bc1ad21d3fc49a873e4a788626e35a838aac5004cfd27d0956a30456ef1",
+    "laiya-action-poses": "0bcc88acd3e00168bfa83d71b11ff04c2f1d52a99c6a4c2048a56bff97cc5f87",
+    "water": "1cdc6bd89900566d2e25823b67c72decba8d8dbc4a9db0c6c2e76c7863c420b8",
+    "earth-cliff": "252d481c4e3b3f95d60841c892f06bf4485105d0730c5d28b2bfe6026ecd226a"
   },
   "runtimePngSha256": {
     "actors/archer.png": "1d376a352cf827050b3e5c6ec9df8681421489b9077944043c1f251c2fe0897a",
     "actors/banner.png": "b1493083bd76d6f27c946c44982fcb28453c3294bee45a41eb5bab68b8da3c1a",
-    "actors/captain.png": "488029c0766529f1c15c5953ec6308fb2a77638461aeed3f87e4cc03f53a4d26",
+    "actors/captain.png": "939fd51ce17789508c3d117e8f88a2b87ba674ac5ac52bb8dcbc8720eb6fcbbf",
     "actors/healer.png": "80a1a81bbba246dbd5dffb56b26e440e44fccf59a408d435a72e17bc5fdff58a",
     "actors/knight.png": "01083792cf8febb0ac70193c477fe001a20126a383ca20db7ca9207f50675e3f",
     "actors/red-archer.png": "24602d5ec89d442629e8ac69935954a9f520b37a5f646570ee2b3acd800fdca6",
@@ -20,7 +23,7 @@
     "actors/red-soldier.png": "707685a6e73d54197c1ff243b8b0b2da73502ffa144dc4638cd6f458c03d691c",
     "actors/scout.png": "3d12f2571aae9c1722b3913f1dbf21c513c2806e2ba60d8d8e33c571b01dae5d",
     "actors/soldier.png": "6e602c79ae5b23b4f0a5cce084ec1f8caf324370816a1a6eba017ec4df0d7ad3",
-    "earth.png": "25afd3e921f00640c506c85970841cc2c766009e751bacd6a76bfde634aad3b0",
+    "earth.png": "f3ea0b095caa46ecb35452c115917f25e14d800b988b14d971a8aa27993a5ca1",
     "grass.png": "12547fdf6bafc18a27a39f5786e56c9f1d336a63c3595e5c10c5a9d9ede4ced3",
     "props/autumn-tree.png": "bb978d011e6f136400b4a1e07e0127f76c4f5b578001e8651129d36d2519a889",
     "props/bridge.png": "04d7b9b2beb7859ba87b0d00740826cbf23061ae826412139f7e39c175dfe579",
@@ -45,6 +48,7 @@
     "props/tropical-plant.png": "8883ad432eaff4c480fe40d554d8cb16a091c72d7d5f9a4fddd2a26b78db2949",
     "props/watchtower.png": "d3b43d5e06031ad87ff16fa47d79aadaa02e13b8c473239283d385b0a36b14f0",
     "props/wildflowers.png": "aa911364d4c1d10859e0792b0abafd10aeebf3f83dc1428baf11817fff84b5dc",
-    "props/workshop.png": "4af0c181135ae3a5505251fe6790aae4f4679a5d1bfeadb59b3a807caf70ad92"
+    "props/workshop.png": "4af0c181135ae3a5505251fe6790aae4f4679a5d1bfeadb59b3a807caf70ad92",
+    "water.png": "addef51fc8b8cc220eea1e7460fd858b02e639992e8e529079c501b1f91762aa"
   }
 }

@@ -8,11 +8,15 @@ using Godot;
 namespace Empire.Presentation;
 
 public sealed record CartoonTrail(float Width, float[][] Points);
+public sealed record CartoonClearing(float[] Center, float[] Radius);
 
 public sealed class CartoonGroundDocument
 {
     public string Grass { get; init; } = "";
     public string Earth { get; init; } = "";
+    public string Water { get; init; } = "";
+    public float RiverWidth { get; init; }
+    public CartoonClearing[] Clearings { get; init; } = Array.Empty<CartoonClearing>();
     public Dictionary<string, string> SiteArt { get; init; } = new(StringComparer.Ordinal);
     public CartoonTrail[] Trails { get; init; } = Array.Empty<CartoonTrail>();
     public float[][] DecorativeRiver { get; init; } = Array.Empty<float[]>();
@@ -22,6 +26,7 @@ public sealed class CartoonGroundDocument
 public partial class CartoonGroundView : BoardGroundView
 {
     private const float GroundVerticalScale = .8f;
+    private const float CartoonElevationStep = 20f;
     private Node2D? _authoredGround;
     private Node2D? _composition;
     private BoardProjection? _projection;
@@ -40,8 +45,8 @@ public partial class CartoonGroundView : BoardGroundView
     };
 
     public static BoardPlane Plane(Vector2 size, int minimumHeight, int maximumHeight) => new(
-        Vector2.Right, new(0, GroundVerticalScale), new(0, Math.Max(0, maximumHeight) * BoardProjection.HeightStep),
-        new(size.X, size.Y * GroundVerticalScale + (Math.Max(0, maximumHeight) - Math.Min(0, minimumHeight)) * BoardProjection.HeightStep));
+        Vector2.Right, new(0, GroundVerticalScale), new(0, Math.Max(0, maximumHeight) * CartoonElevationStep),
+        new(size.X, size.Y * GroundVerticalScale + (Math.Max(0, maximumHeight) - Math.Min(0, minimumHeight)) * CartoonElevationStep), CartoonElevationStep);
 
     public override void ConfigureAuthoredGround(Node2D ground)
     {
@@ -111,6 +116,7 @@ internal partial class CartoonField : Node2D
     public bool Backdrop { get; init; }
     public CartoonGroundDocument Art { get; init; } = null!;
     private Texture2D? _grass;
+    private Texture2D? _water;
 
     public override void _Draw()
     {
@@ -122,52 +128,88 @@ internal partial class CartoonField : Node2D
         DrawTextureRect(_grass, Backdrop ? groundRect.Grow(_grass.GetWidth()) : groundRect, true);
         if (!Backdrop)
         {
-            // Irregular grassy patches under the blocked rock walls and tree stands.
-            for (var y = 0; y < MapSize.Y; y++)
-                for (var x = 0; x < MapSize.X; x++)
-                {
-                    var tile = Tiles[y * MapSize.X + x];
-                    if (tile is not ("forest" or "wall"))
-                        continue;
-                    var center = new Vector2((x + .5f) * cell, (y + .5f) * cell);
-                    var shade = tile == "forest" ? new Color("#426b2d44") : new Color("#587e2b33");
-                    DrawCircle(center, 22, shade, true, -1, true);
-                }
-        }
-        if (!Backdrop)
-        {
-            foreach (var trail in Art.Trails)
-                Trail(trail.Points.Select(point => new Vector2(point[0], point[1])).ToArray(), trail.Width);
+            DrawTrails();
             return;
         }
         if (Art.DecorativeRiver.Length < 2)
             return;
-        var water = Art.DecorativeRiver.Select(point => new Vector2(point[0], point[1])).ToArray();
-        var river = Smooth(water.Select(point => point * cell).ToArray(), 12);
-        DrawPolyline(river, new Color("#694a35"), 61, true);
-        DrawPolyline(river, new Color("#e9cc75"), 54, true);
-        DrawPolyline(river, new Color("#126f81"), 47, true);
-        DrawPolyline(river, new Color("#279eac"), 36, true);
-        for (var i = 5; i < river.Length - 5; i += 9)
-        {
-            var p = river[i] + new Vector2(i % 2 == 0 ? -9 : 9, 0);
-            DrawLine(p - new Vector2(6, 2), p + new Vector2(6, 2), new Color("#a1e3c0"), 1.7f, true);
-        }
+        DrawRiver();
     }
 
-    private void Trail(Vector2[] cells, float width)
+    private void DrawRiver()
     {
-        var path = Smooth(cells.Select(point => point * BoardProjection.TileSize).ToArray(), 8);
-        DrawPolyline(path, new Color("#ab8c46a0"), width + 4, true);
-        DrawPolyline(path, new Color("#e2b96c"), width, true);
-        for (var i = 2; i < path.Length - 1; i += 4)
+        var course = Smooth(Art.DecorativeRiver.Select(CellPoint).ToArray(), 16);
+        // One terrain ribbon supplies the bank silhouette and the clipped water material.
+        DrawColoredPolygon(Ribbon(course, Art.RiverWidth + 15, 1.0f), new Color("#4a5935"));
+        DrawColoredPolygon(Ribbon(course, Art.RiverWidth + 9, 1.0f), new Color("#a18c57"));
+        DrawColoredPolygon(Ribbon(course, Art.RiverWidth + 3, 1.0f), new Color("#285e64"));
+        var water = Ribbon(course, Art.RiverWidth, 1.0f);
+        _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
+        var uv = water.Select(p => p / _water.GetSize()).ToArray();
+        DrawPolygon(water, new Color[] { Colors.White }, uv, _water);
+    }
+
+    private void DrawTrails()
+    {
+        var paths = Art.Trails.Select(trail => (Curve: Smooth(trail.Points.Select(CellPoint).ToArray(), 12), trail.Width)).ToArray();
+        var clearings = Art.Clearings.Select(clearing => Clearing(clearing, 1)).ToArray();
+        // Paint all path borders first so intersections read as continuous earth, not overlapping strips.
+        foreach (var (curve, width) in paths)
         {
-            var normal = (path[i + 1] - path[i - 1]).Normalized().Orthogonal();
-            var edge = path[i] + normal * ((i % 3 == 0 ? -1 : 1) * (width / 2 - 2));
-            DrawCircle(edge, 2.4f + i % 3, new Color("#ddaf62"), true, -1, true);
+            DrawColoredPolygon(Ribbon(curve, width + 7, .6f), new Color("#b69a54"));
+            DrawPathCaps(curve, (width + 7) / 2, new Color("#b69a54"));
         }
-        foreach (var point in new[] { path[0], path[^1] })
-            DrawCircle(point, width / 2, new Color("#e2b96c"), true, -1, true);
+        foreach (var clearing in Art.Clearings)
+            DrawColoredPolygon(Clearing(clearing, 1.07f), new Color("#b69a54"));
+        foreach (var (curve, width) in paths)
+        {
+            DrawColoredPolygon(Ribbon(curve, width, .6f), new Color("#e2be76"));
+            DrawPathCaps(curve, width / 2, new Color("#e2be76"));
+        }
+        foreach (var clearing in clearings)
+            DrawColoredPolygon(clearing, new Color("#e2be76"));
+        // Subtle sand freckles stay in the trail interior; no tactical-grid imitation.
+        foreach (var (curve, width) in paths)
+            for (var i = 3; i < curve.Length - 3; i += 8)
+            {
+                var normal = (curve[i + 1] - curve[i - 1]).Normalized().Orthogonal();
+                var point = curve[i] + normal * (Mathf.Sin(i * 1.7f) * width * .24f);
+                DrawCircle(point, 1.2f, new Color("#c7a361"), true, -1, true);
+            }
+    }
+
+    private void DrawPathCaps(Vector2[] curve, float radius, Color color)
+    {
+        DrawCircle(curve[0], radius, color, true, -1, true);
+        DrawCircle(curve[^1], radius, color, true, -1, true);
+    }
+
+    private static Vector2 CellPoint(float[] point) => new Vector2(point[0], point[1]) * BoardProjection.TileSize;
+
+    private static Vector2[] Clearing(CartoonClearing clearing, float scale)
+    {
+        var center = CellPoint(clearing.Center);
+        var radius = CellPoint(clearing.Radius) * scale;
+        return Enumerable.Range(0, 40).Select(i =>
+        {
+            var angle = i * Mathf.Tau / 40;
+            var irregular = 1 + .055f * Mathf.Sin(angle * 7 + 1) + .035f * Mathf.Cos(angle * 11);
+            return center + new Vector2(Mathf.Cos(angle) * radius.X, Mathf.Sin(angle) * radius.Y) * irregular;
+        }).ToArray();
+    }
+
+    private static Vector2[] Ribbon(Vector2[] points, float width, float roughness)
+    {
+        var left = new Vector2[points.Length];
+        var right = new Vector2[points.Length];
+        for (var i = 0; i < points.Length; i++)
+        {
+            var normal = (points[Math.Min(i + 1, points.Length - 1)] - points[Math.Max(0, i - 1)]).Normalized().Orthogonal();
+            var variation = Mathf.Sin(i * .46f) * 2.2f + Mathf.Sin(i * .19f + 1.3f) * 3.2f;
+            left[i] = points[i] + normal * (width / 2 + variation * roughness);
+            right[i] = points[i] - normal * (width / 2 + (variation + Mathf.Cos(i * .39f)) * roughness);
+        }
+        return left.Concat(right.Reverse()).ToArray();
     }
 
     private static Vector2[] Smooth(Vector2[] points, int steps)

@@ -5,9 +5,7 @@ These are independent RGBA environment illustrations, independent actor strips, 
 repeatable grass ground texture, and a small authored earth-side material. The
 concept image is an art target, not a screenshot and is never used as the battle
 background. Connected-component extraction removes the chroma field from the
-source sprite sheets. The actor strips currently use one illustrated standing pose
-with subtle presentation-only body motion; fully authored action poses are a
-separate work item.
+source sprite sheets. The generic actor strips use a standing pose with presentation-only body motion. Laiya now has four separately illustrated poses; the remaining authored action set is a separate work item.
 
 The scenario stays the canonical C01 36×30 board. `data/scenes/c01-01.json`
 places props, `cartoon-c01-ground.json` selects the ground materials and illustration
@@ -30,3 +28,13 @@ that final capture sequence. Native C01 mission checks passed fourteen objective
 contracts and both existing recorded routes (92 and 93 orders). No core or
 canonical campaign-level data changed. Full presentation-suite, native Mac,
 new action-pose art and comprehensive visual acceptance remain outstanding.
+
+## Composition revision
+
+After the user rejected the scattered first-pass placement, the scene replaces 191 scattered props with 79 intentionally grouped placements: a wooded frame, connected ridge rock masses, a central market district, an eastern outpost and a single southern grove. The playable C01 board remains unchanged. The decorative river uses a dedicated water texture clipped to an irregular bank ribbon; path intersections and clearings share an organic continuous surface. Cartoon elevation step is 20 presentation pixels while canonical state retains its original height values.
+
+The revised composition was built in Godot 4.6.3 .NET and observed through the
+same real campaign entry. At 1280×720 all 19 actors appeared; Torren's actual
+selection, movement and Wait changed the captured contact from (320, 380) to
+(360, 380), then Undo restored the opening contact. The water and terrain
+textures persisted during the selected frame; no runtime error was logged.
