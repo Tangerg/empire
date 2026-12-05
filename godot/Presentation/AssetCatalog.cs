@@ -146,6 +146,9 @@ public sealed class AssetCatalog
         if (art is not null)
         {
             manifest.Assets.AddRange(art.Assets);
+            foreach (var (key, clip) in art.ActorClips)
+                if (!manifest.ActorClips.TryAdd(key, clip))
+                    throw new InvalidOperationException($"Scene actor clip already declared: {key}.");
             foreach (var (key, unit) in art.Units)
                 bindings.Units[key] = unit;
             foreach (var (key, actor) in art.Actors)

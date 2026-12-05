@@ -24,6 +24,7 @@ public sealed class SceneActorArt
 {
     public int[]? PortraitRegion { get; init; }
     public List<AssetRecord> Assets { get; init; } = new();
+    public Dictionary<string, ActorClipRecord> ActorClips { get; init; } = new();
     public Dictionary<string, UnitArtBinding> Units { get; init; } = new();
     public Dictionary<string, ActorArtBinding> Actors { get; init; } = new();
 }

@@ -64,6 +64,12 @@ public partial class C01HudProfileChecks : Node
                 Require(!toggle.ButtonPressed && !objectives.GetNode<Control>("Content").Visible, "C01 starts with compact objectives");
                 Require(hud.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.IsVisibleInTree() && l.Text == rows.Sections.Single(s => s.Key == "objectives").Rows.Single(r => r.Key == "failure:primary").Label), "Failure condition remains visible while objectives are collapsed");
                 Require(toggle.Text.Contains("0/2", StringComparison.Ordinal), "Compact summary preserves live aggregate progress");
+                var summary = rows.Sections.Single(section => section.Key == "objectives").Rows.First(row => row.Hint.Length > 0 && row.Intent is null);
+                Require(objectives.GetNode<Label>("PrimaryObjectiveSummary").Text == summary.Hint
+                    && !toggle.Text.Contains(summary.Hint, StringComparison.Ordinal),
+                    "C01 shows the objective and its live progress on distinct, readable lines.");
+                Require(!hud.GetNode<Control>("crownPlate").GetGlobalRect().Intersects(hud.GetNode<Control>("objectivesPlate").GetGlobalRect()),
+                    "C01 stacked headers must not cover each other.");
                 CheckBounds(hud, size);
                 GD.Print($"C01_HEADER_BOUNDS {size} crown={hud.GetNode<Control>("crownPlate").GetGlobalRect()} objectives={hud.GetNode<Control>("objectivesPlate").GetGlobalRect()}");
                 toggle.GrabFocus();

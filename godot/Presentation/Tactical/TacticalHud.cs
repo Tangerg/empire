@@ -276,12 +276,16 @@ public partial class TacticalHud : Control
                 }).CallDeferred();
             };
         }
+        var portraitRight = presentation.PlainSurfaces ? 232 : 274;
+        var orderLeft = portraitRight + 4;
+        var orderContentLeft = orderLeft + 14;
+        var unitTextLeft = presentation.PlainSurfaces ? 100 : 120;
         if (!retainedSections.Contains("unit") && projection.Sections.Any(section => section.Key == "unit"))
         {
             var portraitTray = TacticalHudStyle.CommandTray(presentation.PlainSurfaces);
             portraitTray.Name = "PortraitTray";
             AddChild(portraitTray);
-            Place(portraitTray, 0, 1, 0, 1, 14, -126, 274, -8);
+            Place(portraitTray, 0, 1, 0, 1, 14, -126, portraitRight, -8);
         }
         var actionCount = mainActions?.Key == "target" ? forecast is null ? 2 : 0 : mainActions?.Rows.Count(row => row.Key != "cancel") ?? 0;
         const int maximumActionSlots = 4;
@@ -291,7 +295,7 @@ public partial class TacticalHud : Control
             var actionTray = TacticalHudStyle.CommandTray(presentation.PlainSurfaces);
             actionTray.Name = "OrderTray";
             AddChild(actionTray);
-            Place(actionTray, 0, 1, 0, 1, 278, -126, 278 + actionSlots * 106 + 28, -8);
+            Place(actionTray, 0, 1, 0, 1, orderLeft, -126, orderLeft + actionSlots * 106 + 28, -8);
         }
         var target = projection.Sections.FirstOrDefault(section => section.Key == "target");
         foreach (var section in projection.Sections.OrderBy(section => Priority(section.Key)))
@@ -305,18 +309,23 @@ public partial class TacticalHud : Control
             if (section.Key == "crown")
                 MountPlate(group, false, 0, 0, 0, 0, 14, 8, presentation.CompactHeaders ? 286 : 350, presentation.CompactHeaders ? 80 : 108);
             else if (section.Key == "objectives")
-                MountPlate(group, true, 1, 0, 1, 0, -326, 58, -14, presentation.CompactHeaders ? 130 : 160);
+            {
+                if (presentation.PlainSurfaces)
+                    MountPlate(group, true, 0, 0, 0, 0, 14, 94, 286, 184);
+                else
+                    MountPlate(group, true, 1, 0, 1, 0, -326, 58, -14, presentation.CompactHeaders ? 130 : 160);
+            }
             else if (section.Key == "unit")
             {
                 AddChild(group);
-                Place(group, 0, 1, 0, 1, 120, -118, 264, -35);
+                Place(group, 0, 1, 0, 1, unitTextLeft, -118, portraitRight - 10, -35);
             }
             else if (section.Key == "forecast")
-                MountPlate(group, false, 0, 1, 0, 1, 278, -126, 666, -8);
+                MountPlate(group, false, 0, 1, 0, 1, orderLeft, -126, orderLeft + 388, -8);
             else if (section == mainActions)
             {
                 AddChild(group);
-                Place(group, 0, 1, 0, 1, 292, -113, 292 + actionSlots * 106, -35);
+                Place(group, 0, 1, 0, 1, orderContentLeft, -113, orderContentLeft + actionSlots * 106, -35);
             }
             else
                 details.AddChild(group);
@@ -332,6 +341,13 @@ public partial class TacticalHud : Control
                 header.Visible = false;
                 var summary = section.Key == "objectives" ? section.Rows.FirstOrDefault(row => row.Hint.Length > 0 && row.Intent is null) : null;
                 var title = DisclosureTitle(section);
+                if (section.Key == "objectives" && presentation.PlainSurfaces && summary is not null)
+                {
+                    var goal = Label(summary.Hint, 14, Accent);
+                    goal.Name = "PrimaryObjectiveSummary";
+                    goal.TooltipText = summary.Hint;
+                    group.AddChild(goal);
+                }
                 var toggle = new Button
                 {
                     Text = (expanded.Contains(section.Key) ? "−  " : "+  ") + title,
@@ -391,20 +407,21 @@ public partial class TacticalHud : Control
                 {
                     var portraitPlate = new PanelContainer { Name = "PortraitMedallion" };
                     var rim = presentation.PlainSurfaces
-                        ? TacticalHudStyle.Panel("#35403f", 3, "#78867c")
+                        ? TacticalHudStyle.Panel("#293e36", 3, "#c8ae74")
                         : TacticalHudStyle.Panel("#37382b", 3, "#b29862");
                     rim.CornerRadiusTopLeft = rim.CornerRadiusTopRight = rim.CornerRadiusBottomLeft = rim.CornerRadiusBottomRight = 36;
                     rim.BorderWidthLeft = rim.BorderWidthRight = rim.BorderWidthTop = rim.BorderWidthBottom = 2;
                     portraitPlate.AddThemeStyleboxOverride("panel", rim);
                     AddChild(portraitPlate);
-                    Place(portraitPlate, 0, 1, 0, 1, 28, -144, 108, -64);
+                    var portraitSize = presentation.PlainSurfaces ? 68 : 80;
+                    Place(portraitPlate, 0, 1, 0, 1, 28, -64 - portraitSize, 28 + portraitSize, -64);
                     portraitPlate.AddChild(new TextureRect
                     {
                         Name = "InspectedPortrait",
                         Texture = art.Portrait(portrait),
                         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                        CustomMinimumSize = new Vector2(74, 74)
+                        CustomMinimumSize = Vector2.One * (portraitSize - 6)
                     });
                 }
                 rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -539,7 +556,7 @@ public partial class TacticalHud : Control
             dossier.Text = dossierTitle;
             // Newly mounted portrait trays must remain behind a retained interactive opener.
             MoveChild(dossier, -1);
-            Place(dossier, 0, 1, 0, 1, 28, -34, projection.Portrait is null ? 148 : 264, -9);
+            Place(dossier, 0, 1, 0, 1, 28, -34, projection.Portrait is null ? 148 : portraitRight - 10, -9);
         }
         if (!preserveInstruction)
         {
@@ -565,10 +582,10 @@ public partial class TacticalHud : Control
                     var instructionTray = TacticalHudStyle.CommandTray(presentation.PlainSurfaces);
                     instructionTray.Name = "InstructionTray";
                     AddChild(instructionTray);
-                    Place(instructionTray, 0, 1, 0, 1, 278, -50, 278 + hintSlots * 106 + 28, -8);
+                    Place(instructionTray, 0, 1, 0, 1, orderLeft, -50, orderLeft + hintSlots * 106 + 28, -8);
                 }
                 AddChild(hint);
-                Place(hint, 0, 1, 0, 1, 292, -32, 292 + hintSlots * 106, -10);
+                Place(hint, 0, 1, 0, 1, orderContentLeft, -32, orderContentLeft + hintSlots * 106, -10);
                 // Native minimum sizes own wrapped text and multi-row order height.
                 // Grow the existing tray upward without shrinking command targets.
                 var mountedActions = mainActions is null ? null : GetNodeOrNull<Control>(mainActions.Key);
@@ -841,7 +858,7 @@ public partial class TacticalHud : Control
         if (section.Key != "objectives")
             return section.Title;
         var summary = section.Rows.FirstOrDefault(row => row.Hint.Length > 0 && row.Intent is null);
-        return presentation.CompactHeaders && summary is not null
+        return presentation.CompactHeaders && !presentation.PlainSurfaces && summary is not null
             ? summary.Hint + "  " + summary.Label : summary?.Label ?? section.Title;
     }
 

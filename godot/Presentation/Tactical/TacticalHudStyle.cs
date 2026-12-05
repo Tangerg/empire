@@ -86,7 +86,7 @@ public static class TacticalHudStyle
     {
         if (plain)
         {
-            PlainButton(button, 10);
+            PlainButton(button, 10, prominent);
             return;
         }
         var empty = new StyleBoxEmpty
@@ -117,22 +117,27 @@ public static class TacticalHudStyle
     public static Panel SlatePlate()
     {
         var panel = new Panel { MouseFilter = Control.MouseFilterEnum.Stop };
-        panel.AddThemeStyleboxOverride("panel", CartoonPanel("#223b3bf5", 0, "#162c2e"));
+        var surface = CartoonPanel("#203c36f2", 0, "#65573b");
+        surface.ShadowColor = new Color("#14231c88");
+        surface.ShadowSize = 3;
+        surface.ShadowOffset = new Vector2(0, 2);
+        panel.AddThemeStyleboxOverride("panel", surface);
         return panel;
     }
 
-    public static void PlainButton(Button button, int padding = 9)
+    public static void PlainButton(Button button, int padding = 9, bool prominent = false)
     {
         foreach (var (state, fill, edge) in new[]
         {
-            ("normal", "#37615b", "#152d30"),
-            ("hover", "#518776", "#a6c98c"),
-            ("pressed", "#29584e", "#edca77"),
-            ("hover_pressed", "#29584e", "#edca77"),
-            ("disabled", "#344947", "#263835")
+            ("normal", prominent ? "#9e7438" : "#385b4b", prominent ? "#49391f" : "#253b31"),
+            ("hover", prominent ? "#b48b48" : "#537d61", prominent ? "#ebd292" : "#adc58a"),
+            ("pressed", prominent ? "#6e5129" : "#294c3d", "#edca77"),
+            ("hover_pressed", prominent ? "#6e5129" : "#294c3d", "#edca77"),
+            ("disabled", "#34453c", "#293830")
         })
         {
             var surface = CartoonPanel(fill, padding, edge);
+            surface.BorderWidthBottom = state is "pressed" or "hover_pressed" ? 2 : 4;
             surface.ContentMarginTop = 4;
             surface.ContentMarginBottom = 8;
             button.AddThemeStyleboxOverride(state, surface);

@@ -5,7 +5,7 @@ These are independent RGBA environment illustrations, independent actor strips, 
 repeatable grass ground texture, and a small authored earth-side material. The
 concept image is an art target, not a screenshot and is never used as the battle
 background. Connected-component extraction removes the chroma field from the
-source sprite sheets. The generic actor strips use a standing pose with presentation-only body motion. Laiya now has four separately illustrated poses; the remaining authored action set is a separate work item.
+source sprite sheets. Torren, the blue archer and the field cleric now have twelve separately illustrated poses. Laiya has four separately illustrated poses; the remaining role action sets are separate work items. Other generic actor strips still use standing artwork with presentation-only body motion.
 
 The scenario stays the canonical C01 36×30 board. `data/scenes/c01-01.json`
 places props, `cartoon-c01-ground.json` selects the ground materials and illustration
@@ -79,3 +79,30 @@ bridge and waited, then Undo restored the original contact
 14 objective contracts and both unchanged primary-victory hashes were
 confirmed, and PresentationChecks passed the 16 scene resource/terrain
 contracts. No canonical level, actor roster, combat or objective changed.
+
+
+## Illustrated action and HUD pass
+
+Three shared C01 character appearances (Torren, blue archer and field cleric)
+each have twelve distinct, contact-registered frames, including breathing,
+walking, preparation, release, recovery, hit, fallen and celebration poses.
+The scoped scene actor manifest owns the new clip schedules; normal event
+playback still owns the committed action, movement and impact. No changes to
+gameplay or other campaign levels are required. Archer and cleric release at
+320 ms in their action clips; Torren releases at 140 ms in the illustrated
+slash pose. Actual pose intervals and per-frame ground contact are checked.
+
+The scene HUD now stacks the compact objective and progress under the battle
+header, leaving the village unobstructed. The shorter portrait and command
+trays, pine-green surfaces and gold end-turn button retain the existing
+native controls, keyboard focus, objective disclosure and revision-bound
+intents. The default HUD remains unchanged. The compact header checks
+passed 214 assertions across 960, 968 and 1180 pixel layouts.
+
+In the actual 1280×720 native C01 gameplay, the archer selected, crossed the
+middle bridge and attacked the vanguard. The final motion capture recorded
+18 real rendered frames and distinct walk, prepare, draw, release, recovery
+and idle indices; damage appeared after release. The new art is in the real
+runtime, not a composed concept image. The other two new roles have verified
+clip and resource contracts; a full native action walkthrough for those roles
+and the remaining actor appearances is not yet claimed.

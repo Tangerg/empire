@@ -25,6 +25,7 @@ public partial class PresentationChecks : Node
             await CheckIdleOcclusionCache();
             CheckPaintedGround();
             Check();
+            CheckCartoonActionProfiles();
             TerrainChecks.Run(this);
             GD.Print("Presentation resource contracts passed.");
             GetTree().Quit();
@@ -34,6 +35,36 @@ public partial class PresentationChecks : Node
             GD.PushError(error.ToString());
             GetTree().Quit(1);
         }
+    }
+
+    private void CheckCartoonActionProfiles()
+    {
+        var scene = AuthoredScene.Load("res://data/scenes/c01-01.json");
+        var catalog = AssetCatalog.Load(actorArtPath: scene.ActorArtPath);
+        foreach (var (type, key) in new[]
+        {
+            ("c01.swordsman", "campaign-torren"),
+            ("c01.archer", "village-runner"),
+            ("c01.gravekeeper", "field-cleric")
+        })
+        {
+            var attack = catalog.ResolveUnitClip(type, "attack", ActorClipUnit.Milliseconds, key);
+            var release = attack.RequireRelease();
+            Require(attack.Asset.FrameOrder[attack.FrameAt(release)] == "attack-release"
+                && attack.FrameAt(release - .01) != attack.FrameAt(release),
+                "Illustrated C01 action release must enter its actual release pose at the clip's own event time.");
+            var walk = catalog.ResolveUnitClip(type, "move", ActorClipUnit.Cells, key);
+            Require(walk.Length == 1 && walk.FrameIndices.Distinct().Count() == 4,
+                "A C01 walk cycle uses distinct illustrated poses over one travelled cell.");
+            var death = catalog.ResolveUnitClip(type, "death", ActorClipUnit.Milliseconds, key);
+            Require(death.RequireDeath().Mode == ActorDeathMode.AfterClip
+                && death.Asset.FrameOrder[death.FrameAt(death.Length)] == "fallen",
+                "C01 defeat must reach its illustrated terminal body before fading.");
+            foreach (var action in new[] { "idle", "hit", "celebrate" })
+                Require(catalog.ResolveUnitClip(type, action, ActorClipUnit.Milliseconds, key).FrameIndices.Distinct().Count() > 1,
+                    "C01 action portraits must represent independently illustrated poses.");
+        }
+        GD.Print("C01 illustrated action release and pose contracts passed.");
     }
 
     private void CheckCoveredTerrainActors()
