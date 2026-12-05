@@ -1,11 +1,14 @@
 {
   "spots": {
-    "move": "<rect x=\"1.5\" y=\"1.5\" width=\"29\" height=\"29\" rx=\"3\" fill=\"#22acd1\" fill-opacity=\"0.36\" stroke=\"#88f2ff\" stroke-width=\"1.1\" stroke-opacity=\"0.95\"/>",
-    "attack": "<rect x=\"1.2\" y=\"1.2\" width=\"29.6\" height=\"29.6\" rx=\"3\" fill=\"#eb6351\" fill-opacity=\"0.18\" stroke=\"#ffaa85\" stroke-width=\"0.9\" stroke-opacity=\"0.8\"/>",
+    "move": "<rect x=\"1.5\" y=\"1.5\" width=\"29\" height=\"29\" rx=\"3\" fill=\"#10cdd0\" fill-opacity=\"0.32\" stroke=\"#94fff7\" stroke-width=\"1.65\" stroke-opacity=\"0.98\"/>",
+    "attack": "<rect x=\"1.5\" y=\"1.5\" width=\"29\" height=\"29\" rx=\"3\" fill=\"#e37942\" fill-opacity=\"0.12\" stroke=\"#ffc28d\" stroke-width=\"1.05\" stroke-opacity=\"0.8\"/>",
     "heal": "<rect x=\"1.2\" y=\"1.2\" width=\"29.6\" height=\"29.6\" rx=\"3\" fill=\"#75db86\" fill-opacity=\"0.22\" stroke=\"#b4f0aa\" stroke-width=\"0.9\" stroke-opacity=\"0.8\"/>",
     "threat": "<rect x=\"1.2\" y=\"1.2\" width=\"29.6\" height=\"29.6\" rx=\"3\" fill=\"#e34a30\" fill-opacity=\"0.1\" stroke=\"#ff9475\" stroke-width=\"0.9\" stroke-opacity=\"0.8\"/>",
     "controlled": "<rect x=\"1.2\" y=\"1.2\" width=\"29.6\" height=\"29.6\" rx=\"3\" fill=\"#9982d8\" fill-opacity=\"0.15\" stroke=\"#dfc8ff\" stroke-width=\"0.9\" stroke-opacity=\"0.8\"/>",
     "incoming": "<rect x=\"1.2\" y=\"1.2\" width=\"29.6\" height=\"29.6\" rx=\"3\" fill=\"#f5c14a\" fill-opacity=\"0.25\" stroke=\"#ffe0a0\" stroke-width=\"0.9\" stroke-opacity=\"0.8\"/>",
     "fog": "<rect x=\"1.2\" y=\"1.2\" width=\"29.6\" height=\"29.6\" rx=\"3\" fill=\"#10252a\" fill-opacity=\"0.28\" stroke=\"#10252a\" stroke-width=\"0.9\" stroke-opacity=\"0.8\"/>"
+  },
+  "rings": {
+    "selection": "<ellipse cx=\"16\" cy=\"27\" rx=\"13.5\" ry=\"5.5\" fill=\"none\" stroke=\"#e4fff9\" stroke-width=\"2.3\" opacity=\"0.98\"/>"
   }
 }

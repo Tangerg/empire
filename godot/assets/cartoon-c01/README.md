@@ -59,3 +59,23 @@ victories, including save/reload and C02 entry. The native display used
 software OpenGL, with dummy audio due to the isolated desktop. This is an
 intermediate art milestone; visual acceptance and further detailed polish
 remain separate.
+
+## Coherent village and riverbank pass
+
+Original modular painted village and riverbank sheets replace eight existing
+prop bodies and add four independent pieces. A continuous palisade with an
+open gate, watchtower and grouped cottages now occupies the eastern village.
+Mossy rocks, bank ledges, cattails, broad leaves, lilies and flowers frame the
+river in deliberate clusters. All props are independent contact-anchored
+sprites; the renderer's smoother river centerline retains exact bridge
+centers derived from canonical terrain. Quiet teal water, shallow edge color,
+irregular path edges and clearer aqua movement highlights improve readability.
+
+The final desktop capture was made through ordinary C01 staging at 1280×720.
+All 19 units remained present, including the enemy archer formerly obscured by
+the palisade. The player's archer selected by pointer, moved across the middle
+bridge and waited, then Undo restored the original contact
+(480,348 → 600,348 → 480,348). The final .NET build and asset import passed;
+14 objective contracts and both unchanged primary-victory hashes were
+confirmed, and PresentationChecks passed the 16 scene resource/terrain
+contracts. No canonical level, actor roster, combat or objective changed.

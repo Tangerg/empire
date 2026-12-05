@@ -10,7 +10,10 @@
     "water": "1cdc6bd89900566d2e25823b67c72decba8d8dbc4a9db0c6c2e76c7863c420b8",
     "earth-cliff": "252d481c4e3b3f95d60841c892f06bf4485105d0730c5d28b2bfe6026ecd226a",
     "dirt-trail": "75c79e87fe8948d5889a9d727090c38eb9bbb0a834ba39887e7bb6e1527b9568",
-    "horizontal-bridge": "f7c7cc220e7bac3d37ad9ed6cc3e822c18420d3f7d921e23536126f2fa06bbc0"
+    "horizontal-bridge": "f7c7cc220e7bac3d37ad9ed6cc3e822c18420d3f7d921e23536126f2fa06bbc0",
+    "village-modules": "5cf2871785c37d543fb66a85f3cde068b8f137595f5602b4de4db5b4e4434ec8",
+    "riverbank-modules": "f2f7aa90eaf14da09cbcc527dd54bcb7c7921b5b65579795fba3b4f42f74f9af",
+    "quiet-water": "90fbb165dcfaca523d509b29f710b21cb45e2f11234fb3210fec17634e4fd21d"
   },
   "runtimePngSha256": {
     "actors/archer.png": "1d376a352cf827050b3e5c6ec9df8681421489b9077944043c1f251c2fe0897a",
@@ -31,15 +34,15 @@
     "props/autumn-tree.png": "b04aac9f555a35129c1d883788860ce2a52361971fae662b360498a8c92631d7",
     "props/bridge.png": "0e0b147d314b6d80d2fd8b017c9f4f841176e90799a3625c15e10d7780a4fd43",
     "props/bush.png": "b98961dcde4d78e710b0261b5cf7598772f15ac2119bd9fee853730df6e58223",
-    "props/cottage.png": "edbe48705a6861ae577b1715c27df78b93b7c978a1e55d70dbaeb30718399fd9",
-    "props/fence.png": "7b92921e487a3f7f147d4a1c4390333808647d779454ab43e6a20095bdd76945",
+    "props/cottage.png": "1eabc87885264a5f915aee44757b1fb22a71f73c10117ad55d49b1a138665da1",
+    "props/fence.png": "beeb64e3fbadf268e9cd189f8b849862ca01d7433564f287c8c639317c310a3f",
     "props/fern.png": "7d46ba283a6ec6fe0edd7036f479b006e761f0b9470c321c0e8a75d73fd2083f",
     "props/foliage.png": "3f69d70ceb5b36943ea79c63fb354b43c97a8e53208d08808b2bd3dfbb0102b6",
-    "props/gate.png": "d0e0f634359395457b4f4ffc6d214b6b85763482ecc145394c17f8f47823eee5",
+    "props/gate.png": "3177a7bf101888032cebe0632b81e152f416ff6dac755991817d7aa1d3693ad6",
     "props/granary.png": "a38e536695ba11b3a7f20bc65a56b9f7049b3bbdfff35d1a57a1ba2271e59b57",
     "props/great-tree.png": "54464103bf2ed0717954b34fe8ba2fe1ac990b8a26558ab0d135b8b55547c409",
-    "props/market.png": "15a788ca7e8e3c9ce2639e79fc79d7be311afe56e06895d8577564b0a0e6b1f7",
-    "props/moss-boulder.png": "1764a55c87bb7b8ff40901ef2f18f187ce006754b6d3431f505501fa3fc097a0",
+    "props/market.png": "ae980cc14680cf9d8e13c1887e0b72845d2cb06765794cb0119f3f8b520acdd6",
+    "props/moss-boulder.png": "db3f0cb8c2aee7a8e320ebad0d8717e3cbedb2cc5b35167c72dcbd7e2709282c",
     "props/mushrooms.png": "ada75d06924a964fe163a724c58b1ed4d62439db715830c656dbcf239ee0aeda",
     "props/oak.png": "cdd51b127f3936f5b669402572abb83a4466b6551fb68087b73ca42ee60ca5c4",
     "props/pines.png": "287f2ed381b01f43b7c67d56b881ec4a64db9d5ae1806068da09dedf1ff915e7",
@@ -48,11 +51,15 @@
     "props/rock-spires.png": "18486e736f1f75efb32a549aabd3f97d6c525c577c7a9192cc667f29eea615fb",
     "props/stump.png": "fc9d5df406af22abc09dae74b658df903922215d05a99ee4408676d887ef03f0",
     "props/teal-shrub.png": "9839efa79fa3adc4b408f1f1886df5a9041b6498b83392f935e5392a19ad3c46",
-    "props/tropical-plant.png": "dca855e965173e9578e53fab4f54efbf2c1d402037fec1c0ee28278df37ac573",
-    "props/watchtower.png": "39469c05676f359071e22997f8fef3fe48f8f1074686c10b2e6be18b1f9ecbe3",
-    "props/wildflowers.png": "248b2201bbf0941530762c23ea63fda7f7f72587de9c6af9499c3f8cde0fe93d",
+    "props/tropical-plant.png": "3399d1c18082eed1a12a189484b67efedb4147c66fb6d50b126eab30428325d1",
+    "props/watchtower.png": "f9ee8d55e447d176658ee39a789a606278d38b406ccdb0b979dd0d39c9c231de",
+    "props/wildflowers.png": "cab7ffd2adda742b0eda0887f8dc33426492bf9d9d673d90a54b373403133a4d",
     "props/workshop.png": "e08baa1365255a6fcc8f20431f7fbb86e91b4999f71b921a0a003c1222e16c44",
-    "water.png": "addef51fc8b8cc220eea1e7460fd858b02e639992e8e529079c501b1f91762aa",
-    "bridge-horizontal.png": "87da2f5f298abc8eccd1e9b748d7bb71e806806ab7b92df382ddae2af3d3d5e2"
+    "water.png": "310e6e9eb92c5759688fc401deadc7df6452125013dd56805634bbe10c227049",
+    "bridge-horizontal.png": "87da2f5f298abc8eccd1e9b748d7bb71e806806ab7b92df382ddae2af3d3d5e2",
+    "props/fence-corner.png": "778737915f17ca607c018172fedf33f4d3c35b4344cdfe21228baa20caf1db54",
+    "props/bank-ledge.png": "43e40676833f1fd6d4370d996877345985216bf0e095cd27c21fade9918ad3e6",
+    "props/cattail-rock.png": "72ea383ee8893a4ca7deacce70dd032fb113c036b01ccb2be15a07c9fd19c6d7",
+    "props/lily-pads.png": "5d304faf3025f1d1bb797f532c1330c9758c5d542f8ced1d3b79eb59ca5af8b3"
   }
 }

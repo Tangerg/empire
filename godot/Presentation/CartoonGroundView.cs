@@ -134,8 +134,8 @@ internal partial class CartoonField : Node2D
         foreach (var patch in Art.Patches)
         {
             var color = new Color(patch.Color);
-            DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1.08f), new Color(color, .22f));
-            DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1), new Color(color, .36f));
+            DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1.08f), new Color(color, .16f));
+            DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1), new Color(color, .23f));
         }
         if (!Backdrop)
             DrawTrails();
@@ -159,6 +159,10 @@ internal partial class CartoonField : Node2D
             return;
         var course = rows.Select(row => new Vector2(
             (row.Start + row.End) * cell / 2, (row.Y + .5f) * cell)).ToList();
+        var centers = course.ToArray();
+        for (var i = 1; i < course.Count - 1; i++)
+            if (!rows[i].Bridge)
+                course[i] = new Vector2((centers[i - 1].X + 2 * centers[i].X + centers[i + 1].X) / 4, centers[i].Y);
         course.Insert(0, new Vector2(course[0].X - cell, -cell * 2));
         course.Add(new Vector2(course[^1].X + cell * 2, (MapSize.Y + 2) * cell));
         var smooth = new List<Vector2> { course[0] };
@@ -166,28 +170,33 @@ internal partial class CartoonField : Node2D
             for (var j = 1; j <= 8; j++)
             {
                 var t = j / 8f;
-                var eased = t * t * (3 - 2 * t);
-                smooth.Add(new Vector2(Mathf.Lerp(course[i].X, course[i + 1].X, eased),
+                var before = course[Math.Max(0, i - 1)].X;
+                var after = course[Math.Min(course.Count - 1, i + 2)].X;
+                var x = Mathf.CubicInterpolate(course[i].X, course[i + 1].X, before, after, t);
+                smooth.Add(new Vector2(x,
                     Mathf.Lerp(course[i].Y, course[i + 1].Y, t)));
             }
         var points = smooth.ToArray();
         var width = (rows[0].End - rows[0].Start) * cell;
-        DrawColoredPolygon(RiverRibbon(points, width + 23), new Color("#42652f"));
+        DrawColoredPolygon(RiverRibbon(points, width + 30), new Color("#527239"));
         _earth ??= ResourceLoader.Load<Texture2D>(Art.Earth);
-        DrawMaterial(RiverRibbon(points, width + 18), _earth);
+        DrawMaterial(RiverRibbon(points, width + 23), _earth);
         DrawColoredPolygon(RiverRibbon(points, width + 4), new Color("#225b5d"));
         _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
-        DrawMaterial(RiverRibbon(points, width), _water);
+        DrawColoredPolygon(RiverRibbon(points, width), new Color("#399fa1"));
+        DrawMaterial(RiverRibbon(points, width - 6), _water);
         // Distinct pale foam arcs make the water read against its dark shoreline.
-        for (var i = 4; i < points.Length - 4; i += 9)
+        for (var i = 4; i < points.Length - 4; i += 7 + i % 5)
         {
             var normal = (points[i + 1] - points[i - 1]).Normalized().Orthogonal();
             var tangent = (points[i + 1] - points[i - 1]).Normalized();
             foreach (var side in new[] { -1, 1 })
             {
-                var at = points[i] + Vector2.Right * (side * (width / 2 - 5));
-                DrawPolyline(new[] { at - tangent * 6, at + normal * (-side * 3), at + tangent * 7 },
-                    new Color("#b6e9d6"), 1.6f, true);
+                var at = points[i] + Vector2.Right * (side * (width / 2 - 4));
+                var length = 5 + 4 * Mathf.Abs(Mathf.Sin(i * .85f + side));
+                DrawPolyline(new[] { at - tangent * length, at - tangent * 2 - normal * side * 1.6f,
+                    at + tangent * 2 - normal * side * 2.5f, at + tangent * length },
+                    new Color("#b3e7d4"), 1.5f, true);
             }
         }
         if (!Backdrop)
@@ -200,7 +209,7 @@ internal partial class CartoonField : Node2D
     {
         // The channel is row-monotone; horizontal edge offsets cannot fold over on sharp bends.
         Vector2 Edge(Vector2 point, int side) => point + Vector2.Right * side *
-            (width / 2 + 2.2f * Mathf.Sin(point.Y * .09f + side) + 1.1f * Mathf.Sin(point.Y * .25f));
+            (width / 2 + 3.5f * Mathf.Sin(point.Y * .052f + side) + 2.4f * Mathf.Sin(point.Y * .17f + side));
         return points.Select(point => Edge(point, -1))
             .Concat(points.Reverse().Select(point => Edge(point, 1))).ToArray();
     }
@@ -221,14 +230,14 @@ internal partial class CartoonField : Node2D
         // Paint all path borders first so intersections read as continuous earth, not overlapping strips.
         foreach (var (curve, width) in paths)
         {
-            DrawColoredPolygon(Ribbon(curve, width + 7, 1.0f), new Color("#a9984f"));
-            DrawPathCaps(curve, (width + 7) / 2, new Color("#a9984f"));
+            DrawColoredPolygon(Ribbon(curve, width + 4, 1.55f), new Color("#94a44e"));
+            DrawPathCaps(curve, (width + 4) / 2, new Color("#94a44e"));
         }
         foreach (var clearing in Art.Clearings)
-            DrawColoredPolygon(OrganicEllipse(clearing.Center, clearing.Radius, 1.07f), new Color("#a9984f"));
+            DrawColoredPolygon(OrganicEllipse(clearing.Center, clearing.Radius, 1.07f), new Color("#94a44e"));
         foreach (var (curve, width) in paths)
         {
-            DrawMaterial(Ribbon(curve, width, 1.0f), _path);
+            DrawMaterial(Ribbon(curve, width, 1.55f), _path);
             DrawMaterial(Disc(curve[0], width / 2), _path);
             DrawMaterial(Disc(curve[^1], width / 2), _path);
         }
@@ -277,7 +286,7 @@ internal partial class CartoonField : Node2D
         for (var i = 0; i < points.Length; i++)
         {
             var normal = (points[Math.Min(i + 1, points.Length - 1)] - points[Math.Max(0, i - 1)]).Normalized().Orthogonal();
-            var variation = Mathf.Sin(i * .46f) * 2.2f + Mathf.Sin(i * .19f + 1.3f) * 3.2f;
+            var variation = Mathf.Sin(i * .46f) * 2.6f + Mathf.Sin(i * .19f + 1.3f) * 3.7f + Mathf.Sin(i * 1.41f) * 1.3f;
             left[i] = points[i] + normal * (width / 2 + variation * roughness);
             right[i] = points[i] - normal * (width / 2 + (variation + Mathf.Cos(i * .39f)) * roughness);
         }

@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1212,
+  "componentCount": 1216,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -4255,19 +4255,19 @@
       "pixelDensity": 2,
       "columns": 1,
       "rows": 1,
-      "cellWidth": 84,
-      "cellHeight": 89,
+      "cellWidth": 100,
+      "cellHeight": 80,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-cottage",
           "anchor": [
-            42.0,
-            88.5
+            50.0,
+            78.4
           ],
           "groundFront": [
-            42.0,
-            88.5
+            50.0,
+            78.4
           ],
           "presentationScale": 1
         }
@@ -4281,19 +4281,19 @@
       "pixelDensity": 2,
       "columns": 1,
       "rows": 1,
-      "cellWidth": 52,
-      "cellHeight": 28,
+      "cellWidth": 72,
+      "cellHeight": 60,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-fence",
           "anchor": [
-            26.0,
-            27.5
+            36.0,
+            58.8
           ],
           "groundFront": [
-            26.0,
-            27.5
+            36.0,
+            58.8
           ],
           "presentationScale": 1
         }
@@ -4333,19 +4333,19 @@
       "pixelDensity": 2,
       "columns": 1,
       "rows": 1,
-      "cellWidth": 62,
-      "cellHeight": 50,
+      "cellWidth": 83,
+      "cellHeight": 63,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-moss-boulder",
           "anchor": [
-            31.0,
-            49.5
+            41.5,
+            61.74
           ],
           "groundFront": [
-            31.0,
-            49.5
+            41.5,
+            61.74
           ],
           "presentationScale": 1
         }
@@ -4437,19 +4437,19 @@
       "pixelDensity": 2,
       "columns": 1,
       "rows": 1,
-      "cellWidth": 54,
+      "cellWidth": 53,
       "cellHeight": 82,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-watchtower",
           "anchor": [
-            27.0,
-            81.5
+            26.5,
+            80.36
           ],
           "groundFront": [
-            27.0,
-            81.5
+            26.5,
+            80.36
           ],
           "presentationScale": 1
         }
@@ -4463,19 +4463,19 @@
       "pixelDensity": 2,
       "columns": 1,
       "rows": 1,
-      "cellWidth": 33,
-      "cellHeight": 28,
+      "cellWidth": 57,
+      "cellHeight": 32,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-wildflowers",
           "anchor": [
-            16.5,
-            27.5
+            28.5,
+            31.36
           ],
           "groundFront": [
-            16.5,
-            27.5
+            28.5,
+            31.36
           ],
           "presentationScale": 1
         }
@@ -4515,19 +4515,19 @@
       "pixelDensity": 2,
       "columns": 1,
       "rows": 1,
-      "cellWidth": 70,
-      "cellHeight": 57,
+      "cellWidth": 76,
+      "cellHeight": 61,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-gate",
           "anchor": [
-            35.0,
-            56.5
+            38.0,
+            59.78
           ],
           "groundFront": [
-            35.0,
-            56.5
+            38.0,
+            59.78
           ],
           "presentationScale": 1
         }
@@ -4594,18 +4594,18 @@
       "columns": 1,
       "rows": 1,
       "cellWidth": 83,
-      "cellHeight": 55,
+      "cellHeight": 72,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-market",
           "anchor": [
             41.5,
-            54.5
+            70.56
           ],
           "groundFront": [
             41.5,
-            54.5
+            70.56
           ],
           "presentationScale": 1
         }
@@ -4749,19 +4749,19 @@
       "pixelDensity": 2,
       "columns": 1,
       "rows": 1,
-      "cellWidth": 45,
-      "cellHeight": 38,
+      "cellWidth": 82,
+      "cellHeight": 71,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-tropical-plant",
           "anchor": [
-            22.5,
-            37.5
+            41.0,
+            68.87
           ],
           "groundFront": [
-            22.5,
-            37.5
+            41.0,
+            68.87
           ],
           "presentationScale": 1
         }
@@ -4788,6 +4788,110 @@
           "groundFront": [
             54.0,
             65.5
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-fence-corner",
+      "resourcePath": "res://assets/cartoon-c01/props/fence-corner.png",
+      "png": "fence-corner.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 58,
+      "cellHeight": 70,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-fence-corner",
+          "anchor": [
+            29.0,
+            68.6
+          ],
+          "groundFront": [
+            29.0,
+            68.6
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-bank-ledge",
+      "resourcePath": "res://assets/cartoon-c01/props/bank-ledge.png",
+      "png": "bank-ledge.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 94,
+      "cellHeight": 44,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-bank-ledge",
+          "anchor": [
+            47.0,
+            42.24
+          ],
+          "groundFront": [
+            47.0,
+            42.24
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-cattail-rock",
+      "resourcePath": "res://assets/cartoon-c01/props/cattail-rock.png",
+      "png": "cattail-rock.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 66,
+      "cellHeight": 50,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-cattail-rock",
+          "anchor": [
+            33.0,
+            49.0
+          ],
+          "groundFront": [
+            33.0,
+            49.0
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-lily-pads",
+      "resourcePath": "res://assets/cartoon-c01/props/lily-pads.png",
+      "png": "lily-pads.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 47,
+      "cellHeight": 31,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-lily-pads",
+          "anchor": [
+            23.5,
+            15.5
+          ],
+          "groundFront": [
+            23.5,
+            15.5
           ],
           "presentationScale": 1
         }

@@ -185,7 +185,7 @@
     },
     {
       "id": "cartoon-great-tree",
-      "x": 32.4,
+      "x": 33.3,
       "y": 8.4,
       "layer": "under-units",
       "scale": 1.55,
@@ -274,11 +274,11 @@
       "standingShadow": true
     },
     {
-      "id": "cartoon-great-tree",
+      "id": "cartoon-tropical-plant",
       "x": 13.7,
-      "y": 25.900000000000002,
+      "y": 24.7,
       "layer": "under-units",
-      "scale": 1.6,
+      "scale": 1.4,
       "flip": false,
       "standingShadow": true
     },
@@ -292,9 +292,9 @@
       "standingShadow": true
     },
     {
-      "id": "cartoon-great-tree",
+      "id": "cartoon-tropical-plant",
       "x": 19.7,
-      "y": 26.2,
+      "y": 25.2,
       "layer": "under-units",
       "scale": 1.5,
       "flip": false,
@@ -431,7 +431,7 @@
       "x": 2.6,
       "y": 21.1,
       "layer": "under-units",
-      "scale": 0.85,
+      "scale": 0.59,
       "flip": false,
       "standingShadow": false
     },
@@ -548,7 +548,7 @@
       "x": 13.4,
       "y": 22,
       "layer": "under-units",
-      "scale": 0.95,
+      "scale": 0.66,
       "flip": false,
       "standingShadow": true
     },
@@ -557,7 +557,7 @@
       "x": 14.5,
       "y": 22.3,
       "layer": "under-units",
-      "scale": 1.1,
+      "scale": 0.9,
       "flip": false,
       "standingShadow": true
     },
@@ -566,7 +566,7 @@
       "x": 15.2,
       "y": 5.5,
       "layer": "under-units",
-      "scale": 1.1,
+      "scale": 0.9,
       "flip": false,
       "standingShadow": true
     },
@@ -593,7 +593,7 @@
       "x": 18.2,
       "y": 11.8,
       "layer": "under-units",
-      "scale": 0.68,
+      "scale": 0.56,
       "flip": true,
       "standingShadow": true
     },
@@ -602,7 +602,7 @@
       "x": 13.9,
       "y": 13.1,
       "layer": "under-units",
-      "scale": 0.68,
+      "scale": 0.49,
       "flip": false,
       "standingShadow": true
     },
@@ -611,7 +611,7 @@
       "x": 17.6,
       "y": 17.6,
       "layer": "under-units",
-      "scale": 0.84,
+      "scale": 0.69,
       "flip": false,
       "standingShadow": true
     },
@@ -620,7 +620,7 @@
       "x": 18.3,
       "y": 21.9,
       "layer": "under-units",
-      "scale": 1.1,
+      "scale": 0.9,
       "flip": false,
       "standingShadow": true
     },
@@ -644,7 +644,7 @@
     },
     {
       "id": "cartoon-oak",
-      "x": 27.3,
+      "x": 28.2,
       "y": 9.3,
       "layer": "under-units",
       "scale": 1.2,
@@ -653,7 +653,7 @@
     },
     {
       "id": "cartoon-great-tree",
-      "x": 27.6,
+      "x": 28.5,
       "y": 6,
       "layer": "under-units",
       "scale": 1.45,
@@ -670,74 +670,11 @@
       "standingShadow": true
     },
     {
-      "id": "cartoon-cottage",
-      "x": 20.3,
-      "y": 6.2,
-      "layer": "under-units",
-      "scale": 1.35,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-workshop",
-      "x": 25.5,
-      "y": 7.8,
-      "layer": "under-units",
-      "scale": 1.15,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-watchtower",
-      "x": 23.1,
-      "y": 10.8,
-      "layer": "under-units",
-      "scale": 1.15,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-gate",
-      "x": 24.2,
-      "y": 11.4,
-      "layer": "under-units",
-      "scale": 1.15,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-fence",
-      "x": 22.7,
-      "y": 10.6,
-      "layer": "under-units",
-      "scale": 1.1,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-fence",
-      "x": 25.5,
-      "y": 10.6,
-      "layer": "under-units",
-      "scale": 1.12,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-granary",
-      "x": 23.0,
-      "y": 5.9,
-      "layer": "under-units",
-      "scale": 1.18,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
       "id": "cartoon-wildflowers",
       "x": 21.3,
       "y": 14.9,
       "layer": "under-units",
-      "scale": 0.7,
+      "scale": 0.5,
       "flip": false,
       "standingShadow": true
     },
@@ -746,7 +683,7 @@
       "x": 27.1,
       "y": 19.8,
       "layer": "under-units",
-      "scale": 0.9,
+      "scale": 0.63,
       "flip": false,
       "standingShadow": true
     },
@@ -755,7 +692,7 @@
       "x": 26.9,
       "y": 22,
       "layer": "under-units",
-      "scale": 0.8,
+      "scale": 0.66,
       "flip": false,
       "standingShadow": true
     },
@@ -764,7 +701,7 @@
       "x": 14.3,
       "y": 10.0,
       "layer": "under-units",
-      "scale": 0.72,
+      "scale": 0.59,
       "flip": false,
       "standingShadow": true
     },
@@ -791,7 +728,7 @@
       "x": 18.4,
       "y": 10.5,
       "layer": "under-units",
-      "scale": 0.57,
+      "scale": 0.41,
       "flip": false,
       "standingShadow": true
     },
@@ -800,7 +737,7 @@
       "x": 15.0,
       "y": 12.4,
       "layer": "under-units",
-      "scale": 0.68,
+      "scale": 0.56,
       "flip": false,
       "standingShadow": true
     },
@@ -809,7 +746,7 @@
       "x": 19.2,
       "y": 15.8,
       "layer": "under-units",
-      "scale": 0.73,
+      "scale": 0.6,
       "flip": true,
       "standingShadow": true
     },
@@ -827,7 +764,7 @@
       "x": 14.7,
       "y": 16.6,
       "layer": "under-units",
-      "scale": 0.78,
+      "scale": 0.64,
       "flip": false,
       "standingShadow": true
     },
@@ -845,7 +782,7 @@
       "x": 14.6,
       "y": 21.1,
       "layer": "under-units",
-      "scale": 0.62,
+      "scale": 0.45,
       "flip": false,
       "standingShadow": true
     },
@@ -854,7 +791,7 @@
       "x": 18.7,
       "y": 23.2,
       "layer": "under-units",
-      "scale": 0.8,
+      "scale": 0.66,
       "flip": true,
       "standingShadow": true
     },
@@ -863,9 +800,396 @@
       "x": 12.9,
       "y": 24.3,
       "layer": "under-units",
-      "scale": 1.1,
+      "scale": 0.77,
       "flip": false,
       "standingShadow": true
+    },
+    {
+      "id": "cartoon-cottage",
+      "x": 20.9,
+      "y": 6.8,
+      "layer": "under-units",
+      "scale": 1.08,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-cottage",
+      "x": 24.2,
+      "y": 6.9,
+      "layer": "under-units",
+      "scale": 0.85,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-cottage",
+      "x": 25.7,
+      "y": 8.5,
+      "layer": "under-units",
+      "scale": 0.91,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-watchtower",
+      "x": 23.0,
+      "y": 9.65,
+      "layer": "under-units",
+      "scale": 1.12,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-fence-corner",
+      "x": 22.85,
+      "y": 9.58,
+      "layer": "under-units",
+      "scale": 0.79,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-fence",
+      "x": 23.15,
+      "y": 9.58,
+      "layer": "under-units",
+      "scale": 0.94,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-fence",
+      "x": 25.07,
+      "y": 9.58,
+      "layer": "under-units",
+      "scale": 0.94,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-gate",
+      "x": 26.65,
+      "y": 9.58,
+      "layer": "under-units",
+      "scale": 0.95,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-fence-corner",
+      "x": 28.05,
+      "y": 9.58,
+      "layer": "under-units",
+      "scale": 0.95,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "x": 21.65,
+      "y": 10.95,
+      "layer": "under-units",
+      "scale": 0.68,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-cattail-rock",
+      "x": 22,
+      "y": 8.8,
+      "layer": "under-units",
+      "scale": 0.55,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 28.3,
+      "y": 9.8,
+      "layer": "under-units",
+      "scale": 0.8,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-bank-ledge",
+      "x": 15.1,
+      "y": 5.9,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-cattail-rock",
+      "x": 18.5,
+      "y": 7.0,
+      "layer": "under-units",
+      "scale": 0.68,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-bank-ledge",
+      "x": 14.1,
+      "y": 10.5,
+      "layer": "under-units",
+      "scale": 0.78,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-cattail-rock",
+      "x": 18.8,
+      "y": 11.2,
+      "layer": "under-units",
+      "scale": 0.77,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-bank-ledge",
+      "x": 15.3,
+      "y": 13.0,
+      "layer": "under-units",
+      "scale": 0.77,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-cattail-rock",
+      "x": 14.3,
+      "y": 16.9,
+      "layer": "under-units",
+      "scale": 0.79,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-bank-ledge",
+      "x": 19.4,
+      "y": 16.5,
+      "layer": "under-units",
+      "scale": 0.76,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-cattail-rock",
+      "x": 18.6,
+      "y": 18.0,
+      "layer": "under-units",
+      "scale": 0.65,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-bank-ledge",
+      "x": 15.0,
+      "y": 21.7,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-cattail-rock",
+      "x": 18.5,
+      "y": 22.6,
+      "layer": "under-units",
+      "scale": 0.85,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-lily-pads",
+      "x": 15.0,
+      "y": 10.0,
+      "layer": "under-units",
+      "scale": 0.85,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-lily-pads",
+      "x": 16.1,
+      "y": 12.0,
+      "layer": "under-units",
+      "scale": 0.72,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-lily-pads",
+      "x": 17.3,
+      "y": 17.1,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-lily-pads",
+      "x": 17.2,
+      "y": 21.0,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 7.5,
+      "y": 11.1,
+      "layer": "under-units",
+      "scale": 1.04,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 9.1,
+      "y": 9.9,
+      "layer": "under-units",
+      "scale": 0.75,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "x": 10.25,
+      "y": 10.25,
+      "layer": "under-units",
+      "scale": 0.66,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "x": 7.9,
+      "y": 14.3,
+      "layer": "under-units",
+      "scale": 0.7,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "x": 10,
+      "y": 12.7,
+      "layer": "under-units",
+      "scale": 0.5,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 11.4,
+      "y": 23.6,
+      "layer": "under-units",
+      "scale": 1.05,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 20.1,
+      "y": 24.1,
+      "layer": "under-units",
+      "scale": 1.03,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "x": 21.4,
+      "y": 22.5,
+      "layer": "under-units",
+      "scale": 0.8,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 27.9,
+      "y": 20.7,
+      "layer": "under-units",
+      "scale": 1.05,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "x": 27.3,
+      "y": 16.2,
+      "layer": "under-units",
+      "scale": 0.7,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "x": 19.2,
+      "y": 15.1,
+      "layer": "under-units",
+      "scale": 0.48,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "x": 13.3,
+      "y": 13.0,
+      "layer": "under-units",
+      "scale": 0.5,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "x": 12.8,
+      "y": 24.0,
+      "layer": "under-units",
+      "scale": 1.2,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "x": 20.9,
+      "y": 24.9,
+      "layer": "under-units",
+      "scale": 1.3,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 7.2,
+      "y": 23.5,
+      "layer": "under-units",
+      "scale": 1.35,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "x": 8.2,
+      "y": 23.8,
+      "layer": "under-units",
+      "scale": 1.05,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-lily-pads",
+      "x": 17.8,
+      "y": 16.15,
+      "layer": "under-units",
+      "scale": 0.88,
+      "flip": true,
+      "standingShadow": false
     }
   ],
   "framePlacements": [],
