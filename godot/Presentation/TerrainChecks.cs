@@ -67,13 +67,13 @@ internal static class TerrainChecks
                 Require(board.Diagnostics.Contains("Authored scene is marked runtimeReady=false in the source document.") == !scene.RuntimeReady,
                     "Scene review diagnostics must reflect the actual authored metadata.");
                 if (scene.LevelId == "c01-01")
-                    CheckCurrentC01Terraces(engine, state);
+                    CheckCurrentC01Crossings(engine, state);
                 GD.Print($"Authored scene projection: {scene.LevelId}, {board.ProjectionUnitCount} actors, {board.Diagnostics.Count} diagnostics.");
             }
             finally { parent.RemoveChild(board); board.Free(); }
         }
         // Keep the exact two-hill/old-ramp negative controls as historical technical
-        // evidence, not requirements imposed on the rebuilt live three-tier C01.
+        // evidence, not requirements imposed on the rebuilt live river-valley C01.
         CheckOpeningHills(engine, engine.CreateState(HistoricalPaintedC01Fixture.Level));
         var fixture = MaterialSceneFixtureChecks.Scene;
         var fixtureState = engine.CreateState(MaterialSceneFixtureChecks.Level);
@@ -92,57 +92,45 @@ internal static class TerrainChecks
         CheckRiverGeometry();
         CheckRoadShoulder();
         CheckEdgeSupport(materials);
-        GD.Print("Terrain checks passed: authored scene renderers, live C01 terrace edges and historical hill access/connectivity, independent material river/bridge registration, raw diagonal occupancy, river width validation and junction topology.");
+        GD.Print("Terrain checks passed: authored scene renderers, live C01 river crossings and historical hill access/connectivity, independent material river/bridge registration, raw diagonal occupancy, river width validation and junction topology.");
     }
 
-    private static void CheckCurrentC01Terraces(BattleEngine engine, JsonObject state)
+    private static void CheckCurrentC01Crossings(BattleEngine engine, JsonObject state)
     {
         var field = new TacticalBattlefield(state, engine.Catalog);
-        var cliffs = state["map"]!["cliffs"]!.AsArray().OfType<JsonObject>().ToArray();
-        Require(cliffs.Length == 31, "Live miniature C01 must retain its 31 canonical terrace edges.");
-        var edges = new HashSet<string>(StringComparer.Ordinal);
-        var withoutCliffs = state.DeepClone().AsObject();
-        withoutCliffs["map"]!["cliffs"] = new JsonArray();
-        var open = new TacticalBattlefield(withoutCliffs, engine.Catalog);
-        var openNegativeControls = 0;
-        foreach (var cliff in cliffs)
+        var map = state["map"]!.AsObject();
+        var width = map["width"]!.GetValue<int>();
+        var height = map["height"]!.GetValue<int>();
+        var tiles = map["tiles"]!.AsArray().Select(tile => tile!.GetValue<string>()).ToArray();
+        string Terrain(int x, int y) => tiles[y * width + x];
+        var crossings = 0;
+        for (var y = 0; y < height; y++)
         {
-            var from = new Coord(cliff["from"]!["x"]!.GetValue<int>(), cliff["from"]!["y"]!.GetValue<int>());
-            var to = new Coord(cliff["to"]!["x"]!.GetValue<int>(), cliff["to"]!["y"]!.GetValue<int>());
-            Require(Math.Abs(from.X - to.X) + Math.Abs(from.Y - to.Y) == 1,
-                "Live C01 cliffs must connect adjacent canonical cells, not painted boundaries.");
-            var a = field.IndexOf(from);
-            var b = field.IndexOf(to);
-            Require(edges.Add($"{Math.Min(a, b)}:{Math.Max(a, b)}"), "Live C01 has a duplicate terrace edge.");
-            Require(Math.Abs(field.Cell(from).Elevation - field.Cell(to).Elevation) == 1,
-                "Live C01 terrace walls must separate adjacent height tiers.");
+            var river = Enumerable.Range(0, width).Where(x => Terrain(x, y) is "water" or "bridge").ToArray();
+            if (river.Length == 0)
+                continue;
+            Require(river.Length >= 2 && river[^1] - river[0] + 1 == river.Length,
+                "The live river must be a contiguous channel.");
+            var bridge = river.All(x => Terrain(x, y) == "bridge");
+            Require(bridge || river.All(x => Terrain(x, y) == "water"),
+                "A crossing must span the full channel, not end in water.");
+            if (bridge)
+                crossings++;
             foreach (var profile in new[] { "foot", "mounted", "heavy" })
             {
-                Require(field.IsCliff(from, to) && field.IsCliff(to, from)
-                    && field.TraversalCost(from, to, profile) is null
-                    && field.TraversalCost(to, from, profile) is null,
-                    "Live C01 terrace edges must block ground movement in both directions.");
-                if (field.Cell(from).Admits(profile) && field.Cell(to).Admits(profile))
+                for (var x = river[0] - 1; x < river[^1] + 1; x++)
                 {
-                    Require(open.TraversalCost(from, to, profile) is > 0
-                        && open.TraversalCost(to, from, profile) is > 0,
-                        "Removing a live C01 cliff must reopen its otherwise walkable tier boundary.");
-                    openNegativeControls++;
+                    var from = new Coord(x, y);
+                    var to = new Coord(x + 1, y);
+                    var forward = field.TraversalCost(from, to, profile);
+                    var backward = field.TraversalCost(to, from, profile);
+                    Require(bridge ? forward is > 0 && backward is > 0 :
+                        (Terrain(x + 1, y) != "water" || forward is null) && (Terrain(x, y) != "water" || backward is null),
+                        "Ground units must cross a full bridge, never the river water.");
                 }
             }
         }
-        Require(openNegativeControls > 0, "Live C01 cliff negative controls must exercise walkable edges.");
-        foreach (var (y, ports) in new[] { (10, new[] { 14, 15, 26, 27 }), (15, new[] { 12, 13, 26, 27 }) })
-            foreach (var x in ports)
-            {
-                var from = new Coord(x, y);
-                var to = new Coord(x, y + 1);
-                Require(!field.IsCliff(from, to), "A live C01 double-width ramp must not become a cliff.");
-                foreach (var profile in new[] { "foot", "mounted", "heavy" })
-                    Require(field.TraversalCost(from, to, profile) is > 0
-                        && field.TraversalCost(to, from, profile) is > 0,
-                        "Live C01 ramps must connect both tiers for every ground movement class.");
-            }
+        Require(crossings == 3, "The authored river valley must offer three traversable approaches.");
     }
 
     internal static void CheckOpeningHills(BattleEngine engine, JsonObject state)

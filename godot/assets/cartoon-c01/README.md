@@ -13,9 +13,7 @@ paths, `cartoon-c01-actors.json` selects the battle actor appearances and portra
 framing, and `cartoon-c01-board-decorations.json` selects range art. None owns
 movement, combat, objectives, map elevation, or campaign rules.
 
-The decorative river occupies the existing noninteractive scenery margin. It is
-not a new terrain rule. Site art is derived from the canonical mounted tiles;
-other scenery uses independent authored props rather than a baked scene bitmap.
+The current river occupies the playable map and is derived from canonical water and bridge cells. The renderer draws the same course in the scenery margin. Site art is derived from the canonical mounted tiles; other scenery uses independent authored props rather than a baked scene bitmap.
 
 ## First playable checkpoint
 
@@ -45,3 +43,19 @@ forest-floor color patches, and environment sprites sampled at their authored
 images by a second presentation scale. The original tactical layout remains
 intact. The same normal native entry, 19 opening figures, select, Wait and Undo
 were verified again at 1280×720.
+
+## River valley revision
+
+The former three-tier hillside map is replaced by a continuous river valley, three playable bridges, open western clearing, and a clustered eastern village. Gameplay and the market/vanguard objective remain unchanged. Canonical terrain owns crossing topology; a row-monotone shoreline projection and bridge deck derive from it. Both recorded first-command choices were regenerated from legal actions and live opponent decisions.
+
+The latest native 1280×720 capture entered C01 through ordinary campaign
+staging; all 19 actors were displayed. The western archer selected with the
+pointer, previewed a three-cell path over the middle bridge, executed Wait
+and then Undo (screen contact 480,348 → 600,348 → 480,348).
+The newly illustrated horizontal bridge and textured bank follow the
+canonical crossings. The .NET build passed with zero warnings and errors;
+the mission harness passed all 14 objective contracts and both recorded
+victories, including save/reload and C02 entry. The native display used
+software OpenGL, with dummy audio due to the isolated desktop. This is an
+intermediate art milestone; visual acceptance and further detailed polish
+remain separate.

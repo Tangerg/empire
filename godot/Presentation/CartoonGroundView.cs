@@ -9,20 +9,19 @@ namespace Empire.Presentation;
 
 public sealed record CartoonTrail(float Width, float[][] Points);
 public sealed record CartoonClearing(float[] Center, float[] Radius);
-public sealed record CartoonGroundPatch(float[] Center, float[] Radius, string Color, bool Backdrop);
+public sealed record CartoonGroundPatch(float[] Center, float[] Radius, string Color);
 
 public sealed class CartoonGroundDocument
 {
     public string Grass { get; init; } = "";
     public string Earth { get; init; } = "";
     public string Water { get; init; } = "";
+    public string Bridge { get; init; } = "";
     public string Path { get; init; } = "";
     public CartoonGroundPatch[] Patches { get; init; } = Array.Empty<CartoonGroundPatch>();
-    public float RiverWidth { get; init; }
     public CartoonClearing[] Clearings { get; init; } = Array.Empty<CartoonClearing>();
     public Dictionary<string, string> SiteArt { get; init; } = new(StringComparer.Ordinal);
     public CartoonTrail[] Trails { get; init; } = Array.Empty<CartoonTrail>();
-    public float[][] DecorativeRiver { get; init; } = Array.Empty<float[]>();
 }
 
 /// <summary>Cartoon ground and site bodies project canonical terrain; the board still owns picking and orders.</summary>
@@ -120,6 +119,8 @@ internal partial class CartoonField : Node2D
     public CartoonGroundDocument Art { get; init; } = null!;
     private Texture2D? _grass;
     private Texture2D? _water;
+    private Texture2D? _earth;
+    private Texture2D? _bridge;
     private Texture2D? _path;
 
     public override void _Draw()
@@ -130,32 +131,86 @@ internal partial class CartoonField : Node2D
         TextureRepeat = TextureRepeatEnum.Enabled;
         var groundRect = new Rect2(Vector2.Zero, size);
         DrawTextureRect(_grass, Backdrop ? groundRect.Grow(_grass.GetWidth()) : groundRect, true);
-        foreach (var patch in Art.Patches.Where(patch => patch.Backdrop == Backdrop))
+        foreach (var patch in Art.Patches)
         {
             var color = new Color(patch.Color);
             DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1.08f), new Color(color, .22f));
             DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1), new Color(color, .36f));
         }
         if (!Backdrop)
-        {
             DrawTrails();
-            return;
-        }
-        if (Art.DecorativeRiver.Length < 2)
-            return;
         DrawRiver();
     }
 
     private void DrawRiver()
     {
-        var course = Smooth(Art.DecorativeRiver.Select(CellPoint).ToArray(), 16);
-        // One terrain ribbon supplies the bank silhouette and the clipped water material.
-        DrawColoredPolygon(Ribbon(course, Art.RiverWidth + 15, 1.0f), new Color("#4a5935"));
-        DrawColoredPolygon(Ribbon(course, Art.RiverWidth + 9, 1.0f), new Color("#a18c57"));
-        DrawColoredPolygon(Ribbon(course, Art.RiverWidth + 3, 1.0f), new Color("#285e64"));
-        var water = Ribbon(course, Art.RiverWidth, 1.0f);
+        const float cell = BoardProjection.TileSize;
+        var rows = new List<(int Y, int Start, int End, bool Bridge)>();
+        for (var y = 0; y < MapSize.Y; y++)
+        {
+            var channel = Enumerable.Range(0, MapSize.X)
+                .Where(x => Tiles[y * MapSize.X + x] is "water" or "bridge").ToArray();
+            if (channel.Length == 0)
+                continue;
+            rows.Add((y, channel[0], channel[^1] + 1,
+                channel.All(x => Tiles[y * MapSize.X + x] == "bridge")));
+        }
+        if (rows.Count == 0)
+            return;
+        var course = rows.Select(row => new Vector2(
+            (row.Start + row.End) * cell / 2, (row.Y + .5f) * cell)).ToList();
+        course.Insert(0, new Vector2(course[0].X - cell, -cell * 2));
+        course.Add(new Vector2(course[^1].X + cell * 2, (MapSize.Y + 2) * cell));
+        var smooth = new List<Vector2> { course[0] };
+        for (var i = 0; i < course.Count - 1; i++)
+            for (var j = 1; j <= 8; j++)
+            {
+                var t = j / 8f;
+                var eased = t * t * (3 - 2 * t);
+                smooth.Add(new Vector2(Mathf.Lerp(course[i].X, course[i + 1].X, eased),
+                    Mathf.Lerp(course[i].Y, course[i + 1].Y, t)));
+            }
+        var points = smooth.ToArray();
+        var width = (rows[0].End - rows[0].Start) * cell;
+        DrawColoredPolygon(RiverRibbon(points, width + 23), new Color("#42652f"));
+        _earth ??= ResourceLoader.Load<Texture2D>(Art.Earth);
+        DrawMaterial(RiverRibbon(points, width + 18), _earth);
+        DrawColoredPolygon(RiverRibbon(points, width + 4), new Color("#225b5d"));
         _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
-        DrawMaterial(water, _water);
+        DrawMaterial(RiverRibbon(points, width), _water);
+        // Distinct pale foam arcs make the water read against its dark shoreline.
+        for (var i = 4; i < points.Length - 4; i += 9)
+        {
+            var normal = (points[i + 1] - points[i - 1]).Normalized().Orthogonal();
+            var tangent = (points[i + 1] - points[i - 1]).Normalized();
+            foreach (var side in new[] { -1, 1 })
+            {
+                var at = points[i] + Vector2.Right * (side * (width / 2 - 5));
+                DrawPolyline(new[] { at - tangent * 6, at + normal * (-side * 3), at + tangent * 7 },
+                    new Color("#b6e9d6"), 1.6f, true);
+            }
+        }
+        if (!Backdrop)
+            foreach (var row in rows.Where(row => row.Bridge))
+                DrawBridge(new Rect2(row.Start * cell - 9, row.Y * cell - 7,
+                    (row.End - row.Start) * cell + 18, cell + 14));
+    }
+
+    private static Vector2[] RiverRibbon(Vector2[] points, float width)
+    {
+        // The channel is row-monotone; horizontal edge offsets cannot fold over on sharp bends.
+        Vector2 Edge(Vector2 point, int side) => point + Vector2.Right * side *
+            (width / 2 + 2.2f * Mathf.Sin(point.Y * .09f + side) + 1.1f * Mathf.Sin(point.Y * .25f));
+        return points.Select(point => Edge(point, -1))
+            .Concat(points.Reverse().Select(point => Edge(point, 1))).ToArray();
+    }
+
+    private void DrawBridge(Rect2 deck)
+    {
+        _bridge ??= ResourceLoader.Load<Texture2D>(Art.Bridge);
+        DrawRect(new Rect2(deck.Position + new Vector2(2, 4), deck.Size - new Vector2(4, 3)),
+            new Color(.13f, .24f, .19f, .35f));
+        DrawTextureRect(_bridge, deck, false);
     }
 
     private void DrawTrails()
@@ -166,14 +221,14 @@ internal partial class CartoonField : Node2D
         // Paint all path borders first so intersections read as continuous earth, not overlapping strips.
         foreach (var (curve, width) in paths)
         {
-            DrawColoredPolygon(Ribbon(curve, width + 7, .6f), new Color("#b69a54"));
-            DrawPathCaps(curve, (width + 7) / 2, new Color("#b69a54"));
+            DrawColoredPolygon(Ribbon(curve, width + 7, 1.0f), new Color("#a9984f"));
+            DrawPathCaps(curve, (width + 7) / 2, new Color("#a9984f"));
         }
         foreach (var clearing in Art.Clearings)
-            DrawColoredPolygon(OrganicEllipse(clearing.Center, clearing.Radius, 1.07f), new Color("#b69a54"));
+            DrawColoredPolygon(OrganicEllipse(clearing.Center, clearing.Radius, 1.07f), new Color("#a9984f"));
         foreach (var (curve, width) in paths)
         {
-            DrawMaterial(Ribbon(curve, width, .6f), _path);
+            DrawMaterial(Ribbon(curve, width, 1.0f), _path);
             DrawMaterial(Disc(curve[0], width / 2), _path);
             DrawMaterial(Disc(curve[^1], width / 2), _path);
         }
