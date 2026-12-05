@@ -30,7 +30,7 @@ public partial class MiniatureBoardChecks : Node
             AddChild(host);
             var view = new MiniatureBoardView(engine.Catalog);
             host.AddChild(view);
-            view.LoadAuthoredScene(AuthoredScene.Load("res://data/scenes/c01-01.json").MiniatureScenePath!);
+            view.LoadAuthoredScene(AuthoredScene.Load("res://data/scene-test-fixtures/c01-historical-miniature.json").MiniatureScenePath!);
             view.Render(projection, state, null);
             var focus = projection.CellCenter(new(18, 13));
             var camera = new BattlefieldCamera(new(projection.Size.X, projection.Size.Y), new(74, 62, 74, 74), new(focus.X, focus.Y));

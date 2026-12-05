@@ -20,6 +20,14 @@ public sealed class AssetManifest
     public Dictionary<string, ActorClipRecord> ActorClips { get; init; } = new();
 }
 
+public sealed class SceneActorArt
+{
+    public int[]? PortraitRegion { get; init; }
+    public List<AssetRecord> Assets { get; init; } = new();
+    public Dictionary<string, UnitArtBinding> Units { get; init; } = new();
+    public Dictionary<string, ActorArtBinding> Actors { get; init; } = new();
+}
+
 public sealed class ActorClipRecord
 {
     public bool ShowAccent { get; init; } = true;
@@ -358,6 +366,10 @@ public sealed record StructureArtBinding
 
 public sealed class AuthoredScene
 {
+    public string? CartoonGroundPath { get; init; }
+    public string? ActorArtPath { get; init; }
+    public string? BoardDecorationPath { get; init; }
+
     public string? MiniatureScenePath
     {
         get; init;

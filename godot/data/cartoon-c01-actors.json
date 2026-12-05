@@ -1,0 +1,784 @@
+{
+  "assets": [
+    {
+      "id": "cartoon-c01-c01-unit-banner-guard-captain",
+      "topicId": "C01-UNIT-BANNER-GUARD",
+      "resourcePath": "res://assets/cartoon-c01/actors/captain.png",
+      "pixelDensity": 1,
+      "frames": 4,
+      "frameOrder": [
+        "idle",
+        "walk-a",
+        "attack",
+        "walk-b"
+      ],
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
+      "physicalHeight": 244,
+      "presentationScale": 0.255,
+      "textureFilter": "linear",
+      "preserveAuthoredPalette": true,
+      "sha256": "488029c0766529f1c15c5953ec6308fb2a77638461aeed3f87e4cc03f53a4d26"
+    },
+    {
+      "id": "cartoon-c01-c01-unit-heavy-knight-knight",
+      "topicId": "C01-UNIT-HEAVY-KNIGHT",
+      "resourcePath": "res://assets/cartoon-c01/actors/knight.png",
+      "pixelDensity": 1,
+      "frames": 4,
+      "frameOrder": [
+        "idle",
+        "walk-a",
+        "attack",
+        "walk-b"
+      ],
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
+      "physicalHeight": 244,
+      "presentationScale": 0.255,
+      "textureFilter": "linear",
+      "preserveAuthoredPalette": true,
+      "sha256": "01083792cf8febb0ac70193c477fe001a20126a383ca20db7ca9207f50675e3f"
+    },
+    {
+      "id": "cartoon-c01-c01-unit-legion-shield-red-captain",
+      "topicId": "C01-UNIT-LEGION-SHIELD",
+      "resourcePath": "res://assets/cartoon-c01/actors/red-captain.png",
+      "pixelDensity": 1,
+      "frames": 4,
+      "frameOrder": [
+        "idle",
+        "walk-a",
+        "attack",
+        "walk-b"
+      ],
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
+      "physicalHeight": 244,
+      "presentationScale": 0.255,
+      "textureFilter": "linear",
+      "preserveAuthoredPalette": true,
+      "sha256": "9f205b22225b688fa1032dfdcc50c4f73410cfaeffbfd9049074c2f2b4c4fa99"
+    },
+    {
+      "id": "cartoon-c01-c01-unit-swordsman-soldier",
+      "topicId": "C01-UNIT-SWORDSMAN",
+      "resourcePath": "res://assets/cartoon-c01/actors/soldier.png",
+      "pixelDensity": 1,
+      "frames": 4,
+      "frameOrder": [
+        "idle",
+        "walk-a",
+        "attack",
+        "walk-b"
+      ],
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
+      "physicalHeight": 244,
+      "presentationScale": 0.255,
+      "textureFilter": "linear",
+      "preserveAuthoredPalette": true,
+      "sha256": "6e602c79ae5b23b4f0a5cce084ec1f8caf324370816a1a6eba017ec4df0d7ad3"
+    },
+    {
+      "id": "cartoon-c01-c01-unit-banner-guard-banner",
+      "topicId": "C01-UNIT-BANNER-GUARD",
+      "resourcePath": "res://assets/cartoon-c01/actors/banner.png",
+      "pixelDensity": 1,
+      "frames": 4,
+      "frameOrder": [
+        "idle",
+        "walk-a",
+        "attack",
+        "walk-b"
+      ],
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
+      "physicalHeight": 244,
+      "presentationScale": 0.255,
+      "textureFilter": "linear",
+      "preserveAuthoredPalette": true,
+      "sha256": "b1493083bd76d6f27c946c44982fcb28453c3294bee45a41eb5bab68b8da3c1a"
+    },
+    {
+      "id": "cartoon-c01-c01-unit-archer-archer",
+      "topicId": "C01-UNIT-ARCHER",
+      "resourcePath": "res://assets/cartoon-c01/actors/archer.png",
+      "pixelDensity": 1,
+      "frames": 4,
+      "frameOrder": [
+        "idle",
+        "walk-a",
+        "attack",
+        "walk-b"
+      ],
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
+      "physicalHeight": 244,
+      "presentationScale": 0.255,
+      "textureFilter": "linear",
+      "preserveAuthoredPalette": true,
+      "sha256": "1d376a352cf827050b3e5c6ec9df8681421489b9077944043c1f251c2fe0897a"
+    },
+    {
+      "id": "cartoon-c01-c01-unit-knight-knight",
+      "topicId": "C01-UNIT-KNIGHT",
+      "resourcePath": "res://assets/cartoon-c01/actors/knight.png",
+      "pixelDensity": 1,
+      "frames": 4,
+      "frameOrder": [
+        "idle",
+        "walk-a",
+        "attack",
+        "walk-b"
+      ],
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
+      "physicalHeight": 244,
+      "presentationScale": 0.255,
+      "textureFilter": "linear",
+      "preserveAuthoredPalette": true,
+      "sha256": "01083792cf8febb0ac70193c477fe001a20126a383ca20db7ca9207f50675e3f"
+    },
+    {
+      "id": "cartoon-c01-c01-unit-legion-shield-knight",
+      "topicId": "C01-UNIT-LEGION-SHIELD",
+      "resourcePath": "res://assets/cartoon-c01/actors/knight.png",
+      "pixelDensity": 1,
+      "frames": 4,
+      "frameOrder": [
+        "idle",
+        "walk-a",
+        "attack",
+        "walk-b"
+      ],
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
+      "physicalHeight": 244,
+      "presentationScale": 0.255,
+      "textureFilter": "linear",
+      "preserveAuthoredPalette": true,
+      "sha256": "01083792cf8febb0ac70193c477fe001a20126a383ca20db7ca9207f50675e3f"
+    },
+    {
+      "id": "cartoon-c01-c01-unit-gravekeeper-healer",
+      "topicId": "C01-UNIT-GRAVEKEEPER",
+      "resourcePath": "res://assets/cartoon-c01/actors/healer.png",
+      "pixelDensity": 1,
+      "frames": 4,
+      "frameOrder": [
+        "idle",
+        "walk-a",
+        "attack",
+        "walk-b"
+      ],
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
+      "physicalHeight": 244,
+      "presentationScale": 0.255,
+      "textureFilter": "linear",
+      "preserveAuthoredPalette": true,
+      "sha256": "80a1a81bbba246dbd5dffb56b26e440e44fccf59a408d435a72e17bc5fdff58a"
+    },
+    {
+      "id": "cartoon-c01-c01-unit-swordsman-scout",
+      "topicId": "C01-UNIT-SWORDSMAN",
+      "resourcePath": "res://assets/cartoon-c01/actors/scout.png",
+      "pixelDensity": 1,
+      "frames": 4,
+      "frameOrder": [
+        "idle",
+        "walk-a",
+        "attack",
+        "walk-b"
+      ],
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
+      "physicalHeight": 244,
+      "presentationScale": 0.255,
+      "textureFilter": "linear",
+      "preserveAuthoredPalette": true,
+      "sha256": "3d12f2571aae9c1722b3913f1dbf21c513c2806e2ba60d8d8e33c571b01dae5d"
+    },
+    {
+      "id": "cartoon-c01-c01-unit-legion-shield-red-shield",
+      "topicId": "C01-UNIT-LEGION-SHIELD",
+      "resourcePath": "res://assets/cartoon-c01/actors/red-shield.png",
+      "pixelDensity": 1,
+      "frames": 4,
+      "frameOrder": [
+        "idle",
+        "walk-a",
+        "attack",
+        "walk-b"
+      ],
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
+      "physicalHeight": 244,
+      "presentationScale": 0.255,
+      "textureFilter": "linear",
+      "preserveAuthoredPalette": true,
+      "sha256": "1a617ba5cc09953d90b006530bbb51cadb3b0a078bcfcdab69dd94ee8e1268e8"
+    },
+    {
+      "id": "cartoon-c01-c01-unit-swordsman-red-soldier",
+      "topicId": "C01-UNIT-SWORDSMAN",
+      "resourcePath": "res://assets/cartoon-c01/actors/red-soldier.png",
+      "pixelDensity": 1,
+      "frames": 4,
+      "frameOrder": [
+        "idle",
+        "walk-a",
+        "attack",
+        "walk-b"
+      ],
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
+      "physicalHeight": 244,
+      "presentationScale": 0.255,
+      "textureFilter": "linear",
+      "preserveAuthoredPalette": true,
+      "sha256": "707685a6e73d54197c1ff243b8b0b2da73502ffa144dc4638cd6f458c03d691c"
+    },
+    {
+      "id": "cartoon-c01-c01-unit-archer-red-archer",
+      "topicId": "C01-UNIT-ARCHER",
+      "resourcePath": "res://assets/cartoon-c01/actors/red-archer.png",
+      "pixelDensity": 1,
+      "frames": 4,
+      "frameOrder": [
+        "idle",
+        "walk-a",
+        "attack",
+        "walk-b"
+      ],
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
+      "physicalHeight": 244,
+      "presentationScale": 0.255,
+      "textureFilter": "linear",
+      "preserveAuthoredPalette": true,
+      "sha256": "24602d5ec89d442629e8ac69935954a9f520b37a5f646570ee2b3acd800fdca6"
+    }
+  ],
+  "units": {
+    "c01.laiya": {
+      "topicId": "C01-UNIT-BANNER-GUARD",
+      "appearanceId": "cartoon-c01-c01-unit-banner-guard-captain",
+      "actionClips": {
+        "attack": "static.attack",
+        "idle": "static.idle",
+        "move": "legacy.move",
+        "hit": "static.hit",
+        "death": "static.death",
+        "celebrate": "static.celebrate"
+      }
+    },
+    "c01.roderick": {
+      "topicId": "C01-UNIT-HEAVY-KNIGHT",
+      "appearanceId": "cartoon-c01-c01-unit-heavy-knight-knight",
+      "actionClips": {
+        "attack": "static.attack",
+        "idle": "static.idle",
+        "move": "legacy.move",
+        "hit": "static.hit",
+        "death": "static.death",
+        "celebrate": "static.celebrate"
+      }
+    },
+    "c01.cain": {
+      "topicId": "C01-UNIT-LEGION-SHIELD",
+      "appearanceId": "cartoon-c01-c01-unit-legion-shield-red-captain",
+      "actionClips": {
+        "attack": "static.attack",
+        "idle": "static.idle",
+        "move": "legacy.move",
+        "hit": "static.hit",
+        "death": "static.death",
+        "celebrate": "static.celebrate"
+      }
+    },
+    "c01.swordsman": {
+      "topicId": "C01-UNIT-SWORDSMAN",
+      "appearanceId": "cartoon-c01-c01-unit-swordsman-soldier",
+      "actionClips": {
+        "attack": "static.attack",
+        "idle": "static.idle",
+        "move": "legacy.move",
+        "hit": "static.hit",
+        "death": "static.death",
+        "celebrate": "static.celebrate"
+      }
+    },
+    "c01.banner-guard": {
+      "topicId": "C01-UNIT-BANNER-GUARD",
+      "appearanceId": "cartoon-c01-c01-unit-banner-guard-banner",
+      "actionClips": {
+        "attack": "static.attack",
+        "idle": "static.idle",
+        "move": "legacy.move",
+        "hit": "static.hit",
+        "death": "static.death",
+        "celebrate": "static.celebrate"
+      }
+    },
+    "c01.archer": {
+      "topicId": "C01-UNIT-ARCHER",
+      "appearanceId": "cartoon-c01-c01-unit-archer-archer",
+      "actionClips": {
+        "attack": "static.attack",
+        "idle": "static.idle",
+        "move": "legacy.move",
+        "hit": "static.hit",
+        "death": "static.death",
+        "celebrate": "static.celebrate"
+      }
+    },
+    "c01.knight": {
+      "topicId": "C01-UNIT-KNIGHT",
+      "appearanceId": "cartoon-c01-c01-unit-knight-knight",
+      "actionClips": {
+        "attack": "static.attack",
+        "idle": "static.idle",
+        "move": "legacy.move",
+        "hit": "static.hit",
+        "death": "static.death",
+        "celebrate": "static.celebrate"
+      }
+    },
+    "c01.legion-shield": {
+      "topicId": "C01-UNIT-LEGION-SHIELD",
+      "appearanceId": "cartoon-c01-c01-unit-legion-shield-knight",
+      "actionClips": {
+        "attack": "static.attack",
+        "idle": "static.idle",
+        "move": "legacy.move",
+        "hit": "static.hit",
+        "death": "static.death",
+        "celebrate": "static.celebrate"
+      }
+    },
+    "c01.gravekeeper": {
+      "topicId": "C01-UNIT-GRAVEKEEPER",
+      "appearanceId": "cartoon-c01-c01-unit-gravekeeper-healer",
+      "actionClips": {
+        "attack": "static.attack",
+        "idle": "static.idle",
+        "move": "legacy.move",
+        "hit": "static.hit",
+        "death": "static.death",
+        "celebrate": "static.celebrate"
+      }
+    }
+  },
+  "actors": {
+    "campaign-laiya": {
+      "expectedUnitType": "c01.laiya",
+      "unitArt": {
+        "topicId": "C01-UNIT-BANNER-GUARD",
+        "appearanceId": "cartoon-c01-c01-unit-banner-guard-captain",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "campaign-torren": {
+      "expectedUnitType": "c01.swordsman",
+      "unitArt": {
+        "topicId": "C01-UNIT-SWORDSMAN",
+        "appearanceId": "cartoon-c01-c01-unit-swordsman-scout",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "campaign-elin": {
+      "expectedUnitType": "c01.archer",
+      "unitArt": {
+        "topicId": "C01-UNIT-ARCHER",
+        "appearanceId": "cartoon-c01-c01-unit-archer-archer",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "field-cleric": {
+      "expectedUnitType": "c01.gravekeeper",
+      "unitArt": {
+        "topicId": "C01-UNIT-GRAVEKEEPER",
+        "appearanceId": "cartoon-c01-c01-unit-gravekeeper-healer",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "roderick-reserve": {
+      "expectedUnitType": "c01.roderick",
+      "unitArt": {
+        "topicId": "C01-UNIT-HEAVY-KNIGHT",
+        "appearanceId": "cartoon-c01-c01-unit-heavy-knight-knight",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "ridge-scout": {
+      "expectedUnitType": "c01.archer",
+      "unitArt": {
+        "topicId": "C01-UNIT-ARCHER",
+        "appearanceId": "cartoon-c01-c01-unit-archer-archer",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "ridge-guard": {
+      "expectedUnitType": "c01.banner-guard",
+      "unitArt": {
+        "topicId": "C01-UNIT-BANNER-GUARD",
+        "appearanceId": "cartoon-c01-c01-unit-banner-guard-banner",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "west-spear": {
+      "expectedUnitType": "c01.banner-guard",
+      "unitArt": {
+        "topicId": "C01-UNIT-BANNER-GUARD",
+        "appearanceId": "cartoon-c01-c01-unit-banner-guard-banner",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "village-runner": {
+      "expectedUnitType": "c01.archer",
+      "unitArt": {
+        "topicId": "C01-UNIT-ARCHER",
+        "appearanceId": "cartoon-c01-c01-unit-archer-archer",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "camp-guard": {
+      "expectedUnitType": "c01.legion-shield",
+      "unitArt": {
+        "topicId": "C01-UNIT-LEGION-SHIELD",
+        "appearanceId": "cartoon-c01-c01-unit-legion-shield-knight",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "field-knight": {
+      "expectedUnitType": "c01.knight",
+      "unitArt": {
+        "topicId": "C01-UNIT-KNIGHT",
+        "appearanceId": "cartoon-c01-c01-unit-knight-knight",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "vanguard-1": {
+      "expectedUnitType": "c01.legion-shield",
+      "unitArt": {
+        "topicId": "C01-UNIT-LEGION-SHIELD",
+        "appearanceId": "cartoon-c01-c01-unit-legion-shield-red-shield",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "vanguard-2": {
+      "expectedUnitType": "c01.swordsman",
+      "unitArt": {
+        "topicId": "C01-UNIT-SWORDSMAN",
+        "appearanceId": "cartoon-c01-c01-unit-swordsman-red-soldier",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "vanguard-archer": {
+      "expectedUnitType": "c01.archer",
+      "unitArt": {
+        "topicId": "C01-UNIT-ARCHER",
+        "appearanceId": "cartoon-c01-c01-unit-archer-red-archer",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "vanguard-cain": {
+      "expectedUnitType": "c01.cain",
+      "unitArt": {
+        "topicId": "C01-UNIT-LEGION-SHIELD",
+        "appearanceId": "cartoon-c01-c01-unit-legion-shield-red-captain",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "north-shield": {
+      "expectedUnitType": "c01.legion-shield",
+      "unitArt": {
+        "topicId": "C01-UNIT-LEGION-SHIELD",
+        "appearanceId": "cartoon-c01-c01-unit-legion-shield-red-shield",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "south-sword": {
+      "expectedUnitType": "c01.swordsman",
+      "unitArt": {
+        "topicId": "C01-UNIT-SWORDSMAN",
+        "appearanceId": "cartoon-c01-c01-unit-swordsman-red-soldier",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "south-bow": {
+      "expectedUnitType": "c01.archer",
+      "unitArt": {
+        "topicId": "C01-UNIT-ARCHER",
+        "appearanceId": "cartoon-c01-c01-unit-archer-red-archer",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    },
+    "camp-bow": {
+      "expectedUnitType": "c01.archer",
+      "unitArt": {
+        "topicId": "C01-UNIT-ARCHER",
+        "appearanceId": "cartoon-c01-c01-unit-archer-red-archer",
+        "actionClips": {
+          "attack": "static.attack",
+          "idle": "static.idle",
+          "move": "legacy.move",
+          "hit": "static.hit",
+          "death": "static.death",
+          "celebrate": "static.celebrate"
+        }
+      }
+    }
+  },
+  "portraitRegion": [
+    48,
+    12,
+    160,
+    160
+  ]
+}

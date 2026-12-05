@@ -18,6 +18,7 @@ public partial class BoardOverlay : Node2D
     private KeyValuePair<BoardCell, double>[] _incoming = [];
     private FrozenSet<BoardCell> _interactiveCells = FrozenSet<BoardCell>.Empty;
     private BoardDecorations? _resources;
+    private string? _decorationPath;
     private readonly List<BoardRangePlane> _ranges = new();
     private readonly Dictionary<int, BoardSurfacePatch[]> _rangePatches = new();
     private readonly Dictionary<int, (int Start, int End)> _rangeIntervals = new();
@@ -26,12 +27,27 @@ public partial class BoardOverlay : Node2D
 
     public override void _EnterTree()
     {
-        _resources = new(BoardDecorationDocument.Load());
+        _resources = new(BoardDecorationDocument.Load(_decorationPath));
         ZIndex = 3000;
         TextureFilter = TextureFilterEnum.Linear;
         if (_projection is not null)
             _projection.DepthPartitionsChanged += RebuildRangePlanes;
         RebuildRangePlanes();
+    }
+    public void ConfigureDecorations(string? path)
+    {
+        if (_decorationPath == path)
+            return;
+        _decorationPath = path;
+        if (!IsInsideTree())
+            return;
+        var replacement = new BoardDecorations(BoardDecorationDocument.Load(path));
+        RenderingServer.CanvasItemClear(GetCanvasItem());
+        foreach (var plane in _ranges)
+            RenderingServer.CanvasItemClear(plane.GetCanvasItem());
+        _resources?.Dispose();
+        _resources = replacement;
+        RedrawPlanes();
     }
     public override void _ExitTree()
     {

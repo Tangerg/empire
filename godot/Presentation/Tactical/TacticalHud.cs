@@ -15,8 +15,8 @@ public partial class TacticalHud : Control
     private bool submitted;
     private Button? pendingOrder;
     private TacticalHudArt? art;
-    private Color Accent => presentation.PlainSurfaces ? new Color("#d7d9c6") : TacticalHudStyle.Gold;
-    private Color MutedInk => presentation.PlainSurfaces ? new Color("#b8c0b5") : TacticalHudStyle.Muted;
+    private Color Accent => presentation.PlainSurfaces ? new Color("#ffe0a0") : TacticalHudStyle.Gold;
+    private Color MutedInk => presentation.PlainSurfaces ? new Color("#b8d6c4") : TacticalHudStyle.Muted;
     private TacticalHudPresentation presentation = TacticalHudPresentation.Default;
     public void ConfigurePresentation(TacticalHudPresentation value)
     {
@@ -875,7 +875,7 @@ public partial class TacticalHud : Control
     }
 
     private StyleBoxFlat DossierSurface() => presentation.PlainSurfaces
-        ? TacticalHudStyle.Panel("#293235", 14, "#68746e")
+        ? TacticalHudStyle.CartoonPanel("#223b3b", 14, "#162c2e")
         : TacticalHudStyle.Panel("#30291e", 14, "#756344");
 
     private static Panel CompactHeaderPlate()

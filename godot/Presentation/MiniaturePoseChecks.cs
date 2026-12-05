@@ -89,7 +89,7 @@ public partial class MiniaturePoseChecks : Node
         {
             screen.BindSession(new(text, presentation.Battle, PortraitCatalogResources.Load(), session,
                 new(AssetCatalog.Load(), EnvironmentCatalog.Load(), engine.Grids.Get("square4"), engine.Catalog, BoardPlane.Dimetric)),
-                level, AuthoredScene.Load("res://data/scenes/c01-01.json"));
+                level, AuthoredScene.Load("res://data/scene-test-fixtures/c01-historical-miniature.json"));
             var view = (MiniatureBoardView)screen.FindChild("MiniaturePresentation", true, false);
             var action = PresentationJson.Load<JsonObject>("res://tests/native/c01-steady-victory.json")["actions"]!.AsArray()[0]!.AsObject();
             var actorId = action["unit"]!.GetValue<int>();

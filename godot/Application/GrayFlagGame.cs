@@ -508,7 +508,7 @@ public partial class GrayFlagGame : Node
         {
             next.BindSession(
                 new(text, battleText, portraits, boundSession, new(
-                    AssetCatalog.Load(),
+                    AssetCatalog.Load(actorArtPath: scene.ActorArtPath),
                     EnvironmentCatalog.Load(),
                     grid,
                     engine.Catalog, rendering.Plane)),

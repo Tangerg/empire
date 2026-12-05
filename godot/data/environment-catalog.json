@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1188,
+  "componentCount": 1212,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -4169,6 +4169,606 @@
       ],
       "resourcePath": "res://assets/environment-builder-v1/runtime/atlas/rural-life@2x.png",
       "sha256": "b47e620fecd606de6ddbd524ab1b8a8e08970c3bbc74f9d3ad51ef34b0893a49"
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "resourcePath": "res://assets/cartoon-c01/props/autumn-tree.png",
+      "png": "autumn-tree.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 282,
+      "cellHeight": 330,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-autumn-tree",
+          "anchor": [
+            141.0,
+            328
+          ],
+          "groundFront": [
+            141.0,
+            328
+          ],
+          "presentationScale": 0.24
+        }
+      ]
+    },
+    {
+      "id": "cartoon-bridge",
+      "resourcePath": "res://assets/cartoon-c01/props/bridge.png",
+      "png": "bridge.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 309,
+      "cellHeight": 327,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-bridge",
+          "anchor": [
+            154.5,
+            325
+          ],
+          "groundFront": [
+            154.5,
+            325
+          ],
+          "presentationScale": 0.22
+        }
+      ]
+    },
+    {
+      "id": "cartoon-bush",
+      "resourcePath": "res://assets/cartoon-c01/props/bush.png",
+      "png": "bush.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 328,
+      "cellHeight": 246,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-bush",
+          "anchor": [
+            164.0,
+            244
+          ],
+          "groundFront": [
+            164.0,
+            244
+          ],
+          "presentationScale": 0.15
+        }
+      ]
+    },
+    {
+      "id": "cartoon-cottage",
+      "resourcePath": "res://assets/cartoon-c01/props/cottage.png",
+      "png": "cottage.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 311,
+      "cellHeight": 330,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-cottage",
+          "anchor": [
+            155.5,
+            328
+          ],
+          "groundFront": [
+            155.5,
+            328
+          ],
+          "presentationScale": 0.27
+        }
+      ]
+    },
+    {
+      "id": "cartoon-fence",
+      "resourcePath": "res://assets/cartoon-c01/props/fence.png",
+      "png": "fence.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 328,
+      "cellHeight": 177,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-fence",
+          "anchor": [
+            164.0,
+            175
+          ],
+          "groundFront": [
+            164.0,
+            175
+          ],
+          "presentationScale": 0.16
+        }
+      ]
+    },
+    {
+      "id": "cartoon-fern",
+      "resourcePath": "res://assets/cartoon-c01/props/fern.png",
+      "png": "fern.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 327,
+      "cellHeight": 255,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-fern",
+          "anchor": [
+            163.5,
+            253
+          ],
+          "groundFront": [
+            163.5,
+            253
+          ],
+          "presentationScale": 0.11
+        }
+      ]
+    },
+    {
+      "id": "cartoon-moss-boulder",
+      "resourcePath": "res://assets/cartoon-c01/props/moss-boulder.png",
+      "png": "moss-boulder.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 326,
+      "cellHeight": 261,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-moss-boulder",
+          "anchor": [
+            163.0,
+            259
+          ],
+          "groundFront": [
+            163.0,
+            259
+          ],
+          "presentationScale": 0.19
+        }
+      ]
+    },
+    {
+      "id": "cartoon-oak",
+      "resourcePath": "res://assets/cartoon-c01/props/oak.png",
+      "png": "oak.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 330,
+      "cellHeight": 310,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-oak",
+          "anchor": [
+            165.0,
+            308
+          ],
+          "groundFront": [
+            165.0,
+            308
+          ],
+          "presentationScale": 0.25
+        }
+      ]
+    },
+    {
+      "id": "cartoon-pines",
+      "resourcePath": "res://assets/cartoon-c01/props/pines.png",
+      "png": "pines.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 309,
+      "cellHeight": 330,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-pines",
+          "anchor": [
+            154.5,
+            328
+          ],
+          "groundFront": [
+            154.5,
+            328
+          ],
+          "presentationScale": 0.255
+        }
+      ]
+    },
+    {
+      "id": "cartoon-stump",
+      "resourcePath": "res://assets/cartoon-c01/props/stump.png",
+      "png": "stump.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 330,
+      "cellHeight": 260,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-stump",
+          "anchor": [
+            165.0,
+            258
+          ],
+          "groundFront": [
+            165.0,
+            258
+          ],
+          "presentationScale": 0.14
+        }
+      ]
+    },
+    {
+      "id": "cartoon-watchtower",
+      "resourcePath": "res://assets/cartoon-c01/props/watchtower.png",
+      "png": "watchtower.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 215,
+      "cellHeight": 330,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-watchtower",
+          "anchor": [
+            107.5,
+            328
+          ],
+          "groundFront": [
+            107.5,
+            328
+          ],
+          "presentationScale": 0.25
+        }
+      ]
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "resourcePath": "res://assets/cartoon-c01/props/wildflowers.png",
+      "png": "wildflowers.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 326,
+      "cellHeight": 275,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-wildflowers",
+          "anchor": [
+            163.0,
+            273
+          ],
+          "groundFront": [
+            163.0,
+            273
+          ],
+          "presentationScale": 0.1
+        }
+      ]
+    },
+    {
+      "id": "cartoon-foliage",
+      "resourcePath": "res://assets/cartoon-c01/props/foliage.png",
+      "png": "foliage.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 360,
+      "cellHeight": 240,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-foliage",
+          "anchor": [
+            180.0,
+            238
+          ],
+          "groundFront": [
+            180.0,
+            238
+          ],
+          "presentationScale": 0.14
+        }
+      ]
+    },
+    {
+      "id": "cartoon-gate",
+      "resourcePath": "res://assets/cartoon-c01/props/gate.png",
+      "png": "gate.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 351,
+      "cellHeight": 285,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-gate",
+          "anchor": [
+            175.5,
+            283
+          ],
+          "groundFront": [
+            175.5,
+            283
+          ],
+          "presentationScale": 0.2
+        }
+      ]
+    },
+    {
+      "id": "cartoon-granary",
+      "resourcePath": "res://assets/cartoon-c01/props/granary.png",
+      "png": "granary.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 259,
+      "cellHeight": 311,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-granary",
+          "anchor": [
+            129.5,
+            309
+          ],
+          "groundFront": [
+            129.5,
+            309
+          ],
+          "presentationScale": 0.24
+        }
+      ]
+    },
+    {
+      "id": "cartoon-great-tree",
+      "resourcePath": "res://assets/cartoon-c01/props/great-tree.png",
+      "png": "great-tree.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 360,
+      "cellHeight": 253,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-great-tree",
+          "anchor": [
+            180.0,
+            251
+          ],
+          "groundFront": [
+            180.0,
+            251
+          ],
+          "presentationScale": 0.34
+        }
+      ]
+    },
+    {
+      "id": "cartoon-market",
+      "resourcePath": "res://assets/cartoon-c01/props/market.png",
+      "png": "market.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 360,
+      "cellHeight": 240,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-market",
+          "anchor": [
+            180.0,
+            238
+          ],
+          "groundFront": [
+            180.0,
+            238
+          ],
+          "presentationScale": 0.23
+        }
+      ]
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "resourcePath": "res://assets/cartoon-c01/props/mushrooms.png",
+      "png": "mushrooms.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 346,
+      "cellHeight": 260,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-mushrooms",
+          "anchor": [
+            173.0,
+            258
+          ],
+          "groundFront": [
+            173.0,
+            258
+          ],
+          "presentationScale": 0.11
+        }
+      ]
+    },
+    {
+      "id": "cartoon-river-stones",
+      "resourcePath": "res://assets/cartoon-c01/props/river-stones.png",
+      "png": "river-stones.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 360,
+      "cellHeight": 179,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-river-stones",
+          "anchor": [
+            180.0,
+            177
+          ],
+          "groundFront": [
+            180.0,
+            177
+          ],
+          "presentationScale": 0.22
+        }
+      ]
+    },
+    {
+      "id": "cartoon-rock-ledge",
+      "resourcePath": "res://assets/cartoon-c01/props/rock-ledge.png",
+      "png": "rock-ledge.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 360,
+      "cellHeight": 150,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-rock-ledge",
+          "anchor": [
+            180.0,
+            148
+          ],
+          "groundFront": [
+            180.0,
+            148
+          ],
+          "presentationScale": 0.29
+        }
+      ]
+    },
+    {
+      "id": "cartoon-rock-spires",
+      "resourcePath": "res://assets/cartoon-c01/props/rock-spires.png",
+      "png": "rock-spires.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 320,
+      "cellHeight": 240,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-rock-spires",
+          "anchor": [
+            160.0,
+            238
+          ],
+          "groundFront": [
+            160.0,
+            238
+          ],
+          "presentationScale": 0.24
+        }
+      ]
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "resourcePath": "res://assets/cartoon-c01/props/teal-shrub.png",
+      "png": "teal-shrub.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 326,
+      "cellHeight": 244,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-teal-shrub",
+          "anchor": [
+            163.0,
+            242
+          ],
+          "groundFront": [
+            163.0,
+            242
+          ],
+          "presentationScale": 0.14
+        }
+      ]
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "resourcePath": "res://assets/cartoon-c01/props/tropical-plant.png",
+      "png": "tropical-plant.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 320,
+      "cellHeight": 272,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-tropical-plant",
+          "anchor": [
+            160.0,
+            270
+          ],
+          "groundFront": [
+            160.0,
+            270
+          ],
+          "presentationScale": 0.14
+        }
+      ]
+    },
+    {
+      "id": "cartoon-workshop",
+      "resourcePath": "res://assets/cartoon-c01/props/workshop.png",
+      "png": "workshop.png",
+      "pixelDensity": 1,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 360,
+      "cellHeight": 220,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-workshop",
+          "anchor": [
+            180.0,
+            218
+          ],
+          "groundFront": [
+            180.0,
+            218
+          ],
+          "presentationScale": 0.3
+        }
+      ]
     }
   ]
 }

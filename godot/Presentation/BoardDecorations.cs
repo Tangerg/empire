@@ -31,7 +31,19 @@ public sealed class BoardDecorationDocument
     }
     public string PathTemplate { get; init; } = "";
     public string ArrowTemplate { get; init; } = "";
-    public static BoardDecorationDocument Load() => PresentationJson.Load<BoardDecorationDocument>("res://data/board-decorations.json");
+    public static BoardDecorationDocument Load(string? appearancePath = null)
+    {
+        var document = PresentationJson.Load<BoardDecorationDocument>("res://data/board-decorations.json");
+        if (appearancePath is not null)
+        {
+            var appearance = PresentationJson.Load<BoardDecorationDocument>(appearancePath);
+            foreach (var (role, markup) in appearance.Spots)
+                document.Spots[role] = markup;
+            foreach (var (role, markup) in appearance.Rings)
+                document.Rings[role] = markup;
+        }
+        return document;
+    }
 }
 public sealed class DecorationDrop
 {

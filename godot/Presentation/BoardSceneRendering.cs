@@ -8,6 +8,13 @@ public sealed record BoardSceneRendering(BoardPlaneFactory Plane, BoardGroundFac
 {
     public static BoardSceneRendering Load(AuthoredScene scene, JsonObject registeredLevel, JsonObject registeredMap)
     {
+        if (scene.CartoonGroundPath is { } cartoonPath)
+        {
+            if (scene.MiniatureScenePath is not null || scene.PaintedGroundPath is not null || scene.AssembledGroundPath is not null)
+                throw new System.InvalidOperationException("A scene must select exactly one ground renderer.");
+            var cartoon = PresentationJson.Load<CartoonGroundDocument>(cartoonPath);
+            return new(CartoonGroundView.Plane, CartoonGroundView.Factory(cartoon));
+        }
         if (scene.AssembledGroundPath is { } assembledPath)
         {
             if (scene.PaintedGroundPath is not null)

@@ -78,6 +78,8 @@ public sealed class AssetCatalog
     private readonly string? _healEffect;
     private readonly RasterResources _rasters = new();
 
+    public SceneActorArt? SceneArt { get; private init; }
+
     public int LogicalTileSize
     {
         get;
@@ -136,8 +138,21 @@ public sealed class AssetCatalog
 
     public static AssetCatalog Load(
         string manifestPath = "res://data/selected-assets.json",
-        string bindingsPath = "res://data/art-bindings.json") =>
-        new(PresentationJson.Load<AssetManifest>(manifestPath), PresentationJson.Load<ArtBindings>(bindingsPath));
+        string bindingsPath = "res://data/art-bindings.json", string? actorArtPath = null)
+    {
+        var manifest = PresentationJson.Load<AssetManifest>(manifestPath);
+        var bindings = PresentationJson.Load<ArtBindings>(bindingsPath);
+        var art = actorArtPath is not null ? PresentationJson.Load<SceneActorArt>(actorArtPath) : null;
+        if (art is not null)
+        {
+            manifest.Assets.AddRange(art.Assets);
+            foreach (var (key, unit) in art.Units)
+                bindings.Units[key] = unit;
+            foreach (var (key, actor) in art.Actors)
+                bindings.Actors[key] = actor;
+        }
+        return new AssetCatalog(manifest, bindings) { SceneArt = art };
+    }
 
     public RuntimeAsset ResolveTopic(string topicId) =>
         _topics.TryGetValue(topicId, out var asset) ? asset

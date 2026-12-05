@@ -79,7 +79,18 @@ public sealed class TacticalHudArt
         };
     }
 
-    public static TacticalHudArt Load(AssetCatalog assets, PortraitCatalog portraits) => new(assets, portraits, PresentationJson.Load<TacticalHudArtDocument>("res://data/tactical-hud-art.json"));
+    public static TacticalHudArt Load(AssetCatalog assets, PortraitCatalog portraits)
+    {
+        var document = PresentationJson.Load<TacticalHudArtDocument>("res://data/tactical-hud-art.json");
+        if (assets.SceneArt is { } art)
+        {
+            foreach (var type in art.Units.Keys)
+                document.Portraits[type] = new() { UnitType = type, PortraitId = null, PortraitRegion = art.PortraitRegion };
+            foreach (var (key, actor) in art.Actors)
+                document.Portraits[key] = new() { UnitType = actor.ExpectedUnitType, ActorKey = key, PortraitId = null, PortraitRegion = art.PortraitRegion };
+        }
+        return new(assets, portraits, document);
+    }
     private static Texture2D Image(NarrativeArt image) => image.ResourcePath is { } path && ResourceLoader.Exists(path, "Texture2D")
         ? ResourceLoader.Load<Texture2D>(path) : throw new MissingArtResourceException(image.Source, "Missing source HUD art: " + image.Source);
     public Texture2D? Icon(string key)

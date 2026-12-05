@@ -45,7 +45,7 @@ public partial class MiniatureInputChecks : Node
             screen.Size = new Vector2(width, 640);
             screen.BindSession(new(text, presentation.Battle, PortraitCatalogResources.Load(), session,
                 new(AssetCatalog.Load(), EnvironmentCatalog.Load(), engine.Grids.Get("square4"), engine.Catalog, BoardPlane.Dimetric)),
-                level, AuthoredScene.Load("res://data/scenes/c01-01.json"));
+                level, AuthoredScene.Load("res://data/scene-test-fixtures/c01-historical-miniature.json"));
             var map = (Control)screen.FindChild("MapArea", true, false);
             var view = (MiniatureBoardView)screen.FindChild("MiniaturePresentation", true, false);
             var hud = (TacticalHud)screen.FindChild("TacticalHud", true, false);

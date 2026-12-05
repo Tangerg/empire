@@ -9,10 +9,1732 @@
   ],
   "openingFocus": [
     18,
-    13
+    14
   ],
-  "miniatureScenePath": "res://assets/c01-miniature-environment/battlefield.tscn",
-  "placements": [],
+  "placements": [
+    {
+      "id": "cartoon-great-tree",
+      "x": 1.31,
+      "y": 1.04,
+      "layer": "under-units",
+      "scale": 0.9504,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 6.5,
+      "y": 0.61,
+      "layer": "under-units",
+      "scale": 1.11,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 30.14,
+      "y": 0.62,
+      "layer": "under-units",
+      "scale": 1.03,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 34.18,
+      "y": 0.93,
+      "layer": "under-units",
+      "scale": 1.04,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 1.7,
+      "y": 3.74,
+      "layer": "under-units",
+      "scale": 0.9072,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 6.68,
+      "y": 3.87,
+      "layer": "under-units",
+      "scale": 0.94,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 30.36,
+      "y": 3.92,
+      "layer": "under-units",
+      "scale": 0.95,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 34.67,
+      "y": 3.82,
+      "layer": "under-units",
+      "scale": 1.23,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 1.37,
+      "y": 6.97,
+      "layer": "under-units",
+      "scale": 1.2636,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 6.46,
+      "y": 6.5,
+      "layer": "under-units",
+      "scale": 0.87,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 30.75,
+      "y": 6.96,
+      "layer": "under-units",
+      "scale": 1.24,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 34.71,
+      "y": 7.02,
+      "layer": "under-units",
+      "scale": 0.82,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 1.9,
+      "y": 10.13,
+      "layer": "under-units",
+      "scale": 1.0368,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 6.47,
+      "y": 9.51,
+      "layer": "under-units",
+      "scale": 1.18,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 30.18,
+      "y": 9.52,
+      "layer": "under-units",
+      "scale": 1.04,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 34.31,
+      "y": 9.48,
+      "layer": "under-units",
+      "scale": 0.87,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 1.34,
+      "y": 13.08,
+      "layer": "under-units",
+      "scale": 0.8964,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 6.15,
+      "y": 12.99,
+      "layer": "under-units",
+      "scale": 0.98,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 30.08,
+      "y": 12.6,
+      "layer": "under-units",
+      "scale": 0.98,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 34.6,
+      "y": 12.97,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 1.85,
+      "y": 15.5,
+      "layer": "under-units",
+      "scale": 1.2204,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 6.17,
+      "y": 15.54,
+      "layer": "under-units",
+      "scale": 0.97,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 30.4,
+      "y": 15.46,
+      "layer": "under-units",
+      "scale": 1.14,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 34.29,
+      "y": 16.08,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 1.4,
+      "y": 18.73,
+      "layer": "under-units",
+      "scale": 1.35,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 6.73,
+      "y": 18.9,
+      "layer": "under-units",
+      "scale": 0.97,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 30.08,
+      "y": 19.03,
+      "layer": "under-units",
+      "scale": 1.05,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 34.32,
+      "y": 18.85,
+      "layer": "under-units",
+      "scale": 1.14,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 1.93,
+      "y": 21.94,
+      "layer": "under-units",
+      "scale": 0.9936000000000001,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 6.36,
+      "y": 21.51,
+      "layer": "under-units",
+      "scale": 0.82,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 30.69,
+      "y": 21.53,
+      "layer": "under-units",
+      "scale": 1.14,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 34.23,
+      "y": 21.94,
+      "layer": "under-units",
+      "scale": 1.24,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 1.69,
+      "y": 24.46,
+      "layer": "under-units",
+      "scale": 0.9720000000000001,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 6.18,
+      "y": 24.86,
+      "layer": "under-units",
+      "scale": 1.06,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 34.3,
+      "y": 24.72,
+      "layer": "under-units",
+      "scale": 0.86,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 1.6,
+      "y": 27.61,
+      "layer": "under-units",
+      "scale": 1.1,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 6.5,
+      "y": 27.9,
+      "layer": "under-units",
+      "scale": 0.9720000000000001,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 30.57,
+      "y": 27.95,
+      "layer": "under-units",
+      "scale": 1.0,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 34.76,
+      "y": 27.87,
+      "layer": "under-units",
+      "scale": 1.09,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 8.87,
+      "y": 0.82,
+      "layer": "under-units",
+      "scale": 1.27,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 11.09,
+      "y": 0.94,
+      "layer": "under-units",
+      "scale": 0.9396000000000001,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 14.11,
+      "y": 0.66,
+      "layer": "under-units",
+      "scale": 1.19,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 17.43,
+      "y": 1.18,
+      "layer": "under-units",
+      "scale": 1.09,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 23.95,
+      "y": 1.31,
+      "layer": "under-units",
+      "scale": 1.01,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 26.89,
+      "y": 0.73,
+      "layer": "under-units",
+      "scale": 1.2528,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 8.75,
+      "y": 2.8,
+      "layer": "under-units",
+      "scale": 1.25,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 11.85,
+      "y": 3.18,
+      "layer": "under-units",
+      "scale": 1.24,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 14.06,
+      "y": 3.14,
+      "layer": "under-units",
+      "scale": 0.96,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 17.13,
+      "y": 2.58,
+      "layer": "under-units",
+      "scale": 1.026,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 20.13,
+      "y": 2.51,
+      "layer": "under-units",
+      "scale": 0.94,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 23.75,
+      "y": 2.44,
+      "layer": "under-units",
+      "scale": 1.06,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 26.8,
+      "y": 2.86,
+      "layer": "under-units",
+      "scale": 1.01,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 8.39,
+      "y": 25.2,
+      "layer": "under-units",
+      "scale": 1.2312,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 11.27,
+      "y": 24.84,
+      "layer": "under-units",
+      "scale": 1.23,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 14.51,
+      "y": 24.41,
+      "layer": "under-units",
+      "scale": 0.89,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 17.21,
+      "y": 25.03,
+      "layer": "under-units",
+      "scale": 1.05,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 20.93,
+      "y": 24.42,
+      "layer": "under-units",
+      "scale": 1.0476,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 23.21,
+      "y": 24.74,
+      "layer": "under-units",
+      "scale": 1.21,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 26.8,
+      "y": 24.52,
+      "layer": "under-units",
+      "scale": 1.16,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 8.7,
+      "y": 27.86,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 11.87,
+      "y": 27.86,
+      "layer": "under-units",
+      "scale": 1.1772000000000002,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 14.7,
+      "y": 27.83,
+      "layer": "under-units",
+      "scale": 0.84,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 17.79,
+      "y": 27.97,
+      "layer": "under-units",
+      "scale": 1.06,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-oak",
+      "x": 23.76,
+      "y": 27.68,
+      "layer": "under-units",
+      "scale": 1.26,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-great-tree",
+      "x": 26.35,
+      "y": 27.44,
+      "layer": "under-units",
+      "scale": 1.026,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-watchtower",
+      "x": 10.5,
+      "y": 5.8,
+      "layer": "under-units",
+      "scale": 1.05,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-granary",
+      "x": 10.5,
+      "y": 7.8,
+      "layer": "under-units",
+      "scale": 1.0,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-rock-spires",
+      "x": 10.5,
+      "y": 9.8,
+      "layer": "under-units",
+      "scale": 1.1,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-rock-ledge",
+      "x": 17.5,
+      "y": 4.8,
+      "layer": "under-units",
+      "scale": 1.15,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-rock-spires",
+      "x": 19.5,
+      "y": 5.8,
+      "layer": "under-units",
+      "scale": 1.1,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-autumn-tree",
+      "x": 21.5,
+      "y": 5.8,
+      "layer": "under-units",
+      "scale": 0.82,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-cottage",
+      "x": 17.5,
+      "y": 9.8,
+      "layer": "under-units",
+      "scale": 1.08,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-watchtower",
+      "x": 19.5,
+      "y": 10.8,
+      "layer": "under-units",
+      "scale": 0.95,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-workshop",
+      "x": 23.5,
+      "y": 11.8,
+      "layer": "under-units",
+      "scale": 1.08,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-rock-ledge",
+      "x": 25.5,
+      "y": 11.8,
+      "layer": "under-units",
+      "scale": 1.15,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-rock-spires",
+      "x": 10.5,
+      "y": 12.8,
+      "layer": "under-units",
+      "scale": 1.05,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-rock-ledge",
+      "x": 15.5,
+      "y": 16.8,
+      "layer": "under-units",
+      "scale": 1.1,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-rock-spires",
+      "x": 17.5,
+      "y": 16.8,
+      "layer": "under-units",
+      "scale": 1.2,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-rock-ledge",
+      "x": 19.5,
+      "y": 17.8,
+      "layer": "under-units",
+      "scale": 1.2,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-watchtower",
+      "x": 23.5,
+      "y": 16.8,
+      "layer": "under-units",
+      "scale": 1.05,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-granary",
+      "x": 25.5,
+      "y": 16.8,
+      "layer": "under-units",
+      "scale": 1.06,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-rock-spires",
+      "x": 23.5,
+      "y": 18.8,
+      "layer": "under-units",
+      "scale": 1.0,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-rock-ledge",
+      "x": 25.5,
+      "y": 18.8,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 14.5,
+      "y": 20.4,
+      "layer": "under-units",
+      "scale": 0.78,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 16.5,
+      "y": 20.4,
+      "layer": "under-units",
+      "scale": 0.78,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-pines",
+      "x": 18.5,
+      "y": 20.4,
+      "layer": "under-units",
+      "scale": 0.78,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 7.5,
+      "y": 5.8,
+      "layer": "under-units",
+      "scale": 1.52,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 7.5,
+      "y": 9.8,
+      "layer": "under-units",
+      "scale": 1.33,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 7.5,
+      "y": 13.8,
+      "layer": "under-units",
+      "scale": 1.44,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "x": 7.5,
+      "y": 17.8,
+      "layer": "under-units",
+      "scale": 1.51,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 7.5,
+      "y": 21.8,
+      "layer": "under-units",
+      "scale": 1.36,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 29.1,
+      "y": 6.8,
+      "layer": "under-units",
+      "scale": 1.24,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 29.5,
+      "y": 10.8,
+      "layer": "under-units",
+      "scale": 1.28,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-stump",
+      "x": 29.1,
+      "y": 13.8,
+      "layer": "under-units",
+      "scale": 1.29,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 29.1,
+      "y": 17.8,
+      "layer": "under-units",
+      "scale": 1.18,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 29.5,
+      "y": 22.8,
+      "layer": "under-units",
+      "scale": 1.39,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "x": 12.5,
+      "y": 3.4,
+      "layer": "under-units",
+      "scale": 1.1,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 16.5,
+      "y": 3.4,
+      "layer": "under-units",
+      "scale": 1.22,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 21.5,
+      "y": 3.4,
+      "layer": "under-units",
+      "scale": 1.13,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 25.5,
+      "y": 3.4,
+      "layer": "under-units",
+      "scale": 1.15,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "x": 12.5,
+      "y": 23.8,
+      "layer": "under-units",
+      "scale": 1.25,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-bush",
+      "x": 17.5,
+      "y": 23.8,
+      "layer": "under-units",
+      "scale": 1.15,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-wildflowers",
+      "x": 22.5,
+      "y": 23.8,
+      "layer": "under-units",
+      "scale": 1.25,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-stump",
+      "x": 26.5,
+      "y": 23.8,
+      "layer": "under-units",
+      "scale": 1.05,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 3.2,
+      "y": 5.8,
+      "layer": "under-units",
+      "scale": 0.78,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 6.5,
+      "y": 7.8,
+      "layer": "under-units",
+      "scale": 0.65,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 2.7,
+      "y": 11.8,
+      "layer": "under-units",
+      "scale": 0.81,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 6.6,
+      "y": 14.8,
+      "layer": "under-units",
+      "scale": 0.62,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 2.7,
+      "y": 17.8,
+      "layer": "under-units",
+      "scale": 0.69,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 7.0,
+      "y": 20.8,
+      "layer": "under-units",
+      "scale": 0.74,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 3.3,
+      "y": 24.8,
+      "layer": "under-units",
+      "scale": 0.8,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 2.71,
+      "y": -0.03,
+      "layer": "under-units",
+      "scale": 0.79,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 6.17,
+      "y": -0.06,
+      "layer": "under-units",
+      "scale": 0.7,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 2.47,
+      "y": 1.66,
+      "layer": "under-units",
+      "scale": 0.79,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 6.33,
+      "y": 1.92,
+      "layer": "under-units",
+      "scale": 0.84,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 2.74,
+      "y": 4.07,
+      "layer": "under-units",
+      "scale": 0.8,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 6.89,
+      "y": 3.87,
+      "layer": "under-units",
+      "scale": 1.05,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 2.95,
+      "y": 6.07,
+      "layer": "under-units",
+      "scale": 0.79,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 6.74,
+      "y": 6.05,
+      "layer": "under-units",
+      "scale": 0.85,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 2.29,
+      "y": 8.07,
+      "layer": "under-units",
+      "scale": 0.99,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 6.77,
+      "y": 8.09,
+      "layer": "under-units",
+      "scale": 0.89,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 2.56,
+      "y": 9.73,
+      "layer": "under-units",
+      "scale": 0.84,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 6.59,
+      "y": 9.83,
+      "layer": "under-units",
+      "scale": 0.82,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 2.78,
+      "y": 11.76,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 6.59,
+      "y": 11.63,
+      "layer": "under-units",
+      "scale": 0.86,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 2.16,
+      "y": 13.64,
+      "layer": "under-units",
+      "scale": 0.96,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 6.35,
+      "y": 13.83,
+      "layer": "under-units",
+      "scale": 0.71,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 2.49,
+      "y": 15.72,
+      "layer": "under-units",
+      "scale": 0.98,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 6.31,
+      "y": 15.85,
+      "layer": "under-units",
+      "scale": 0.97,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 2.42,
+      "y": 17.89,
+      "layer": "under-units",
+      "scale": 0.98,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 6.66,
+      "y": 18.02,
+      "layer": "under-units",
+      "scale": 0.71,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 2.38,
+      "y": 20.08,
+      "layer": "under-units",
+      "scale": 0.77,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 6.81,
+      "y": 19.7,
+      "layer": "under-units",
+      "scale": 0.88,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 2.72,
+      "y": 21.7,
+      "layer": "under-units",
+      "scale": 0.95,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 6.36,
+      "y": 21.83,
+      "layer": "under-units",
+      "scale": 0.73,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 2.46,
+      "y": 23.66,
+      "layer": "under-units",
+      "scale": 0.98,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 6.24,
+      "y": 23.66,
+      "layer": "under-units",
+      "scale": 0.91,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 2.86,
+      "y": 25.89,
+      "layer": "under-units",
+      "scale": 0.93,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 6.75,
+      "y": 25.82,
+      "layer": "under-units",
+      "scale": 0.77,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 2.94,
+      "y": 27.91,
+      "layer": "under-units",
+      "scale": 0.76,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-river-stones",
+      "x": 6.17,
+      "y": 27.96,
+      "layer": "under-units",
+      "scale": 0.98,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 7.61,
+      "y": 2.17,
+      "layer": "under-units",
+      "scale": 1.08,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 28.82,
+      "y": 1.53,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "x": 31.62,
+      "y": 1.71,
+      "layer": "under-units",
+      "scale": 1.07,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 34.09,
+      "y": 1.58,
+      "layer": "under-units",
+      "scale": 1.07,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 7.64,
+      "y": 4.91,
+      "layer": "under-units",
+      "scale": 1.1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "x": 28.51,
+      "y": 4.51,
+      "layer": "under-units",
+      "scale": 1.24,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 32.08,
+      "y": 5.18,
+      "layer": "under-units",
+      "scale": 0.81,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "x": 33.76,
+      "y": 4.55,
+      "layer": "under-units",
+      "scale": 1.15,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 7.62,
+      "y": 7.75,
+      "layer": "under-units",
+      "scale": 1.21,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 28.92,
+      "y": 7.53,
+      "layer": "under-units",
+      "scale": 1.0,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 31.62,
+      "y": 8.18,
+      "layer": "under-units",
+      "scale": 0.89,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "x": 33.83,
+      "y": 8.03,
+      "layer": "under-units",
+      "scale": 0.96,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 7.5,
+      "y": 10.92,
+      "layer": "under-units",
+      "scale": 0.98,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 28.99,
+      "y": 11.15,
+      "layer": "under-units",
+      "scale": 1.02,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 32.1,
+      "y": 11.04,
+      "layer": "under-units",
+      "scale": 0.86,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "x": 34.29,
+      "y": 10.74,
+      "layer": "under-units",
+      "scale": 0.88,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 7.44,
+      "y": 13.99,
+      "layer": "under-units",
+      "scale": 1.12,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "x": 28.76,
+      "y": 13.73,
+      "layer": "under-units",
+      "scale": 0.92,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 31.96,
+      "y": 13.48,
+      "layer": "under-units",
+      "scale": 1.06,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 33.82,
+      "y": 14.06,
+      "layer": "under-units",
+      "scale": 1.08,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "x": 7.23,
+      "y": 17.01,
+      "layer": "under-units",
+      "scale": 1.21,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "x": 28.66,
+      "y": 17.1,
+      "layer": "under-units",
+      "scale": 1.12,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 31.77,
+      "y": 16.75,
+      "layer": "under-units",
+      "scale": 0.86,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 34.1,
+      "y": 16.44,
+      "layer": "under-units",
+      "scale": 1.22,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 7.71,
+      "y": 19.49,
+      "layer": "under-units",
+      "scale": 0.91,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 28.86,
+      "y": 19.54,
+      "layer": "under-units",
+      "scale": 0.93,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 31.68,
+      "y": 20.07,
+      "layer": "under-units",
+      "scale": 1.16,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 34.16,
+      "y": 19.68,
+      "layer": "under-units",
+      "scale": 0.93,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 7.61,
+      "y": 23.14,
+      "layer": "under-units",
+      "scale": 1.22,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 28.63,
+      "y": 22.93,
+      "layer": "under-units",
+      "scale": 0.86,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 32.13,
+      "y": 22.55,
+      "layer": "under-units",
+      "scale": 1.06,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "x": 33.75,
+      "y": 23.01,
+      "layer": "under-units",
+      "scale": 1.12,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "x": 7.53,
+      "y": 25.73,
+      "layer": "under-units",
+      "scale": 1.17,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 29.1,
+      "y": 25.46,
+      "layer": "under-units",
+      "scale": 1.16,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 31.63,
+      "y": 25.42,
+      "layer": "under-units",
+      "scale": 0.84,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 33.79,
+      "y": 25.99,
+      "layer": "under-units",
+      "scale": 0.89,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 7.77,
+      "y": 28.79,
+      "layer": "under-units",
+      "scale": 1.0,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 28.6,
+      "y": 28.95,
+      "layer": "under-units",
+      "scale": 1.1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-mushrooms",
+      "x": 31.62,
+      "y": 28.61,
+      "layer": "under-units",
+      "scale": 0.93,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 33.91,
+      "y": 28.87,
+      "layer": "under-units",
+      "scale": 0.98,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-rock-ledge",
+      "x": 11.0,
+      "y": 6.8,
+      "layer": "under-units",
+      "scale": 0.7,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-rock-ledge",
+      "x": 18.5,
+      "y": 4.8,
+      "layer": "under-units",
+      "scale": 0.75,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 20.0,
+      "y": 9.8,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-teal-shrub",
+      "x": 24.5,
+      "y": 12.8,
+      "layer": "under-units",
+      "scale": 0.8,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 15.5,
+      "y": 17.8,
+      "layer": "under-units",
+      "scale": 0.95,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-rock-spires",
+      "x": 16.5,
+      "y": 16.8,
+      "layer": "under-units",
+      "scale": 0.72,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 25.2,
+      "y": 17.8,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-foliage",
+      "x": 17.5,
+      "y": 20.8,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-tropical-plant",
+      "x": 10.5,
+      "y": 12.8,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "cartoon-granary",
+      "x": 23.5,
+      "y": 10.8,
+      "layer": "under-units",
+      "scale": 0.65,
+      "flip": true,
+      "standingShadow": false
+    }
+  ],
   "framePlacements": [],
-  "zones": []
+  "zones": [],
+  "actorArtPath": "res://data/cartoon-c01-actors.json",
+  "boardDecorationPath": "res://data/cartoon-c01-board-decorations.json",
+  "cartoonGroundPath": "res://data/cartoon-c01-ground.json"
 }

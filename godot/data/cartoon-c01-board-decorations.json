@@ -1,0 +1,11 @@
+{
+  "spots": {
+    "move": "<rect x=\"1.2\" y=\"1.2\" width=\"29.6\" height=\"29.6\" rx=\"3\" fill=\"#43d4e2\" fill-opacity=\"0.23\" stroke=\"#a6f0ed\" stroke-width=\"0.9\" stroke-opacity=\"0.8\"/>",
+    "attack": "<rect x=\"1.2\" y=\"1.2\" width=\"29.6\" height=\"29.6\" rx=\"3\" fill=\"#eb6351\" fill-opacity=\"0.18\" stroke=\"#ffaa85\" stroke-width=\"0.9\" stroke-opacity=\"0.8\"/>",
+    "heal": "<rect x=\"1.2\" y=\"1.2\" width=\"29.6\" height=\"29.6\" rx=\"3\" fill=\"#75db86\" fill-opacity=\"0.22\" stroke=\"#b4f0aa\" stroke-width=\"0.9\" stroke-opacity=\"0.8\"/>",
+    "threat": "<rect x=\"1.2\" y=\"1.2\" width=\"29.6\" height=\"29.6\" rx=\"3\" fill=\"#e34a30\" fill-opacity=\"0.1\" stroke=\"#ff9475\" stroke-width=\"0.9\" stroke-opacity=\"0.8\"/>",
+    "controlled": "<rect x=\"1.2\" y=\"1.2\" width=\"29.6\" height=\"29.6\" rx=\"3\" fill=\"#9982d8\" fill-opacity=\"0.15\" stroke=\"#dfc8ff\" stroke-width=\"0.9\" stroke-opacity=\"0.8\"/>",
+    "incoming": "<rect x=\"1.2\" y=\"1.2\" width=\"29.6\" height=\"29.6\" rx=\"3\" fill=\"#f5c14a\" fill-opacity=\"0.25\" stroke=\"#ffe0a0\" stroke-width=\"0.9\" stroke-opacity=\"0.8\"/>",
+    "fog": "<rect x=\"1.2\" y=\"1.2\" width=\"29.6\" height=\"29.6\" rx=\"3\" fill=\"#10252a\" fill-opacity=\"0.28\" stroke=\"#10252a\" stroke-width=\"0.9\" stroke-opacity=\"0.8\"/>"
+  }
+}
