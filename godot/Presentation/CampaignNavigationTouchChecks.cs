@@ -65,7 +65,7 @@ public partial class CampaignNavigationChecks
                         Require(!screen.IsInputBlocked, "Touch orders settle before the next explicit order.");
                     }
                     var unit = session.GetTacticalQueries(0).Unit(1)!;
-                    var pixel = CampaignNavigationMiniaturePointer.Find(screen, TacticalHit.Unit(unit.At, unit.Id));
+                    var pixel = CampaignNavigationPointer.Find(screen, TacticalHit.Unit(unit.At, unit.Id));
                     var actorPoint = pixel ?? throw new InvalidOperationException("Touch fixture requires an actual selectable C01 actor pixel.");
                     var original = EcmaJson.Stringify(session.Snapshot());
                     await Touch(actorPoint);

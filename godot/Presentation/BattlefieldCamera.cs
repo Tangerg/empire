@@ -24,7 +24,7 @@ public sealed class BattlefieldCamera
     private CameraInsets padding;
     private double pendingZoom;
 
-    public BattlefieldCamera(CameraPoint fieldSize, CameraInsets sceneInsets, CameraPoint initialFocus, bool frameInitialGround = false)
+    public BattlefieldCamera(CameraPoint fieldSize, CameraInsets sceneInsets, CameraPoint initialFocus, bool frameInitialGround = false, double initialZoom = InitialZoom)
     {
         RequirePoint(fieldSize, nameof(fieldSize));
         if (fieldSize.X <= 0 || fieldSize.Y <= 0)
@@ -35,9 +35,12 @@ public sealed class BattlefieldCamera
         this.sceneInsets = sceneInsets;
         this.initialFocus = initialFocus;
         this.frameInitialGround = frameInitialGround;
+        if (!double.IsFinite(initialZoom) || initialZoom < MinimumZoom || initialZoom > MaximumZoom)
+            throw new ArgumentOutOfRangeException(nameof(initialZoom));
+        Zoom = initialZoom;
     }
 
-    public double Zoom { get; private set; } = InitialZoom;
+    public double Zoom { get; private set; }
     public CameraPoint Scroll
     {
         get; private set;

@@ -60,7 +60,7 @@ public partial class CampaignNavigationChecks
             }
             foreach (var cell in queries.MoveStops(selected))
             {
-                var pixel = CampaignNavigationMiniaturePointer.Find(screen, TacticalHit.Ground(cell));
+                var pixel = CampaignNavigationPointer.Find(screen, TacticalHit.Ground(cell));
                 if (pixel is null)
                     continue;
                 var point = pixel.Value;
@@ -273,7 +273,7 @@ public partial class CampaignNavigationChecks
             foreach (var id in queries.Actors())
             {
                 var candidate = queries.Unit(id)!;
-                var pixel = CampaignNavigationMiniaturePointer.Find(screen, TacticalHit.Unit(candidate.At, candidate.Id));
+                var pixel = CampaignNavigationPointer.Find(screen, TacticalHit.Unit(candidate.At, candidate.Id));
                 if (pixel is { } global)
                 {
                     Motion(global);

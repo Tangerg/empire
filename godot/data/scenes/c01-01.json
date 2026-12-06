@@ -9,7 +9,7 @@
   ],
   "openingFocus": [
     18,
-    14
+    13
   ],
   "placements": [
     {
@@ -256,15 +256,6 @@
       "standingShadow": true
     },
     {
-      "id": "cartoon-great-tree",
-      "x": 7.1,
-      "y": 25.6,
-      "layer": "under-units",
-      "scale": 1.35,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
       "id": "cartoon-pines",
       "x": 10.3,
       "y": 26.8,
@@ -307,15 +298,6 @@
       "layer": "under-units",
       "scale": 1.5,
       "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-great-tree",
-      "x": 26.7,
-      "y": 26.0,
-      "layer": "under-units",
-      "scale": 1.55,
-      "flip": false,
       "standingShadow": true
     },
     {
@@ -1104,18 +1086,18 @@
     {
       "id": "cartoon-woodland-bank",
       "x": 10.1,
-      "y": 25.7,
+      "y": 24.6,
       "layer": "under-units",
-      "scale": 1.02,
+      "scale": 1.0,
       "flip": false,
       "standingShadow": true
     },
     {
       "id": "cartoon-woodland-bank",
       "x": 24.0,
-      "y": 25.8,
+      "y": 24.8,
       "layer": "under-units",
-      "scale": 1.12,
+      "scale": 1.1,
       "flip": true,
       "standingShadow": true
     }
@@ -1124,5 +1106,6 @@
   "zones": [],
   "actorArtPath": "res://data/cartoon-c01-actors.json",
   "boardDecorationPath": "res://data/cartoon-c01-board-decorations.json",
-  "cartoonGroundPath": "res://data/cartoon-c01-ground.json"
+  "cartoonGroundPath": "res://data/cartoon-c01-ground.json",
+  "openingZoom": 1.35
 }

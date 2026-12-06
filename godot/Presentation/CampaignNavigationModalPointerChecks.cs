@@ -30,7 +30,7 @@ public partial class CampaignNavigationChecks
             var hud = (TacticalHud)screen.FindChild("TacticalHud", true, false);
             var viewport = GetViewport();
             var actor = session.GetTacticalQueries(0).Unit(1)!;
-            var pixel = CampaignNavigationMiniaturePointer.Find(screen, TacticalHit.Unit(actor.At, actor.Id));
+            var pixel = CampaignNavigationPointer.Find(screen, TacticalHit.Unit(actor.At, actor.Id));
             var at = pixel ?? throw new InvalidOperationException("Formal C01 modal fixture needs an opaque, selectable actor pixel.");
             var state = EcmaJson.Stringify(session.Snapshot());
             var events = session.Events.Select(value => EcmaJson.Stringify(value)).ToArray();

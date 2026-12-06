@@ -184,3 +184,33 @@ Build and imports passed; both C01 mission routes retained their
 original victory hashes, all sixteen presentation resource projections
 passed, and a real mouse-directed archer move/attack was captured
 in the new map.
+
+## Unified illustrated actor roster and framing
+
+The remaining visual mismatch was not solved by tinting the old
+high-contrast character art alone. All ten appearances used by the
+19 deployed actors were redrawn as 120 independent transparent poses
+with the same warm, rounded, matte woodland style. The original
+identities, blue/red teams, per-role equipment and exact semantic
+frame order remain; each role keeps its prior game-world idle
+height after re-registering frame-local feet. Detached drawn arrows
+were not baked into the actor strip because the existing projectile
+effect owns launch and flight. The direct knight sheet remains the
+sole owner of the shared knight appearance.
+
+C01 uses a .72 vertical projection factor (approximately 46 degrees)
+and a 1.35 initial camera scale, with the initial focus one row
+northward. Other scenes keep their original projection and default
+camera. The opening view, actual archer movement/release, guard
+attack/counter and cleric movement/heal were verified through mouse
+input on the current native runtime; the isolated mid-battle saves
+were derived from the unchanged legal steady route. The native
+captures recorded 15, 14 and 18 frames of the real committed
+transitions. Both full C01 victory routes retained the same hashes
+and all 16 presentation projections passed.
+
+The native navigation test's older pointer helper incorrectly assumed
+the first level was still miniature 3D. It now searches for a real
+hit on whichever presentation is mounted, using the actual 2D board
+projection and pick implementation when the cartoon scene is visible.
+This is a test utility, not a second source of runtime interaction.

@@ -323,7 +323,8 @@ public partial class BattleScreen : Control
             focus = CellCenter(new CameraPoint(opening[0], opening[1]));
         }
         _camera = new BattlefieldCamera(new(_board.FieldSize.X, _board.FieldSize.Y), new(74, 62, 74, 74), focus,
-            frameInitialGround: authoredScene.CartoonGroundPath is not null || authoredScene.PaintedGroundPath is not null || authoredScene.AssembledGroundPath is not null);
+            frameInitialGround: authoredScene.CartoonGroundPath is not null || authoredScene.PaintedGroundPath is not null || authoredScene.AssembledGroundPath is not null,
+            initialZoom: authoredScene.OpeningZoom ?? BattlefieldCamera.InitialZoom);
         _gestures = new BattlefieldGestures(new(ProjectMapPoint, PressField, HoverField, () => HoverField(null), delta => { _camera?.Pan(delta); ApplyCamera(); }, notches => QueueZoom(notches * .1)));
         ResizeCamera();
     }

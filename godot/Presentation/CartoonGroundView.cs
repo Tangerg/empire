@@ -27,7 +27,7 @@ public sealed class CartoonGroundDocument
 /// <summary>Cartoon ground and site bodies project canonical terrain; the board still owns picking and orders.</summary>
 public partial class CartoonGroundView : BoardGroundView
 {
-    private const float GroundVerticalScale = .8f;
+    private const float GroundVerticalScale = .72f;
     private const float CartoonElevationStep = 20f;
     private Node2D? _authoredGround;
     private Node2D? _composition;

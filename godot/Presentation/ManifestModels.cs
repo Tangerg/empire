@@ -404,6 +404,7 @@ public sealed class AuthoredScene
     {
         get; init;
     }
+    public double? OpeningZoom { get; init; }
     public List<AuthoredPlacement> Placements { get; init; } = new();
     private List<FramePlacement> _framePlacements = new();
     [System.Text.Json.Serialization.JsonIgnore]
