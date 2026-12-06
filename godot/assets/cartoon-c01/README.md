@@ -246,3 +246,27 @@ projections passed; the latest native mouse interaction moved archer
 position, and committed a new move-and-attack. The actual motion
 capture contains 19 consecutive observed rendered frames. No
 canonical terrain, rules or later-level assets changed.
+
+## Complete woodland environment style convergence
+
+The 21 actually used environment illustrations (trees, undergrowth,
+rock clusters, reeds, lily pads, cottages, lookout tower, market,
+gate and palisade) and the independent bridge deck were redrawn
+in the same rounded painterly, warm dark-ink visual language as
+the ten character appearances. The earlier independently painted
+foreground bank remains. The grass was repacked at 768×768 to
+bring the scale of the painted grass marks closer to the figures.
+Assets use natural proportions with re-registered ground contacts;
+the palisade/gate spans and lily-pad center contact retain their
+existing authored meaning. All 46 runtime art hashes match the
+provenance record. No image is a monolithic battlefield.
+
+The native opening and a closer player-controlled zoom were
+captured in Godot at 1280×720, not composited mockups. The actual
+bridge move/attack was again captured after the resource import.
+The full native navigation suite first passed 9,671 assertions
+after fixing the test-only assumption of unchanging screen pixels;
+it now resolves real ground hits using the current visible camera
+for each observation, retaining the canonical cell as the fact.
+The final environment resource projections also passed all sixteen
+levels; the final navigation rerun is separately recorded.

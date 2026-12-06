@@ -39,7 +39,7 @@ public partial class CampaignNavigationChecks
             await Layout();
             var selected = screen.SelectedUnitId ?? throw new InvalidOperationException("Native Space did not select a formal actor.");
             var queries = session.GetTacticalQueries(0);
-            var points = new List<(BoardCell Cell, Vector2 Pixel)>();
+            var points = new List<BoardCell>();
             void Motion(Vector2 at)
             {
                 using var input = new InputEventMouseMotion { Position = at, GlobalPosition = at };
@@ -66,7 +66,7 @@ public partial class CampaignNavigationChecks
                 var point = pixel.Value;
                 Motion(point);
                 if (viewport.GuiGetHoveredControl() == map)
-                    points.Add((cell, point));
+                    points.Add(cell);
                 if (points.Count == 16)
                     break;
             }
@@ -84,9 +84,14 @@ public partial class CampaignNavigationChecks
                 double elapsed = 0;
                 foreach (var point in points)
                 {
+                    // Camera/HUD reflow and idle silhouettes can change which
+                    // screen pixel represents this canonical cell. Locate an
+                    // actual hit before measuring only the delivered motion.
+                    var pixel = CampaignNavigationPointer.Find(screen, TacticalHit.Ground(point))
+                        ?? throw new InvalidOperationException($"Ground cell {point} is no longer reachable by pointer.");
                     var timer = System.Diagnostics.Stopwatch.StartNew();
                     var start = GC.GetAllocatedBytesForCurrentThread();
-                    Motion(point.Pixel);
+                    Motion(pixel);
                     allocated += GC.GetAllocatedBytesForCurrentThread() - start;
                     timer.Stop();
                     elapsed += timer.Elapsed.TotalMilliseconds;
@@ -96,7 +101,7 @@ public partial class CampaignNavigationChecks
                     Require(retained.All(node => GodotObject.IsInstanceValid(node) && node.IsInsideTree()
                         && ReferenceEquals(node, hud.FindChild(node.Name, true, false))),
                         "Pointer-only changes must retain unchanged native HUD sections, portraits and dossier controls instead of reshaping their text.");
-                    CheckTile(point.Cell, selected);
+                    CheckTile(point, selected);
                     await Layout();
                 }
                 GD.Print($"POINTER_HUD sample={sample} cells={points.Count} allocated={allocated} ms={elapsed:F3}");
@@ -145,7 +150,8 @@ public partial class CampaignNavigationChecks
             Require(!popup.Visible && ((Button)hud.FindChild("DossierButton", true, false)).HasFocus(),
                 "Closing the refreshed dossier must return focus to its live opener.");
             var focusedOpener = (Button)hud.FindChild("DossierButton", true, false);
-            Motion(points[0].Pixel);
+            Motion(CampaignNavigationPointer.Find(screen, TacticalHit.Ground(points[0]))
+                ?? throw new InvalidOperationException("Focused dossier requires a selectable ground pixel."));
             await Layout();
             Require(GodotObject.IsInstanceValid(focusedOpener) && focusedOpener.IsInsideTree() && focusedOpener.HasFocus(),
                 "Moving the pointer over another terrain cell must preserve keyboard focus returned to the dossier opener.");
@@ -182,10 +188,7 @@ public partial class CampaignNavigationChecks
             // Escape and HUD reflow can reframe the board. Re-register the
             // same canonical cells against the currently mounted presentation,
             // not stale screen coordinates captured with a selected actor.
-            points = points.Select(point => (point.Cell,
-                    Pixel: CampaignNavigationPointer.Find(screen, TacticalHit.Ground(point.Cell))))
-                .Where(point => point.Pixel.HasValue)
-                .Select(point => (point.Cell, point.Pixel!.Value)).ToList();
+            points = points.Where(cell => CampaignNavigationPointer.Find(screen, TacticalHit.Ground(cell)).HasValue).ToList();
             Require(points.Count >= 2, "Idle inspection must retain multiple selectable ground cells.");
             for (var sample = 0; sample < 3; sample++)
             {
@@ -193,9 +196,14 @@ public partial class CampaignNavigationChecks
                 double elapsed = 0;
                 foreach (var point in points)
                 {
+                    // Camera/HUD reflow and idle silhouettes can change which
+                    // screen pixel represents this canonical cell. Locate an
+                    // actual hit before measuring only the delivered motion.
+                    var pixel = CampaignNavigationPointer.Find(screen, TacticalHit.Ground(point))
+                        ?? throw new InvalidOperationException($"Ground cell {point} is no longer reachable by pointer.");
                     var timer = System.Diagnostics.Stopwatch.StartNew();
                     var start = GC.GetAllocatedBytesForCurrentThread();
-                    Motion(point.Pixel);
+                    Motion(pixel);
                     allocated += GC.GetAllocatedBytesForCurrentThread() - start;
                     timer.Stop();
                     elapsed += timer.Elapsed.TotalMilliseconds;
@@ -205,7 +213,7 @@ public partial class CampaignNavigationChecks
                     Require(ReferenceEquals(idleInstruction, hud.FindChild("SelectionHint", false, false))
                         && ReferenceEquals(idleBacking, hud.FindChild("InstructionTray", false, false)),
                         "Idle terrain motion must retain unchanged native instructions and their pointer backing.");
-                    CheckTile(point.Cell, null);
+                    CheckTile(point, null);
                     await Layout();
                 }
                 GD.Print($"POINTER_IDLE sample={sample} cells={points.Count} allocated={allocated} ms={elapsed:F3}");
