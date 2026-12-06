@@ -97,6 +97,9 @@ public partial class CartoonGroundView : BoardGroundView
             var cell = new Coord(index % size.X, index / size.X);
             var sprite = _environment.CreateSprite(prop, .85f, shadows: _shadows);
             sprite.Position = projection.CellContact(cell);
+            var contact = BoardLighting.PaintedSceneryContact(sprite, projection.LogicalCellContact(cell), _shadows);
+            contact.ZIndex = 1;
+            logical.AddChild(contact);
             replacement.AddChild(sprite);
             _depth.Add(new(sprite, projection.LogicalCellContact(cell), 1, new SpriteStandingVisual(sprite), cell));
             _sites.Add(new($"cartoon-site-{cell.X}-{cell.Y}", cell, true));
@@ -121,6 +124,7 @@ internal partial class CartoonField : Node2D
     public bool WaterMask { get; init; }
     public CartoonGroundDocument Art { get; init; } = null!;
     private Texture2D? _grass;
+    private GradientTexture2D? _patchGradient;
     private Texture2D? _water;
     private Texture2D? _earth;
     private Texture2D? _bridge;
@@ -138,12 +142,26 @@ internal partial class CartoonField : Node2D
         _grass ??= ResourceLoader.Load<Texture2D>(Art.Grass);
         TextureRepeat = TextureRepeatEnum.Enabled;
         var groundRect = new Rect2(Vector2.Zero, size);
-        DrawTextureRect(_grass, Backdrop ? groundRect.Grow(_grass.GetWidth()) : groundRect, true);
+        DrawTextureRect(_grass, Backdrop ? groundRect.Grow(_grass.GetWidth()) : groundRect, true, new Color(.96f, .98f, 1f));
         foreach (var patch in Art.Patches)
         {
             var color = new Color(patch.Color);
-            DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1.08f), new Color(color, .16f));
-            DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1), new Color(color, .23f));
+            // A single feathered value mass, shared texture and per-patch
+            // tint. Avoid visible contour rings and a draw call per wedge.
+            _patchGradient ??= new GradientTexture2D
+            {
+                Gradient = new Gradient
+                {
+                    Offsets = new[] { 0f, .40f, 1f },
+                    Colors = new[] { Colors.White, new Color(1, 1, 1, .85f), new Color(1, 1, 1, 0) }
+                },
+                Width = 96, Height = 96,
+                Fill = GradientTexture2D.FillEnum.Radial,
+                FillFrom = new Vector2(.5f, .5f), FillTo = new Vector2(1, .5f)
+            };
+            var center = CellPoint(patch.Center);
+            var radius = CellPoint(patch.Radius) * 1.14f;
+            DrawTextureRect(_patchGradient, new Rect2(center - radius, radius * 2), false, new Color(color, .43f));
         }
         if (!Backdrop)
             DrawTrails();

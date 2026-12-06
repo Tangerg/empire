@@ -135,7 +135,7 @@ public partial class BoardView : Node2D
             throw new InvalidOperationException("This exported GrayFlag presentation requires the declared 32-unit square layout.");
 
         var staging = new Node2D { Name = "AuthoredScene" };
-        var ground = new Node2D { Name = "AuthoredGround", ZIndex = -100 };
+        var ground = new Node2D { Name = "AuthoredGround", ZIndex = scene.CartoonGroundPath is null ? -100 : 1 };
         var standing = new Node2D { Name = "AuthoredStanding" };
         var frame = new Node2D { Name = "AuthoredFrame", ZIndex = 2048 };
         var distant = new Node2D { Name = "DistantFrame", ZIndex = -4095 };
@@ -174,6 +174,8 @@ public partial class BoardView : Node2D
                             ground.AddChild(sprite);
                             break;
                         case "under-units":
+                            if (scene.CartoonGroundPath is not null && placement.StandingShadow)
+                                ground.AddChild(BoardLighting.PaintedSceneryContact(sprite, sprite.Position, shadows));
                             standing.AddChild(sprite);
                             entries.Add(new StandingEntry(sprite, sprite.Position, 2, index,
                                 new SpriteStandingVisual(sprite, receivesPointer: scene.CartoonGroundPath is null)));
@@ -430,7 +432,7 @@ public partial class BoardView : Node2D
             // Mirroring and shadows share the canonical foot, not the sheet center.
             if (FacesLeft(Projection.FacingVector(unit.Facing)))
                 sprite.Scale = new Vector2(-sprite.Scale.X, sprite.Scale.Y);
-            sprite.AddChild(SpriteShadows.CreateFigure(sprite, snapshot.Colors[unit.Owner], _shadows));
+            sprite.AddChild(SpriteShadows.CreateFigure(sprite, snapshot.Colors[unit.Owner], _shadows, _scene?.CartoonGroundPath is not null));
             actor.AddChild(sprite);
             if (_dynamicState is not null)
                 actor.AddChild(_dynamicState.CreateUnitBadges(unit.Type, unit.Hp, unit.Done,

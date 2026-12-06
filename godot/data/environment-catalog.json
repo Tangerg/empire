@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1216,
+  "componentCount": 1217,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -4894,6 +4894,32 @@
             15.5
           ],
           "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-woodland-bank",
+      "resourcePath": "res://assets/cartoon-c01/props/woodland-bank.png",
+      "png": "woodland-bank.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 384,
+      "cellHeight": 128,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-woodland-bank",
+          "anchor": [
+            192,
+            113
+          ],
+          "groundFront": [
+            192,
+            113
+          ],
+          "presentationScale": 0.65
         }
       ],
       "textureFilter": "linear"

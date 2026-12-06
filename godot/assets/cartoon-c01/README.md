@@ -155,3 +155,32 @@ pixel-identical. These are visual witnesses, not a GPU performance
 benchmark. The 14 mission contracts, both deterministic winning routes
 with unchanged victory hashes, and all sixteen presentation projections
 passed. Normal build and editor import succeeded.
+
+## Character-to-world integration pass
+
+The woodland composition was reviewed using three original internal
+overpaints of the real game layout. The chosen direction is a warm
+grass clearing framed by shaded woodland and connected rocky banks;
+the studies are design references only, not backgrounds used by the
+game. The actual grass is a new standalone seamless painted texture.
+Two independent foreground bank outcrops replace four repeated
+foreground tree placements; six isolated flower props were removed
+from the quiet interior lanes. The cottages and village watchtower
+are larger relative to the human figures.
+
+Figures retain their authored per-pose foot registration and team
+colors. C01 now uses a shared woodland color grade, two-layer foot
+contact, and a flattened silhouette projected along one fixed sun
+direction from each actual pose. The mirrored case corrects the local
+projection so the world-space shadow does not reverse. Scenery
+uses the same silhouette projection plus an authored-anchor contact
+shadow, baked into the existing render-once logical ground viewport;
+no extra live scenery-shadow draws or rules. Broad feathered grass
+value masses establish the same light hierarchy without angular
+concentric rings. Later levels retain their original composition and
+shadow behavior.
+
+Build and imports passed; both C01 mission routes retained their
+original victory hashes, all sixteen presentation resource projections
+passed, and a real mouse-directed archer move/attack was captured
+in the new map.
