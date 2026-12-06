@@ -35,9 +35,9 @@ public partial class CampaignNavigationChecks
             var state = EcmaJson.Stringify(session.Snapshot());
             var events = session.Events.Select(value => EcmaJson.Stringify(value)).ToArray();
             var transform = world.Transform;
-            var miniature = (MiniatureBoardView)screen.FindChild("MiniaturePresentation", true, false);
-            var cameraTransform = miniature.Camera.GlobalTransform;
-            var cameraSize = miniature.Camera.Size;
+            var miniature = screen.FindChild("MiniaturePresentation", true, false) as MiniatureBoardView;
+            var cameraTransform = miniature?.Camera.GlobalTransform;
+            var cameraSize = miniature?.Camera.Size;
 
             async Task SettleInput()
             {
@@ -77,8 +77,8 @@ public partial class CampaignNavigationChecks
                 Require(session.Revision == 0 && EcmaJson.Stringify(session.Snapshot()) == state
                     && session.Events.Select(value => EcmaJson.Stringify(value)).SequenceEqual(events),
                     context + " preserves the complete canonical state, revision and events.");
-                Require(world.Transform == transform && miniature.Camera.GlobalTransform == cameraTransform
-                    && miniature.Camera.Size == cameraSize, context + " preserves the mounted camera transform and zoom.");
+                Require(world.Transform == transform && miniature?.Camera.GlobalTransform == cameraTransform
+                    && miniature?.Camera.Size == cameraSize, context + " preserves the mounted camera transform and zoom.");
             }
             async Task SelectActor()
             {

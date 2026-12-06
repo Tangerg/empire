@@ -163,6 +163,8 @@ public partial class BoardView : Node2D
                             placement.StandingShadow ? ShadowKind.Standing : ShadowKind.Environment);
                     if (placement.TopicId is { } topicId)
                         sprite.AddChild(SpriteShadows.Create(sprite, ShadowKind.Topic, catalog.ResolveTopic(topicId).PixelDensity, shadows));
+                    if (placement.Tint is { } tint)
+                        sprite.Modulate = new Color(new Color(tint), (float)placement.Opacity);
                     sprite.Name = $"Placement_{index}";
                     sprite.Position = new Vector2((float)placement.X * catalog.LogicalTileSize,
                         ((float)placement.Y + 1) * catalog.LogicalTileSize);
@@ -540,6 +542,7 @@ public partial class BoardView : Node2D
         if ((placement.Id is null) == (placement.TopicId is null)
             || !double.IsFinite(placement.X) || !double.IsFinite(placement.Y)
             || !double.IsFinite(placement.Opacity) || placement.Opacity < 0 || placement.Opacity > 1
+            || (placement.Tint is { } tint && !Color.HtmlIsValid(tint))
             || placement.Layer is not ("foundation" or "ground-decal" or "under-units" or "over-units"))
             throw new InvalidOperationException($"Invalid authored placement: {placement.Id ?? placement.TopicId}");
         RasterResources.Positive(placement.Scale, "placement scale");

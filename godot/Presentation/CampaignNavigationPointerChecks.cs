@@ -56,7 +56,7 @@ public partial class CampaignNavigationChecks
                     : Array.Empty<string>();
                 Require(actual is not null && actual.Title == expected.Title && actual.Rows.SequenceEqual(expected.Rows)
                     && expected.Rows.All(row => labels.Contains(row.Label)),
-                    "Every native pointer cell must refresh its canonical terrain facts and coordinate labels, including idle inspection.");
+                    $"Every native pointer cell must refresh its canonical terrain facts and coordinate labels, including idle inspection. Cell={cell}, expected={expected.Title}: {string.Join(" | ", expected.Rows)}, actual={actual?.Title}: {(actual is null ? "(none)" : string.Join(" | ", actual.Rows))}, labels={string.Join(" | ", labels)}.");
             }
             foreach (var cell in queries.MoveStops(selected))
             {
@@ -179,6 +179,14 @@ public partial class CampaignNavigationChecks
             var recruitment = session.GetTacticalQueries(0);
             var canRecruit = recruitment.InteractiveCells.Any(recruitment.CanOpenRecruitment);
             var idleHint = GodotTextCatalog.LoadSimplifiedChinese().Format(canRecruit ? "ui.hud.selection.idle_recruit" : "ui.hud.selection.idle");
+            // Escape and HUD reflow can reframe the board. Re-register the
+            // same canonical cells against the currently mounted presentation,
+            // not stale screen coordinates captured with a selected actor.
+            points = points.Select(point => (point.Cell,
+                    Pixel: CampaignNavigationPointer.Find(screen, TacticalHit.Ground(point.Cell))))
+                .Where(point => point.Pixel.HasValue)
+                .Select(point => (point.Cell, point.Pixel!.Value)).ToList();
+            Require(points.Count >= 2, "Idle inspection must retain multiple selectable ground cells.");
             for (var sample = 0; sample < 3; sample++)
             {
                 long allocated = 0;

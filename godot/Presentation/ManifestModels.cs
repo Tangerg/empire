@@ -469,6 +469,7 @@ public sealed class AuthoredPlacement
         get; init;
     }
     public double Opacity { get; init; } = 1;
+    public string? Tint { get; init; }
     public bool StandingShadow
     {
         get; init;

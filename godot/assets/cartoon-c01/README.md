@@ -214,3 +214,35 @@ the first level was still miniature 3D. It now searches for a real
 hit on whichever presentation is mounted, using the actual 2D board
 projection and pick implementation when the cartoon scene is visible.
 This is a test utility, not a second source of runtime interaction.
+
+## Organic bank and woodland value hierarchy
+
+The landscape revision follows the production principle described by
+the [Crashlands developers](https://blog.bscotch.net/post/crashlands-environment-updates/):
+the logical grid remains authoritative while organic terrain contours
+and the continuous water surface are rendered separately. No reference
+game assets are used. The C01 bank is derived from the same river
+course, water edge and crossing rectangles as the static water mask.
+The new soil material, broad differently lit facets, irregular moss
+lip and attached grass shapes create a continuous shore. Repeated
+floating-looking ledges were replaced by smaller bank-adjacent
+boulders or removed. Authored RGB tint of distant trees and boundary
+foliage reduces their visual dominance; the tactical clearing keeps
+its previous light values. The [Frozenbyte art handbook](https://wiki.frozenbyte.com/index.php/Level_Art:_Color_and_Lighting)
+describes this use of values and contrast to guide attention.
+
+The detailed bank is baked into the existing render-once ground
+viewport, not repeated on the distant backdrop. Native opening
+observations were 1,405 draw calls on the initial detailed-bank
+prototype and 423 on the final static interior version (the previous
+woodland opening measured 727). These are one-frame diagnostic
+observations on the isolated software renderer, not device FPS
+benchmarks. Sampled right-forest luminance fell from 100.3 to 85.4
+on a 0–255 scale while the sampled central clearing remained 164.7.
+
+Both complete C01 victory paths and all sixteen presentation
+projections passed; the latest native mouse interaction moved archer
+9 across the center bridge, waited, undid back to the exact original
+position, and committed a new move-and-attack. The actual motion
+capture contains 19 consecutive observed rendered frames. No
+canonical terrain, rules or later-level assets changed.

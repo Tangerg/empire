@@ -215,23 +215,17 @@ internal partial class CartoonField : Node2D
                 DrawRect(BridgeDeck(row.Start, row.End, row.Y).Grow(2), Colors.Black);
             return;
         }
-        DrawColoredPolygon(RiverRibbon(points, width + 34), new Color("#587a39"));
+        // The logical river owns the whole shore. Layer clay feet, shaded
+        // exposed faces and mossy top lips as one continuous irregular bank
+        // rather than scattering independent cliff stickers into the water.
         _earth ??= ResourceLoader.Load<Texture2D>(Art.Earth);
-        DrawMaterial(RiverRibbon(points, width + 26), _earth);
-        // Break the exposed clay into broad, irregular plates instead of leaving
-        // a uniform ribbon of texture. All contours share the river edge function.
-        for (var i = 2; i < points.Length - 3; i += 3)
+        DrawColoredPolygon(RiverRibbon(points, width + 32), new Color("#687e36"));
+        DrawMaterial(RiverRibbon(points, width + 25), _earth);
+        // The projected ground owns the detailed interior. The large backdrop
+        // only shows the coarse continuation outside the registered board.
+        if (!Backdrop)
             foreach (var side in new[] { -1, 1 })
-            {
-                var a = RiverEdge(points[i], width + 24, side);
-                var b = RiverEdge(points[i + 3], width + 24, side);
-                var c = RiverEdge(points[i + 3], width + 5, side);
-                var d = RiverEdge(points[i], width + 5, side);
-                var shade = .5f + .5f * Mathf.Sin(i * 2.17f + side);
-                DrawColoredPolygon(new[] { a, b, c, d }, new Color("#573d36", .12f + shade * .18f));
-                DrawLine(a, d, new Color("#553f32", .66f), 1.3f, true);
-                DrawLine(a, b, new Color("#94ad4f", .72f), 2.1f, true);
-            }
+                DrawBank(points, width, side);
         DrawColoredPolygon(RiverRibbon(points, width + 4), new Color("#225b5d"));
         _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
         DrawColoredPolygon(RiverRibbon(points, width), new Color("#399fa1"));
@@ -239,11 +233,13 @@ internal partial class CartoonField : Node2D
         // Distinct pale foam arcs make the water read against its dark shoreline.
         for (var i = 4; i < points.Length - 4; i += 7 + i % 5)
         {
+            if (Backdrop && points[i].Y >= 0 && points[i].Y <= MapSize.Y * cell)
+                continue;
             var normal = (points[i + 1] - points[i - 1]).Normalized().Orthogonal();
             var tangent = (points[i + 1] - points[i - 1]).Normalized();
             foreach (var side in new[] { -1, 1 })
             {
-                var at = points[i] + Vector2.Right * (side * (width / 2 - 4));
+                var at = RiverEdge(points[i], width - 8, side);
                 var length = 5 + 4 * Mathf.Abs(Mathf.Sin(i * .85f + side));
                 DrawPolyline(new[] { at - tangent * length, at - tangent * 2 - normal * side * 1.6f,
                     at + tangent * 2 - normal * side * 2.5f, at + tangent * length },
@@ -253,6 +249,58 @@ internal partial class CartoonField : Node2D
         if (!Backdrop)
             foreach (var row in rows.Where(row => row.Bridge))
                 DrawBridge(BridgeDeck(row.Start, row.End, row.Y));
+    }
+
+    private void DrawBank(Vector2[] points, float width, int side)
+    {
+        // The two banks see the light differently, but the silhouette remains
+        // registered to the canonical channel. Variable coarse strata and
+        // rooted moss make the edge read as terrain, not a uniform outline.
+        // Depth eases from the upper reach to the foreground. Vary the
+        // exposed face width, not the navigable water/bridge silhouette.
+        var topWidths = points.Select((p, i) => width + 23
+            + (side > 0 ? 5 : 2) + 7 * Mathf.Clamp(p.Y / (MapSize.Y * BoardProjection.TileSize), 0, 1)
+            + 4.5f * Mathf.Sin(i * .13f + side)).ToArray();
+        var top = points.Select((p, i) => RiverEdge(p, topWidths[i], side)).ToArray();
+        var foot = points.Select(p => RiverEdge(p, width + 6, side)).ToArray();
+        var lip = points.Select((p, i) => RiverEdge(p, topWidths[i] - 4
+            + 3.0f * Mathf.Sin(i * .39f + side) + 2f * Mathf.Sin(i * 1.31f), side)).ToArray();
+        for (var i = 0; i + 1 < points.Length;)
+        {
+            var next = Math.Min(points.Length - 1, i + 2 + i % 4);
+            var face = top.Skip(i).Take(next - i + 1)
+                .Concat(foot.Skip(i).Take(next - i + 1).Reverse()).ToArray();
+            var variation = .5f + .5f * Mathf.Sin(i * 1.73f + side * 1.8f);
+            DrawMaterial(face, _earth!);
+            DrawColoredPolygon(face, new Color(side < 0 ? "#4a352c" : "#74482c",
+                .16f + .19f * variation));
+            DrawLine(top[i], foot[i], new Color("#48382b", .83f), 1.5f, true);
+            // Each plate has an uneven sunlit upper facet and one broad dark
+            // lower face. The polygon follows the existing bank points.
+            var middleA = top[i].Lerp(foot[i], .45f + variation * .16f);
+            var middleB = top[next].Lerp(foot[next], .40f + variation * .20f);
+            DrawColoredPolygon(new[] { top[i], top[next], middleB, middleA },
+                new Color("#d69b58", side < 0 ? .11f : .22f));
+            i = next;
+        }
+        for (var i = 0; i + 1 < points.Length; i++)
+        {
+            var outerA = RiverEdge(points[i], topWidths[i] + 8, side);
+            var outerB = RiverEdge(points[i + 1], topWidths[i + 1] + 8, side);
+            DrawColoredPolygon(new[] { outerA, outerB, lip[i + 1], lip[i] },
+                new Color("#64823a"));
+            DrawLine(lip[i], lip[i + 1], new Color("#3e542c", .9f), 1.7f, true);
+        }
+        // Small clusters of attached blades, all point toward the land. They
+        // cannot advertise an additional cell or become a separate standing prop.
+        for (var i = 3; i < points.Length - 3; i += 6 + i % 4)
+        {
+            var at = lip[i] + Vector2.Right * side * 2;
+            var span = 3 + 2 * Mathf.Abs(Mathf.Sin(i * .71f));
+            DrawColoredPolygon(new[] { at, at + new Vector2(side * 4, -span), at + new Vector2(side * 7, -1),
+                at + new Vector2(side * 9, -span * .4f), at + new Vector2(side * 8, span * .65f) },
+                new Color("#799c43"));
+        }
     }
 
     private static Vector2[] RiverRibbon(Vector2[] points, float width)
