@@ -307,11 +307,11 @@ public partial class TacticalHud : Control
             var group = new VBoxContainer { Name = section.Key, SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
             group.AddThemeConstantOverride("separation", section.Key is "crown" or "unit" ? 2 : 5);
             if (section.Key == "crown")
-                MountPlate(group, false, 0, 0, 0, 0, 14, 8, presentation.CompactHeaders ? 286 : 350, presentation.CompactHeaders ? 80 : 108);
+                MountPlate(group, false, 0, 0, 0, 0, 14, 8, presentation.CompactHeaders ? 250 : 350, presentation.CompactHeaders ? 80 : 108);
             else if (section.Key == "objectives")
             {
                 if (presentation.PlainSurfaces)
-                    MountPlate(group, true, 0, 0, 0, 0, 14, 94, 286, 184);
+                    MountPlate(group, true, 1, 0, 1, 0, -254, 58, -14, 146);
                 else
                     MountPlate(group, true, 1, 0, 1, 0, -326, 58, -14, presentation.CompactHeaders ? 130 : 160);
             }
@@ -345,6 +345,7 @@ public partial class TacticalHud : Control
                 {
                     var goal = Label(summary.Hint, 14, Accent);
                     goal.Name = "PrimaryObjectiveSummary";
+                    goal.AutowrapMode = TextServer.AutowrapMode.WordSmart;
                     goal.TooltipText = summary.Hint;
                     group.AddChild(goal);
                 }

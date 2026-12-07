@@ -143,7 +143,7 @@ internal partial class CartoonField : Node2D
         var groundRect = new Rect2(Vector2.Zero, size);
         DrawTextureRect(_grass, Backdrop ? groundRect.Grow(_grass.GetWidth()) : groundRect, true, new Color(.96f, .98f, 1f));
         foreach (var patch in Art.Patches)
-            DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1), new Color(new Color(patch.Color), .12f));
+            DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1), new Color(new Color(patch.Color), .045f));
         if (!Backdrop)
             DrawTrails();
         DrawRiver();

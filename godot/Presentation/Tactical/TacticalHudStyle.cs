@@ -117,9 +117,9 @@ public static class TacticalHudStyle
     public static Panel SlatePlate()
     {
         var panel = new Panel { MouseFilter = Control.MouseFilterEnum.Stop };
-        var surface = CartoonPanel("#203c36f2", 0, "#65573b");
+        var surface = CartoonPanel("#263b35e6", 0, "#34483b");
         surface.ShadowColor = new Color("#14231c88");
-        surface.ShadowSize = 3;
+        surface.ShadowSize = 1;
         surface.ShadowOffset = new Vector2(0, 2);
         panel.AddThemeStyleboxOverride("panel", surface);
         return panel;
