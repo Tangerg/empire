@@ -64,16 +64,9 @@ public static class BoardLighting
         // Ground-only ambient contact: a figure silhouette shadow would read as a cutout.
         if (painted)
         {
-            // Broad cool woodland penumbra, with a denser foot patch beneath it.
-            // Symmetric around the foot: mirroring a figure cannot flip the light.
-            var diffuse = ShadowRaster.Ellipse(new Vector2(17, 6), new Color("#294a35"), .31f, 1.6f, 2);
-            var core = ShadowRaster.Ellipse(new Vector2(10, 3.4f), new Color("#263826"), .45f, .65f, 2);
-            using (diffuse.Image)
-            using (core.Image)
-                return LayerFilterComposition.Compose(new[] {
-                    new LayerFilterComposition.Layer(diffuse.Image, new(new Vector2(0, -1) - diffuse.Centre / 2, (Vector2)diffuse.Image.GetSize() / 2)),
-                    new LayerFilterComposition.Layer(core.Image, new(new Vector2(0, -1.8f) - core.Centre / 2, (Vector2)core.Image.GetSize() / 2))
-                }, 2);
+            // Graphic 2D contact, without a projected painterly silhouette.
+            var oval = ShadowRaster.Ellipse(new Vector2(13.5f, 4.4f), new Color("#3c3927"), .43f, .6f, 2);
+            return new(oval.Image, new Vector2(0, -1.5f) - oval.Centre / 2, 2);
         }
         var contact = ShadowRaster.Ellipse(new Vector2(10.5f, 3.5f), new Color("#393426"), .42f, 1.1f, 2);
         return new(contact.Image, new Vector2(0, -1.8f) - contact.Centre / 2, 2);
@@ -105,38 +98,15 @@ public static class BoardLighting
         return CreateGroundContact(frameSize * presentationScale * new Vector2(.32f, .055f), cache);
     }
 
-    /// <summary>Explicit contact radii in the parent's local coordinates; no body-outline shadow.</summary>
-    /// <summary>One shared woodland ground-contact projection for standing props and sites.
-    /// It is baked into the logical ground before depth sorting, so no floating
-    /// silhouette or foreground contact can paint across another standing object.</summary>
-    internal static Node2D PaintedSceneryContact(Sprite2D sprite, Vector2 logicalFoot, ShadowCache cache)
+    /// <summary>Compact graphic contact, baked with the ground before standing objects.</summary>
+    internal static Node2D CartoonSceneryContact(Sprite2D sprite, Vector2 logicalFoot, ShadowCache cache)
     {
-        var scale = sprite.Scale.Abs();
-        var extent = sprite.Texture.GetSize() * scale;
-        var radii = new Vector2(Mathf.Clamp(extent.X * .42f, 3, 46),
-            Mathf.Clamp(extent.Y * .16f, 2, 17)).Round();
-        var root = new Node2D { Name = "PaintedGroundShadow", Position = logicalFoot };
-        // Reuse the exact actor floor projection. The world viewport foreshortens
-        // the logical Y axis after this silhouette is baked, unlike figure frames.
-        var offset = sprite.Offset * scale - (sprite.Centered ? extent / 2 : Vector2.Zero);
-        var key = ("painted-scenery-cast", sprite.Texture.GetInstanceId(), scale, offset, sprite.FlipH, sprite.FlipV);
-        var cast = cache.Get(key, () =>
-        {
-            using var input = SpriteShadows.ReadFrame(sprite.Texture);
-            if (sprite.FlipH)
-                input.FlipX();
-            if (sprite.FlipV)
-                input.FlipY();
-            return ShadowCache.PaintCastShadow(input, new Rect2(offset, extent), false, .34f);
-        });
-        root.AddChild(new Sprite2D {
-            Name = "ProjectedSilhouette", Texture = cast.Texture, Centered = false,
-            Position = cast.Origin, Scale = Vector2.One / cast.Density, TextureFilter = CanvasItem.TextureFilterEnum.Linear
-        });
+        var extent = sprite.Texture.GetSize() * sprite.Scale.Abs();
+        var radii = new Vector2(Mathf.Clamp(extent.X * .35f, 3, 35),
+            Mathf.Clamp(extent.Y * .095f, 2, 11)).Round();
         var contact = CreateGroundContact(radii, cache, painted: true);
-        contact.Position += new Vector2(radii.X * .18f, -radii.Y * .25f);
-        root.AddChild(contact);
-        return root;
+        contact.Position += logicalFoot + new Vector2(0, -1);
+        return contact;
     }
 
     public static Sprite2D CreateGroundContact(Vector2 radii, ShadowCache? cache = null, bool painted = false)
@@ -145,7 +115,7 @@ public static class BoardLighting
             throw new ArgumentOutOfRangeException(nameof(radii));
         LayerFilterComposition.Raster Raster()
         {
-            var image = ShadowRaster.Ellipse(radii, new Color(painted ? "#294934" : "#28231f"), painted ? .34f : .22f, painted ? 1.4f : 0, 2);
+            var image = ShadowRaster.Ellipse(radii, new Color(painted ? "#3c3927" : "#28231f"), painted ? .30f : .22f, painted ? .65f : 0, 2);
             return new(image.Image, -image.Centre / 2, 2);
         }
         Sprite2D sprite;

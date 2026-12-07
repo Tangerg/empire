@@ -8,12 +8,12 @@ void fragment() {
     float mask = texture(water_mask, UV).r;
     if (mask > 0.005) {
         vec2 p = UV * logical_size;
-        vec2 flow = vec2(p.x + 1.8 * sin(p.y * 0.055), p.y - TIME * 12.0);
+        vec2 flow = vec2(p.x + 1.8 * sin(p.y * 0.055), p.y - TIME * 6.0);
         float wave = sin(flow.y * 0.18 + 0.8 * sin(flow.x * 0.12));
         float crest = smoothstep(0.87, 0.985, wave);
         float broken = smoothstep(0.1, 0.69, sin(flow.x * 0.29 + sin(flow.y * 0.04)));
-        float band = sin(flow.y * 0.08 + sin(flow.x * 0.11)) * 0.035;
-        COLOR.rgb = mix(COLOR.rgb, vec3(0.70, 0.92, 0.83), mask * crest * broken * 0.30);
+        float band = sin(flow.y * 0.08 + sin(flow.x * 0.11)) * 0.018;
+        COLOR.rgb = mix(COLOR.rgb, vec3(0.70, 0.92, 0.83), mask * crest * broken * 0.17);
         COLOR.rgb += vec3(0.20, 0.72, 0.66) * band * mask;
     }
 }

@@ -97,7 +97,7 @@ public partial class CartoonGroundView : BoardGroundView
             var cell = new Coord(index % size.X, index / size.X);
             var sprite = _environment.CreateSprite(prop, .85f, shadows: _shadows);
             sprite.Position = projection.CellContact(cell);
-            var contact = BoardLighting.PaintedSceneryContact(sprite, projection.LogicalCellContact(cell), _shadows);
+            var contact = BoardLighting.CartoonSceneryContact(sprite, projection.LogicalCellContact(cell), _shadows);
             contact.ZIndex = 1;
             logical.AddChild(contact);
             replacement.AddChild(sprite);
@@ -124,7 +124,6 @@ internal partial class CartoonField : Node2D
     public bool WaterMask { get; init; }
     public CartoonGroundDocument Art { get; init; } = null!;
     private Texture2D? _grass;
-    private GradientTexture2D? _patchGradient;
     private Texture2D? _water;
     private Texture2D? _earth;
     private Texture2D? _bridge;
@@ -144,25 +143,7 @@ internal partial class CartoonField : Node2D
         var groundRect = new Rect2(Vector2.Zero, size);
         DrawTextureRect(_grass, Backdrop ? groundRect.Grow(_grass.GetWidth()) : groundRect, true, new Color(.96f, .98f, 1f));
         foreach (var patch in Art.Patches)
-        {
-            var color = new Color(patch.Color);
-            // A single feathered value mass, shared texture and per-patch
-            // tint. Avoid visible contour rings and a draw call per wedge.
-            _patchGradient ??= new GradientTexture2D
-            {
-                Gradient = new Gradient
-                {
-                    Offsets = new[] { 0f, .40f, 1f },
-                    Colors = new[] { Colors.White, new Color(1, 1, 1, .85f), new Color(1, 1, 1, 0) }
-                },
-                Width = 96, Height = 96,
-                Fill = GradientTexture2D.FillEnum.Radial,
-                FillFrom = new Vector2(.5f, .5f), FillTo = new Vector2(1, .5f)
-            };
-            var center = CellPoint(patch.Center);
-            var radius = CellPoint(patch.Radius) * 1.14f;
-            DrawTextureRect(_patchGradient, new Rect2(center - radius, radius * 2), false, new Color(color, .43f));
-        }
+            DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1), new Color(new Color(patch.Color), .12f));
         if (!Backdrop)
             DrawTrails();
         DrawRiver();
@@ -215,92 +196,18 @@ internal partial class CartoonField : Node2D
                 DrawRect(BridgeDeck(row.Start, row.End, row.Y).Grow(2), Colors.Black);
             return;
         }
-        // The logical river owns the whole shore. Layer clay feet, shaded
-        // exposed faces and mossy top lips as one continuous irregular bank
-        // rather than scattering independent cliff stickers into the water.
+        // The continuous channel is a flat painted water surface, as in the
+        // actual reference game. Organic dry soil is one layer; a narrow
+        // darker water lip separates it without turning it into a raised cliff.
         _earth ??= ResourceLoader.Load<Texture2D>(Art.Earth);
-        DrawColoredPolygon(RiverRibbon(points, width + 32), new Color("#687e36"));
-        DrawMaterial(RiverRibbon(points, width + 25), _earth);
-        // The projected ground owns the detailed interior. The large backdrop
-        // only shows the coarse continuation outside the registered board.
-        if (!Backdrop)
-            foreach (var side in new[] { -1, 1 })
-                DrawBank(points, width, side);
-        DrawColoredPolygon(RiverRibbon(points, width + 4), new Color("#225b5d"));
+        DrawMaterial(RiverRibbon(points, width + 24), _earth);
+        DrawColoredPolygon(RiverRibbon(points, width + 4), new Color("#62664b"));
         _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
-        DrawColoredPolygon(RiverRibbon(points, width), new Color("#399fa1"));
-        DrawMaterial(RiverRibbon(points, width - 6), _water);
-        // Distinct pale foam arcs make the water read against its dark shoreline.
-        for (var i = 4; i < points.Length - 4; i += 7 + i % 5)
-        {
-            if (Backdrop && points[i].Y >= 0 && points[i].Y <= MapSize.Y * cell)
-                continue;
-            var normal = (points[i + 1] - points[i - 1]).Normalized().Orthogonal();
-            var tangent = (points[i + 1] - points[i - 1]).Normalized();
-            foreach (var side in new[] { -1, 1 })
-            {
-                var at = RiverEdge(points[i], width - 8, side);
-                var length = 5 + 4 * Mathf.Abs(Mathf.Sin(i * .85f + side));
-                DrawPolyline(new[] { at - tangent * length, at - tangent * 2 - normal * side * 1.6f,
-                    at + tangent * 2 - normal * side * 2.5f, at + tangent * length },
-                    new Color("#b3e7d4"), 1.5f, true);
-            }
-        }
+        DrawColoredPolygon(RiverRibbon(points, width), new Color("#429baf"));
+        DrawMaterial(RiverRibbon(points, width - 2), _water);
         if (!Backdrop)
             foreach (var row in rows.Where(row => row.Bridge))
                 DrawBridge(BridgeDeck(row.Start, row.End, row.Y));
-    }
-
-    private void DrawBank(Vector2[] points, float width, int side)
-    {
-        // The two banks see the light differently, but the silhouette remains
-        // registered to the canonical channel. Variable coarse strata and
-        // rooted moss make the edge read as terrain, not a uniform outline.
-        // Depth eases from the upper reach to the foreground. Vary the
-        // exposed face width, not the navigable water/bridge silhouette.
-        var topWidths = points.Select((p, i) => width + 23
-            + (side > 0 ? 5 : 2) + 7 * Mathf.Clamp(p.Y / (MapSize.Y * BoardProjection.TileSize), 0, 1)
-            + 4.5f * Mathf.Sin(i * .13f + side)).ToArray();
-        var top = points.Select((p, i) => RiverEdge(p, topWidths[i], side)).ToArray();
-        var foot = points.Select(p => RiverEdge(p, width + 6, side)).ToArray();
-        var lip = points.Select((p, i) => RiverEdge(p, topWidths[i] - 4
-            + 3.0f * Mathf.Sin(i * .39f + side) + 2f * Mathf.Sin(i * 1.31f), side)).ToArray();
-        for (var i = 0; i + 1 < points.Length;)
-        {
-            var next = Math.Min(points.Length - 1, i + 2 + i % 4);
-            var face = top.Skip(i).Take(next - i + 1)
-                .Concat(foot.Skip(i).Take(next - i + 1).Reverse()).ToArray();
-            var variation = .5f + .5f * Mathf.Sin(i * 1.73f + side * 1.8f);
-            DrawMaterial(face, _earth!);
-            DrawColoredPolygon(face, new Color(side < 0 ? "#4a352c" : "#74482c",
-                .16f + .19f * variation));
-            DrawLine(top[i], foot[i], new Color("#48382b", .83f), 1.5f, true);
-            // Each plate has an uneven sunlit upper facet and one broad dark
-            // lower face. The polygon follows the existing bank points.
-            var middleA = top[i].Lerp(foot[i], .45f + variation * .16f);
-            var middleB = top[next].Lerp(foot[next], .40f + variation * .20f);
-            DrawColoredPolygon(new[] { top[i], top[next], middleB, middleA },
-                new Color("#d69b58", side < 0 ? .11f : .22f));
-            i = next;
-        }
-        for (var i = 0; i + 1 < points.Length; i++)
-        {
-            var outerA = RiverEdge(points[i], topWidths[i] + 8, side);
-            var outerB = RiverEdge(points[i + 1], topWidths[i + 1] + 8, side);
-            DrawColoredPolygon(new[] { outerA, outerB, lip[i + 1], lip[i] },
-                new Color("#64823a"));
-            DrawLine(lip[i], lip[i + 1], new Color("#3e542c", .9f), 1.7f, true);
-        }
-        // Small clusters of attached blades, all point toward the land. They
-        // cannot advertise an additional cell or become a separate standing prop.
-        for (var i = 3; i < points.Length - 3; i += 6 + i % 4)
-        {
-            var at = lip[i] + Vector2.Right * side * 2;
-            var span = 3 + 2 * Mathf.Abs(Mathf.Sin(i * .71f));
-            DrawColoredPolygon(new[] { at, at + new Vector2(side * 4, -span), at + new Vector2(side * 7, -1),
-                at + new Vector2(side * 9, -span * .4f), at + new Vector2(side * 8, span * .65f) },
-                new Color("#799c43"));
-        }
     }
 
     private static Vector2[] RiverRibbon(Vector2[] points, float width)
@@ -311,7 +218,7 @@ internal partial class CartoonField : Node2D
     }
 
     private static Vector2 RiverEdge(Vector2 point, float width, int side) => point + Vector2.Right * side *
-        (width / 2 + 3.5f * Mathf.Sin(point.Y * .052f + side) + 2.4f * Mathf.Sin(point.Y * .17f + side));
+        (width / 2 + 4.5f * Mathf.Sin(point.Y * .052f + side) + 2.6f * Mathf.Sin(point.Y * .17f + side));
 
     private static Rect2 BridgeDeck(int start, int end, int row)
     {
@@ -335,42 +242,24 @@ internal partial class CartoonField : Node2D
         // Paint all path borders first so intersections read as continuous earth, not overlapping strips.
         foreach (var (curve, width) in paths)
         {
-            DrawColoredPolygon(Ribbon(curve, width + 4, 1.55f), new Color("#94a44e"));
-            DrawPathCaps(curve, (width + 4) / 2, new Color("#94a44e"));
+            foreach (var polygon in TrailOutline(curve, width + 4))
+                DrawColoredPolygon(polygon, new Color("#94a44e"));
         }
         foreach (var clearing in Art.Clearings)
             DrawColoredPolygon(OrganicEllipse(clearing.Center, clearing.Radius, 1.07f), new Color("#94a44e"));
         foreach (var (curve, width) in paths)
         {
-            DrawMaterial(Ribbon(curve, width, 1.55f), _path);
-            DrawMaterial(Disc(curve[0], width / 2), _path);
-            DrawMaterial(Disc(curve[^1], width / 2), _path);
+            foreach (var polygon in TrailOutline(curve, width))
+                DrawMaterial(polygon, _path);
         }
         foreach (var clearing in clearings)
             DrawMaterial(clearing, _path);
-        // Subtle sand freckles stay in the trail interior; no tactical-grid imitation.
-        foreach (var (curve, width) in paths)
-            for (var i = 3; i < curve.Length - 3; i += 8)
-            {
-                var normal = (curve[i + 1] - curve[i - 1]).Normalized().Orthogonal();
-                var point = curve[i] + normal * (Mathf.Sin(i * 1.7f) * width * .24f);
-                DrawCircle(point, 1.2f, new Color("#c7a361"), true, -1, true);
-            }
-    }
-
-    private void DrawPathCaps(Vector2[] curve, float radius, Color color)
-    {
-        DrawCircle(curve[0], radius, color, true, -1, true);
-        DrawCircle(curve[^1], radius, color, true, -1, true);
     }
 
     private static Vector2 CellPoint(float[] point) => new Vector2(point[0], point[1]) * BoardProjection.TileSize;
 
     private void DrawMaterial(Vector2[] points, Texture2D texture) =>
         DrawPolygon(points, new Color[] { Colors.White }, points.Select(point => point / texture.GetSize()).ToArray(), texture);
-
-    private static Vector2[] Disc(Vector2 center, float radius) => Enumerable.Range(0, 32)
-        .Select(i => center + Vector2.FromAngle(i * Mathf.Tau / 32) * radius).ToArray();
 
     private static Vector2[] OrganicEllipse(float[] centerCells, float[] radiusCells, float scale)
     {
@@ -384,19 +273,10 @@ internal partial class CartoonField : Node2D
         }).ToArray();
     }
 
-    private static Vector2[] Ribbon(Vector2[] points, float width, float roughness)
-    {
-        var left = new Vector2[points.Length];
-        var right = new Vector2[points.Length];
-        for (var i = 0; i < points.Length; i++)
-        {
-            var normal = (points[Math.Min(i + 1, points.Length - 1)] - points[Math.Max(0, i - 1)]).Normalized().Orthogonal();
-            var variation = Mathf.Sin(i * .46f) * 2.6f + Mathf.Sin(i * .19f + 1.3f) * 3.7f + Mathf.Sin(i * 1.41f) * 1.3f;
-            left[i] = points[i] + normal * (width / 2 + variation * roughness);
-            right[i] = points[i] - normal * (width / 2 + (variation + Mathf.Cos(i * .39f)) * roughness);
-        }
-        return left.Concat(right.Reverse()).ToArray();
-    }
+    // Godot computes the union of the offset stroke, including curved joins.
+    // Hand-offset normals intersect at tight bends and cannot be triangulated.
+    private static Godot.Collections.Array<Vector2[]> TrailOutline(Vector2[] points, float width) =>
+        Geometry2D.OffsetPolyline(points, width / 2, Geometry2D.PolyJoinType.Round, Geometry2D.PolyEndType.Round);
 
     private static Vector2[] Smooth(Vector2[] points, int steps)
     {

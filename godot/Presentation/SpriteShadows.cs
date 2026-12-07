@@ -32,92 +32,24 @@ public sealed class ShadowCache : IDisposable
     {
         var scale = source.Scale.Abs();
         var offset = source.Offset * scale;
-        var key = ("figure", source.Texture.GetInstanceId(), scale, offset, source.FlipH, source.FlipV, team, source.TextureFilter, painted, painted && source.Scale.X < 0);
+        var key = ("figure", source.Texture.GetInstanceId(), scale, offset, source.FlipH, source.FlipV, team, source.TextureFilter, painted);
         return Get(key, () =>
         {
             if (!_bodies.TryGetValue((team, painted), out var body))
                 _bodies.Add((team, painted), body = BoardLighting.UnitBody(team, painted));
             using var input = SpriteShadows.ReadFrame(source.Texture);
-            if (painted)
-                WoodlandGrade(input);
             if (source.FlipH)
                 input.FlipX();
             if (source.FlipV)
                 input.FlipY();
-            var layers = new List<LayerFilterComposition.Layer>();
-            // The shadow is a projected floor silhouette, not a body outline.
-            // Precompose its pixels behind the contact and pose on the same cached frame.
-            var bounds = new Rect2(offset, source.Texture.GetSize() * scale);
-            LayerFilterComposition.Raster? cast = painted ? PaintCastShadow(input, bounds, source.Scale.X < 0) : null;
-            try
-            {
-                if (cast is not null)
-                    layers.Add(new(cast.Image, new(cast.Origin, (Vector2)cast.Image.GetSize() / cast.Density)));
-                layers.Add(new(body.Image, new(body.Origin, (Vector2)body.Image.GetSize() / body.Density)));
-                layers.Add(new(input, bounds, AreaMinification: source.TextureFilter == CanvasItem.TextureFilterEnum.Linear));
-                var composition = LayerFilterComposition.Compose(layers, 2);
-                using (composition.Image)
-                    return LayerFilterComposition.Filter(composition, ShadowKind.Figure);
-            }
-            finally { cast?.Image.Dispose(); }
+            var composition = LayerFilterComposition.Compose(new[] {
+                new LayerFilterComposition.Layer(body.Image, new(body.Origin, (Vector2)body.Image.GetSize() / body.Density)),
+                new LayerFilterComposition.Layer(input, new(offset, source.Texture.GetSize() * scale),
+                    AreaMinification: source.TextureFilter == CanvasItem.TextureFilterEnum.Linear)
+            }, 2);
+            using (composition.Image)
+                return LayerFilterComposition.Filter(composition, ShadowKind.Figure);
         });
-    }
-
-    internal static LayerFilterComposition.Raster PaintCastShadow(Image pose, Rect2 bounds, bool mirrored, float squash = .27f)
-    {
-        const float density = 2;
-        // Match the ground scenery's rightward sunlight. A mirrored actor
-        // receives the opposite local shear so its world shadow stays fixed.
-        var shear = mirrored ? -.43f : .43f;
-        Vector2 Project(Vector2 p) => new(p.X - shear * p.Y, -p.Y * squash);
-        var a = Project(bounds.Position);
-        var b = Project(bounds.End);
-        var c = Project(new Vector2(bounds.Position.X, bounds.End.Y));
-        var d = Project(new Vector2(bounds.End.X, bounds.Position.Y));
-        var min = a.Min(b).Min(c).Min(d) - Vector2.One * 4;
-        var max = a.Max(b).Max(c).Max(d) + Vector2.One * 4;
-        var origin = (min * density).Floor() / density;
-        var size = (Vector2I)((max-origin) * density).Ceil();
-        var input = new RasterPixels(pose);
-        var alpha = new float[size.X * size.Y];
-        for (var y = 0; y < size.Y; y++)
-            for (var x = 0; x < size.X; x++)
-            {
-                var point = origin + new Vector2(x + .5f, y + .5f) / density;
-                var height = -point.Y / squash;
-                var sample = (new Vector2(point.X + shear * height, height) - bounds.Position) / bounds.Size;
-                if (sample.X is < 0 or >= 1 || sample.Y is < 0 or >= 1)
-                    continue;
-                alpha[y * size.X + x] = input.Alpha((int)(sample.X * input.Width), (int)(sample.Y * input.Height)) * .32f;
-            }
-        alpha = ShadowRaster.Blur(alpha, size.X, size.Y, 1.4f * density);
-        var pixels = new byte[alpha.Length * 4];
-        for (var index = 0; index < alpha.Length; index++)
-            RasterPixels.Write(pixels, index, new Color("#294a35", alpha[index]));
-        return new(Image.CreateFromData(size.X, size.Y, false, Image.Format.Rgba8, pixels), origin, density);
-    }
-
-    private static void WoodlandGrade(Image image)
-    {
-        // Retain team hues and transparency. Warm sunlight on light values,
-        // green reflections in dark values, and less metallic contrast.
-        image.Convert(Image.Format.Rgba8);
-        var rgba = image.GetData();
-        for (var at = 0; at < rgba.Length; at += 4)
-        {
-            if (rgba[at + 3] == 0)
-                continue;
-            var r = rgba[at] / 255f;
-            var g = rgba[at + 1] / 255f;
-            var b = rgba[at + 2] / 255f;
-            var value = r * .299f + g * .587f + b * .114f;
-            var shade = (1 - value) * .022f;
-            var light = value * .035f;
-            rgba[at] = (byte)(255 * Mathf.Clamp(Mathf.Lerp(r, value, .10f) + shade + light, 0, 1));
-            rgba[at + 1] = (byte)(255 * Mathf.Clamp(Mathf.Lerp(g, value, .10f) + shade * 1.6f + light * .3f, 0, 1));
-            rgba[at + 2] = (byte)(255 * Mathf.Clamp(Mathf.Lerp(b, value, .10f) + shade - light * .5f, 0, 1));
-        }
-        image.SetData(image.GetWidth(), image.GetHeight(), false, Image.Format.Rgba8, rgba);
     }
 
     internal Frame Get(object key, Func<LayerFilterComposition.Raster> create)

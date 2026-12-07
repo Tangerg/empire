@@ -177,7 +177,7 @@ public partial class BoardView : Node2D
                             break;
                         case "under-units":
                             if (scene.CartoonGroundPath is not null && placement.StandingShadow)
-                                ground.AddChild(BoardLighting.PaintedSceneryContact(sprite, sprite.Position, shadows));
+                                ground.AddChild(BoardLighting.CartoonSceneryContact(sprite, sprite.Position, shadows));
                             standing.AddChild(sprite);
                             entries.Add(new StandingEntry(sprite, sprite.Position, 2, index,
                                 new SpriteStandingVisual(sprite, receivesPointer: scene.CartoonGroundPath is null)));
