@@ -151,6 +151,7 @@ public static class BoardLighting
         {
             // Warm reflected light at the doorway belongs to the same ground
             // contact as the structure; the projection applies it to the soil.
+            var intensity = site is "cartoon-workshop" or "cartoon-market" ? .28f : .16f;
             var glow = new GradientTexture2D
             {
                 Width = 128, Height = 128, Fill = GradientTexture2D.FillEnum.Radial,
@@ -158,8 +159,8 @@ public static class BoardLighting
                 Gradient = new Gradient
                 {
                     Offsets = [0f, .45f, 1f],
-                    Colors = [new Color(1f, .54f, .22f, .17f),
-                        new Color(1f, .47f, .14f, .06f), new Color(1f, .47f, .14f, 0)]
+                    Colors = [new Color(1f, .54f, .22f, intensity),
+                        new Color(1f, .47f, .14f, intensity * .36f), new Color(1f, .47f, .14f, 0)]
                 }
             };
             var light = new Sprite2D

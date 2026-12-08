@@ -378,22 +378,23 @@ describes painted isometric assets, adjoining terrain and undertile layers,
 small ecological accents, lighting, and purposeful world composition. Its
 screenshots were used for reference only; the runtime artwork is original.
 
-C01 now uses one registered grass material for meadow and tinted woodland,
-one earth/path material for trails and cliff faces, and a distinct quiet
-river surface. Continuous terrain polygons receive a feathered material
-edge before their opaque interiors, so path intersections do not acquire
-isolated grass holes. Shore shade, the bridge's upright timber faces, and
-ground contact are derived from the canonical surface/placement geometry.
-Small plants are deliberately authored beside clearings and banks rather
-than distributed uniformly. The standing figures and building sprites
-share a consistent oblique perspective and cool ambient palette with
-localized warm accents. The simulation, movement geometry, site identity,
-and actor clip schedules retain their existing owners.
+C01 keeps a registered base grass material, three original transparent
+ground stamps (jade fern, sage meadow, violet soil) with their painted
+undertiles, and an earth/path material for trails and cliff faces. Stamps
+are authored at intentional habitat boundaries; smaller edge accents can
+overlap a trail without changing traversal. Continuous path polygons
+receive a feathered material edge before their opaque interiors. The quiet
+river material, water animation mask, shaded shoreline and upright bridge
+faces use the same surface geometry. Doorway light, root contact and visual
+occlusion remain derived from the authored placements.
 
-The same artbook's rendering study (p. 29) also makes the next visual
-calibration specific: a thin contour, large overhead-lit shadow planes,
-violet-tinted shadows, clear local colors, warm overhead highlights and a
-small number of vivid edge accents. This is distinct from both coarse
-3D and desaturated realistic painting. Establish one representative
-actor/terrain/structure slice in the playable scene before expanding
-the final style across the roster.
+The artbook's rendering study (p. 29) provides the production grammar:
+thin selective contours, large overhead-lit shadow planes, violet shadow
+color, clear local colors, warm overhead highlights and a few vivid edge
+accents. A representative scout, cottage, tree and terrain slice was
+evaluated in the real Godot gameplay scene before expanding the treatment.
+This is neither coarse 3D geometry nor desaturated realistic painting.
+The roster's pose semantics and world-space contact scale are retained,
+as are the simulation, movement geometry, site identities and all actor
+clip schedules. The HUD uses a compact centered action tray, separate unit
+portrait, dark indigo surfaces and restrained active-state accents.
