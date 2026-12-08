@@ -16,7 +16,9 @@ internal sealed record GroundSurfaceRules(BoardProjection Projection, CliffSurfa
 
 internal partial class ProjectedGround : Node2D
 {
+    private const int LogicalDensity = 2;
     private SubViewport? _viewport;
+    private Sprite2D? _flatMargin;
     private SubViewport? _waterMask;
     private ShaderMaterial? _waterMaterial;
     private readonly List<Polygon2D> _surfaces = new();
@@ -30,18 +32,17 @@ internal partial class ProjectedGround : Node2D
         var result = new ProjectedGround { Name = "ProjectedGround", _cliff = rules.Cliff, _projection = projection };
         try
         {
-            const int density = 2;
             result._viewport = new SubViewport
             {
                 Name = "LogicalGround",
                 Disable3D = true,
                 TransparentBg = true,
-                Size = size * (32 * density),
+                Size = size * (32 * LogicalDensity),
                 RenderTargetUpdateMode = SubViewport.UpdateMode.Once,
                 RenderTargetClearMode = SubViewport.ClearMode.Always,
             };
             result.AddChild(result._viewport);
-            logicalGround.Scale = Vector2.One * density;
+            logicalGround.Scale = Vector2.One * LogicalDensity;
             result._viewport.AddChild(logicalGround);
             if (waterSurface is { } water)
             {
@@ -104,6 +105,28 @@ internal partial class ProjectedGround : Node2D
         }
     }
 
+    internal void CoverFlatMargin(Vector2 origin, Vector2 projectionScale)
+    {
+        if (_viewport is null || _flatMargin is not null)
+            throw new InvalidOperationException("The logical ground can provide one flat scenic margin.");
+        // The non-playable margin borrows the exact same authored ground
+        // texture (including contacts, paths and material transitions).
+        // Playable terrain still overlays it in canonical projected strips.
+        // This avoids clipping scenery shadows at the logical board boundary.
+        _flatMargin = new Sprite2D
+        {
+            Name = "LogicalScenicMargin",
+            Texture = _viewport.GetTexture(),
+            Centered = false,
+            Position = origin,
+            Scale = projectionScale / LogicalDensity,
+            TextureFilter = CanvasItem.TextureFilterEnum.Linear,
+            ZAsRelative = false,
+            ZIndex = -4096
+        };
+        AddChild(_flatMargin);
+    }
+
     private void RebuildPartitions()
     {
         if (_projection is not { } projection || _viewport is null)
@@ -111,7 +134,6 @@ internal partial class ProjectedGround : Node2D
         var replacements = new List<Polygon2D>();
         try
         {
-            const int density = 2;
             var texture = _viewport.GetTexture();
             var stripIndex = 0;
             foreach (var strip in projection.DepthPartitions)
@@ -132,7 +154,7 @@ internal partial class ProjectedGround : Node2D
                         var vertex = patch.Vertices[index];
                         polygonIndices[index] = vertices.Count;
                         vertices.Add(vertex.Projected);
-                        uv.Add(vertex.Logical * density);
+                        uv.Add(vertex.Logical * LogicalDensity);
                         colors.Add(shadeA * vertex.SourceWeights.X
                             + shadeB * vertex.SourceWeights.Y + shadeC * vertex.SourceWeights.Z);
                     }
@@ -263,6 +285,9 @@ internal partial class ProjectedGround : Node2D
         _projection = null;
         ClearSurfaces();
         _shades.Clear();
+        if (GodotObject.IsInstanceValid(_flatMargin))
+            _flatMargin!.Texture = null;
+        _flatMargin = null;
         if (GodotObject.IsInstanceValid(_viewport))
             _viewport!.Free();
         _viewport = null;

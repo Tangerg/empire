@@ -9,12 +9,13 @@ namespace Empire.Presentation;
 
 public sealed record CartoonTrail(float Width, float[][] Points);
 public sealed record CartoonClearing(float[] Center, float[] Radius);
-public sealed record CartoonGroundPatch(float[] Center, float[] Radius, string Color);
+public sealed record CartoonGroundPatch(float[] Center, float[] Radius, string? Color = null, bool Woodland = false);
 
 public sealed class CartoonGroundDocument
 {
     public string Grass { get; init; } = "";
     public string Earth { get; init; } = "";
+    public string Woodland { get; init; } = "";
     public string Water { get; init; } = "";
     public string Bridge { get; init; } = "";
     public string Path { get; init; } = "";
@@ -80,9 +81,11 @@ public partial class CartoonGroundView : BoardGroundView
             ZAsRelative = false, ZIndex = -4096
         };
         replacement.AddChild(backdrop);
-        replacement.AddChild(ProjectedGround.Create(new(projection, field), logical, size,
+        var projected = ProjectedGround.Create(new(projection, field), logical, size,
             (new CartoonField { Tiles = tiles, MapSize = size, Art = _art, WaterMask = true },
-                GD.Load<Shader>("res://assets/cartoon-c01/river_surface.gdshader"))));
+                GD.Load<Shader>("res://assets/cartoon-c01/river_surface.gdshader")));
+        projected.CoverFlatMargin(backdrop.Position, backdrop.Scale);
+        replacement.AddChild(projected);
         if (_authoredGround is not null)
         {
             _authoredGround.GetParent().RemoveChild(_authoredGround);
@@ -124,6 +127,7 @@ internal partial class CartoonField : Node2D
     public bool WaterMask { get; init; }
     public CartoonGroundDocument Art { get; init; } = null!;
     private Texture2D? _grass;
+    private Texture2D? _woodland;
     private Texture2D? _water;
     private Texture2D? _earth;
     private Texture2D? _bridge;
@@ -150,10 +154,17 @@ internal partial class CartoonField : Node2D
             FillFrom = new(.5f, .5f), FillTo = new(1f, .5f),
             Gradient = new Gradient { Offsets = new[] { 0f, .45f, 1f }, Colors = new[] { Colors.White, new Color(1, 1, 1, .8f), new Color(1, 1, 1, 0) } }
         };
-        foreach (var patch in Art.Patches)
+        var groves = Art.Patches.Where(patch => patch.Woodland)
+            .Select(patch => OrganicEllipse(patch.Center, patch.Radius, 1, roughness: 1.8f)).ToArray();
+        if (groves.Length > 0)
+        {
+            _woodland ??= ResourceLoader.Load<Texture2D>(Art.Woodland);
+            DrawSplatteredSurface(groves, _woodland, new Color(1.24f, 1.12f, .93f));
+        }
+        foreach (var patch in Art.Patches.Where(patch => !patch.Woodland))
         {
             var radius = CellPoint(patch.Radius);
-            DrawTextureRect(_patch, new Rect2(CellPoint(patch.Center) - radius, radius * 2), false, new Color(new Color(patch.Color), .44f));
+            DrawTextureRect(_patch, new Rect2(CellPoint(patch.Center) - radius, radius * 2), false, new Color(new Color(patch.Color ?? throw new InvalidOperationException("Meadow patch requires a color.")), .44f));
         }
         if (!Backdrop)
             DrawTrails();
@@ -297,7 +308,7 @@ internal partial class CartoonField : Node2D
     // The visual surface extends independently of its logical shape. Rounded
     // soil overlaps the meadow; grass has narrower pointed spill along the edge.
     // Keep all sibling interiors intact at junctions and use world-registered UVs.
-    private void DrawSplatteredSurface(Vector2[][] surfaces, Texture2D material)
+    private void DrawSplatteredSurface(Vector2[][] surfaces, Texture2D material, Color? tint = null)
     {
         var seams = new List<(Vector2 Point, Vector2 Tangent, Vector2 Outward)>();
         foreach (var polygon in surfaces)
@@ -332,7 +343,7 @@ internal partial class CartoonField : Node2D
             var scale = 4.5f + 5.5f * Noise(seam.Point, .16f);
             return Splatter(seam.Point + seam.Outward * 2.5f, seam.Tangent, scale * 1.6f, scale, false);
         });
-        DrawMaterialBatch(mud.Concat(surfaces), material, material == _path ? new Color(.87f, .94f, 1f) : null);
+        DrawMaterialBatch(mud.Concat(surfaces), material, tint ?? (material == _path ? new Color(.87f, .94f, 1f) : null));
         var grass = seams.Where(seam => Noise(seam.Point, .27f) > .23f).Select(seam =>
         {
             var scale = 4.5f + 6f * Noise(seam.Point, .21f);
@@ -383,14 +394,14 @@ internal partial class CartoonField : Node2D
     private void DrawMaterial(Vector2[] points, Texture2D texture, Color? tint = null) =>
         DrawPolygon(points, new[] { tint ?? Colors.White }, points.Select(point => point / texture.GetSize()).ToArray(), texture);
 
-    private static Vector2[] OrganicEllipse(float[] centerCells, float[] radiusCells, float scale)
+    private static Vector2[] OrganicEllipse(float[] centerCells, float[] radiusCells, float scale, float roughness = 1)
     {
         var center = CellPoint(centerCells);
         var radius = CellPoint(radiusCells) * scale;
         return Enumerable.Range(0, 40).Select(i =>
         {
             var angle = i * Mathf.Tau / 40;
-            var irregular = 1 + .10f * Mathf.Sin(angle * 7 + 1) + .05f * Mathf.Cos(angle * 11);
+            var irregular = 1 + roughness * (.10f * Mathf.Sin(angle * 7 + 1) + .05f * Mathf.Cos(angle * 11));
             return center + new Vector2(Mathf.Cos(angle) * radius.X, Mathf.Sin(angle) * radius.Y) * irregular;
         }).ToArray();
     }

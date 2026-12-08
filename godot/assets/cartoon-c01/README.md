@@ -326,3 +326,18 @@ sprites around a shared open yard, with footpaths connecting the three blocked
 building groups. The redundant decorative wall and tower were removed;
 the two actual map outposts and market objectives remain canonical. New
 material artwork and placement remain independent of gameplay.
+
+## Connected woodland and scenic boundary pass
+
+A single repeated yellow meadow made trees look like isolated icons, and
+authored contact shadows were clipped at the playable rectangle. The
+non-playable scenic margin now borrows the exact density-two logical ground
+texture, including the same root/foundation contacts; canonical projected
+ground strips still own playable depth and input. The outermost backdrop
+continues to cover camera panning beyond the texture.
+
+A distinct original fern-green woodland floor is placed in overlapping
+habitat regions, blended visually with the yellow meadow via organic material
+spill. Smaller fern, grass-tussock and wildflower sprites cluster around these
+habitats instead of filling the main traverse lanes. These are visual
+placements only; the C01 mission, occupancy and bridge geometry are preserved.

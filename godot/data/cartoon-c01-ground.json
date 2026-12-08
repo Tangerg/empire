@@ -193,36 +193,36 @@
   "patches": [
     {
       "center": [
-        8.6,
-        6.5
-      ],
-      "radius": [
-        4.9,
-        4.1
-      ],
-      "color": "#526c3e"
-    },
-    {
-      "center": [
-        8.0,
-        23.4
-      ],
-      "radius": [
-        4.6,
-        3.9
-      ],
-      "color": "#587342"
-    },
-    {
-      "center": [
-        30.4,
-        14.7
+        8.1,
+        6.7
       ],
       "radius": [
         4.8,
-        6.2
+        3.5
       ],
-      "color": "#5d753e"
+      "woodland": true
+    },
+    {
+      "center": [
+        7.5,
+        23.0
+      ],
+      "radius": [
+        4.7,
+        4.3
+      ],
+      "woodland": true
+    },
+    {
+      "center": [
+        30.6,
+        14.8
+      ],
+      "radius": [
+        3.9,
+        6.3
+      ],
+      "woodland": true
     },
     {
       "center": [
@@ -237,25 +237,25 @@
     },
     {
       "center": [
-        27.7,
-        21.7
+        30.0,
+        23.4
       ],
       "radius": [
-        4.2,
-        3.6
+        3.6,
+        3.1
       ],
-      "color": "#5e7a49"
+      "woodland": true
     },
     {
       "center": [
-        5.0,
-        14.3
+        4.7,
+        14.0
       ],
       "radius": [
-        4.3,
-        4.9
+        4.8,
+        5.5
       ],
-      "color": "#68864c"
+      "woodland": true
     },
     {
       "center": [
@@ -322,7 +322,30 @@
         3.7
       ],
       "color": "#d3b96d"
+    },
+    {
+      "center": [
+        6.0,
+        10.3
+      ],
+      "radius": [
+        3.4,
+        3.0
+      ],
+      "woodland": true
+    },
+    {
+      "center": [
+        5.9,
+        19.3
+      ],
+      "radius": [
+        3.8,
+        3.6
+      ],
+      "woodland": true
     }
   ],
-  "bridge": "res://assets/cartoon-c01/bridge-horizontal.png"
+  "bridge": "res://assets/cartoon-c01/bridge-horizontal.png",
+  "woodland": "res://assets/cartoon-c01/woodland.png"
 }

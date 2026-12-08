@@ -4307,19 +4307,19 @@
       "pixelDensity": 2,
       "columns": 1,
       "rows": 1,
-      "cellWidth": 37,
-      "cellHeight": 30,
+      "cellWidth": 46,
+      "cellHeight": 24,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-fern",
           "anchor": [
-            18.5,
-            29.0
+            23.0,
+            22.5
           ],
           "groundFront": [
-            18.5,
-            29.0
+            23.0,
+            22.5
           ],
           "presentationScale": 1
         }
@@ -4463,19 +4463,19 @@
       "pixelDensity": 2,
       "columns": 1,
       "rows": 1,
-      "cellWidth": 44,
-      "cellHeight": 32,
+      "cellWidth": 37,
+      "cellHeight": 21,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-wildflowers",
           "anchor": [
-            22.0,
-            31.0
+            18.5,
+            19.0
           ],
           "groundFront": [
-            22.0,
-            31.0
+            18.5,
+            19.0
           ],
           "presentationScale": 1
         }
@@ -4970,6 +4970,32 @@
           "groundFront": [
             36.5,
             38.0
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-tussocks",
+      "resourcePath": "res://assets/cartoon-c01/props/tussocks.png",
+      "png": "tussocks.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 48,
+      "cellHeight": 21,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-tussocks",
+          "anchor": [
+            24.0,
+            19.5
+          ],
+          "groundFront": [
+            24.0,
+            19.5
           ],
           "presentationScale": 1
         }
