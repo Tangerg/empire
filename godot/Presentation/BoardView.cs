@@ -134,6 +134,8 @@ public partial class BoardView : Node2D
         if (catalog.LogicalTileSize != environment.LogicalTileSize || catalog.LogicalTileSize != 32)
             throw new InvalidOperationException("This exported GrayFlag presentation requires the declared 32-unit square layout.");
 
+        var cartoonArt = scene.CartoonGroundPath is { } cartoonPath
+            ? PresentationJson.Load<CartoonGroundDocument>(cartoonPath) : null;
         var staging = new Node2D { Name = "AuthoredScene" };
         var ground = new Node2D { Name = "AuthoredGround", ZIndex = scene.CartoonGroundPath is null ? -100 : 1 };
         var standing = new Node2D { Name = "AuthoredStanding" };
@@ -176,8 +178,8 @@ public partial class BoardView : Node2D
                             ground.AddChild(sprite);
                             break;
                         case "under-units":
-                            if (scene.CartoonGroundPath is not null && placement.StandingShadow)
-                                ground.AddChild(BoardLighting.CartoonSceneryContact(sprite, sprite.Position, shadows));
+                            if (cartoonArt is not null && placement.StandingShadow)
+                                ground.AddChild(BoardLighting.CartoonSceneryContact(sprite, sprite.Position, shadows, cartoonArt));
                             standing.AddChild(sprite);
                             entries.Add(new StandingEntry(sprite, sprite.Position, 2, index,
                                 new SpriteStandingVisual(sprite, receivesPointer: scene.CartoonGroundPath is null)));

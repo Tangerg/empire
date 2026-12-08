@@ -287,3 +287,27 @@ contracts passed across all 16 scenes, and the C01 mission contracts and
 two established victory hashes were unchanged. Actual native 1280×720
 campaign entry, archer selection, middle-bridge movement and zoom were
 observed; this is an intermediate visual milestone, not user art approval.
+
+## Organic material seams
+
+Reference: the actual Crashlands artist's [Splatter Tiles
+development article](https://blog.bscotch.net/post/splattertiles-or-how-to-tile-your-game-without-all-those-tiles/),
+[environment update](https://blog.bscotch.net/post/crashlands-environment-updates/),
+and [released gameplay screenshots](https://store.steampowered.com/app/391730/Crashlands/).
+The target is a natural landscape assembled from independent assets, not a
+baked image or reproduction of the reference game's content.
+
+| Interface | Previous issue | Implementation |
+| --- | --- | --- |
+| Grass / path / clearing | Uniform round-ended ribbons and abruptly opaque outlines | Overlapping rounded soil splats and pointed turf splats, drawn from the original world-registered textures. Interior junctions are retained. |
+| Grass / dry riverbank | Constant smooth ribbon edge | Irregular material spill on the dry bank only; the water mask and crossing cells retain their original owners. |
+| Path / bridge / river | Floating rectangular deck/shadow; rigid abutment | Organic landing aprons connect the path to each bridge, while the water overlays the non-traversable portion. Narrow soft bearing shadow replaces a rectangle. |
+| Tree, cottage, tower / ground | Contact estimated from the whole upright silhouette | Derive the lower contact span and horizontal offset from the actual visible alpha silhouette. Root/foundation soil uses the existing earth/path texture. |
+| Figure / world | Floating sticker-like art | Preserve the existing independent actor, local foot anchor, compact ground contact, and canonical depth order; do not attach terrain material to the actor. |
+
+The terrain spill and footprint patches are decorative only. They do not add
+walkable cells, blockers, structures, or actions. The static seam triangles are
+batched by material, including the continuously rendered backdrop. No imported
+Crashlands art is used. Future work should further calibrate figure line weight,
+material palette, ground variety, and habitat composition against actual
+play rather than treating technical tests as aesthetic approval.

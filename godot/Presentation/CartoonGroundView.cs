@@ -97,7 +97,7 @@ public partial class CartoonGroundView : BoardGroundView
             var cell = new Coord(index % size.X, index / size.X);
             var sprite = _environment.CreateSprite(prop, .85f);
             sprite.Position = projection.CellContact(cell);
-            var contact = BoardLighting.CartoonSceneryContact(sprite, projection.LogicalCellContact(cell), _shadows);
+            var contact = BoardLighting.CartoonSceneryContact(sprite, projection.LogicalCellContact(cell), _shadows, _art);
             contact.ZIndex = 1;
             logical.AddChild(contact);
             replacement.AddChild(sprite);
@@ -129,6 +129,7 @@ internal partial class CartoonField : Node2D
     private Texture2D? _bridge;
     private Texture2D? _path;
     private GradientTexture2D? _patch;
+    private static readonly Color GrassTint = new(.96f, .98f, 1f);
 
     public override void _Draw()
     {
@@ -142,7 +143,7 @@ internal partial class CartoonField : Node2D
         _grass ??= ResourceLoader.Load<Texture2D>(Art.Grass);
         TextureRepeat = TextureRepeatEnum.Enabled;
         var groundRect = new Rect2(Vector2.Zero, size);
-        DrawTextureRect(_grass, Backdrop ? groundRect.Grow(_grass.GetWidth()) : groundRect, true, new Color(.96f, .98f, 1f));
+        DrawTextureRect(_grass, Backdrop ? groundRect.Grow(_grass.GetWidth()) : groundRect, true, GrassTint);
         _patch ??= new GradientTexture2D
         {
             Width = 128, Height = 128, Fill = GradientTexture2D.FillEnum.Radial,
@@ -210,7 +211,19 @@ internal partial class CartoonField : Node2D
         // actual reference game. Organic dry soil is one layer; a narrow
         // darker water lip separates it without turning it into a raised cliff.
         _earth ??= ResourceLoader.Load<Texture2D>(Art.Earth);
-        DrawMaterial(RiverRibbon(points, width + 38, organicShore: true), _earth);
+        var shore = RiverRibbon(points, width + 38, organicShore: true);
+        DrawSplatteredSurface(new[] { shore }, _earth);
+        // Landing aprons connect the dry paths to the bridge deck. Water is
+        // drawn afterwards, so these do not invent additional traversable land.
+        if (!Backdrop)
+            foreach (var row in rows.Where(row => row.Bridge))
+            {
+                var deck = BridgeDeck(row.Start, row.End, row.Y);
+                var y = deck.GetCenter().Y;
+                var landings = new[] { deck.Position.X + 3, deck.End.X - 3 }
+                    .Select(x => Splatter(new Vector2(x, y), Vector2.Right, 17, 13, false)).ToArray();
+                DrawSplatteredSurface(landings, _path ??= ResourceLoader.Load<Texture2D>(Art.Path));
+            }
         DrawColoredPolygon(RiverRibbon(points, width + 4), new Color("#62664b"));
         _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
         DrawColoredPolygon(RiverRibbon(points, width), new Color("#429baf"));
@@ -240,29 +253,110 @@ internal partial class CartoonField : Node2D
     private void DrawBridge(Rect2 deck)
     {
         _bridge ??= ResourceLoader.Load<Texture2D>(Art.Bridge);
-        DrawRect(new Rect2(deck.Position + new Vector2(2, 4), deck.Size - new Vector2(4, 3)),
-            new Color(.13f, .24f, .19f, .35f));
+        // A soft narrow bearing shadow below the deck, not a floating rectangle.
+        var shadow = new Rect2(deck.Position + new Vector2(2, deck.Size.Y * .55f),
+            new Vector2(deck.Size.X - 4, deck.Size.Y * .46f));
+        DrawTextureRect(_patch!, shadow, false, new Color(.16f, .23f, .19f, .38f));
         DrawTextureRect(_bridge, deck, false);
     }
 
     private void DrawTrails()
     {
-        var paths = Art.Trails.Select(trail => (Curve: Smooth(trail.Points.Select(CellPoint).ToArray(), 12), trail.Width)).ToArray();
-        var clearings = Art.Clearings.Select(clearing => OrganicEllipse(clearing.Center, clearing.Radius, 1)).ToArray();
+        var paths = Art.Trails.SelectMany(trail => TrailOutline(
+            Smooth(trail.Points.Select(CellPoint).ToArray(), 12), trail.Width));
+        var clearings = Art.Clearings.Select(clearing => OrganicEllipse(clearing.Center, clearing.Radius, 1));
         _path ??= ResourceLoader.Load<Texture2D>(Art.Path);
-        foreach (var (curve, width) in paths)
+        DrawSplatteredSurface(paths.Concat(clearings).ToArray(), _path);
+    }
+
+    // The visual surface extends independently of its logical shape. Rounded
+    // soil overlaps the meadow; grass has narrower pointed spill along the edge.
+    // Keep all sibling interiors intact at junctions and use world-registered UVs.
+    private void DrawSplatteredSurface(Vector2[][] surfaces, Texture2D material)
+    {
+        var seams = new List<(Vector2 Point, Vector2 Tangent, Vector2 Outward)>();
+        foreach (var polygon in surfaces)
         {
-            foreach (var polygon in TrailOutline(curve, width))
-                DrawMaterial(polygon, _path);
+            float distance = 0;
+            var next = 4f;
+            for (var i = 0; i < polygon.Length; i++)
+            {
+                var a = polygon[i];
+                var delta = polygon[(i + 1) % polygon.Length] - a;
+                var length = delta.Length();
+                if (length < .01f)
+                    continue;
+                var tangent = delta / length;
+                var normal = tangent.Orthogonal();
+                while (next < distance + length)
+                {
+                    var point = a + tangent * (next - distance);
+                    var outward = Geometry2D.IsPointInPolygon(point + normal, polygon) ? -normal : normal;
+                    // Only the exposed perimeter: no decorative grass island
+                    // where another path or clearing continues the same surface.
+                    if (!surfaces.Any(other => !ReferenceEquals(other, polygon)
+                        && Geometry2D.IsPointInPolygon(point + outward * 2, other)))
+                        seams.Add((point, tangent, outward));
+                    next += 13f + 9f * Noise(point, .13f);
+                }
+                distance += length;
+            }
         }
-        foreach (var clearing in clearings)
-            DrawMaterial(clearing, _path);
+        var mud = seams.Select(seam =>
+        {
+            var scale = 4.5f + 5.5f * Noise(seam.Point, .16f);
+            return Splatter(seam.Point + seam.Outward * 2.5f, seam.Tangent, scale * 1.6f, scale, false);
+        });
+        DrawMaterialBatch(mud.Concat(surfaces), material);
+        var grass = seams.Where(seam => Noise(seam.Point, .27f) > .23f).Select(seam =>
+        {
+            var scale = 4.5f + 6f * Noise(seam.Point, .21f);
+            return Splatter(seam.Point + seam.Outward * 2.5f, seam.Tangent, scale * 1.4f, scale, true);
+        });
+        DrawMaterialBatch(grass, _grass!, GrassTint);
+    }
+
+    // Static materials share the same sampled texture and can be submitted in
+    // one draw, including on the continuously rendered off-board backdrop.
+    private void DrawMaterialBatch(IEnumerable<Vector2[]> polygons, Texture2D texture, Color? tint = null)
+    {
+        var vertices = new List<Vector2>();
+        var indices = new List<int>();
+        foreach (var polygon in polygons)
+        {
+            var triangles = Geometry2D.TriangulatePolygon(polygon);
+            if (triangles.Length == 0)
+                throw new InvalidOperationException("Invalid cartoon material polygon.");
+            indices.AddRange(triangles.Select(index => index + vertices.Count));
+            vertices.AddRange(polygon);
+        }
+        if (indices.Count == 0)
+            return;
+        RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(), indices.ToArray(), vertices.ToArray(),
+            [tint ?? Colors.White], vertices.Select(point => point / texture.GetSize()).ToArray(),
+            [], [], texture.GetRid());
+    }
+
+    private static float Noise(Vector2 point, float frequency) =>
+        .5f + .5f * Mathf.Sin(point.X * frequency + point.Y * (frequency * 1.37f) + Mathf.Sin(point.X * .071f - point.Y * .091f));
+
+    internal static Vector2[] Splatter(Vector2 centre, Vector2 tangent, float span, float depth, bool grass)
+    {
+        var normal = tangent.Orthogonal();
+        var count = grass ? 12 : 18;
+        return Enumerable.Range(0, count).Select(i =>
+        {
+            var angle = i * Mathf.Tau / count;
+            var variation = grass ? (i % 2 == 0 ? 1f : .60f) : .86f + .14f * Mathf.Sin(i * 2.31f);
+            return centre + (tangent * (Mathf.Cos(angle) * span)
+                + normal * (Mathf.Sin(angle) * depth)) * variation;
+        }).ToArray();
     }
 
     private static Vector2 CellPoint(float[] point) => new Vector2(point[0], point[1]) * BoardProjection.TileSize;
 
-    private void DrawMaterial(Vector2[] points, Texture2D texture) =>
-        DrawPolygon(points, new Color[] { Colors.White }, points.Select(point => point / texture.GetSize()).ToArray(), texture);
+    private void DrawMaterial(Vector2[] points, Texture2D texture, Color? tint = null) =>
+        DrawPolygon(points, new[] { tint ?? Colors.White }, points.Select(point => point / texture.GetSize()).ToArray(), texture);
 
     private static Vector2[] OrganicEllipse(float[] centerCells, float[] radiusCells, float scale)
     {

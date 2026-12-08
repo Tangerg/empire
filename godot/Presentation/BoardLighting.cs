@@ -99,14 +99,67 @@ public static class BoardLighting
     }
 
     /// <summary>Compact graphic contact, baked with the ground before standing objects.</summary>
-    internal static Node2D CartoonSceneryContact(Sprite2D sprite, Vector2 logicalFoot, ShadowCache cache)
+    internal static Node2D CartoonSceneryContact(Sprite2D sprite, Vector2 logicalFoot, ShadowCache cache, CartoonGroundDocument art)
     {
-        var extent = sprite.Texture.GetSize() * sprite.Scale.Abs();
-        var radii = new Vector2(Mathf.Clamp(extent.X * .42f, 3, 52),
-            Mathf.Clamp(extent.Y * .12f, 2, 18)).Round();
+        // Read the actual lower silhouette, not the roof/canopy width.
+        // Artwork stays authoritative for contact while the canonical board
+        // still owns the foot/depth and all selection geometry.
+        using var frame = SpriteShadows.ReadFrame(sprite.Texture);
+        var width = frame.GetWidth();
+        var height = frame.GetHeight();
+        var bottom = height - 1;
+        bool VisibleRow(int y)
+        {
+            for (var x = 0; x < width; x++)
+                if (frame.GetPixel(x, y).A > .45f)
+                    return true;
+            return false;
+        }
+        while (bottom > 0 && !VisibleRow(bottom))
+            bottom--;
+        var left = width - 1;
+        var right = 0;
+        for (var y = Math.Max(0, bottom - Math.Max(3, height / 8)); y <= bottom; y++)
+            for (var x = 0; x < width; x++)
+                if (frame.GetPixel(x, y).A > .45f)
+                {
+                    left = Math.Min(left, x);
+                    right = Math.Max(right, x);
+                }
+        var scale = sprite.Scale.Abs();
+        var contactSpan = Math.Max(1f, (right - left + 1) * scale.X);
+        var centreX = (left + right + 1) / 2f;
+        if (sprite.FlipH)
+            centreX = width - centreX;
+        var offset = (sprite.GetRect().Position.X + centreX) * scale.X;
+        var radii = new Vector2(Mathf.Clamp(contactSpan * .56f, 3, 52),
+            Mathf.Clamp(contactSpan * .19f, 2, 16)).Round();
         var contact = CreateGroundContact(radii, cache, painted: true);
-        contact.Position += logicalFoot + new Vector2(1, -3);
-        return contact;
+        var centre = logicalFoot + new Vector2(offset + 1, -3);
+        contact.Position += centre;
+        var site = sprite.GetMeta("environment_cell", "").AsString();
+        var structure = site is "cartoon-cottage" or "cartoon-watchtower" or "cartoon-market";
+        var tree = site is "cartoon-great-tree" or "cartoon-oak" or "cartoon-pines" or "cartoon-autumn-tree";
+        if (!structure && !tree)
+            return contact;
+        // Scenery roots and foundations have their own physical contact patch.
+        // It is projected with the surrounding terrain, not pasted onto the
+        // upright sprite, and uses the same authored soil as roads/banks.
+        var group = new Node2D { Name = "CartoonMaterialContact" };
+        var polygon = CartoonField.Splatter(centre - Vector2.Down * (structure ? 7 : 2),
+            Vector2.Right, radii.X * (structure ? 1.32f : 1.18f),
+            radii.Y * (structure ? 1.65f : 1.35f), false);
+        var material = new Polygon2D
+        {
+            Name = "ContactSoil", Polygon = polygon, UV = polygon,
+            Texture = ResourceLoader.Load<Texture2D>(structure ? art.Path : art.Earth),
+            TextureRepeat = CanvasItem.TextureRepeatEnum.Enabled,
+            Color = new Color(1, 1, 1, structure ? .76f : .35f)
+        };
+        group.AddChild(material);
+        contact.ShowBehindParent = false;
+        group.AddChild(contact);
+        return group;
     }
 
     public static Sprite2D CreateGroundContact(Vector2 radii, ShadowCache? cache = null, bool painted = false)
