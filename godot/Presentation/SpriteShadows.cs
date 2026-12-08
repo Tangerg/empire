@@ -137,7 +137,8 @@ public partial class SpriteShadows : Sprite2D
             TextureFilter = TextureFilterEnum.Linear,
             _cache = cache,
             _figureTeam = team,
-            _paintedFigure = painted
+            _paintedFigure = painted,
+            SelfModulate = painted ? new Color(1.18f, 1.16f, 1.12f) : Colors.White
         };
         try
         {

@@ -14,8 +14,6 @@ public sealed record CartoonGroundPatch(float[] Center, float[] Radius, string? 
 public sealed class CartoonGroundDocument
 {
     public string Grass { get; init; } = "";
-    public string Earth { get; init; } = "";
-    public string Woodland { get; init; } = "";
     public string Water { get; init; } = "";
     public string Bridge { get; init; } = "";
     public string Path { get; init; } = "";
@@ -56,6 +54,35 @@ public partial class CartoonGroundView : BoardGroundView
             rect.End, new(rect.Position.X, rect.End.Y)];
     }
 
+    private static void AddBridgeFaces(Node2D parent, BoardProjection projection, string[] tiles, Vector2I size)
+    {
+        // The deck remains a planar ground material. The visible timber side
+        // faces are upright screen-space geometry, never baked into or
+        // foreshortened a second time with the deck texture.
+        foreach (var row in CartoonField.RiverRows(tiles, size).Where(row => row.Bridge))
+        {
+            var deck = CartoonField.BridgeDeck(row.Start, row.End, row.Y);
+            var topRight = projection.Project(new Vector2(deck.End.X, deck.Position.Y));
+            var bottomRight = projection.Project(deck.End);
+            var bottomLeft = projection.Project(new Vector2(deck.Position.X, deck.End.Y));
+            var thickness = 7f;
+            var depth = projection.LayerAtDepth(projection.Depth(deck.End) + thickness, BoardDepthLayer.Surface);
+            void Face(Vector2 a, Vector2 b, Color color)
+            {
+                var side = new Polygon2D
+                {
+                    Name = "BridgeTimberFace",
+                    Polygon = [a, b, b + Vector2.Down * thickness, a + Vector2.Down * thickness],
+                    VertexColors = [color.Lightened(.12f), color.Lightened(.12f), color.Darkened(.20f), color.Darkened(.20f)],
+                    ZAsRelative = false, ZIndex = depth
+                };
+                parent.AddChild(side);
+            }
+            Face(topRight, bottomRight, new Color("#50434e"));
+            Face(bottomRight, bottomLeft, new Color("#73534c"));
+        }
+    }
+
     public override void ConfigureAuthoredGround(Node2D ground)
     {
         _authoredGround = ground;
@@ -75,7 +102,7 @@ public partial class CartoonGroundView : BoardGroundView
         if (ReferenceEquals(_projection, projection) && _tiles is not null && _tiles.SequenceEqual(tiles))
             return;
         var logical = new CartoonField { Tiles = tiles, MapSize = size, Art = _art };
-        var cliff = ResourceLoader.Load<Texture2D>(_art.Earth);
+        var cliff = ResourceLoader.Load<Texture2D>(_art.Path);
         var field = new CliffSurfaceMaterial(cliff, new Vector2(96, 96),
             projection.Faces.Select(face => face.HigherCell).ToHashSet());
         var replacement = new Node2D { Name = "CartoonComposition" };
@@ -91,6 +118,7 @@ public partial class CartoonGroundView : BoardGroundView
                 GD.Load<Shader>("res://assets/cartoon-c01/river_surface.gdshader")));
         projected.CoverFlatMargin(projection.FlatGroundTransform);
         replacement.AddChild(projected);
+        AddBridgeFaces(replacement, projection, tiles, size);
         if (_authoredGround is not null)
         {
             _authoredGround.GetParent().RemoveChild(_authoredGround);
@@ -103,9 +131,9 @@ public partial class CartoonGroundView : BoardGroundView
             if (!_art.SiteArt.TryGetValue(tiles[index], out var prop))
                 continue;
             var cell = new Coord(index % size.X, index / size.X);
-            var sprite = _environment.CreateSprite(prop, .85f);
+            var sprite = _environment.CreateSprite(prop, .95f);
             sprite.Position = projection.CellContact(cell);
-            var contact = BoardLighting.CartoonSceneryContact(sprite, projection.LogicalCellContact(cell), _shadows, _art);
+            var contact = BoardLighting.CartoonSceneryContact(sprite, projection.LogicalCellContact(cell), _shadows);
             contact.ZIndex = 1;
             logical.AddChild(contact);
             replacement.AddChild(sprite);
@@ -132,13 +160,11 @@ internal partial class CartoonField : Node2D
     public bool WaterMask { get; init; }
     public CartoonGroundDocument Art { get; init; } = null!;
     private Texture2D? _grass;
-    private Texture2D? _woodland;
     private Texture2D? _water;
-    private Texture2D? _earth;
     private Texture2D? _bridge;
     private Texture2D? _path;
     private GradientTexture2D? _patch;
-    private static readonly Color GrassTint = new(.96f, .98f, 1f);
+    private static readonly Color GrassTint = new(1.15f, 1.20f, 1.12f);
 
     public override void _Draw()
     {
@@ -163,8 +189,7 @@ internal partial class CartoonField : Node2D
             .Select(patch => OrganicEllipse(patch.Center, patch.Radius, 1, roughness: 1.8f)).ToArray();
         if (groves.Length > 0)
         {
-            _woodland ??= ResourceLoader.Load<Texture2D>(Art.Woodland);
-            DrawSplatteredSurface(groves, _woodland, new Color(1.06f, 1.02f, .86f));
+            DrawFeatheredSurface(groves, _grass, new Color(.84f, .90f, 1.03f));
         }
         foreach (var patch in Art.Patches.Where(patch => !patch.Woodland))
         {
@@ -179,16 +204,7 @@ internal partial class CartoonField : Node2D
     private void DrawRiver()
     {
         const float cell = BoardProjection.TileSize;
-        var rows = new List<(int Y, int Start, int End, bool Bridge)>();
-        for (var y = 0; y < MapSize.Y; y++)
-        {
-            var channel = Enumerable.Range(0, MapSize.X)
-                .Where(x => Tiles[y * MapSize.X + x] is "water" or "bridge").ToArray();
-            if (channel.Length == 0)
-                continue;
-            rows.Add((y, channel[0], channel[^1] + 1,
-                channel.All(x => Tiles[y * MapSize.X + x] == "bridge")));
-        }
+        var rows = RiverRows(Tiles, MapSize);
         if (rows.Count == 0)
             return;
         var course = rows.Select(row => new RiverSample(
@@ -240,9 +256,8 @@ internal partial class CartoonField : Node2D
         // The continuous channel is a flat painted water surface, as in the
         // actual reference game. Organic dry soil is one layer; a narrow
         // darker water lip separates it without turning it into a raised cliff.
-        _earth ??= ResourceLoader.Load<Texture2D>(Art.Earth);
         var shore = RiverRibbon(river, 13, organicShore: true);
-        DrawSplatteredSurface(new[] { shore }, _earth);
+        DrawFeatheredSurface(new[] { shore }, _grass!, new Color(.62f, .67f, .94f));
         // Landing aprons connect the dry paths to the bridge deck. Water is
         // drawn afterwards, so these do not invent additional traversable land.
         if (!Backdrop)
@@ -252,17 +267,31 @@ internal partial class CartoonField : Node2D
                 var y = deck.GetCenter().Y;
                 var landings = new[] { deck.Position.X + 3, deck.End.X - 3 }
                     .Select(x => Splatter(new Vector2(x, y), Vector2.Right, 17, 13, false)).ToArray();
-                DrawSplatteredSurface(landings, _path ??= ResourceLoader.Load<Texture2D>(Art.Path));
+                DrawFeatheredSurface(landings, _path ??= ResourceLoader.Load<Texture2D>(Art.Path));
             }
         // Sky reflection fills the channel; a low-contrast shallows band
         // blends into the wet earth instead of a black artificial outline.
-        DrawColoredPolygon(RiverRibbon(river, 2), new Color("#315f64"));
-        DrawColoredPolygon(RiverRibbon(river, 0), new Color("#328f98"));
+        DrawColoredPolygon(RiverRibbon(river, 2), new Color("#35545e"));
+        DrawColoredPolygon(RiverRibbon(river, 0), new Color("#426f82"));
         _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
         DrawMaterial(RiverRibbon(river, -2.5f), _water);
         if (!Backdrop)
             foreach (var row in rows.Where(row => row.Bridge))
                 DrawBridge(BridgeDeck(row.Start, row.End, row.Y));
+    }
+
+    internal static List<(int Y, int Start, int End, bool Bridge)> RiverRows(string[] tiles, Vector2I size)
+    {
+        var rows = new List<(int Y, int Start, int End, bool Bridge)>();
+        for (var y = 0; y < size.Y; y++)
+        {
+            var channel = Enumerable.Range(0, size.X)
+                .Where(x => tiles[y * size.X + x] is "water" or "bridge").ToArray();
+            if (channel.Length > 0)
+                rows.Add((y, channel[0], channel[^1] + 1,
+                    channel.All(x => tiles[y * size.X + x] == "bridge")));
+        }
+        return rows;
     }
 
     private readonly record struct RiverSample(Vector2 Center, float HalfWidth, float Variation = 1);
@@ -280,12 +309,12 @@ internal partial class CartoonField : Node2D
         var y = point.Center.Y;
         var shape = point.Variation * (5.5f * Mathf.Sin(y * .035f + side * 2.1f)
             + 2.2f * Mathf.Sin(y * .095f + side));
-        var shore = organicShore ? 5f * Mathf.Sin(y * .025f + side * 2)
-            + 3f * Mathf.Sin(y * .083f + side) : 0;
+        var shore = organicShore ? 9f * Mathf.Sin(y * .025f + side * 2)
+            + 4f * Mathf.Sin(y * .083f + side) : 0;
         return point.Center + Vector2.Right * side * (point.HalfWidth + offset + shape + shore);
     }
 
-    private static Rect2 BridgeDeck(int start, int end, int row)
+    internal static Rect2 BridgeDeck(int start, int end, int row)
     {
         const float cell = BoardProjection.TileSize;
         return new Rect2(start * cell - 9, row * cell - 7, (end - start) * cell + 18, cell + 14);
@@ -307,63 +336,50 @@ internal partial class CartoonField : Node2D
             Smooth(trail.Points.Select(CellPoint).ToArray(), 12), trail.Width));
         var clearings = Art.Clearings.Select(clearing => OrganicEllipse(clearing.Center, clearing.Radius, 1));
         _path ??= ResourceLoader.Load<Texture2D>(Art.Path);
-        DrawSplatteredSurface(paths.Concat(clearings).ToArray(), _path);
+        DrawFeatheredSurface(paths.Concat(clearings).ToArray(), _path);
     }
 
-    // The visual surface extends independently of its logical shape. Rounded
-    // soil overlaps the meadow; grass has narrower pointed spill along the edge.
-    // Keep all sibling interiors intact at junctions and use world-registered UVs.
-    private void DrawSplatteredSurface(Vector2[][] surfaces, Texture2D material, Color? tint = null)
+    // Keep the interior continuous; the same registered material fades into the
+    // meadow at its perimeter. Independent opaque splats produced isolated holes.
+    private void DrawFeatheredSurface(Vector2[][] surfaces, Texture2D material, Color? tint = null)
     {
-        var seams = new List<(Vector2 Point, Vector2 Tangent, Vector2 Outward)>();
+        var color = tint ?? (material == _path ? new Color(1.34f, 1.28f, 1.23f) : Colors.White);
+        var vertices = new List<Vector2>();
+        var colors = new List<Color>();
+        var indices = new List<int>();
         foreach (var polygon in surfaces)
         {
-            float distance = 0;
-            var next = 4f;
+            var area = 0f;
+            for (var i = 0; i < polygon.Length; i++)
+                area += polygon[i].Cross(polygon[(i + 1) % polygon.Length]);
+            var sign = Mathf.Sign(area);
+            var first = vertices.Count;
             for (var i = 0; i < polygon.Length; i++)
             {
-                var a = polygon[i];
-                var delta = polygon[(i + 1) % polygon.Length] - a;
-                var length = delta.Length();
-                if (length < .01f)
-                    continue;
-                var tangent = delta / length;
-                var normal = tangent.Orthogonal();
-                while (next < distance + length)
-                {
-                    var point = a + tangent * (next - distance);
-                    var outward = Geometry2D.IsPointInPolygon(point + normal, polygon) ? -normal : normal;
-                    // Only the exposed perimeter: no decorative grass island
-                    // where another path or clearing continues the same surface.
-                    if (!surfaces.Any(other => !ReferenceEquals(other, polygon)
-                        && Geometry2D.IsPointInPolygon(point + outward * 2, other)))
-                        seams.Add((point, tangent, outward));
-                    next += 13f + 9f * Noise(point, .13f);
-                }
-                distance += length;
+                var point = polygon[i];
+                var before = (point - polygon[(i + polygon.Length - 1) % polygon.Length]).Normalized();
+                var after = (polygon[(i + 1) % polygon.Length] - point).Normalized();
+                var normal = new Vector2(before.Y + after.Y, -before.X - after.X).Normalized() * sign;
+                var fade = 6f + 6f * Noise(point, .14f);
+                vertices.Add(point);
+                vertices.Add(point + normal * fade);
+                colors.Add(color);
+                colors.Add(new Color(color, 0));
+                var a = first + i * 2;
+                var b = first + ((i + 1) % polygon.Length) * 2;
+                indices.AddRange([a, b, a + 1, a + 1, b, b + 1]);
             }
         }
-        var mud = seams.Select(seam =>
-        {
-            var scale = 4.5f + 5.5f * Noise(seam.Point, .16f);
-            return Splatter(seam.Point + seam.Outward * 2.5f, seam.Tangent, scale * 1.6f, scale, false);
-        });
-        DrawMaterialBatch(mud.Concat(surfaces), material, tint ?? (material == _path ? new Color(.87f, .94f, 1f) : null));
-        var grass = seams.Where(seam => Noise(seam.Point, .27f) > .23f).Select(seam =>
-        {
-            var scale = 4.5f + 6f * Noise(seam.Point, .21f);
-            return Splatter(seam.Point + seam.Outward * 2.5f, seam.Tangent, scale * 1.4f, scale, true);
-        });
-        DrawMaterialBatch(grass, _grass!, GrassTint);
-    }
+        if (indices.Count > 0)
+            RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(), indices.ToArray(),
+                vertices.ToArray(), colors.ToArray(), vertices.Select(point => point / material.GetSize()).ToArray(),
+                [], [], material.GetRid());
 
-    // Static materials share the same sampled texture and can be submitted in
-    // one draw, including on the continuously rendered off-board backdrop.
-    private void DrawMaterialBatch(IEnumerable<Vector2[]> polygons, Texture2D texture, Color? tint = null)
-    {
-        var vertices = new List<Vector2>();
-        var indices = new List<int>();
-        foreach (var polygon in polygons)
+        // Submit all interiors after the feather so overlapping paths and
+        // courtyards never reveal transparent seams at junctions.
+        vertices.Clear();
+        indices.Clear();
+        foreach (var polygon in surfaces)
         {
             var triangles = Geometry2D.TriangulatePolygon(polygon);
             if (triangles.Length == 0)
@@ -371,11 +387,9 @@ internal partial class CartoonField : Node2D
             indices.AddRange(triangles.Select(index => index + vertices.Count));
             vertices.AddRange(polygon);
         }
-        if (indices.Count == 0)
-            return;
-        RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(), indices.ToArray(), vertices.ToArray(),
-            [tint ?? Colors.White], vertices.Select(point => point / texture.GetSize()).ToArray(),
-            [], [], texture.GetRid());
+        if (indices.Count > 0)
+            RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(), indices.ToArray(), vertices.ToArray(),
+                [color], vertices.Select(point => point / material.GetSize()).ToArray(), [], [], material.GetRid());
     }
 
     private static float Noise(Vector2 point, float frequency) =>
@@ -388,7 +402,7 @@ internal partial class CartoonField : Node2D
         return Enumerable.Range(0, count).Select(i =>
         {
             var angle = i * Mathf.Tau / count;
-            var variation = grass ? (i % 2 == 0 ? 1f : .60f) : .86f + .14f * Mathf.Sin(i * 2.31f);
+            var variation = grass ? (i % 2 == 0 ? 1f : .82f) : .86f + .14f * Mathf.Sin(i * 2.31f);
             return centre + (tangent * (Mathf.Cos(angle) * span)
                 + normal * (Mathf.Sin(angle) * depth)) * variation;
         }).ToArray();

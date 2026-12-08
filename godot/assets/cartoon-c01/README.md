@@ -369,3 +369,31 @@ ground picks behind a building.
 This is an intermediate scene/HUD foundation; the actor roster is being
 redrawn separately to match the richer material style. Core terrain,
 occupancy, conditions and campaign rules are unchanged.
+
+## Isometric painted production pass
+
+The visual target is the actual second game, not a low-poly approximation.
+The developer's [public artbook](https://blog.bscotch.net/post/crashlands-2-update-13/)
+describes painted isometric assets, adjoining terrain and undertile layers,
+small ecological accents, lighting, and purposeful world composition. Its
+screenshots were used for reference only; the runtime artwork is original.
+
+C01 now uses one registered grass material for meadow and tinted woodland,
+one earth/path material for trails and cliff faces, and a distinct quiet
+river surface. Continuous terrain polygons receive a feathered material
+edge before their opaque interiors, so path intersections do not acquire
+isolated grass holes. Shore shade, the bridge's upright timber faces, and
+ground contact are derived from the canonical surface/placement geometry.
+Small plants are deliberately authored beside clearings and banks rather
+than distributed uniformly. The standing figures and building sprites
+share a consistent oblique perspective and cool ambient palette with
+localized warm accents. The simulation, movement geometry, site identity,
+and actor clip schedules retain their existing owners.
+
+The same artbook's rendering study (p. 29) also makes the next visual
+calibration specific: a thin contour, large overhead-lit shadow planes,
+violet-tinted shadows, clear local colors, warm overhead highlights and a
+small number of vivid edge accents. This is distinct from both coarse
+3D and desaturated realistic painting. Establish one representative
+actor/terrain/structure slice in the playable scene before expanding
+the final style across the roster.

@@ -1,6 +1,5 @@
 {
   "grass": "res://assets/cartoon-c01/grass.png",
-  "earth": "res://assets/cartoon-c01/earth.png",
   "siteArt": {
     "village": "cartoon-market",
     "c01.outpost": "cartoon-watchtower",
@@ -233,7 +232,7 @@
         5.7,
         4.3
       ],
-      "color": "#b6a276"
+      "color": "#82716c"
     },
     {
       "center": [
@@ -266,7 +265,7 @@
         4.7,
         5.0
       ],
-      "color": "#aab77a"
+      "color": "#476d72"
     },
     {
       "center": [
@@ -277,7 +276,7 @@
         5.0,
         4.5
       ],
-      "color": "#9da66b"
+      "color": "#5d657b"
     },
     {
       "center": [
@@ -288,7 +287,7 @@
         2.8,
         3.7
       ],
-      "color": "#608b68"
+      "color": "#415b72"
     },
     {
       "center": [
@@ -299,7 +298,7 @@
         2.9,
         3.7
       ],
-      "color": "#679477"
+      "color": "#466f78"
     },
     {
       "center": [
@@ -310,7 +309,7 @@
         4.1,
         3.4
       ],
-      "color": "#a7b77e"
+      "color": "#557a73"
     },
     {
       "center": [
@@ -321,7 +320,7 @@
         5.1,
         3.7
       ],
-      "color": "#a7b77e"
+      "color": "#4c6478"
     },
     {
       "center": [
@@ -346,6 +345,5 @@
       "woodland": true
     }
   ],
-  "bridge": "res://assets/cartoon-c01/bridge-horizontal.png",
-  "woodland": "res://assets/cartoon-c01/woodland.png"
+  "bridge": "res://assets/cartoon-c01/bridge-horizontal.png"
 }

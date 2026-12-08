@@ -511,11 +511,11 @@ public partial class TacticalHud : Control
                     {
                         var dense = section.Rows.Count(value => value.Key != "cancel") > 4;
                         button.CustomMinimumSize = new Vector2(98, dense ? 30 : presentation.PlainSurfaces ? 46 : 54);
-                        button.AddThemeFontSizeOverride("font_size", dense ? 12 : 14);
+                        button.AddThemeFontSizeOverride("font_size", dense || presentation.PlainSurfaces ? 12 : 14);
                         button.Alignment = HorizontalAlignment.Center;
-                        button.IconAlignment = dense ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-                        button.VerticalIconAlignment = dense ? VerticalAlignment.Center : VerticalAlignment.Top;
-                        if (dense)
+                        button.IconAlignment = dense || presentation.PlainSurfaces ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+                        button.VerticalIconAlignment = dense || presentation.PlainSurfaces ? VerticalAlignment.Center : VerticalAlignment.Top;
+                        if (dense || presentation.PlainSurfaces)
                             button.AddThemeConstantOverride("icon_max_width", 18);
                         TacticalHudStyle.OrderBadge(button, plain: presentation.PlainSurfaces);
                         commandGrid.AddChild(button);

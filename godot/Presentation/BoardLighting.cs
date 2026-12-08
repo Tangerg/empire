@@ -65,7 +65,7 @@ public static class BoardLighting
         if (painted)
         {
             // Graphic 2D contact, without a projected painterly silhouette.
-            var oval = ShadowRaster.Ellipse(new Vector2(13.5f, 4.4f), new Color("#3c3927"), .43f, .6f, 2);
+            var oval = ShadowRaster.Ellipse(new Vector2(14.5f, 5.2f), new Color("#182833"), .48f, .8f, 2);
             return new(oval.Image, new Vector2(0, -1.5f) - oval.Centre / 2, 2);
         }
         var contact = ShadowRaster.Ellipse(new Vector2(10.5f, 3.5f), new Color("#393426"), .42f, 1.1f, 2);
@@ -78,7 +78,7 @@ public static class BoardLighting
         using var ring = new Image();
         // The source body is an unclipped group. Its ring extends below the 32px
         // tile, so the raster canvas must contain the stroke, not clip it at y=32.
-        var error = ring.LoadSvgFromString($"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"36\"><ellipse cx=\"16\" cy=\"29.5\" rx=\"11\" ry=\"2.25\" fill=\"none\" stroke=\"#{team.ToHtml(false)}\" stroke-width=\"1.45\" opacity=\"{(painted ? ".42" : ".72")}\"/></svg>", 2);
+        var error = ring.LoadSvgFromString($"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"36\"><ellipse cx=\"16\" cy=\"29.5\" rx=\"11\" ry=\"2.25\" fill=\"none\" stroke=\"#{team.ToHtml(false)}\" stroke-width=\"1.45\" opacity=\"{(painted ? ".58" : ".72")}\"/></svg>", 2);
         if (error != Error.Ok)
         {
             contact.Image.Dispose();
@@ -99,7 +99,7 @@ public static class BoardLighting
     }
 
     /// <summary>Compact graphic contact, baked with the ground before standing objects.</summary>
-    internal static Node2D CartoonSceneryContact(Sprite2D sprite, Vector2 logicalFoot, ShadowCache cache, CartoonGroundDocument art)
+    internal static Node2D CartoonSceneryContact(Sprite2D sprite, Vector2 logicalFoot, ShadowCache cache)
     {
         // Read the actual lower silhouette, not the roof/canopy width.
         // Artwork stays authoritative for contact while the canonical board
@@ -142,21 +142,39 @@ public static class BoardLighting
         var tree = site is "cartoon-great-tree" or "cartoon-oak" or "cartoon-pines" or "cartoon-autumn-tree";
         if (!structure && !tree)
             return contact;
-        // Scenery roots and foundations have their own physical contact patch.
-        // It is projected with the surrounding terrain, not pasted onto the
-        // upright sprite, and uses the same authored soil as roads/banks.
-        var group = new Node2D { Name = "CartoonMaterialContact" };
-        var polygon = CartoonField.Splatter(centre - Vector2.Down * (structure ? 7 : 2),
-            Vector2.Right, radii.X * (structure ? 1.32f : 1.18f),
-            radii.Y * (structure ? 1.65f : 1.35f), false);
-        var material = new Polygon2D
+        // The broad ambient footprint belongs to the standing object; paths
+        // and clearings alone own soil materials. No second hard-edged decal.
+        var group = new Node2D { Name = "CartoonAmbientContact" };
+        var footprint = new Vector2(Mathf.Clamp(width * scale.X * .34f, 12, 60),
+            Mathf.Clamp(height * scale.Y * .12f, 6, 22)).Round();
+        if (structure)
         {
-            Name = "ContactSoil", Polygon = polygon, UV = polygon,
-            Texture = ResourceLoader.Load<Texture2D>(structure ? art.Path : art.Earth),
-            TextureRepeat = CanvasItem.TextureRepeatEnum.Enabled,
-            Color = new Color(1, 1, 1, structure ? .76f : .35f)
-        };
-        group.AddChild(material);
+            // Warm reflected light at the doorway belongs to the same ground
+            // contact as the structure; the projection applies it to the soil.
+            var glow = new GradientTexture2D
+            {
+                Width = 128, Height = 128, Fill = GradientTexture2D.FillEnum.Radial,
+                FillFrom = new(.5f, .5f), FillTo = new(1f, .5f),
+                Gradient = new Gradient
+                {
+                    Offsets = [0f, .45f, 1f],
+                    Colors = [new Color(1f, .54f, .22f, .17f),
+                        new Color(1f, .47f, .14f, .06f), new Color(1f, .47f, .14f, 0)]
+                }
+            };
+            var light = new Sprite2D
+            {
+                Name = "DoorwayBounce", Texture = glow,
+                Position = centre + new Vector2(4, 7),
+                Scale = footprint * new Vector2(2.2f, 3.6f) / 128f,
+                Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add }
+            };
+            group.AddChild(light);
+        }
+        var ambient = CreateGroundContact(footprint, cache, painted: true);
+        ambient.Position += centre + new Vector2(-3, -5);
+        ambient.Modulate = new Color(1, 1, 1, .48f);
+        group.AddChild(ambient);
         contact.ShowBehindParent = false;
         group.AddChild(contact);
         return group;
@@ -168,7 +186,7 @@ public static class BoardLighting
             throw new ArgumentOutOfRangeException(nameof(radii));
         LayerFilterComposition.Raster Raster()
         {
-            var image = ShadowRaster.Ellipse(radii, new Color(painted ? "#3c3927" : "#28231f"), painted ? .38f : .22f, painted ? .85f : 0, 2);
+            var image = ShadowRaster.Ellipse(radii, new Color(painted ? "#1b2833" : "#28231f"), painted ? .40f : .22f, painted ? 2.2f : 0, 2);
             return new(image.Image, -image.Centre / 2, 2);
         }
         Sprite2D sprite;

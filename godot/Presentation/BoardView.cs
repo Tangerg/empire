@@ -179,7 +179,7 @@ public partial class BoardView : Node2D
                             break;
                         case "under-units":
                             if (cartoonArt is not null && placement.StandingShadow)
-                                ground.AddChild(BoardLighting.CartoonSceneryContact(sprite, sprite.Position, shadows, cartoonArt));
+                                ground.AddChild(BoardLighting.CartoonSceneryContact(sprite, sprite.Position, shadows));
                             standing.AddChild(sprite);
                             entries.Add(new StandingEntry(sprite, sprite.Position, 2, index,
                                 new SpriteStandingVisual(sprite, receivesPointer: scene.CartoonGroundPath is null)));
