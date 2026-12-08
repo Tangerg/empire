@@ -70,6 +70,7 @@ public sealed class BoardProjection
     public const float TileSize = 32f;
     public const float HeightStep = 12f;
     public float ElevationStep => _plane.ElevationStep;
+    public Transform2D FlatGroundTransform => new(_plane.BasisX, _plane.BasisY, _plane.Origin);
     private const float Epsilon = 0.0001f;
     private readonly ITacticalGrid _grid;
     private readonly HashSet<Coord> _playable;

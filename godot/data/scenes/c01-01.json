@@ -130,11 +130,11 @@
       "standingShadow": true
     },
     {
-      "id": "cartoon-river-stones",
+      "id": "cartoon-moss-boulder",
       "x": 2.7,
       "y": 5.8,
       "layer": "under-units",
-      "scale": 0.99,
+      "scale": 0.742,
       "flip": false,
       "standingShadow": false
     },
@@ -148,11 +148,11 @@
       "standingShadow": false
     },
     {
-      "id": "cartoon-river-stones",
+      "id": "cartoon-moss-boulder",
       "x": 2.9,
       "y": 15.8,
       "layer": "under-units",
-      "scale": 1.035,
+      "scale": 0.776,
       "flip": false,
       "standingShadow": false
     },
@@ -166,11 +166,11 @@
       "standingShadow": false
     },
     {
-      "id": "cartoon-river-stones",
+      "id": "cartoon-moss-boulder",
       "x": 6.9,
       "y": 23.8,
       "layer": "under-units",
-      "scale": 1.08,
+      "scale": 0.81,
       "flip": false,
       "standingShadow": false
     },
@@ -179,18 +179,19 @@
       "x": 2.6,
       "y": 21.1,
       "layer": "under-units",
-      "scale": 0.446,
+      "scale": 0.343,
       "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-autumn-tree",
+      "id": "cartoon-oak",
       "x": 29.8,
       "y": 18.6,
       "layer": "under-units",
-      "scale": 0.547,
+      "scale": 0.438,
       "flip": false,
-      "standingShadow": false
+      "standingShadow": false,
+      "tint": "#c6a27e"
     },
     {
       "id": "cartoon-foliage",
@@ -323,12 +324,12 @@
       "x": 28.9,
       "y": 10.0,
       "layer": "under-units",
-      "scale": 0.54,
+      "scale": 0.416,
       "flip": true,
       "standingShadow": true
     },
     {
-      "id": "cartoon-bank-ledge",
+      "id": "cartoon-rock-ledge",
       "x": 15.1,
       "y": 5.9,
       "layer": "under-units",
@@ -355,7 +356,7 @@
       "standingShadow": true
     },
     {
-      "id": "cartoon-bank-ledge",
+      "id": "cartoon-rock-ledge",
       "x": 15.0,
       "y": 21.7,
       "layer": "under-units",
@@ -404,7 +405,7 @@
       "x": 7.2,
       "y": 23.5,
       "layer": "under-units",
-      "scale": 1.021,
+      "scale": 0.786,
       "flip": true,
       "standingShadow": true
     },
@@ -612,5 +613,5 @@
   "actorArtPath": "res://data/cartoon-c01-actors.json",
   "boardDecorationPath": "res://data/cartoon-c01-board-decorations.json",
   "cartoonGroundPath": "res://data/cartoon-c01-ground.json",
-  "openingZoom": 1.1
+  "openingZoom": 1.12
 }

@@ -277,8 +277,6 @@ public partial class TacticalHud : Control
             };
         }
         var portraitRight = presentation.PlainSurfaces ? 232 : 274;
-        var orderLeft = portraitRight + 4;
-        var orderContentLeft = orderLeft + 14;
         var unitTextLeft = presentation.PlainSurfaces ? 100 : 120;
         if (!retainedSections.Contains("unit") && projection.Sections.Any(section => section.Key == "unit"))
         {
@@ -290,12 +288,17 @@ public partial class TacticalHud : Control
         var actionCount = mainActions?.Key == "target" ? forecast is null ? 2 : 0 : mainActions?.Rows.Count(row => row.Key != "cancel") ?? 0;
         const int maximumActionSlots = 4;
         var actionSlots = Math.Max(2, Math.Min(maximumActionSlots, actionCount));
+        // A centered hotbar keeps the primary controls on the same visual
+        // axis as the game, while the portrait and end-turn remain separate.
+        var orderAnchor = presentation.PlainSurfaces ? .5f : 0f;
+        var orderLeft = presentation.PlainSurfaces ? -(actionSlots * 106 + 28) / 2f : portraitRight + 4;
+        var orderContentLeft = orderLeft + 14;
         if (actionCount > 0 && !preserveActions)
         {
             var actionTray = TacticalHudStyle.CommandTray(presentation.PlainSurfaces);
             actionTray.Name = "OrderTray";
             AddChild(actionTray);
-            Place(actionTray, 0, 1, 0, 1, orderLeft, -126, orderLeft + actionSlots * 106 + 28, -8);
+            Place(actionTray, orderAnchor, 1, orderAnchor, 1, orderLeft, -126, orderLeft + actionSlots * 106 + 28, -8);
         }
         var target = projection.Sections.FirstOrDefault(section => section.Key == "target");
         foreach (var section in projection.Sections.OrderBy(section => Priority(section.Key)))
@@ -321,11 +324,11 @@ public partial class TacticalHud : Control
                 Place(group, 0, 1, 0, 1, unitTextLeft, -118, portraitRight - 10, -35);
             }
             else if (section.Key == "forecast")
-                MountPlate(group, false, 0, 1, 0, 1, orderLeft, -126, orderLeft + 388, -8);
+                MountPlate(group, false, orderAnchor, 1, orderAnchor, 1, presentation.PlainSurfaces ? -194 : orderLeft, -126, presentation.PlainSurfaces ? 194 : orderLeft + 388, -8);
             else if (section == mainActions)
             {
                 AddChild(group);
-                Place(group, 0, 1, 0, 1, orderContentLeft, -113, orderContentLeft + actionSlots * 106, -35);
+                Place(group, orderAnchor, 1, orderAnchor, 1, orderContentLeft, presentation.PlainSurfaces ? -102 : -113, orderContentLeft + actionSlots * 106, -35);
             }
             else
                 details.AddChild(group);
@@ -507,7 +510,7 @@ public partial class TacticalHud : Control
                     else if (commandGrid is not null)
                     {
                         var dense = section.Rows.Count(value => value.Key != "cancel") > 4;
-                        button.CustomMinimumSize = new Vector2(98, dense ? 30 : 54);
+                        button.CustomMinimumSize = new Vector2(98, dense ? 30 : presentation.PlainSurfaces ? 46 : 54);
                         button.AddThemeFontSizeOverride("font_size", dense ? 12 : 14);
                         button.Alignment = HorizontalAlignment.Center;
                         button.IconAlignment = dense ? HorizontalAlignment.Left : HorizontalAlignment.Center;
@@ -566,7 +569,9 @@ public partial class TacticalHud : Control
             hint.Visible = ShowHint && projection.Hint.Length > 0;
             hint.TooltipText = projection.Hint;
             hint.MouseFilter = MouseFilterEnum.Pass;
-            hint.MaxLinesVisible = forecast is null ? -1 : 2;
+            hint.MaxLinesVisible = presentation.PlainSurfaces ? 1 : forecast is null ? -1 : 2;
+            if (presentation.PlainSurfaces)
+                hint.AutowrapMode = TextServer.AutowrapMode.Off;
             hint.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             hint.AddThemeColorOverride("font_shadow_color", new Color("#17120c"));
             hint.AddThemeConstantOverride("shadow_outline_size", 2);
@@ -578,15 +583,17 @@ public partial class TacticalHud : Control
             else
             {
                 var hintSlots = mainActions is null ? maximumActionSlots : actionSlots;
+                var hintLeft = presentation.PlainSurfaces && mainActions is null
+                    ? -(hintSlots * 106 + 28) / 2f : orderLeft;
                 if (mainActions is null && hint.Visible)
                 {
                     var instructionTray = TacticalHudStyle.CommandTray(presentation.PlainSurfaces);
                     instructionTray.Name = "InstructionTray";
                     AddChild(instructionTray);
-                    Place(instructionTray, 0, 1, 0, 1, orderLeft, -50, orderLeft + hintSlots * 106 + 28, -8);
+                    Place(instructionTray, orderAnchor, 1, orderAnchor, 1, hintLeft, presentation.PlainSurfaces ? -40 : -50, hintLeft + hintSlots * 106 + 28, -8);
                 }
                 AddChild(hint);
-                Place(hint, 0, 1, 0, 1, orderContentLeft, -32, orderContentLeft + hintSlots * 106, -10);
+                Place(hint, orderAnchor, 1, orderAnchor, 1, hintLeft + 14, -32, hintLeft + 14 + hintSlots * 106, -10);
                 // Native minimum sizes own wrapped text and multi-row order height.
                 // Grow the existing tray upward without shrinking command targets.
                 var mountedActions = mainActions is null ? null : GetNodeOrNull<Control>(mainActions.Key);
@@ -603,7 +610,7 @@ public partial class TacticalHud : Control
                         return;
                     var actions = mountedActions;
                     var tray = mountedTray;
-                    var lines = hint.GetLineCount();
+                    var lines = presentation.PlainSurfaces ? Math.Min(1, hint.GetLineCount()) : hint.GetLineCount();
                     var textHeight = Enumerable.Range(0, lines).Sum(hint.GetLineHeight)
                         + Math.Max(0, lines - 1) * hint.GetThemeConstant("line_spacing");
                     var bottomInset = lines > 1 ? 6 : 0;
@@ -611,11 +618,11 @@ public partial class TacticalHud : Control
                     hint.OffsetBottom = -10 - bottomInset;
                     hint.OffsetTop = -32 - extra;
                     if (actions is null)
-                        tray.OffsetTop = hint.OffsetTop - 10;
+                        tray.OffsetTop = hint.OffsetTop - (presentation.PlainSurfaces ? 5 : 10);
                     else
                     {
                         actions.OffsetBottom = -35 - extra;
-                        actions.OffsetTop = actions.OffsetBottom - Math.Max(78, actions.GetCombinedMinimumSize().Y);
+                        actions.OffsetTop = actions.OffsetBottom - Math.Max(presentation.PlainSurfaces ? 62 : 78, actions.GetCombinedMinimumSize().Y);
                         tray.OffsetTop = actions.OffsetTop - 13;
                     }
                 }

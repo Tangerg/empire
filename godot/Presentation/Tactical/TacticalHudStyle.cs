@@ -117,9 +117,10 @@ public static class TacticalHudStyle
     public static Panel SlatePlate()
     {
         var panel = new Panel { MouseFilter = Control.MouseFilterEnum.Stop };
-        var surface = CartoonPanel("#263b35e6", 0, "#34483b");
-        surface.ShadowColor = new Color("#14231c88");
-        surface.ShadowSize = 1;
+        var surface = CartoonPanel("#18252de6", 0, "#596c72");
+        surface.ShadowColor = new Color("#101b2688");
+        surface.ShadowSize = 2;
+        surface.BorderWidthLeft = surface.BorderWidthRight = surface.BorderWidthTop = surface.BorderWidthBottom = 1;
         surface.ShadowOffset = new Vector2(0, 2);
         panel.AddThemeStyleboxOverride("panel", surface);
         return panel;
@@ -129,15 +130,15 @@ public static class TacticalHudStyle
     {
         foreach (var (state, fill, edge) in new[]
         {
-            ("normal", prominent ? "#9e7438" : "#385b4b", prominent ? "#49391f" : "#253b31"),
-            ("hover", prominent ? "#b48b48" : "#537d61", prominent ? "#ebd292" : "#adc58a"),
-            ("pressed", prominent ? "#6e5129" : "#294c3d", "#edca77"),
-            ("hover_pressed", prominent ? "#6e5129" : "#294c3d", "#edca77"),
-            ("disabled", "#34453c", "#293830")
+            ("normal", prominent ? "#9e7438" : "#293c49", prominent ? "#49391f" : "#63767a"),
+            ("hover", prominent ? "#b48b48" : "#3e5867", prominent ? "#ebd292" : "#b8d6d9"),
+            ("pressed", prominent ? "#6e5129" : "#20333e", "#edca77"),
+            ("hover_pressed", prominent ? "#6e5129" : "#20333e", "#edca77"),
+            ("disabled", "#26323b", "#3b4b51")
         })
         {
             var surface = CartoonPanel(fill, padding, edge);
-            surface.BorderWidthBottom = state is "pressed" or "hover_pressed" ? 2 : 4;
+            surface.BorderWidthBottom = state is "pressed" or "hover_pressed" ? 1 : 2;
             surface.ContentMarginTop = 4;
             surface.ContentMarginBottom = 8;
             button.AddThemeStyleboxOverride(state, surface);
@@ -154,8 +155,8 @@ public static class TacticalHudStyle
             theme.SetColor("font_color", type, new Color("#e6e2d3"));
         theme.SetColor("font_hover_color", "Button", new Color("#faf6e8"));
         theme.SetColor("font_pressed_color", "Button", new Color("#faf6e8"));
-        theme.SetStylebox("panel", "TooltipPanel", CartoonPanel("#223b3b", 10, "#162c2e"));
-        theme.SetStylebox("panel", "AcceptDialog", CartoonPanel("#223b3b", 16, "#162c2e"));
+        theme.SetStylebox("panel", "TooltipPanel", CartoonPanel("#273643", 10, "#677b83"));
+        theme.SetStylebox("panel", "AcceptDialog", CartoonPanel("#273643", 16, "#677b83"));
         var button = new Button();
         PlainButton(button);
         foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })

@@ -28,8 +28,6 @@ public sealed class CartoonGroundDocument
 /// <summary>Cartoon ground and site bodies project canonical terrain; the board still owns picking and orders.</summary>
 public partial class CartoonGroundView : BoardGroundView
 {
-    private const float GroundVerticalScale = .72f;
-    private const float CartoonElevationStep = 20f;
     private Node2D? _authoredGround;
     private Node2D? _composition;
     private BoardProjection? _projection;
@@ -47,9 +45,16 @@ public partial class CartoonGroundView : BoardGroundView
         Name = "CartoonGround", _environment = rules.Environment, _shadows = rules.Shadows, _art = art
     };
 
-    public static BoardPlane Plane(Vector2 size, int minimumHeight, int maximumHeight) => new(
-        Vector2.Right, new(0, GroundVerticalScale), new(0, Math.Max(0, maximumHeight) * CartoonElevationStep),
-        new(size.X, size.Y * GroundVerticalScale + (Math.Max(0, maximumHeight) - Math.Min(0, minimumHeight)) * CartoonElevationStep), CartoonElevationStep);
+    private static Vector2[] SiteFootprint(Sprite2D sprite)
+    {
+        // In dimetric view the roof can project across other legal cells.
+        // It still occludes the world visually; only the lower foundation
+        // accepts site clicks, so the terrain behind remains operable.
+        var rect = sprite.GetRect();
+        var top = rect.Position.Y + rect.Size.Y * .64f;
+        return [new(rect.Position.X, top), new(rect.End.X, top),
+            rect.End, new(rect.Position.X, rect.End.Y)];
+    }
 
     public override void ConfigureAuthoredGround(Node2D ground)
     {
@@ -77,14 +82,14 @@ public partial class CartoonGroundView : BoardGroundView
         var backdrop = new CartoonField
         {
             Name = "CartoonBackdrop", Tiles = tiles, MapSize = size, Art = _art, Backdrop = true,
-            Position = projection.Project(Vector2.Zero), Scale = new Vector2(1, GroundVerticalScale),
+            Transform = projection.FlatGroundTransform,
             ZAsRelative = false, ZIndex = -4096
         };
         replacement.AddChild(backdrop);
         var projected = ProjectedGround.Create(new(projection, field), logical, size,
             (new CartoonField { Tiles = tiles, MapSize = size, Art = _art, WaterMask = true },
                 GD.Load<Shader>("res://assets/cartoon-c01/river_surface.gdshader")));
-        projected.CoverFlatMargin(backdrop.Position, backdrop.Scale);
+        projected.CoverFlatMargin(projection.FlatGroundTransform);
         replacement.AddChild(projected);
         if (_authoredGround is not null)
         {
@@ -104,7 +109,7 @@ public partial class CartoonGroundView : BoardGroundView
             contact.ZIndex = 1;
             logical.AddChild(contact);
             replacement.AddChild(sprite);
-            _depth.Add(new(sprite, projection.LogicalCellContact(cell), 1, new SpriteStandingVisual(sprite), cell));
+            _depth.Add(new(sprite, projection.LogicalCellContact(cell), 1, new SpriteStandingVisual(sprite, localPointer: SiteFootprint(sprite)), cell));
             _sites.Add(new($"cartoon-site-{cell.X}-{cell.Y}", cell, true));
         }
         if (_composition is { } old)
@@ -147,7 +152,7 @@ internal partial class CartoonField : Node2D
         _grass ??= ResourceLoader.Load<Texture2D>(Art.Grass);
         TextureRepeat = TextureRepeatEnum.Enabled;
         var groundRect = new Rect2(Vector2.Zero, size);
-        DrawTextureRect(_grass, Backdrop ? groundRect.Grow(_grass.GetWidth()) : groundRect, true, GrassTint);
+        DrawTextureRect(_grass, Backdrop ? new Rect2(groundRect.Position - _grass.GetSize(), groundRect.Size + _grass.GetSize() * 2) : groundRect, true, GrassTint);
         _patch ??= new GradientTexture2D
         {
             Width = 128, Height = 128, Fill = GradientTexture2D.FillEnum.Radial,
@@ -159,12 +164,12 @@ internal partial class CartoonField : Node2D
         if (groves.Length > 0)
         {
             _woodland ??= ResourceLoader.Load<Texture2D>(Art.Woodland);
-            DrawSplatteredSurface(groves, _woodland, new Color(1.24f, 1.12f, .93f));
+            DrawSplatteredSurface(groves, _woodland, new Color(1.06f, 1.02f, .86f));
         }
         foreach (var patch in Art.Patches.Where(patch => !patch.Woodland))
         {
             var radius = CellPoint(patch.Radius);
-            DrawTextureRect(_patch, new Rect2(CellPoint(patch.Center) - radius, radius * 2), false, new Color(new Color(patch.Color ?? throw new InvalidOperationException("Meadow patch requires a color.")), .44f));
+            DrawTextureRect(_patch, new Rect2(CellPoint(patch.Center) - radius, radius * 2), false, new Color(new Color(patch.Color ?? throw new InvalidOperationException("Meadow patch requires a color.")), .20f));
         }
         if (!Backdrop)
             DrawTrails();
@@ -200,10 +205,10 @@ internal partial class CartoonField : Node2D
         // width and center retain the registered two-tile bridge geometry.
         var first = course[0];
         var last = course[^1];
-        course.Insert(0, new RiverSample(new(first.Center.X - 26, -cell * 2), first.HalfWidth + 72));
+        course.Insert(0, new RiverSample(new(first.Center.X - 130, -cell * 24), first.HalfWidth + 72));
         course.Insert(1, new RiverSample(new(first.Center.X - 13, first.Center.Y - 2 * cell), first.HalfWidth + 42));
         course.Add(new RiverSample(new(last.Center.X + 28, last.Center.Y + 2 * cell), last.HalfWidth + 40));
-        course.Add(new RiverSample(new(last.Center.X + 80, (MapSize.Y + 2) * cell), last.HalfWidth + 72));
+        course.Add(new RiverSample(new(last.Center.X + 190, (MapSize.Y + 24) * cell), last.HalfWidth + 72));
         var bridges = rows.Where(row => row.Bridge).Select(row => (row.Y + .5f) * cell).ToArray();
         var points = new List<RiverSample> { course[0] };
         for (var i = 0; i < course.Count - 1; i++)
@@ -251,10 +256,10 @@ internal partial class CartoonField : Node2D
             }
         // Sky reflection fills the channel; a low-contrast shallows band
         // blends into the wet earth instead of a black artificial outline.
-        DrawColoredPolygon(RiverRibbon(river, 2), new Color("#867f65"));
-        DrawColoredPolygon(RiverRibbon(river, 0), new Color("#93bad7"));
+        DrawColoredPolygon(RiverRibbon(river, 2), new Color("#315f64"));
+        DrawColoredPolygon(RiverRibbon(river, 0), new Color("#328f98"));
         _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
-        DrawMaterial(RiverRibbon(river, -4), _water);
+        DrawMaterial(RiverRibbon(river, -2.5f), _water);
         if (!Backdrop)
             foreach (var row in rows.Where(row => row.Bridge))
                 DrawBridge(BridgeDeck(row.Start, row.End, row.Y));

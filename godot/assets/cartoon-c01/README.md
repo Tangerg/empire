@@ -341,3 +341,31 @@ habitat regions, blended visually with the yellow meadow via organic material
 spill. Smaller fern, grass-tussock and wildflower sprites cluster around these
 habitats instead of filling the main traverse lanes. These are visual
 placements only; the C01 mission, occupancy and bridge geometry are preserved.
+
+## Crashlands 1 + 2 reorientation
+
+The user's December 8 reference screenshots show the second game's materially
+richer, dimensional isometric environment, not only the original game's flat
+cartoon style. Use both: [Crashlands](https://store.steampowered.com/app/391730/Crashlands/)
+for organic material boundaries and [Crashlands 2](https://store.steampowered.com/app/1401730/Crashlands_2/)
+for spatial framing, painted material depth and contextual interface balance.
+The [developer's art/tool overview](https://www.bscotch.net/help/crashlands-2/how-made)
+describes its 2D art workflow. Reference screenshots are not committed or used
+as runtime artwork; all game sprites and materials are original.
+
+The canonical C01 square grid now projects through the existing dimetric
+plane, shared by picking, depth, ground, decorative backdrop and scenic
+margin. River extensions continue beyond the rotated scene rather than
+terminating at the screen edge; the replacement bridge deck is overhead
+artwork projected by the same plane, without double perspective. Original
+dense meadow, woodland, path, wet bank and water materials and the main
+village/tree/rock assets have been redrawn together. The new slate HUD keeps
+status and objectives on the edge, portrait on the left, turn controls on
+the right, and contextual action tray in the center; long guidance remains
+accessible as a tooltip. Site foundations receive clicks while overlying
+roof silhouettes still take part in visual occlusion, preserving legal
+ground picks behind a building.
+
+This is an intermediate scene/HUD foundation; the actor roster is being
+redrawn separately to match the richer material style. Core terrain,
+occupancy, conditions and campaign rules are unchanged.

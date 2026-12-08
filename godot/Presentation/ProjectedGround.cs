@@ -105,7 +105,7 @@ internal partial class ProjectedGround : Node2D
         }
     }
 
-    internal void CoverFlatMargin(Vector2 origin, Vector2 projectionScale)
+    internal void CoverFlatMargin(Transform2D projection)
     {
         if (_viewport is null || _flatMargin is not null)
             throw new InvalidOperationException("The logical ground can provide one flat scenic margin.");
@@ -118,8 +118,8 @@ internal partial class ProjectedGround : Node2D
             Name = "LogicalScenicMargin",
             Texture = _viewport.GetTexture(),
             Centered = false,
-            Position = origin,
-            Scale = projectionScale / LogicalDensity,
+            Transform = new Transform2D(projection.X / LogicalDensity,
+                projection.Y / LogicalDensity, projection.Origin),
             TextureFilter = CanvasItem.TextureFilterEnum.Linear,
             ZAsRelative = false,
             ZIndex = -4096

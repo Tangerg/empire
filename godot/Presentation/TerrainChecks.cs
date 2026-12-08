@@ -72,8 +72,10 @@ internal static class TerrainChecks
                     CheckCurrentC01Crossings(engine, state);
                     // This bank cell is canonically walkable even when the illustrated rock overlaps it.
                     var bank = new BoardCell(18, 18);
-                    Require(board.Pick(board.Projection.CellCenter(new Coord(bank.X, bank.Y))) == TacticalHit.Ground(bank),
-                        "C01 decorative bank scenery must not make a legal ground cell unclickable.");
+                    var bankPoint = board.Projection.CellCenter(new Coord(bank.X, bank.Y));
+                    var bankHit = board.Pick(bankPoint);
+                    Require(bankHit == TacticalHit.Ground(bank),
+                        $"C01 decorative bank scenery must not make a legal ground cell unclickable: {bankPoint} -> {bankHit}.");
                 }
                 GD.Print($"Authored scene projection: {scene.LevelId}, {board.ProjectionUnitCount} actors, {board.Diagnostics.Count} diagnostics.");
             }
