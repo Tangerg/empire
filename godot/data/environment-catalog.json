@@ -4775,19 +4775,19 @@
       "pixelDensity": 2,
       "columns": 1,
       "rows": 1,
-      "cellWidth": 108,
-      "cellHeight": 66,
+      "cellWidth": 150,
+      "cellHeight": 107,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-workshop",
           "anchor": [
-            54.0,
-            65.5
+            75.0,
+            105.5
           ],
           "groundFront": [
-            54.0,
-            65.5
+            75.0,
+            105.5
           ],
           "presentationScale": 1
         }
@@ -4920,6 +4920,58 @@
             113
           ],
           "presentationScale": 0.65
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-farmhouse",
+      "resourcePath": "res://assets/cartoon-c01/props/farmhouse.png",
+      "png": "farmhouse.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 102,
+      "cellHeight": 112,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-farmhouse",
+          "anchor": [
+            51.0,
+            110.5
+          ],
+          "groundFront": [
+            51.0,
+            110.5
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-garden",
+      "resourcePath": "res://assets/cartoon-c01/props/garden.png",
+      "png": "garden.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 73,
+      "cellHeight": 39,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-garden",
+          "anchor": [
+            36.5,
+            38.0
+          ],
+          "groundFront": [
+            36.5,
+            38.0
+          ],
+          "presentationScale": 1
         }
       ],
       "textureFilter": "linear"

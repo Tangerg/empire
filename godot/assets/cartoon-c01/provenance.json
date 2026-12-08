@@ -106,7 +106,11 @@
     "bridge-horizontal-natural-reference": "08db16d1432d18614d8aa6b4987175fe5fb865621d1297bbe5664cc3b7a60857",
     "moss-boulder-natural-reference": "e3a8b65933fe763806c2d3a0d6b1e254c46aebe24292f9bbd24cda63d502924b",
     "rock-ledge-natural-reference": "e3a8b65933fe763806c2d3a0d6b1e254c46aebe24292f9bbd24cda63d502924b",
-    "cattail-rock-natural-reference": "e3a8b65933fe763806c2d3a0d6b1e254c46aebe24292f9bbd24cda63d502924b"
+    "cattail-rock-natural-reference": "e3a8b65933fe763806c2d3a0d6b1e254c46aebe24292f9bbd24cda63d502924b",
+    "workshop-river-village-reference": "90ec930968614d6e44140afa7ce9b0f21a7faa057f2813925795977d3f7e39ff",
+    "farmhouse-river-village-reference": "90ec930968614d6e44140afa7ce9b0f21a7faa057f2813925795977d3f7e39ff",
+    "water-river-village-reference": "ddba396f9054cc1cd323c09496aaebe6cd5d743f27182a5475b8e764cec8ba89",
+    "garden-river-village-reference": "707d1aab2ad72c3567b06cf30f514d2acce8c0657807400def2b9bfacf69c3b9"
   },
   "runtimePngSha256": {
     "actors/archer.png": "5b46d123f961cd3bc00d94a0faaf38594964d56b588c8335b12fb1333f025a48",
@@ -147,13 +151,15 @@
     "props/tropical-plant.png": "6a19320fc2965a31e68b8f77ee9ba6a2b7393af0aed7af5c624ee67e796faf1e",
     "props/watchtower.png": "9b6ddc1baff27d628e731de677c4d01342806b0b33cab935e04ca7cd582bc98d",
     "props/wildflowers.png": "2104854ae08ca0bf72a1fc62ed3fe5a1d7d7684895141b2b3fed408ed6e20172",
-    "props/workshop.png": "e08baa1365255a6fcc8f20431f7fbb86e91b4999f71b921a0a003c1222e16c44",
-    "water.png": "5735a962d9ba23e74ac85aa65652b13d63203d9f490a3a1d72edcb8fbaa30b3d",
+    "props/workshop.png": "09da32389c3eca9d443b34f851da46413b3ae8d4981271e2a3d012f957ad047f",
+    "water.png": "092eeceb096d1a152cc5e3f411d61f29e229ecacce35d1633cbc4ae9f86cb88a",
     "bridge-horizontal.png": "6373c7f2f6ee3ea39e0d761726af57b1ee104dc58bf91ebb07fddcab0b94d8a0",
     "props/fence-corner.png": "379b6f309dbc24583304ab6a5a926672bd23b8d9be0d900232e321ecad875a36",
     "props/bank-ledge.png": "7ec5189167bd914b7c82272ac62f2a4b7abbb98ba9e3cbcedbaa1d2dce41b78b",
     "props/cattail-rock.png": "dbeb6930a8e836e4b7df9538c08c4b1442aeff305ac9aec09b70cc28ba730905",
     "props/lily-pads.png": "4ead9d8f96fb859eba691e5bafa3f2d052f88f74e2701a9f7565c38fc533c822",
-    "props/woodland-bank.png": "9b3381e835b3136c08bc3f27606fbab5b5c9ff85dd9800b8bf3cbdca802a4f2a"
+    "props/woodland-bank.png": "9b3381e835b3136c08bc3f27606fbab5b5c9ff85dd9800b8bf3cbdca802a4f2a",
+    "props/farmhouse.png": "4e620b4709377908f5813d14ed1c7f3dc4eb8d1ab98e619c798db1db46b22757",
+    "props/garden.png": "05c1480742f3fdf74a61a1f8659df35daa9f884eff958cdaa7cc09a141d7d7b5"
   }
 }

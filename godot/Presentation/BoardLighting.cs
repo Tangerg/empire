@@ -138,7 +138,7 @@ public static class BoardLighting
         var centre = logicalFoot + new Vector2(offset + 1, -3);
         contact.Position += centre;
         var site = sprite.GetMeta("environment_cell", "").AsString();
-        var structure = site is "cartoon-cottage" or "cartoon-watchtower" or "cartoon-market";
+        var structure = site is "cartoon-cottage" or "cartoon-watchtower" or "cartoon-market" or "cartoon-workshop" or "cartoon-farmhouse";
         var tree = site is "cartoon-great-tree" or "cartoon-oak" or "cartoon-pines" or "cartoon-autumn-tree";
         if (!structure && !tree)
             return contact;

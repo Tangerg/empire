@@ -175,34 +175,48 @@ internal partial class CartoonField : Node2D
         }
         if (rows.Count == 0)
             return;
-        var course = rows.Select(row => new Vector2(
-            (row.Start + row.End) * cell / 2, (row.Y + .5f) * cell)).ToList();
+        var course = rows.Select(row => new RiverSample(
+            new Vector2((row.Start + row.End) * cell / 2, (row.Y + .5f) * cell),
+            (row.End - row.Start) * cell / 2)).ToList();
         var centers = course.ToArray();
         for (var i = 1; i < course.Count - 1; i++)
             if (!rows[i].Bridge)
-                course[i] = new Vector2((centers[i - 1].X + 2 * centers[i].X + centers[i + 1].X) / 4, centers[i].Y);
-        course.Insert(0, new Vector2(course[0].X - cell, -cell * 2));
-        course.Add(new Vector2(course[^1].X + cell * 2, (MapSize.Y + 2) * cell));
-        var smooth = new List<Vector2> { course[0] };
+                course[i] = course[i] with { Center = new Vector2(
+                    (centers[i - 1].Center.X + 2 * centers[i].Center.X + centers[i + 1].Center.X) / 4,
+                    centers[i].Center.Y) };
+        // The upstream and downstream pools occupy only scenic margin beyond
+        // the canonical board. On playable rows, close to a crossing, the
+        // width and center retain the registered two-tile bridge geometry.
+        var first = course[0];
+        var last = course[^1];
+        course.Insert(0, new RiverSample(new(first.Center.X - 26, -cell * 2), first.HalfWidth + 72));
+        course.Insert(1, new RiverSample(new(first.Center.X - 13, first.Center.Y - 2 * cell), first.HalfWidth + 42));
+        course.Add(new RiverSample(new(last.Center.X + 28, last.Center.Y + 2 * cell), last.HalfWidth + 40));
+        course.Add(new RiverSample(new(last.Center.X + 80, (MapSize.Y + 2) * cell), last.HalfWidth + 72));
+        var bridges = rows.Where(row => row.Bridge).Select(row => (row.Y + .5f) * cell).ToArray();
+        var points = new List<RiverSample> { course[0] };
         for (var i = 0; i < course.Count - 1; i++)
             for (var j = 1; j <= 8; j++)
             {
                 var t = j / 8f;
-                var before = course[Math.Max(0, i - 1)].X;
-                var after = course[Math.Min(course.Count - 1, i + 2)].X;
-                var x = Mathf.CubicInterpolate(course[i].X, course[i + 1].X, before, after, t);
-                smooth.Add(new Vector2(x,
-                    Mathf.Lerp(course[i].Y, course[i + 1].Y, t)));
+                var before = course[Math.Max(0, i - 1)].Center.X;
+                var after = course[Math.Min(course.Count - 1, i + 2)].Center.X;
+                var x = Mathf.CubicInterpolate(course[i].Center.X, course[i + 1].Center.X, before, after, t);
+                var y = Mathf.Lerp(course[i].Center.Y, course[i + 1].Center.Y, t);
+                var distance = bridges.Select(bridge => Mathf.Abs(y - bridge)).DefaultIfEmpty(cell).Min();
+                var variation = Mathf.Clamp(distance / (cell * .8f), 0, 1);
+                var half = Mathf.Lerp(course[i].HalfWidth, course[i + 1].HalfWidth, t);
+                var bend = variation * (4.6f * Mathf.Sin(y * .029f) + 2.5f * Mathf.Sin(y * .073f + 1));
+                points.Add(new RiverSample(new(x, y), half + bend, variation));
             }
-        var points = smooth.ToArray();
-        var width = (rows[0].End - rows[0].Start) * cell;
+        var river = points.ToArray();
         if (WaterMask)
         {
             // Same channel and crossing geometry as the static artwork. Soft inner bank
             // falloff keeps moving highlights off the dark contours and bridge decks.
-            DrawColoredPolygon(RiverRibbon(points, width - 6), new Color(.25f, .25f, .25f));
-            DrawColoredPolygon(RiverRibbon(points, width - 12), new Color(.65f, .65f, .65f));
-            DrawColoredPolygon(RiverRibbon(points, width - 20), Colors.White);
+            DrawColoredPolygon(RiverRibbon(river, -3), new Color(.25f, .25f, .25f));
+            DrawColoredPolygon(RiverRibbon(river, -6), new Color(.65f, .65f, .65f));
+            DrawColoredPolygon(RiverRibbon(river, -10), Colors.White);
             foreach (var row in rows.Where(row => row.Bridge))
                 DrawRect(BridgeDeck(row.Start, row.End, row.Y).Grow(2), Colors.Black);
             return;
@@ -211,7 +225,7 @@ internal partial class CartoonField : Node2D
         // actual reference game. Organic dry soil is one layer; a narrow
         // darker water lip separates it without turning it into a raised cliff.
         _earth ??= ResourceLoader.Load<Texture2D>(Art.Earth);
-        var shore = RiverRibbon(points, width + 38, organicShore: true);
+        var shore = RiverRibbon(river, 13, organicShore: true);
         DrawSplatteredSurface(new[] { shore }, _earth);
         // Landing aprons connect the dry paths to the bridge deck. Water is
         // drawn afterwards, so these do not invent additional traversable land.
@@ -224,25 +238,36 @@ internal partial class CartoonField : Node2D
                     .Select(x => Splatter(new Vector2(x, y), Vector2.Right, 17, 13, false)).ToArray();
                 DrawSplatteredSurface(landings, _path ??= ResourceLoader.Load<Texture2D>(Art.Path));
             }
-        DrawColoredPolygon(RiverRibbon(points, width + 4), new Color("#62664b"));
+        // Sky reflection fills the channel; a low-contrast shallows band
+        // blends into the wet earth instead of a black artificial outline.
+        DrawColoredPolygon(RiverRibbon(river, 2), new Color("#867f65"));
+        DrawColoredPolygon(RiverRibbon(river, 0), new Color("#93bad7"));
         _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
-        DrawColoredPolygon(RiverRibbon(points, width), new Color("#429baf"));
-        DrawMaterial(RiverRibbon(points, width - 2), _water);
+        DrawMaterial(RiverRibbon(river, -4), _water);
         if (!Backdrop)
             foreach (var row in rows.Where(row => row.Bridge))
                 DrawBridge(BridgeDeck(row.Start, row.End, row.Y));
     }
 
-    private static Vector2[] RiverRibbon(Vector2[] points, float width, bool organicShore = false)
+    private readonly record struct RiverSample(Vector2 Center, float HalfWidth, float Variation = 1);
+
+    private static Vector2[] RiverRibbon(RiverSample[] points, float offset, bool organicShore = false)
     {
-        // The channel is row-monotone; horizontal edge offsets cannot fold over on sharp bends.
-        return points.Select(point => RiverEdge(point, width, -1, organicShore))
-            .Concat(points.Reverse().Select(point => RiverEdge(point, width, 1, organicShore))).ToArray();
+        // Row-monotone banks remain a simple polygon. Width variation is
+        // shared by all material layers and the animated-water mask.
+        return points.Select(point => RiverEdge(point, offset, -1, organicShore))
+            .Concat(points.Reverse().Select(point => RiverEdge(point, offset, 1, organicShore))).ToArray();
     }
 
-    private static Vector2 RiverEdge(Vector2 point, float width, int side, bool organicShore) => point + Vector2.Right * side *
-        (width / 2 + 4.5f * Mathf.Sin(point.Y * .052f + side) + 2.6f * Mathf.Sin(point.Y * .17f + side)
-        + (organicShore ? 10f * Mathf.Sin(point.Y * .026f + side * 2) + 5f * Mathf.Sin(point.Y * .095f + side) : 0));
+    private static Vector2 RiverEdge(RiverSample point, float offset, int side, bool organicShore)
+    {
+        var y = point.Center.Y;
+        var shape = point.Variation * (5.5f * Mathf.Sin(y * .035f + side * 2.1f)
+            + 2.2f * Mathf.Sin(y * .095f + side));
+        var shore = organicShore ? 5f * Mathf.Sin(y * .025f + side * 2)
+            + 3f * Mathf.Sin(y * .083f + side) : 0;
+        return point.Center + Vector2.Right * side * (point.HalfWidth + offset + shape + shore);
+    }
 
     private static Rect2 BridgeDeck(int start, int end, int row)
     {
@@ -307,7 +332,7 @@ internal partial class CartoonField : Node2D
             var scale = 4.5f + 5.5f * Noise(seam.Point, .16f);
             return Splatter(seam.Point + seam.Outward * 2.5f, seam.Tangent, scale * 1.6f, scale, false);
         });
-        DrawMaterialBatch(mud.Concat(surfaces), material);
+        DrawMaterialBatch(mud.Concat(surfaces), material, material == _path ? new Color(.87f, .94f, 1f) : null);
         var grass = seams.Where(seam => Noise(seam.Point, .27f) > .23f).Select(seam =>
         {
             var scale = 4.5f + 6f * Noise(seam.Point, .21f);

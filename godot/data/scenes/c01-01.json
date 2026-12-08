@@ -257,10 +257,10 @@
     },
     {
       "id": "cartoon-oak",
-      "x": 28.2,
-      "y": 9.3,
+      "x": 28.8,
+      "y": 8.2,
       "layer": "under-units",
-      "scale": 0.806,
+      "scale": 0.71,
       "flip": false,
       "standingShadow": true
     },
@@ -292,83 +292,38 @@
       "standingShadow": true
     },
     {
-      "id": "cartoon-cottage",
-      "x": 21.0,
-      "y": 5.4,
+      "id": "cartoon-workshop",
+      "x": 20.45,
+      "y": 5.3,
       "layer": "under-units",
-      "scale": 1.06,
+      "scale": 0.98,
       "flip": false,
       "standingShadow": true
     },
     {
-      "id": "cartoon-cottage",
-      "x": 24.8,
-      "y": 5.8,
+      "id": "cartoon-farmhouse",
+      "x": 26.05,
+      "y": 7.2,
       "layer": "under-units",
-      "scale": 0.96,
+      "scale": 0.94,
       "flip": true,
       "standingShadow": true
     },
     {
       "id": "cartoon-cottage",
-      "x": 27.8,
-      "y": 7.3,
-      "layer": "under-units",
-      "scale": 0.92,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-watchtower",
-      "x": 21.7,
-      "y": 8.3,
+      "x": 24.4,
+      "y": 10.9,
       "layer": "under-units",
       "scale": 0.9,
       "flip": false,
       "standingShadow": true
     },
     {
-      "id": "cartoon-fence",
-      "x": 23.15,
-      "y": 9.58,
-      "layer": "under-units",
-      "scale": 0.94,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-fence",
-      "x": 25.07,
-      "y": 9.58,
-      "layer": "under-units",
-      "scale": 0.94,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-gate",
-      "x": 26.65,
-      "y": 9.58,
-      "layer": "under-units",
-      "scale": 0.95,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-fence-corner",
-      "x": 28.05,
-      "y": 9.58,
-      "layer": "under-units",
-      "scale": 0.95,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
       "id": "cartoon-tropical-plant",
-      "x": 28.3,
-      "y": 9.8,
+      "x": 28.9,
+      "y": 10.0,
       "layer": "under-units",
-      "scale": 0.605,
+      "scale": 0.54,
       "flip": true,
       "standingShadow": true
     },
@@ -515,6 +470,15 @@
       "scale": 0.5,
       "flip": false,
       "standingShadow": true
+    },
+    {
+      "id": "cartoon-garden",
+      "x": 22.75,
+      "y": 10.65,
+      "layer": "under-units",
+      "scale": 0.87,
+      "flip": false,
+      "standingShadow": false
     }
   ],
   "framePlacements": [],

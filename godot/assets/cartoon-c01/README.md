@@ -311,3 +311,18 @@ batched by material, including the continuously rendered backdrop. No imported
 Crashlands art is used. Future work should further calibrate figure line weight,
 material palette, ground variety, and habitat composition against actual
 play rather than treating technical tests as aesthetic approval.
+
+## River and village composition
+
+The previous teal, constant-width river and line of repeating building sprites
+read like an artificial canal and a miniature model row. The new original
+sky-reflection water is less saturated and animated more gently. River half-width
+and bank shape are sampled together with the canonical course: the decorative
+margins widen into pools, while the registered bridges retain their exact
+crossing centers. The shallow edge is blue-grey, without the former dark outline.
+
+The village now uses distinct workshop, farmhouse, cottage and kitchen-garden
+sprites around a shared open yard, with footpaths connecting the three blocked
+building groups. The redundant decorative wall and tower were removed;
+the two actual map outposts and market objectives remain canonical. New
+material artwork and placement remain independent of gameplay.
