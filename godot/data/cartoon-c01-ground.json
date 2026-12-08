@@ -1,13 +1,13 @@
 {
-  "grass": "res://assets/cartoon-c01/grass.png",
+  "grass": "res://assets/cartoon-c01/court-surround.png",
   "siteArt": {
-    "village": "cartoon-market",
-    "c01.outpost": "cartoon-watchtower",
-    "c01.field-post": "cartoon-watchtower"
+    "village": "cartoon-court-market",
+    "c01.outpost": "cartoon-court-outpost",
+    "c01.field-post": "cartoon-court-outpost"
   },
   "trails": [
     {
-      "width": 35,
+      "width": 20.16,
       "points": [
         [
           8.5,
@@ -48,7 +48,7 @@
       ]
     },
     {
-      "width": 19,
+      "width": 10.944,
       "points": [
         [
           11,
@@ -85,7 +85,7 @@
       ]
     },
     {
-      "width": 24,
+      "width": 13.824000000000002,
       "points": [
         [
           13.3,
@@ -118,7 +118,7 @@
       ]
     },
     {
-      "width": 17,
+      "width": 9.792000000000002,
       "points": [
         [
           23.4,
@@ -202,337 +202,301 @@
   "patches": [
     {
       "center": [
-        8.1,
-        6.7
-      ],
-      "radius": [
-        4.8,
-        3.5
-      ],
-      "texture": "res://assets/cartoon-c01/ground-fern-jade.png",
-      "opacity": 0.85
-    },
-    {
-      "center": [
-        7.5,
-        23.0
-      ],
-      "radius": [
-        4.7,
-        4.04
-      ],
-      "texture": "res://assets/cartoon-c01/ground-fern-jade.png",
-      "opacity": 0.85
-    },
-    {
-      "center": [
-        30.6,
-        14.8
-      ],
-      "radius": [
-        3.9,
-        3.35
-      ],
-      "texture": "res://assets/cartoon-c01/ground-fern-jade.png",
-      "opacity": 0.85
-    },
-    {
-      "center": [
-        26.5,
-        5.7
-      ],
-      "radius": [
-        5.7,
-        4.3
-      ],
-      "texture": "res://assets/cartoon-c01/ground-sage-meadow.png",
-      "opacity": 0.79
-    },
-    {
-      "center": [
-        30.0,
-        23.4
-      ],
-      "radius": [
-        3.6,
-        3.1
-      ],
-      "texture": "res://assets/cartoon-c01/ground-fern-jade.png",
-      "opacity": 0.85
-    },
-    {
-      "center": [
-        4.7,
-        14.0
-      ],
-      "radius": [
-        4.8,
-        4.13
-      ],
-      "texture": "res://assets/cartoon-c01/ground-fern-jade.png",
-      "opacity": 0.85
-    },
-    {
-      "center": [
-        12.5,
-        11.8
-      ],
-      "radius": [
-        4.7,
-        4.04
-      ],
-      "texture": "res://assets/cartoon-c01/ground-sage-meadow.png",
-      "opacity": 0.79
-    },
-    {
-      "center": [
-        21.6,
-        17.4
-      ],
-      "radius": [
-        5.0,
-        4.3
-      ],
-      "texture": "res://assets/cartoon-c01/ground-violet-soil.png",
-      "opacity": 0.79
-    },
-    {
-      "center": [
-        14.7,
-        22.6
+        18.5,
+        4.7
       ],
       "radius": [
         2.8,
-        2.41
+        2.1
       ],
-      "texture": "res://assets/cartoon-c01/ground-violet-soil.png",
-      "opacity": 0.79
-    },
-    {
-      "center": [
-        18.9,
-        6.3
-      ],
-      "radius": [
-        2.9,
-        2.49
-      ],
-      "texture": "res://assets/cartoon-c01/ground-sage-meadow.png",
-      "opacity": 0.79
-    },
-    {
-      "center": [
-        10.5,
-        18.6
-      ],
-      "radius": [
-        4.1,
-        3.4
-      ],
-      "texture": "res://assets/cartoon-c01/ground-sage-meadow.png",
-      "opacity": 0.79
-    },
-    {
-      "center": [
-        23.7,
-        22.0
-      ],
-      "radius": [
-        5.1,
-        3.7
-      ],
-      "texture": "res://assets/cartoon-c01/ground-violet-soil.png",
-      "opacity": 0.79
-    },
-    {
-      "center": [
-        6.0,
-        10.3
-      ],
-      "radius": [
-        3.4,
-        2.92
-      ],
-      "texture": "res://assets/cartoon-c01/ground-fern-jade.png",
+      "texture": "res://assets/cartoon-c01/ink-ground-moss.png",
       "opacity": 0.85
     },
     {
       "center": [
-        5.9,
-        19.3
+        23.9,
+        3.5
       ],
       "radius": [
-        3.8,
-        3.27
+        3.5,
+        2.0
       ],
-      "texture": "res://assets/cartoon-c01/ground-fern-jade.png",
-      "opacity": 0.85
+      "texture": "res://assets/cartoon-c01/ink-ground-meadow.png",
+      "opacity": 0.82
     },
     {
       "center": [
-        13.4,
-        12.0
+        27.8,
+        7.3
       ],
       "radius": [
-        2.0,
-        1.45
+        2.5,
+        2.6
       ],
-      "texture": "res://assets/cartoon-c01/ground-sage-meadow.png",
-      "opacity": 0.7
+      "texture": "res://assets/cartoon-c01/ink-ground-moss.png",
+      "opacity": 0.9
     },
     {
       "center": [
-        20.4,
-        10.9
+        27.7,
+        11.6
       ],
       "radius": [
-        2.15,
-        1.45
+        2.8,
+        2.3
       ],
-      "texture": "res://assets/cartoon-c01/ground-violet-soil.png",
-      "opacity": 0.78
+      "texture": "res://assets/cartoon-c01/ink-ground-meadow.png",
+      "opacity": 0.88
     },
     {
       "center": [
-        26.4,
-        9.7
+        22.1,
+        14.3
       ],
       "radius": [
-        2.6,
+        3.2,
+        2.4
+      ],
+      "texture": "res://assets/cartoon-c01/ink-ground-meadow.png",
+      "opacity": 0.8
+    },
+    {
+      "center": [
+        19.1,
+        12.3
+      ],
+      "radius": [
+        2.4,
+        1.9
+      ],
+      "texture": "res://assets/cartoon-c01/ink-ground-soil.png",
+      "opacity": 0.8
+    },
+    {
+      "center": [
+        17.2,
+        7.0
+      ],
+      "radius": [
+        1.6,
         1.8
       ],
-      "texture": "res://assets/cartoon-c01/ground-sage-meadow.png",
+      "texture": "res://assets/cartoon-c01/ink-ground-moss.png",
       "opacity": 0.78
     },
     {
       "center": [
-        21.5,
-        20.8
+        17.7,
+        14.4
       ],
       "radius": [
-        2.2,
-        1.6
+        2.1,
+        1.7
       ],
-      "texture": "res://assets/cartoon-c01/ground-violet-soil.png",
-      "opacity": 0.75
+      "texture": "res://assets/cartoon-c01/ink-ground-moss.png",
+      "opacity": 0.84
     },
     {
       "center": [
-        10.5,
-        16.05
+        26.6,
+        14.8
       ],
       "radius": [
-        0.66,
-        0.47
+        3.0,
+        2.2
       ],
-      "texture": "res://assets/cartoon-c01/ground-sage-meadow.png",
-      "opacity": 0.72,
-      "overTrail": true
-    },
-    {
-      "center": [
-        13.75,
-        14.08
-      ],
-      "radius": [
-        0.68,
-        0.45
-      ],
-      "texture": "res://assets/cartoon-c01/ground-fern-jade.png",
-      "opacity": 0.71,
-      "overTrail": true
-    },
-    {
-      "center": [
-        16.1,
-        14.12
-      ],
-      "radius": [
-        0.58,
-        0.42
-      ],
-      "texture": "res://assets/cartoon-c01/ground-fern-jade.png",
-      "opacity": 0.7,
-      "overTrail": true
-    },
-    {
-      "center": [
-        20.9,
-        13.58
-      ],
-      "radius": [
-        0.7,
-        0.45
-      ],
-      "texture": "res://assets/cartoon-c01/ground-violet-soil.png",
-      "opacity": 0.78,
-      "overTrail": true
-    },
-    {
-      "center": [
-        22.68,
-        13.1
-      ],
-      "radius": [
-        0.73,
-        0.47
-      ],
-      "texture": "res://assets/cartoon-c01/ground-sage-meadow.png",
-      "opacity": 0.67,
-      "overTrail": true
-    },
-    {
-      "center": [
-        12.04,
-        13.8
-      ],
-      "radius": [
-        0.58,
-        0.4
-      ],
-      "texture": "res://assets/cartoon-c01/ground-sage-meadow.png",
-      "opacity": 0.68,
-      "overTrail": true
-    },
-    {
-      "center": [
-        13.2,
-        19.16
-      ],
-      "radius": [
-        0.65,
-        0.44
-      ],
-      "texture": "res://assets/cartoon-c01/ground-fern-jade.png",
-      "opacity": 0.7,
-      "overTrail": true
-    },
-    {
-      "center": [
-        22.5,
-        18.12
-      ],
-      "radius": [
-        0.67,
-        0.43
-      ],
-      "texture": "res://assets/cartoon-c01/ground-violet-soil.png",
-      "opacity": 0.77,
-      "overTrail": true
-    },
-    {
-      "center": [
-        24.8,
-        8.2
-      ],
-      "radius": [
-        0.66,
-        0.49
-      ],
-      "texture": "res://assets/cartoon-c01/ground-sage-meadow.png",
-      "opacity": 0.72,
-      "overTrail": true
+      "texture": "res://assets/cartoon-c01/ink-ground-moss.png",
+      "opacity": 0.84
     }
   ],
-  "bridge": "res://assets/cartoon-c01/bridge-horizontal.png"
+  "bridge": "res://assets/cartoon-c01/bridge-horizontal.png",
+  "court": {
+    "rooms": [
+      {
+        "floor": "res://assets/cartoon-c01/ink-floor.png",
+        "origin": [
+          19,
+          5
+        ],
+        "size": [
+          4,
+          4
+        ]
+      },
+      {
+        "floor": "res://assets/cartoon-c01/court-floor-mosaic.png",
+        "origin": [
+          23,
+          6
+        ],
+        "size": [
+          4,
+          4
+        ]
+      },
+      {
+        "floor": "res://assets/cartoon-c01/ink-floor.png",
+        "origin": [
+          21,
+          9
+        ],
+        "size": [
+          6,
+          4
+        ]
+      },
+      {
+        "floor": "res://assets/cartoon-c01/ink-floor.png",
+        "origin": [
+          19,
+          9
+        ],
+        "size": [
+          2,
+          3
+        ]
+      },
+      {
+        "floor": "res://assets/cartoon-c01/ink-floor.png",
+        "origin": [
+          23,
+          5
+        ],
+        "size": [
+          1,
+          1
+        ]
+      },
+      {
+        "floor": "res://assets/cartoon-c01/ink-floor.png",
+        "origin": [
+          18,
+          8
+        ],
+        "size": [
+          1,
+          3
+        ]
+      }
+    ],
+    "fascia": "res://assets/cartoon-c01/court-fascia.png",
+    "walls": [
+      {
+        "art": "cartoon-ink-wall-x",
+        "cells": [
+          [
+            19,
+            5
+          ],
+          [
+            20,
+            5
+          ],
+          [
+            21,
+            5
+          ]
+        ],
+        "flip": false
+      },
+      {
+        "art": "cartoon-court-graphic-wall",
+        "cells": [
+          [
+            26,
+            7
+          ],
+          [
+            26,
+            8
+          ]
+        ],
+        "flip": true
+      },
+      {
+        "art": "cartoon-court-graphic-wall",
+        "cells": [
+          [
+            25,
+            6
+          ],
+          [
+            25,
+            7
+          ]
+        ],
+        "flip": true
+      },
+      {
+        "art": "cartoon-ink-low-x",
+        "cells": [
+          [
+            22,
+            10
+          ],
+          [
+            23,
+            10
+          ],
+          [
+            24,
+            10
+          ],
+          [
+            25,
+            10
+          ]
+        ],
+        "flip": false
+      },
+      {
+        "art": "cartoon-ink-low-pillar",
+        "cells": [
+          [
+            23,
+            11
+          ]
+        ]
+      },
+      {
+        "art": "cartoon-ink-low-pillar",
+        "cells": [
+          [
+            25,
+            11
+          ]
+        ]
+      },
+      {
+        "art": "cartoon-ink-low-pillar",
+        "cells": [
+          [
+            24,
+            12
+          ]
+        ]
+      }
+    ]
+  },
+  "forestArt": [
+    "cartoon-court-oak-wide",
+    "cartoon-court-birch",
+    "cartoon-court-spruce",
+    "cartoon-court-oak"
+  ],
+  "forestFloor": "res://assets/cartoon-c01/ink-ground-moss.png",
+  "riverBankFloor": "res://assets/cartoon-c01/ink-ground-soil.png",
+  "bridgeRail": {
+    "texture": "res://assets/cartoon-c01/court-bridge-railing.png",
+    "start": [
+      77.5,
+      220.5
+    ],
+    "end": [
+      745.0,
+      431.0
+    ],
+    "sourcePostHeight": 195,
+    "logicalPostHeight": 14.5
+  }
 }

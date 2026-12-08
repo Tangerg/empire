@@ -23,8 +23,9 @@ public sealed class BattlefieldCamera
     private CameraPoint viewport;
     private CameraInsets padding;
     private double pendingZoom;
+    public double ZoomLimit { get; }
 
-    public BattlefieldCamera(CameraPoint fieldSize, CameraInsets sceneInsets, CameraPoint initialFocus, bool frameInitialGround = false, double initialZoom = InitialZoom)
+    public BattlefieldCamera(CameraPoint fieldSize, CameraInsets sceneInsets, CameraPoint initialFocus, bool frameInitialGround = false, double initialZoom = InitialZoom, double zoomLimit = MaximumZoom)
     {
         RequirePoint(fieldSize, nameof(fieldSize));
         if (fieldSize.X <= 0 || fieldSize.Y <= 0)
@@ -35,7 +36,10 @@ public sealed class BattlefieldCamera
         this.sceneInsets = sceneInsets;
         this.initialFocus = initialFocus;
         this.frameInitialGround = frameInitialGround;
-        if (!double.IsFinite(initialZoom) || initialZoom < MinimumZoom || initialZoom > MaximumZoom)
+        if (!double.IsFinite(zoomLimit) || zoomLimit < MaximumZoom)
+            throw new ArgumentOutOfRangeException(nameof(zoomLimit));
+        ZoomLimit = zoomLimit;
+        if (!double.IsFinite(initialZoom) || initialZoom < MinimumZoom || initialZoom > ZoomLimit)
             throw new ArgumentOutOfRangeException(nameof(initialZoom));
         Zoom = initialZoom;
     }
@@ -121,7 +125,7 @@ public sealed class BattlefieldCamera
         var availableY = Math.Max(0, viewport.Y - padding.Top - padding.Bottom - 2 * screenMargin);
         var fitX = extent.X > 0 ? availableX / extent.X : Zoom;
         var fitY = extent.Y > 0 ? availableY / extent.Y : Zoom;
-        Zoom = Math.Clamp(Math.Min(Zoom, Math.Min(fitX, fitY)), MinimumZoom, MaximumZoom);
+        Zoom = Math.Clamp(Math.Min(Zoom, Math.Min(fitX, fitY)), MinimumZoom, ZoomLimit);
         CenterOn(new(minimum.X + extent.X / 2, minimum.Y + extent.Y / 2));
         const double tolerance = 0.000001;
         return FieldOrigin.X + minimum.X * Zoom >= padding.Left + screenMargin - tolerance
@@ -199,7 +203,7 @@ public sealed class BattlefieldCamera
     {
         var step = pendingZoom;
         pendingZoom = 0;
-        var next = Math.Clamp(Zoom + step, MinimumZoom, MaximumZoom);
+        var next = Math.Clamp(Zoom + step, MinimumZoom, ZoomLimit);
         if (next == Zoom)
             return false;
         var center = Position;

@@ -33,6 +33,7 @@ public partial class BattleScreen : Control
     private readonly Control _mapArea;
     private readonly Node2D _world;
     private readonly Control _viewportFeedback;
+    private readonly ColorRect _courtAtmosphere;
     private BattlefieldCamera? _camera;
     private BattlefieldGestures? _gestures;
     // Only actual map input establishes pointer ownership. Keyboard focus clears it.
@@ -95,6 +96,9 @@ public partial class BattleScreen : Control
         _world = new Node2D { Name = "World" };
         _mapArea.AddChild(_world);
         _world.AddChild(_board);
+        _courtAtmosphere = new ColorRect { Name = "PaintedCourtAtmosphere", MouseFilter = MouseFilterEnum.Ignore, ZIndex = 2899, Visible = false };
+        _mapArea.AddChild(_courtAtmosphere);
+        _courtAtmosphere.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _viewportFeedback = new Control
         {
             Name = "ViewportFeedback",
@@ -184,7 +188,7 @@ public partial class BattleScreen : Control
             ApplyCamera();
         var zoomBlocked = !_bound || IsInputBlocked || _camera is null;
         _zoomOut.Disabled = zoomBlocked || _camera!.Zoom <= BattlefieldCamera.MinimumZoom;
-        _zoomIn.Disabled = zoomBlocked || _camera!.Zoom >= BattlefieldCamera.MaximumZoom;
+        _zoomIn.Disabled = zoomBlocked || _camera!.Zoom >= _camera.ZoomLimit;
     }
 
     public override void _Notification(int what)
@@ -282,6 +286,9 @@ public partial class BattleScreen : Control
         _snapshot = null;
         _presentedRevision = session.Revision;
         _board.Configure(rules.Board, level, authoredScene);
+        _courtAtmosphere.Visible = _board.HasPaintedCourt;
+        if (_board.HasPaintedCourt && _courtAtmosphere.Material is null)
+            _courtAtmosphere.Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://assets/cartoon-c01/court_atmosphere.gdshader") };
         if (_miniature is not null)
         {
             _mapArea.RemoveChild(_miniature);
@@ -324,7 +331,7 @@ public partial class BattleScreen : Control
         }
         _camera = new BattlefieldCamera(new(_board.FieldSize.X, _board.FieldSize.Y), new(74, 62, 74, 74), focus,
             frameInitialGround: authoredScene.CartoonGroundPath is not null || authoredScene.PaintedGroundPath is not null || authoredScene.AssembledGroundPath is not null,
-            initialZoom: authoredScene.OpeningZoom ?? BattlefieldCamera.InitialZoom);
+            initialZoom: authoredScene.OpeningZoom ?? BattlefieldCamera.InitialZoom, zoomLimit: authoredScene.ZoomLimit ?? BattlefieldCamera.MaximumZoom);
         _gestures = new BattlefieldGestures(new(ProjectMapPoint, PressField, HoverField, () => HoverField(null), delta => { _camera?.Pan(delta); ApplyCamera(); }, notches => QueueZoom(notches * .1)));
         ResizeCamera();
     }

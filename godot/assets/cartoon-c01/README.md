@@ -5,7 +5,7 @@ These are independent RGBA environment illustrations, independent actor strips, 
 repeatable grass ground texture, and a small authored earth-side material. The
 concept image is an art target, not a screenshot and is never used as the battle
 background. Connected-component extraction removes the chroma field from the
-source sprite sheets. Every one of the 19 actually deployed C01 units now uses a twelve-pose illustrated action sheet. Ten distinct role sheets cover the roster; the shared blue knight geometry has one source for its three canonical unit topics. An unused generic blue swordsman sheet retains its previous static strip and is not deployed in C01.
+source sprite sheets. Every one of the 19 actually deployed C01 units now uses a twelve-pose illustrated action sheet. Eleven distinct role sheets use the same twelve-pose visual vocabulary. The shared allied knight geometry has one source for its three canonical unit topics.
 
 The scenario stays the canonical C01 36×30 board. `data/scenes/c01-01.json`
 places props, `cartoon-c01-ground.json` selects the ground materials and illustration
@@ -398,3 +398,9 @@ The roster's pose semantics and world-space contact scale are retained,
 as are the simulation, movement geometry, site identities and all actor
 clip schedules. The HUD uses a compact centered action tray, separate unit
 portrait, dark indigo surfaces and restrained active-state accents.
+
+## Temperate medieval illustration checkpoint (2026-12-08)
+
+Original hand-inked warm limestone, wood, earth, moss, vegetation, eleven actor strips, local lights and warm HUD replace the extraterrestrial violet/blue pilot. Forest material and tree positions derive from canonical forest cells. The bridge rail bitmap has a registered foot axis; its strips participate in the same canonical depth ordering while remaining non-pickable. All three bridges retain canonical traversal. The floor rooms and walls cover the authored courtyard without changing tactical terrain.
+
+Native 1280×720 ordinary staging / pointer movement on the middle bridge / panning and zooming were observed. Mission checks confirmed 14 contracts and both unchanged route hashes 86cd74e3 and 42329fb5; HUD, presentation, campaign navigation and animation checks passed before removal of unused discarded atlas entries. Further visual polish is distinct from this working checkpoint.

@@ -301,7 +301,7 @@ public partial class CampaignNavigationChecks : Node
         var opening = scene.OpeningFocus!;
         var focus = screen.Board.Projection.CellCenter(new Coord(opening[0], opening[1]));
         var expected = new BattlefieldCamera(new(screen.Board.FieldSize.X, screen.Board.FieldSize.Y),
-            new(74, 62, 74, 74), new(focus.X, focus.Y), frameInitialGround: true, initialZoom: scene.OpeningZoom ?? BattlefieldCamera.InitialZoom);
+            new(74, 62, 74, 74), new(focus.X, focus.Y), frameInitialGround: true, initialZoom: scene.OpeningZoom ?? BattlefieldCamera.InitialZoom, zoomLimit: scene.ZoomLimit ?? BattlefieldCamera.MaximumZoom);
         expected.Resize(new(map.Size.X, map.Size.Y), new(16, 110, 16, 134));
         Require(world.Scale.IsEqualApprox(Vector2.One * (float)expected.Zoom)
             && world.Position.DistanceTo(new Vector2((float)expected.FieldOrigin.X, (float)expected.FieldOrigin.Y)) < .01f,

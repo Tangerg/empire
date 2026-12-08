@@ -181,6 +181,29 @@ public static class BoardLighting
         return group;
     }
 
+    internal static Sprite2D CreateCourtGlow(Sprite2D source, Color intensity, Vector2 localFraction, Vector2 extent)
+    {
+        var rect = source.GetRect();
+        var glow = new GradientTexture2D
+        {
+            Width = 128, Height = 128, Fill = GradientTexture2D.FillEnum.Radial,
+            FillFrom = new(.5f, .5f), FillTo = new(1f, .5f),
+            Gradient = new Gradient
+            {
+                Offsets = [0f, .38f, 1f],
+                Colors = [intensity, new Color(intensity, intensity.A * .34f), new Color(intensity, 0)]
+            }
+        };
+        return new Sprite2D
+        {
+            Name = "PaintedSourceGlow", Texture = glow,
+            Position = rect.Position + rect.Size * localFraction,
+            Scale = extent / 128f / source.Scale.Abs(),
+            Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add },
+            ZAsRelative = false, ZIndex = 2900
+        };
+    }
+
     public static Sprite2D CreateGroundContact(Vector2 radii, ShadowCache? cache = null, bool painted = false)
     {
         if (!radii.IsFinite() || radii.X <= 0 || radii.Y <= 0)

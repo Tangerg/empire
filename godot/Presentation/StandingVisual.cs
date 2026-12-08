@@ -84,7 +84,7 @@ public abstract class StandingVisual(Node2D node)
     }
 }
 
-public sealed class SpriteStandingVisual(Sprite2D sprite, bool receivesPointer = true, Vector2[]? localPointer = null) : StandingVisual(sprite)
+public sealed class SpriteStandingVisual(Sprite2D sprite, bool receivesPointer = true, Vector2[]? localPointer = null, Vector2? registeredFrontOffset = null) : StandingVisual(sprite)
 {
     public override bool Covers(Vector2 globalPoint) => sprite.IsPixelOpaque(sprite.ToLocal(globalPoint));
     public override Rect2 GlobalBounds
@@ -106,7 +106,7 @@ public sealed class SpriteStandingVisual(Sprite2D sprite, bool receivesPointer =
         return Geometry2D.IntersectPolygons(globalPolygon.Select(sprite.ToLocal).ToArray(),
             localPointer ?? new[] { rect.Position, new Vector2(rect.End.X, rect.Position.Y), rect.End, new Vector2(rect.Position.X, rect.End.Y) }).Count > 0;
     }
-    protected override Vector2 ParentFrontOffset => SpriteGroundContact.Offset(sprite);
+    protected override Vector2 ParentFrontOffset => registeredFrontOffset ?? SpriteGroundContact.Offset(sprite);
 }
 
 public sealed class PolygonStandingVisual(Polygon2D polygon, Vector2 localFront, Vector2[]? localPointer) : StandingVisual(polygon)

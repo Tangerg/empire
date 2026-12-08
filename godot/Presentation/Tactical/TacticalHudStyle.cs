@@ -117,8 +117,8 @@ public static class TacticalHudStyle
     public static Panel SlatePlate()
     {
         var panel = new Panel { MouseFilter = Control.MouseFilterEnum.Stop };
-        var surface = CartoonPanel("#182039ed", 0, "#71849b");
-        surface.ShadowColor = new Color("#0d142b99");
+        var surface = CartoonPanel("#252b20f2", 0, "#978665");
+        surface.ShadowColor = new Color("#15190f99");
         surface.ShadowSize = 2;
         surface.BorderWidthLeft = surface.BorderWidthRight = surface.BorderWidthTop = surface.BorderWidthBottom = 1;
         surface.ShadowOffset = new Vector2(0, 2);
@@ -130,11 +130,11 @@ public static class TacticalHudStyle
     {
         foreach (var (state, fill, edge) in new[]
         {
-            ("normal", prominent ? "#94704a" : "#283650", prominent ? "#b69a61" : "#75859e"),
-            ("hover", prominent ? "#b18a59" : "#3b5070", prominent ? "#ebd292" : "#b0c7e4"),
-            ("pressed", prominent ? "#6f5037" : "#202a46", "#edca77"),
-            ("hover_pressed", prominent ? "#6f5037" : "#202a46", "#edca77"),
-            ("disabled", "#252c40", "#465267")
+            ("normal", prominent ? "#a17a41" : "#3f4932", prominent ? "#ceb37a" : "#928362"),
+            ("hover", prominent ? "#bb965d" : "#596647", prominent ? "#ebd292" : "#c3cca1"),
+            ("pressed", prominent ? "#745332" : "#303b29", "#edca77"),
+            ("hover_pressed", prominent ? "#745332" : "#303b29", "#edca77"),
+            ("disabled", "#32372d", "#5e6250")
         })
         {
             var surface = CartoonPanel(fill, padding, edge);
@@ -155,8 +155,8 @@ public static class TacticalHudStyle
             theme.SetColor("font_color", type, new Color("#e6e2d3"));
         theme.SetColor("font_hover_color", "Button", new Color("#faf6e8"));
         theme.SetColor("font_pressed_color", "Button", new Color("#faf6e8"));
-        theme.SetStylebox("panel", "TooltipPanel", CartoonPanel("#26334b", 10, "#72849c"));
-        theme.SetStylebox("panel", "AcceptDialog", CartoonPanel("#26334b", 16, "#72849c"));
+        theme.SetStylebox("panel", "TooltipPanel", CartoonPanel("#343d2e", 10, "#968764"));
+        theme.SetStylebox("panel", "AcceptDialog", CartoonPanel("#343d2e", 16, "#968764"));
         var button = new Button();
         PlainButton(button);
         foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })

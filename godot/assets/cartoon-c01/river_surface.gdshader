@@ -14,11 +14,11 @@ void fragment() {
         float broken = smoothstep(0.1, 0.69, sin(flow.x * 0.29 + sin(flow.y * 0.04)));
         float rim = smoothstep(0.02, 0.25, mask) * (1.0 - smoothstep(0.25, 0.82, mask));
         float edge_noise = 0.65 + 0.35 * sin(p.y * 0.22 + sin(p.x * 0.19));
-        COLOR.rgb = mix(COLOR.rgb, vec3(0.22, 0.52, 0.63), rim * edge_noise * 0.44);
+        COLOR.rgb = mix(COLOR.rgb, vec3(0.40, 0.58, 0.48), rim * edge_noise * 0.44);
         float pool = smoothstep(-0.5, 0.7, sin(p.y * 0.021 + sin(p.x * 0.033) * 0.75));
-        COLOR.rgb = mix(COLOR.rgb, vec3(0.12, 0.28, 0.42), mask * pool * 0.20);
+        COLOR.rgb = mix(COLOR.rgb, vec3(0.23, 0.40, 0.32), mask * pool * 0.20);
         float band = sin(flow.y * 0.08 + sin(flow.x * 0.11)) * 0.018;
         COLOR.rgb = mix(COLOR.rgb, vec3(0.82, 0.91, 0.98), mask * crest * broken * 0.07);
-        COLOR.rgb += vec3(0.45, 0.65, 0.85) * band * mask * 0.4;
+        COLOR.rgb += vec3(0.55, 0.65, 0.55) * band * mask * 0.4;
     }
 }
