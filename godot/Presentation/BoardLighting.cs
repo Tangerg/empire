@@ -102,10 +102,10 @@ public static class BoardLighting
     internal static Node2D CartoonSceneryContact(Sprite2D sprite, Vector2 logicalFoot, ShadowCache cache)
     {
         var extent = sprite.Texture.GetSize() * sprite.Scale.Abs();
-        var radii = new Vector2(Mathf.Clamp(extent.X * .35f, 3, 35),
-            Mathf.Clamp(extent.Y * .095f, 2, 11)).Round();
+        var radii = new Vector2(Mathf.Clamp(extent.X * .42f, 3, 52),
+            Mathf.Clamp(extent.Y * .12f, 2, 18)).Round();
         var contact = CreateGroundContact(radii, cache, painted: true);
-        contact.Position += logicalFoot + new Vector2(0, -1);
+        contact.Position += logicalFoot + new Vector2(1, -3);
         return contact;
     }
 
@@ -115,7 +115,7 @@ public static class BoardLighting
             throw new ArgumentOutOfRangeException(nameof(radii));
         LayerFilterComposition.Raster Raster()
         {
-            var image = ShadowRaster.Ellipse(radii, new Color(painted ? "#3c3927" : "#28231f"), painted ? .30f : .22f, painted ? .65f : 0, 2);
+            var image = ShadowRaster.Ellipse(radii, new Color(painted ? "#3c3927" : "#28231f"), painted ? .38f : .22f, painted ? .85f : 0, 2);
             return new(image.Image, -image.Centre / 2, 2);
         }
         Sprite2D sprite;

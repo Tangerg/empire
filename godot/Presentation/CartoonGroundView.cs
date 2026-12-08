@@ -95,7 +95,7 @@ public partial class CartoonGroundView : BoardGroundView
             if (!_art.SiteArt.TryGetValue(tiles[index], out var prop))
                 continue;
             var cell = new Coord(index % size.X, index / size.X);
-            var sprite = _environment.CreateSprite(prop, .85f, shadows: _shadows);
+            var sprite = _environment.CreateSprite(prop, .85f);
             sprite.Position = projection.CellContact(cell);
             var contact = BoardLighting.CartoonSceneryContact(sprite, projection.LogicalCellContact(cell), _shadows);
             contact.ZIndex = 1;
@@ -128,6 +128,7 @@ internal partial class CartoonField : Node2D
     private Texture2D? _earth;
     private Texture2D? _bridge;
     private Texture2D? _path;
+    private GradientTexture2D? _patch;
 
     public override void _Draw()
     {
@@ -142,8 +143,17 @@ internal partial class CartoonField : Node2D
         TextureRepeat = TextureRepeatEnum.Enabled;
         var groundRect = new Rect2(Vector2.Zero, size);
         DrawTextureRect(_grass, Backdrop ? groundRect.Grow(_grass.GetWidth()) : groundRect, true, new Color(.96f, .98f, 1f));
+        _patch ??= new GradientTexture2D
+        {
+            Width = 128, Height = 128, Fill = GradientTexture2D.FillEnum.Radial,
+            FillFrom = new(.5f, .5f), FillTo = new(1f, .5f),
+            Gradient = new Gradient { Offsets = new[] { 0f, .45f, 1f }, Colors = new[] { Colors.White, new Color(1, 1, 1, .8f), new Color(1, 1, 1, 0) } }
+        };
         foreach (var patch in Art.Patches)
-            DrawColoredPolygon(OrganicEllipse(patch.Center, patch.Radius, 1), new Color(new Color(patch.Color), .045f));
+        {
+            var radius = CellPoint(patch.Radius);
+            DrawTextureRect(_patch, new Rect2(CellPoint(patch.Center) - radius, radius * 2), false, new Color(new Color(patch.Color), .44f));
+        }
         if (!Backdrop)
             DrawTrails();
         DrawRiver();
@@ -200,7 +210,7 @@ internal partial class CartoonField : Node2D
         // actual reference game. Organic dry soil is one layer; a narrow
         // darker water lip separates it without turning it into a raised cliff.
         _earth ??= ResourceLoader.Load<Texture2D>(Art.Earth);
-        DrawMaterial(RiverRibbon(points, width + 24), _earth);
+        DrawMaterial(RiverRibbon(points, width + 38, organicShore: true), _earth);
         DrawColoredPolygon(RiverRibbon(points, width + 4), new Color("#62664b"));
         _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
         DrawColoredPolygon(RiverRibbon(points, width), new Color("#429baf"));
@@ -210,15 +220,16 @@ internal partial class CartoonField : Node2D
                 DrawBridge(BridgeDeck(row.Start, row.End, row.Y));
     }
 
-    private static Vector2[] RiverRibbon(Vector2[] points, float width)
+    private static Vector2[] RiverRibbon(Vector2[] points, float width, bool organicShore = false)
     {
         // The channel is row-monotone; horizontal edge offsets cannot fold over on sharp bends.
-        return points.Select(point => RiverEdge(point, width, -1))
-            .Concat(points.Reverse().Select(point => RiverEdge(point, width, 1))).ToArray();
+        return points.Select(point => RiverEdge(point, width, -1, organicShore))
+            .Concat(points.Reverse().Select(point => RiverEdge(point, width, 1, organicShore))).ToArray();
     }
 
-    private static Vector2 RiverEdge(Vector2 point, float width, int side) => point + Vector2.Right * side *
-        (width / 2 + 4.5f * Mathf.Sin(point.Y * .052f + side) + 2.6f * Mathf.Sin(point.Y * .17f + side));
+    private static Vector2 RiverEdge(Vector2 point, float width, int side, bool organicShore) => point + Vector2.Right * side *
+        (width / 2 + 4.5f * Mathf.Sin(point.Y * .052f + side) + 2.6f * Mathf.Sin(point.Y * .17f + side)
+        + (organicShore ? 10f * Mathf.Sin(point.Y * .026f + side * 2) + 5f * Mathf.Sin(point.Y * .095f + side) : 0));
 
     private static Rect2 BridgeDeck(int start, int end, int row)
     {
@@ -239,14 +250,6 @@ internal partial class CartoonField : Node2D
         var paths = Art.Trails.Select(trail => (Curve: Smooth(trail.Points.Select(CellPoint).ToArray(), 12), trail.Width)).ToArray();
         var clearings = Art.Clearings.Select(clearing => OrganicEllipse(clearing.Center, clearing.Radius, 1)).ToArray();
         _path ??= ResourceLoader.Load<Texture2D>(Art.Path);
-        // Paint all path borders first so intersections read as continuous earth, not overlapping strips.
-        foreach (var (curve, width) in paths)
-        {
-            foreach (var polygon in TrailOutline(curve, width + 4))
-                DrawColoredPolygon(polygon, new Color("#94a44e"));
-        }
-        foreach (var clearing in Art.Clearings)
-            DrawColoredPolygon(OrganicEllipse(clearing.Center, clearing.Radius, 1.07f), new Color("#94a44e"));
         foreach (var (curve, width) in paths)
         {
             foreach (var polygon in TrailOutline(curve, width))
@@ -268,7 +271,7 @@ internal partial class CartoonField : Node2D
         return Enumerable.Range(0, 40).Select(i =>
         {
             var angle = i * Mathf.Tau / 40;
-            var irregular = 1 + .055f * Mathf.Sin(angle * 7 + 1) + .035f * Mathf.Cos(angle * 11);
+            var irregular = 1 + .10f * Mathf.Sin(angle * 7 + 1) + .05f * Mathf.Cos(angle * 11);
             return center + new Vector2(Mathf.Cos(angle) * radius.X, Mathf.Sin(angle) * radius.Y) * irregular;
         }).ToArray();
     }

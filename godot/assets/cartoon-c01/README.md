@@ -270,3 +270,20 @@ it now resolves real ground hits using the current visible camera
 for each observation, retaining the canonical cell as the fact.
 The final environment resource projections also passed all sixteen
 levels; the final navigation rerun is separately recorded.
+
+## December 8 world-coherence pass
+
+The previous flat-cartoon composition made doors too small relative to actors,
+used a noisy grass repeat, and gave props an extra silhouette drop shadow.
+This pass replaces the cottage, lookout, market, three tree sprites, three
+river rock/reed sprites, meadow texture and bridge with original coordinated
+art. Site geometry and all tactical occupancy remain canonical. Foot contact
+is the only scenery shadow; broad habitat-specific ground tints replace the
+hard elliptical color patches, and the earth bank varies independently of
+the water/crossing mask.
+
+Godot 4.6.3 .NET compiled with zero warnings/errors, the resource/terrain
+contracts passed across all 16 scenes, and the C01 mission contracts and
+two established victory hashes were unchanged. Actual native 1280×720
+campaign entry, archer selection, middle-bridge movement and zoom were
+observed; this is an intermediate visual milestone, not user art approval.

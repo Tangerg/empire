@@ -159,7 +159,7 @@ public partial class BoardView : Node2D
                     var sprite = placement.TopicId is { } topic
                         ? CreateTopicPlacement(catalog, topic, placement)
                         : environment.CreateSprite(placement.Id!, (float)placement.Scale,
-                            placement.Flip, (float)placement.Opacity, shadows,
+                            placement.Flip, (float)placement.Opacity, scene.CartoonGroundPath is null ? shadows : null,
                             placement.StandingShadow ? ShadowKind.Standing : ShadowKind.Environment);
                     if (placement.TopicId is { } topicId)
                         sprite.AddChild(SpriteShadows.Create(sprite, ShadowKind.Topic, catalog.ResolveTopic(topicId).PixelDensity, shadows));
