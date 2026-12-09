@@ -33,7 +33,6 @@ public partial class BattleScreen : Control
     private readonly Control _mapArea;
     private readonly Node2D _world;
     private readonly Control _viewportFeedback;
-    private readonly ColorRect _courtAtmosphere;
     private BattlefieldCamera? _camera;
     private BattlefieldGestures? _gestures;
     // Only actual map input establishes pointer ownership. Keyboard focus clears it.
@@ -96,9 +95,6 @@ public partial class BattleScreen : Control
         _world = new Node2D { Name = "World" };
         _mapArea.AddChild(_world);
         _world.AddChild(_board);
-        _courtAtmosphere = new ColorRect { Name = "PaintedCourtAtmosphere", MouseFilter = MouseFilterEnum.Ignore, ZIndex = 2899, Visible = false };
-        _mapArea.AddChild(_courtAtmosphere);
-        _courtAtmosphere.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _viewportFeedback = new Control
         {
             Name = "ViewportFeedback",
@@ -286,9 +282,6 @@ public partial class BattleScreen : Control
         _snapshot = null;
         _presentedRevision = session.Revision;
         _board.Configure(rules.Board, level, authoredScene);
-        _courtAtmosphere.Visible = _board.HasPaintedCourt;
-        if (_board.HasPaintedCourt && _courtAtmosphere.Material is null)
-            _courtAtmosphere.Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://assets/cartoon-c01/court_atmosphere.gdshader") };
         if (_miniature is not null)
         {
             _mapArea.RemoveChild(_miniature);

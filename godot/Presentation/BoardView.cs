@@ -76,7 +76,6 @@ public partial class BoardView : Node2D
         get; private set;
     }
     public bool SurfaceReady => _terrain is not null;
-    public bool HasPaintedCourt { get; private set; }
 
     public void ConfigureGround(BoardGroundFactory createGround)
     {
@@ -137,7 +136,6 @@ public partial class BoardView : Node2D
 
         var cartoonArt = scene.CartoonGroundPath is { } cartoonPath
             ? PresentationJson.Load<CartoonGroundDocument>(cartoonPath) : null;
-        HasPaintedCourt = cartoonArt?.Court is not null;
         var staging = new Node2D { Name = "AuthoredScene" };
         var ground = new Node2D { Name = "AuthoredGround", ZIndex = scene.CartoonGroundPath is null ? -100 : 1 };
         var standing = new Node2D { Name = "AuthoredStanding" };
@@ -181,20 +179,7 @@ public partial class BoardView : Node2D
                             break;
                         case "under-units":
                             if (cartoonArt is not null && placement.StandingShadow)
-                                ground.AddChild(BoardLighting.CartoonSceneryContact(sprite, sprite.Position, shadows));
-                            if (cartoonArt?.Court is not null)
-                            {
-                                var glow = placement.Id switch
-                                {
-                                    "cartoon-court-brazier" => BoardLighting.CreateCourtGlow(sprite,
-                                        new Color(1f, .55f, .17f, .26f), new(.36f, .32f), new(85, 75)),
-                                    "cartoon-court-table" => BoardLighting.CreateCourtGlow(sprite,
-                                        new Color(1f, .42f, .16f, .26f), new(.62f, .24f), new(115, 94)),
-                                    _ => null
-                                };
-                                if (glow is not null)
-                                    sprite.AddChild(glow);
-                            }
+                                ground.AddChild(BoardLighting.CartoonSceneryContact(sprite, sprite.Position, shadows, cartoonArt));
                             standing.AddChild(sprite);
                             entries.Add(new StandingEntry(sprite, sprite.Position, 2, index,
                                 new SpriteStandingVisual(sprite, receivesPointer: scene.CartoonGroundPath is null)));

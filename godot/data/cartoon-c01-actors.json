@@ -22,10 +22,10 @@
       ],
       "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.2044,
+      "presentationScale": 0.2726,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "2db8b03729fc38af2baabaac6b231ad1d91542bbc594b63648df6c2cdd73303b",
+      "sha256": "ea3f0f5ae300a1c0042f073e8bae3286f927b7e75e467a7ca93c7b76b319787a",
       "frameRegions": [
         [
           0,
@@ -102,35 +102,19 @@
       ],
       "frameAnchors": [
         [
-          137.0,
+          140.0,
           230
         ],
         [
-          141.0,
+          147.5,
           230
         ],
         [
-          149.0,
+          143.0,
           230
         ],
         [
-          171.0,
-          230
-        ],
-        [
-          111.0,
-          230
-        ],
-        [
-          82.0,
-          230
-        ],
-        [
-          162.0,
-          230
-        ],
-        [
-          132.0,
+          150.0,
           230
         ],
         [
@@ -138,7 +122,23 @@
           230
         ],
         [
-          153.0,
+          127.0,
+          230
+        ],
+        [
+          129.0,
+          230
+        ],
+        [
+          140.0,
+          230
+        ],
+        [
+          135.0,
+          230
+        ],
+        [
+          141.0,
           230
         ],
         [
@@ -146,7 +146,7 @@
           230
         ],
         [
-          167.0,
+          132.0,
           230
         ]
       ]
@@ -173,10 +173,10 @@
       ],
       "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.2049,
+      "presentationScale": 0.2762,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "a8dc4b76c69db6235bbfe6d043b746a106bfd6bb22f3850a9c16e4f5451ced1b",
+      "sha256": "a0928b6e50c006ef4f0e8c3674df6f4ea00a77e1278b832fdcb0047172b2696e",
       "frameRegions": [
         [
           0,
@@ -253,23 +253,7 @@
       ],
       "frameAnchors": [
         [
-          143.0,
-          230
-        ],
-        [
-          143.0,
-          230
-        ],
-        [
-          155.0,
-          230
-        ],
-        [
-          161.0,
-          230
-        ],
-        [
-          152.0,
+          142.0,
           230
         ],
         [
@@ -277,19 +261,35 @@
           230
         ],
         [
-          149.0,
+          146.0,
           230
         ],
         [
-          154.0,
+          151.0,
           230
         ],
         [
-          120.0,
+          126.0,
           230
         ],
         [
-          139.0,
+          118.0,
+          230
+        ],
+        [
+          131.0,
+          230
+        ],
+        [
+          129.0,
+          230
+        ],
+        [
+          133.0,
+          230
+        ],
+        [
+          131.0,
           230
         ],
         [
@@ -297,7 +297,7 @@
           230
         ],
         [
-          156.0,
+          146.0,
           230
         ]
       ]
@@ -324,10 +324,10 @@
       ],
       "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.2405,
+      "presentationScale": 0.2947,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "da23f6df46b6d21e64dd9d1c1f859fe17b85b19fe56bfa2608c2f2531b971d6f",
+      "sha256": "e4860abef6c486506f652a5f73f2840c530f1fa38cd0b48e45a86ce4d5c8cb9d",
       "frameRegions": [
         [
           0,
@@ -404,7 +404,27 @@
       ],
       "frameAnchors": [
         [
-          147.0,
+          135.0,
+          230
+        ],
+        [
+          137.0,
+          230
+        ],
+        [
+          151.0,
+          230
+        ],
+        [
+          124.0,
+          230
+        ],
+        [
+          135.0,
+          230
+        ],
+        [
+          128.0,
           230
         ],
         [
@@ -412,43 +432,23 @@
           230
         ],
         [
-          161.0,
+          120.0,
           230
         ],
         [
-          165.0,
+          136.0,
           230
         ],
         [
-          161.0,
+          150.0,
           230
         ],
         [
-          140.5,
-          230
-        ],
-        [
-          132.0,
-          230
-        ],
-        [
-          161.0,
-          230
-        ],
-        [
-          149.0,
+          127.0,
           230
         ],
         [
           133.0,
-          230
-        ],
-        [
-          127.5,
-          230
-        ],
-        [
-          160.0,
           230
         ]
       ]
@@ -458,151 +458,29 @@
       "topicId": "C01-UNIT-SWORDSMAN",
       "resourcePath": "res://assets/cartoon-c01/actors/soldier.png",
       "pixelDensity": 1,
-      "frames": 12,
+      "frames": 4,
       "frameOrder": [
         "idle",
-        "idle-breath",
         "walk-a",
-        "walk-b",
-        "attack-ready",
-        "attack-release",
-        "attack-follow-through",
-        "attack-recover",
-        "hit",
-        "stagger",
-        "fallen",
-        "cheer"
+        "attack",
+        "walk-b"
       ],
-      "physicalWidth": 3072,
+      "frameWidth": 256,
+      "frameHeight": 244,
+      "anchor": [
+        128,
+        230
+      ],
+      "groundFront": [
+        128,
+        230
+      ],
+      "physicalWidth": 1024,
       "physicalHeight": 244,
-      "presentationScale": 0.2044,
+      "presentationScale": 0.2397,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "1b1657dde96efc49c5e163253347f0a3e46d68940bee43a4f8aa1b52ae636fd9",
-      "frameAnchors": [
-        [
-          144.0,
-          230
-        ],
-        [
-          143.0,
-          230
-        ],
-        [
-          137.0,
-          230
-        ],
-        [
-          139.0,
-          230
-        ],
-        [
-          152.0,
-          230
-        ],
-        [
-          151.0,
-          230
-        ],
-        [
-          140.0,
-          230
-        ],
-        [
-          131.5,
-          230
-        ],
-        [
-          114.0,
-          230
-        ],
-        [
-          123.0,
-          230
-        ],
-        [
-          127.5,
-          230
-        ],
-        [
-          156.0,
-          230
-        ]
-      ],
-      "frameRegions": [
-        [
-          0,
-          0,
-          256,
-          244
-        ],
-        [
-          256,
-          0,
-          256,
-          244
-        ],
-        [
-          512,
-          0,
-          256,
-          244
-        ],
-        [
-          768,
-          0,
-          256,
-          244
-        ],
-        [
-          1024,
-          0,
-          256,
-          244
-        ],
-        [
-          1280,
-          0,
-          256,
-          244
-        ],
-        [
-          1536,
-          0,
-          256,
-          244
-        ],
-        [
-          1792,
-          0,
-          256,
-          244
-        ],
-        [
-          2048,
-          0,
-          256,
-          244
-        ],
-        [
-          2304,
-          0,
-          256,
-          244
-        ],
-        [
-          2560,
-          0,
-          256,
-          244
-        ],
-        [
-          2816,
-          0,
-          256,
-          244
-        ]
-      ]
+      "sha256": "6e602c79ae5b23b4f0a5cce084ec1f8caf324370816a1a6eba017ec4df0d7ad3"
     },
     {
       "id": "cartoon-c01-c01-unit-banner-guard-banner",
@@ -626,10 +504,10 @@
       ],
       "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.2005,
+      "presentationScale": 0.2619,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "181cf8a96177015b4d281fb685d7a327cc3d1b8089e57d709f705e3acb2371b8",
+      "sha256": "d43493420165bcc02ccae28150e813e6882e5341a02749aa76691d5ccc6b2a0b",
       "frameRegions": [
         [
           0,
@@ -706,39 +584,35 @@
       ],
       "frameAnchors": [
         [
-          140.0,
+          128.0,
           230
         ],
         [
-          141.0,
+          137.0,
           230
         ],
         [
-          154.0,
+          126.0,
           230
         ],
         [
-          157.0,
+          149.0,
           230
         ],
         [
-          157.0,
+          125.0,
           230
         ],
         [
-          131.0,
+          101.0,
           230
         ],
         [
-          130.0,
+          105.0,
           230
         ],
         [
-          152.0,
-          230
-        ],
-        [
-          122.0,
+          114.0,
           230
         ],
         [
@@ -746,11 +620,15 @@
           230
         ],
         [
-          127.5,
+          133.0,
           230
         ],
         [
-          142.0,
+          127.0,
+          230
+        ],
+        [
+          159.0,
           230
         ]
       ]
@@ -777,10 +655,10 @@
       ],
       "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.2006,
+      "presentationScale": 0.2551,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "b5a97efe10a7f498d11375c08d10ec80ce73b5ba4237aaa794e04c2b5f2d9bfb",
+      "sha256": "5b46d123f961cd3bc00d94a0faaf38594964d56b588c8335b12fb1333f025a48",
       "frameRegions": [
         [
           0,
@@ -857,31 +735,7 @@
       ],
       "frameAnchors": [
         [
-          130.0,
-          230
-        ],
-        [
-          122.0,
-          230
-        ],
-        [
-          148.0,
-          230
-        ],
-        [
-          158.0,
-          230
-        ],
-        [
           144.0,
-          230
-        ],
-        [
-          136.0,
-          230
-        ],
-        [
-          156.0,
           230
         ],
         [
@@ -889,7 +743,31 @@
           230
         ],
         [
-          106.0,
+          149.0,
+          230
+        ],
+        [
+          152.0,
+          230
+        ],
+        [
+          135.0,
+          230
+        ],
+        [
+          124.0,
+          230
+        ],
+        [
+          153.0,
+          230
+        ],
+        [
+          124.0,
+          230
+        ],
+        [
+          139.0,
           230
         ],
         [
@@ -897,11 +775,11 @@
           230
         ],
         [
-          128.0,
+          127.0,
           230
         ],
         [
-          153.0,
+          138.0,
           230
         ]
       ]
@@ -928,10 +806,10 @@
       ],
       "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.1875,
+      "presentationScale": 0.2499,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "b576eb53207ae3ab596f543ff358e598f6f0d4b1c2eb8654e26e58132bcec44f",
+      "sha256": "8a4d1552f33cf11b3383017ef09144b97658693d29514dc73397abed7513bd37",
       "frameRegions": [
         [
           0,
@@ -1008,23 +886,11 @@
       ],
       "frameAnchors": [
         [
-          129.0,
+          120.0,
           230
         ],
         [
-          130.0,
-          230
-        ],
-        [
-          154.0,
-          230
-        ],
-        [
-          162.0,
-          230
-        ],
-        [
-          135.0,
+          122.0,
           230
         ],
         [
@@ -1032,7 +898,7 @@
           230
         ],
         [
-          124.0,
+          132.0,
           230
         ],
         [
@@ -1044,15 +910,27 @@
           230
         ],
         [
-          121.5,
+          108.0,
           230
         ],
         [
-          127.5,
+          120.0,
           230
         ],
         [
-          137.0,
+          126.0,
+          230
+        ],
+        [
+          114.0,
+          230
+        ],
+        [
+          128.0,
+          230
+        ],
+        [
+          144.0,
           230
         ]
       ]
@@ -1079,10 +957,10 @@
       ],
       "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.2124,
+      "presentationScale": 0.2535,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "a321e14290d360810a9b308637cbf4d3cb10e68a48ffb0d03856d80196cc2a5b",
+      "sha256": "d1677e43da46e9dd92e9708d9e4b7932e13fbf504d5f961c2883d082f1a40c61",
       "frameRegions": [
         [
           0,
@@ -1159,7 +1037,7 @@
       ],
       "frameAnchors": [
         [
-          142.0,
+          146.0,
           230
         ],
         [
@@ -1167,43 +1045,43 @@
           230
         ],
         [
-          156.0,
+          146.0,
           230
         ],
         [
-          164.0,
+          148.0,
           230
         ],
         [
-          148.5,
+          138.0,
           230
         ],
         [
-          134.0,
+          126.0,
           230
         ],
         [
-          130.0,
+          126.0,
           230
         ],
         [
-          155.0,
+          112.5,
           230
         ],
         [
-          114.0,
+          133.0,
           230
         ],
         [
-          109.0,
+          136.0,
           230
         ],
         [
-          127.5,
+          128.0,
           230
         ],
         [
-          157.0,
+          153.0,
           230
         ]
       ]
@@ -1230,10 +1108,10 @@
       ],
       "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.1958,
+      "presentationScale": 0.2764,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "de01dad88efedc6a0b0e0e6d61358de70b57c01d21b02ce44ad6600818ff9c5d",
+      "sha256": "daadfcbc84c68c47a2c3a624ac5cc48138e34d50faec58cafc6b5258b43151cc",
       "frameRegions": [
         [
           0,
@@ -1310,7 +1188,15 @@
       ],
       "frameAnchors": [
         [
-          132.0,
+          114.0,
+          230
+        ],
+        [
+          113.0,
+          230
+        ],
+        [
+          122.0,
           230
         ],
         [
@@ -1318,43 +1204,35 @@
           230
         ],
         [
-          149.0,
+          132.0,
           230
         ],
         [
-          164.5,
+          122.0,
           230
         ],
         [
-          146.0,
+          129.0,
           230
         ],
         [
-          127.0,
+          122.0,
           230
         ],
         [
-          140.0,
+          121.0,
           230
         ],
         [
-          144.0,
+          125.0,
           230
         ],
         [
-          117.0,
+          127.5,
           230
         ],
         [
-          127.0,
-          230
-        ],
-        [
-          128.0,
-          230
-        ],
-        [
-          141.0,
+          143.0,
           230
         ]
       ]
@@ -1381,10 +1259,10 @@
       ],
       "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.1973,
+      "presentationScale": 0.2525,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "53b323310726a977315b4e46774fcb89edf79bad96e905c92f3973e991e63609",
+      "sha256": "75111f6046b9cb5c156af02b399301260e98ce82776bc3d332a400d53931c2f4",
       "frameRegions": [
         [
           0,
@@ -1461,51 +1339,51 @@
       ],
       "frameAnchors": [
         [
-          144.0,
+          139.0,
           230
         ],
         [
-          147.0,
+          139.0,
           230
         ],
         [
-          163.0,
+          132.0,
           230
         ],
         [
-          161.0,
+          146.0,
           230
         ],
         [
-          153.0,
+          128.0,
           230
         ],
         [
-          129.0,
+          122.0,
+          230
+        ],
+        [
+          139.0,
+          230
+        ],
+        [
+          138.0,
+          230
+        ],
+        [
+          132.0,
+          230
+        ],
+        [
+          130.0,
+          230
+        ],
+        [
+          128.0,
           230
         ],
         [
           141.0,
-          230
-        ],
-        [
-          157.0,
-          230
-        ],
-        [
-          96.0,
-          230
-        ],
-        [
-          127.0,
-          230
-        ],
-        [
-          127.5,
-          230
-        ],
-        [
-          160.0,
           230
         ]
       ]
@@ -1532,10 +1410,10 @@
       ],
       "physicalWidth": 3072,
       "physicalHeight": 244,
-      "presentationScale": 0.2166,
+      "presentationScale": 0.2598,
       "textureFilter": "linear",
       "preserveAuthoredPalette": true,
-      "sha256": "430f70b1abc5f0a4dd973dd8bab4b0336d7b2d253059d01e63b4011c80dbc545",
+      "sha256": "dfd7d784a423cea389a4072aac3e045872aa929ef79b04b40c96216a8a57b92d",
       "frameRegions": [
         [
           0,
@@ -1616,31 +1494,39 @@
           230
         ],
         [
-          132.0,
-          230
-        ],
-        [
-          150.0,
-          230
-        ],
-        [
-          164.0,
-          230
-        ],
-        [
-          142.0,
-          230
-        ],
-        [
-          142.0,
-          230
-        ],
-        [
-          156.0,
-          230
-        ],
-        [
           137.0,
+          230
+        ],
+        [
+          148.0,
+          230
+        ],
+        [
+          153.0,
+          230
+        ],
+        [
+          144.0,
+          230
+        ],
+        [
+          138.0,
+          230
+        ],
+        [
+          147.5,
+          230
+        ],
+        [
+          143.0,
+          230
+        ],
+        [
+          146.0,
+          230
+        ],
+        [
+          141.0,
           230
         ],
         [
@@ -1648,15 +1534,7 @@
           230
         ],
         [
-          132.0,
-          230
-        ],
-        [
-          127.5,
-          230
-        ],
-        [
-          157.0,
+          133.0,
           230
         ]
       ]
@@ -1703,12 +1581,12 @@
       "topicId": "C01-UNIT-SWORDSMAN",
       "appearanceId": "cartoon-c01-c01-unit-swordsman-soldier",
       "actionClips": {
-        "attack": "cartoon-c01.melee",
-        "idle": "cartoon-c01.breathe",
-        "move": "cartoon-c01.walk",
-        "hit": "cartoon-c01.hit",
-        "death": "cartoon-c01.fall",
-        "celebrate": "cartoon-c01.cheer"
+        "attack": "static.attack",
+        "idle": "static.idle",
+        "move": "legacy.move",
+        "hit": "static.hit",
+        "death": "static.death",
+        "celebrate": "static.celebrate"
       }
     },
     "c01.banner-guard": {

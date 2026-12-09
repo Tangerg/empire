@@ -5,7 +5,7 @@ These are independent RGBA environment illustrations, independent actor strips, 
 repeatable grass ground texture, and a small authored earth-side material. The
 concept image is an art target, not a screenshot and is never used as the battle
 background. Connected-component extraction removes the chroma field from the
-source sprite sheets. Every one of the 19 actually deployed C01 units now uses a twelve-pose illustrated action sheet. Eleven distinct role sheets use the same twelve-pose visual vocabulary. The shared allied knight geometry has one source for its three canonical unit topics.
+source sprite sheets. Every one of the 19 actually deployed C01 units now uses a twelve-pose illustrated action sheet. Ten distinct role sheets cover the roster; the shared blue knight geometry has one source for its three canonical unit topics. An unused generic blue swordsman sheet retains its previous static strip and is not deployed in C01.
 
 The scenario stays the canonical C01 36×30 board. `data/scenes/c01-01.json`
 places props, `cartoon-c01-ground.json` selects the ground materials and illustration
@@ -342,71 +342,8 @@ spill. Smaller fern, grass-tussock and wildflower sprites cluster around these
 habitats instead of filling the main traverse lanes. These are visual
 placements only; the C01 mission, occupancy and bridge geometry are preserved.
 
-## Crashlands 1 + 2 reorientation
+## User-selected cartoon river-valley checkpoint (2026-12-09)
 
-The user's December 8 reference screenshots show the second game's materially
-richer, dimensional isometric environment, not only the original game's flat
-cartoon style. Use both: [Crashlands](https://store.steampowered.com/app/391730/Crashlands/)
-for organic material boundaries and [Crashlands 2](https://store.steampowered.com/app/1401730/Crashlands_2/)
-for spatial framing, painted material depth and contextual interface balance.
-The [developer's art/tool overview](https://www.bscotch.net/help/crashlands-2/how-made)
-describes its 2D art workflow. Reference screenshots are not committed or used
-as runtime artwork; all game sprites and materials are original.
+The user selected the exact native screenshot from commit 6e7c546 as the visual baseline. This iteration restores its expressive rounded 2D linework, chibi cast, recognizable original structures, broad flat color shapes, vertical river geometry and camera framing. The original scene and character art remain authoritative. The new illustrated meadow, dry earth and river materials use the same registered texture dimensions and a warmer, natural sage/neutral palette. Small hand-inked stepping stones, meadow blooms and bank foliage appear only at authored surface transition points. A same-language tree variant breaks a small amount of repetition; related ambient contact shading and moving shallow-water highlights are purely visual.
 
-The canonical C01 square grid now projects through the existing dimetric
-plane, shared by picking, depth, ground, decorative backdrop and scenic
-margin. River extensions continue beyond the rotated scene rather than
-terminating at the screen edge; the replacement bridge deck is overhead
-artwork projected by the same plane, without double perspective. Original
-dense meadow, woodland, path, wet bank and water materials and the main
-village/tree/rock assets have been redrawn together. The new slate HUD keeps
-status and objectives on the edge, portrait on the left, turn controls on
-the right, and contextual action tray in the center; long guidance remains
-accessible as a tooltip. Site foundations receive clicks while overlying
-roof silhouettes still take part in visual occlusion, preserving legal
-ground picks behind a building.
-
-This is an intermediate scene/HUD foundation; the actor roster is being
-redrawn separately to match the richer material style. Core terrain,
-occupancy, conditions and campaign rules are unchanged.
-
-## Isometric painted production pass
-
-The visual target is the actual second game, not a low-poly approximation.
-The developer's [public artbook](https://blog.bscotch.net/post/crashlands-2-update-13/)
-describes painted isometric assets, adjoining terrain and undertile layers,
-small ecological accents, lighting, and purposeful world composition. Its
-screenshots were used for reference only; the runtime artwork is original.
-
-C01 keeps a registered base grass material, three original transparent
-ground stamps (jade fern, sage meadow, violet soil) with their painted
-undertiles, and an earth/path material for trails and cliff faces. Stamps
-are authored at intentional habitat boundaries; smaller edge accents can
-overlap a trail without changing traversal. Continuous path polygons
-receive a feathered material edge before their opaque interiors. The quiet
-river material, water animation mask, shaded shoreline and upright bridge
-faces use the same surface geometry. Doorway light, root contact and visual
-occlusion remain derived from the authored placements.
-
-The artbook's rendering study (p. 29) provides the production grammar:
-thin selective contours, large overhead-lit shadow planes, violet shadow
-color, clear local colors, warm overhead highlights and a few vivid edge
-accents. A representative scout, cottage, tree and terrain slice was
-evaluated in the real Godot gameplay scene before expanding the treatment.
-This is neither coarse 3D geometry nor desaturated realistic painting.
-The roster's pose semantics and world-space contact scale are retained,
-as are the simulation, movement geometry, site identities and all actor
-clip schedules. The HUD uses a compact centered action tray, separate unit
-portrait, dark indigo surfaces and restrained active-state accents.
-
-## Temperate medieval illustration checkpoint (2026-12-08)
-
-Original hand-inked warm limestone, wood, earth, moss, vegetation, eleven actor strips, local lights and warm HUD replace the extraterrestrial violet/blue pilot. Forest material and tree positions derive from canonical forest cells. The bridge rail bitmap has a registered foot axis; its strips participate in the same canonical depth ordering while remaining non-pickable. All three bridges retain canonical traversal. The floor rooms and walls cover the authored courtyard without changing tactical terrain.
-
-Native 1280×720 ordinary staging / pointer movement on the middle bridge / panning and zooming were observed. Mission checks confirmed 14 contracts and both unchanged route hashes 86cd74e3 and 42329fb5; HUD, presentation, campaign navigation and animation checks passed before removal of unused discarded atlas entries. Further visual polish is distinct from this working checkpoint.
-
-## Natural ground integration (2026-12-09)
-
-The outdoor court now meets surrounding terrain at grade, with a weathered earth apron and hand-painted chipped stone and plant decals on exposed edges only. The meadow is a quiet sage turf material with sparse inked blade/pebble details, sampled at a world-space period shared by playable ground and scenic continuation. The forest floor, damp riverbank, trails and courtyard use separate illustrated materials with compatible scale and local palettes. River ripples are restrained and bridge geometry/clipping remain canonical. Meadow, forest and sedge patches are authored in habitat groups, not regularly scattered decorative props. No 3D models or baked complete scene are used; actors, structures, vegetation, ground material and tactical cues remain independently rendered.
-
-Reference: official Crashlands 2 artbook, ground material layering and shape language; original medieval assets and palette, not game asset reuse. All generated material sheets have SHA-256 entries in provenance.json.
+Gameplay terrain, combat rules, pathfinding, mission contracts and site references are unchanged. The newer generalized flat-ground transform and high-density painted sprite compositing are retained. This is a native Godot render, not concept art or a background composition.
