@@ -89,7 +89,7 @@ public sealed class TacticalHudArt
         };
     }
 
-    public static TacticalHudArt Load(AssetCatalog assets, PortraitCatalog portraits)
+    public static TacticalHudArt Load(AssetCatalog assets, PortraitCatalog portraits, string? iconOverridesPath = null)
     {
         var document = PresentationJson.Load<TacticalHudArtDocument>("res://data/tactical-hud-art.json");
         if (assets.SceneArt is { } art)
@@ -107,6 +107,14 @@ public sealed class TacticalHudArt
                     PortraitId = null, ResourcePath = path, PortraitRegion = null };
             }
         }
+        if (iconOverridesPath is not null)
+            foreach (var (key, path) in PresentationJson.Load<Dictionary<string, string>>(iconOverridesPath))
+            {
+                if (!path.StartsWith("res://assets/", StringComparison.Ordinal) || path.Contains("..", StringComparison.Ordinal)
+                    || !ResourceLoader.Exists(path, "Texture2D"))
+                    throw new MissingArtResourceException(key, "Invalid authored HUD icon: " + path);
+                document.Icons[key] = new NarrativeArt { Source = key, ResourcePath = path };
+            }
         return new(assets, portraits, document);
     }
     private static Texture2D Image(NarrativeArt image) => image.ResourcePath is { } path && ResourceLoader.Exists(path, "Texture2D")

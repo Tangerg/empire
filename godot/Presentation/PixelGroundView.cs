@@ -20,6 +20,8 @@ public sealed class PixelGroundDocument
     public string BridgeStructure { get; init; } = "";
     public string BridgeFront { get; init; } = "";
     public string[] ScenicTerrain { get; init; } = [];
+    public string[] CliffLipArt { get; init; } = [];
+    public string[] CliffFootArt { get; init; } = [];
     public PixelTrail[] Trails { get; init; } = [];
     public Dictionary<string, string> SiteArt { get; init; } = new(StringComparer.Ordinal);
 }
@@ -92,8 +94,14 @@ public partial class PixelGroundView : BoardGroundView
         if (ReferenceEquals(_projection, projection) && _tiles is not null && _tiles.SequenceEqual(tiles))
             return;
         var field = new PixelField { Art = _art, Tiles = tiles.ToArray(), MapSize = size, Elevation = elevation.ToArray() };
+        bool NaturalTop(Coord cell)
+        {
+            var tile = tiles[cell.Y * size.X + cell.X];
+            return tile is "plain" or "forest" || tile == "c01.outside" && _art.ScenicTerrain.Length > 0
+                && _art.ScenicTerrain[cell.Y][cell.X] is 'f' or 'g';
+        }
         var cliff = new CliffSurfaceMaterial(GD.Load<Texture2D>(_art.Cliff), new Vector2(384, 64),
-            projection.Faces.Select(face => face.HigherCell).ToHashSet());
+            projection.Faces.Select(face => face.HigherCell).Where(NaturalTop).ToHashSet());
         var next = new Node2D { Name = "PixelComposition" };
         var surface = ProjectedGround.Create(new(projection, cliff), field, size, pixelArt: true);
         next.AddChild(surface);
@@ -104,6 +112,51 @@ public partial class PixelGroundView : BoardGroundView
         }
         _sites.Clear();
         _depth.Clear();
+        // Dressing is registered against real visible faces, not a second terrain
+        // model. It changes the silhouette without changing traversal or picking.
+        foreach (var group in projection.Faces.GroupBy(face => (face.HigherCell, face.LowerCell)))
+        {
+            var face = group.First();
+            if (!NaturalTop(face.HigherCell)) continue;
+            var h = face.HigherCell; var l = face.LowerCell;
+            // Remote scenic silhouettes already fade into the distant plate. Do
+            // not leave opaque decorative tufts detached beyond that transition.
+            if (tiles[h.Y * size.X + h.X] == "c01.outside")
+            {
+                var adjacentLand = false;
+                for (var dy = -1; dy <= 1 && !adjacentLand; dy++)
+                    for (var dx = -1; dx <= 1; dx++)
+                    {
+                        var x = h.X + dx; var y = h.Y + dy;
+                        if (x >= 0 && x < size.X && y >= 0 && y < size.Y
+                            && tiles[y*size.X+x] is not ("c01.outside" or "water"))
+                        { adjacentLand = true; break; }
+                    }
+                if (!adjacentLand) continue;
+            }
+            var hash = unchecked((h.X * 73856093 ^ h.Y * 19349663 ^ l.X * 83492791 ^ l.Y * 961748941) & int.MaxValue);
+            var faces = group.ToArray();
+            var logical = faces.Select(item => (item.LogicalA + item.LogicalB) * .5f).Aggregate(Vector2.Zero, (a,b) => a+b) / faces.Length;
+            var top = faces.Select(item => (item.ProjectedA + item.ProjectedB) * .5f).Aggregate(Vector2.Zero, (a,b) => a+b) / faces.Length;
+            var bottom = faces.Select(item => (item.ProjectedC + item.ProjectedD) * .5f).Aggregate(Vector2.Zero, (a,b) => a+b) / faces.Length;
+            var direction = face.ProjectedB - face.ProjectedA;
+            var flip = direction.X * direction.Y < 0;
+            if (_art.CliffLipArt.Length > 0 && hash % 4 == 0 && bottom.Y - top.Y >= 8)
+            {
+                var sprite = _environment.CreateSprite(_art.CliffLipArt[(hash / 4) % _art.CliffLipArt.Length],
+                    Math.Clamp((bottom.Y-top.Y)/20f,.54f,.85f), flip);
+                sprite.Position = top + Vector2.Down * 1.5f;
+                next.AddChild(sprite);
+                _depth.Add(new(sprite, logical, 0));
+            }
+            if (_art.CliffFootArt.Length > 0 && hash % 7 == 0 && bottom.Y - top.Y >= 12)
+            {
+                var sprite = _environment.CreateSprite(_art.CliffFootArt[(hash / 7) % _art.CliffFootArt.Length], .63f, flip);
+                sprite.Position = bottom + Vector2.Down * 2;
+                next.AddChild(sprite);
+                _depth.Add(new(sprite, logical + new Vector2(1,1), 0));
+            }
+        }
         bool TileIs(int x, int y, string type) => x >= 0 && y >= 0 && x < size.X && y < size.Y && tiles[y * size.X + x] == type;
         var crossings = CrossingRenderer.Topology(size.X, size.Y, (x,y) => TileIs(x,y,"bridge"), (x,y) => TileIs(x,y,"plain"));
         var bridgeTexture = GD.Load<Texture2D>(_art.BridgeStructure);
@@ -209,7 +262,7 @@ internal partial class PixelField : Node2D
                     _ => grass
                 };
                 var height = Elevation[y * MapSize.X + x];
-                var tint = height switch { 2 => new Color(1.02f, 1.04f, .99f), 3 => new Color(1.10f, 1.08f, .98f), _ => Colors.White };
+                var tint = height switch { 2 => new Color(1.02f, 1.04f, .99f), 3 => new Color(1.04f, 1.03f, .99f), _ => Colors.White };
                 var scenic = Tiles[y * MapSize.X + x] == "c01.outside";
                 if (scenic && type != "water") tint *= new Color(.82f, .88f, .84f, 1);
                 if (scenic)
@@ -222,7 +275,7 @@ internal partial class PixelField : Node2D
                         {
                             var nx = x + dx; var ny = y + dy;
                             if (nx >= 0 && nx < MapSize.X && ny >= 0 && ny < MapSize.Y
-                                && Tiles[ny * MapSize.X + nx] != "c01.outside")
+                                && Tiles[ny * MapSize.X + nx] is not ("c01.outside" or "water"))
                             { nearPlayable = true; break; }
                         }
                     if (!nearPlayable)
@@ -279,7 +332,7 @@ internal partial class PixelField : Node2D
                                 0 => new Rect2(0,along,width,pixel), 1 => new Rect2(cell-width,along,width,pixel),
                                 2 => new Rect2(along,0,pixel,width), _ => new Rect2(along,cell-width,pixel,width)
                             };
-                            DrawRect(new Rect2(start+strip.Position,strip.Size),new Color("#3b726c"));
+                            DrawRect(new Rect2(start+strip.Position,strip.Size),new Color("#74a99b88"));
                         }
                     }
                     continue;

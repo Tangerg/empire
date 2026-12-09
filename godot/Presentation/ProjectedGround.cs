@@ -178,7 +178,7 @@ internal partial class ProjectedGround : Node2D
                 polygon.ZIndex = projection.LayerAtDepth(strip.StartDepth, BoardDepthLayer.Surface);
             }
             if (_cliff is { } cliff)
-                foreach (var group in projection.Faces.SelectMany(face => CliffLayers(face, cliff.FieldTopCells.Contains(face.HigherCell))
+                foreach (var group in projection.Faces.SelectMany(face => CliffLayers(face, cliff.FieldTopCells.Contains(face.HigherCell), _pixelArt)
                     .SelectMany(layer => projection.FacePatches(layer.Geometry)
                         .Select(patch => (Face: face, Patch: patch, layer.Tint)))).GroupBy(item => item.Patch.Depth))
                 {
@@ -231,7 +231,7 @@ internal partial class ProjectedGround : Node2D
         }
     }
 
-    private static IEnumerable<(BoardSurfaceFace Geometry, Color Tint)> CliffLayers(BoardSurfaceFace face, bool fieldTop)
+    private static IEnumerable<(BoardSurfaceFace Geometry, Color Tint)> CliffLayers(BoardSurfaceFace face, bool fieldTop, bool organic)
     {
         var normal = new Vector2(face.LowerCell.X - face.HigherCell.X,
             face.LowerCell.Y - face.HigherCell.Y).Normalized();
@@ -242,10 +242,12 @@ internal partial class ProjectedGround : Node2D
             yield return (face, new Color(brightness, brightness, brightness));
             yield break;
         }
-        var grassA = face.ProjectedA + Vector2.Down * Math.Min(1.2f, face.ProjectedD.Y - face.ProjectedA.Y);
-        var grassB = face.ProjectedB + Vector2.Down * Math.Min(1.2f, face.ProjectedC.Y - face.ProjectedB.Y);
-        var soilA = face.ProjectedA + Vector2.Down * Math.Min(3f, face.ProjectedD.Y - face.ProjectedA.Y);
-        var soilB = face.ProjectedB + Vector2.Down * Math.Min(3f, face.ProjectedC.Y - face.ProjectedB.Y);
+        float Grass(Vector2 point) => organic ? 1.35f + .85f * Mathf.Sin(point.X * .17f + point.Y * .13f) : 1.2f;
+        float Soil(Vector2 point) => organic ? Grass(point) + 1.1f + .75f * Mathf.Sin(point.X * .11f - point.Y * .19f) : 3f;
+        var grassA = face.ProjectedA + Vector2.Down * Math.Min(Grass(face.LogicalA), face.ProjectedD.Y - face.ProjectedA.Y);
+        var grassB = face.ProjectedB + Vector2.Down * Math.Min(Grass(face.LogicalB), face.ProjectedC.Y - face.ProjectedB.Y);
+        var soilA = face.ProjectedA + Vector2.Down * Math.Min(Soil(face.LogicalA), face.ProjectedD.Y - face.ProjectedA.Y);
+        var soilB = face.ProjectedB + Vector2.Down * Math.Min(Soil(face.LogicalB), face.ProjectedC.Y - face.ProjectedB.Y);
         yield return (face with
         {
             ProjectedA = soilA,

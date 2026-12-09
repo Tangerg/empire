@@ -1,6 +1,7 @@
 #nullable enable
 using Godot;
 using System.Linq;
+using System.Collections.Generic;
 
 namespace Empire.Presentation.Tactical;
 
@@ -123,11 +124,57 @@ public static class TacticalHudStyle
         return surface;
     }
 
+    private static readonly Dictionary<(string Fill, string Edge, bool Pressed), ImageTexture> Frames = new();
+
+    /// <summary>A native nine-slice metal frame: one pixel geometry for every state.</summary>
+    public static StyleBoxTexture PixelFrame(string fill, int padding, string edge, bool pressed = false)
+    {
+        var key = (fill, edge, pressed);
+        if (!Frames.TryGetValue(key, out var texture))
+        {
+            using var image = Image.CreateEmpty(20, 20, false, Image.Format.Rgba8);
+            var baseColor = new Color(fill);
+            var rim = new Color(edge);
+            image.Fill(new Color("#111716"));
+            image.FillRect(new Rect2I(1, 1, 18, 18), rim.Darkened(.48f));
+            image.FillRect(new Rect2I(2, 2, 16, 16), rim);
+            image.FillRect(new Rect2I(3, 3, 14, 14), rim.Darkened(.58f));
+            image.FillRect(new Rect2I(4, 4, 12, 12), baseColor);
+            image.FillRect(new Rect2I(4, 4, 12, 1), pressed ? baseColor.Darkened(.35f) : baseColor.Lightened(.19f));
+            image.FillRect(new Rect2I(4, 15, 12, 1), pressed ? baseColor.Lightened(.06f) : baseColor.Darkened(.36f));
+            texture = ImageTexture.CreateFromImage(image);
+            Frames.Add(key, texture);
+        }
+        return new StyleBoxTexture
+        {
+            Texture = texture, TextureMarginLeft = 5, TextureMarginRight = 5,
+            TextureMarginTop = 5, TextureMarginBottom = 5,
+            ContentMarginLeft = padding, ContentMarginRight = padding,
+            ContentMarginTop = padding, ContentMarginBottom = padding
+        };
+    }
+
+    public static void PixelHealthBar(ProgressBar bar, double value, double maximum)
+    {
+        var background = PixelPanel("#151b19", 0, "#151b19");
+        background.BorderWidthLeft = background.BorderWidthRight = background.BorderWidthTop = background.BorderWidthBottom = 1;
+        var color = maximum > 0 && value / maximum <= .3 ? "#c45f45" : "#e8b84e";
+        var fill = PixelPanel(color, 0, color);
+        fill.BorderWidthLeft = fill.BorderWidthRight = fill.BorderWidthTop = fill.BorderWidthBottom = 0;
+        bar.AddThemeStyleboxOverride("background", background);
+        bar.AddThemeStyleboxOverride("fill", fill);
+    }
+
     public static Panel SlatePlate(bool pixel = false)
     {
         var panel = new Panel { MouseFilter = Control.MouseFilterEnum.Stop };
-        var surface = pixel ? PixelPanel("#202b32ef", 0, "#61757b") : CartoonPanel("#263b35e6", 0, "#34483b");
-        surface.ShadowColor = new Color(pixel ? "#111619cc" : "#14231c88");
+        if (pixel)
+        {
+            panel.AddThemeStyleboxOverride("panel", PixelFrame("#292e2bed", 0, "#8d8875"));
+            return panel;
+        }
+        var surface = CartoonPanel("#263b35e6", 0, "#34483b");
+        surface.ShadowColor = new Color("#14231c88");
         surface.ShadowSize = 1;
         surface.ShadowOffset = new Vector2(0, 2);
         panel.AddThemeStyleboxOverride("panel", surface);
@@ -138,11 +185,11 @@ public static class TacticalHudStyle
     {
         var palette = pixel ? new[]
         {
-            ("normal", prominent ? "#b88740" : "#344b56", prominent ? "#e3ba74" : "#788b91"),
-            ("hover", prominent ? "#cf9c52" : "#426574", prominent ? "#ffe1a5" : "#c9d9d7"),
-            ("pressed", prominent ? "#806134" : "#293e48", "#e9c77b"),
-            ("hover_pressed", prominent ? "#806134" : "#293e48", "#e9c77b"),
-            ("disabled", "#26333a", "#435159")
+            ("normal", prominent ? "#c48426" : "#454841", prominent ? "#f4cd69" : "#a29b85"),
+            ("hover", prominent ? "#dfa535" : "#5d6252", prominent ? "#ffe5a0" : "#d4cbb0"),
+            ("pressed", prominent ? "#9a5c1d" : "#333a31", "#f1c965"),
+            ("hover_pressed", prominent ? "#9a5c1d" : "#333a31", "#f1c965"),
+            ("disabled", "#2b302d", "#585e55")
         } : new[]
         {
             ("normal", prominent ? "#9e7438" : "#385b4b", prominent ? "#49391f" : "#253b31"),
@@ -153,13 +200,19 @@ public static class TacticalHudStyle
         };
         foreach (var (state, fill, edge) in palette)
         {
-            var surface = pixel ? PixelPanel(fill, padding, edge) : CartoonPanel(fill, padding, edge);
-            surface.BorderWidthBottom = state is "pressed" or "hover_pressed" ? 2 : 4;
+            StyleBox surface;
+            if (pixel) surface = PixelFrame(fill, padding, edge, state is "pressed" or "hover_pressed");
+            else
+            {
+                var rounded = CartoonPanel(fill, padding, edge);
+                rounded.BorderWidthBottom = state is "pressed" or "hover_pressed" ? 2 : 4;
+                surface = rounded;
+            }
             surface.ContentMarginTop = 4;
             surface.ContentMarginBottom = 8;
             button.AddThemeStyleboxOverride(state, surface);
         }
-        var focus = pixel ? PixelPanel("#00000000", 0, "#b7e8ee") : CartoonPanel("#00000000", 0, "#ffe2a1");
+        var focus = pixel ? PixelPanel("#00000000", 0, "#ffe1a0") : CartoonPanel("#00000000", 0, "#ffe2a1");
         focus.BorderWidthLeft = focus.BorderWidthRight = focus.BorderWidthTop = focus.BorderWidthBottom = 2;
         button.AddThemeStyleboxOverride("focus", focus);
     }
@@ -171,8 +224,8 @@ public static class TacticalHudStyle
             theme.SetColor("font_color", type, new Color("#e6e2d3"));
         theme.SetColor("font_hover_color", "Button", new Color("#faf6e8"));
         theme.SetColor("font_pressed_color", "Button", new Color("#faf6e8"));
-        theme.SetStylebox("panel", "TooltipPanel", pixel ? PixelPanel("#202b32", 10, "#61757b") : CartoonPanel("#223b3b", 10, "#162c2e"));
-        theme.SetStylebox("panel", "AcceptDialog", pixel ? PixelPanel("#202b32", 16, "#61757b") : CartoonPanel("#223b3b", 16, "#162c2e"));
+        theme.SetStylebox("panel", "TooltipPanel", pixel ? PixelFrame("#292e2b", 10, "#8d8875") : CartoonPanel("#223b3b", 10, "#162c2e"));
+        theme.SetStylebox("panel", "AcceptDialog", pixel ? PixelFrame("#292e2b", 16, "#8d8875") : CartoonPanel("#223b3b", 16, "#162c2e"));
         var button = new Button();
         PlainButton(button, pixel: pixel);
         foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
@@ -181,7 +234,7 @@ public static class TacticalHudStyle
         if (pixel)
         {
             theme.SetStylebox("background", "ProgressBar", PixelPanel("#10191d", 0, "#61757b"));
-            theme.SetStylebox("fill", "ProgressBar", PixelPanel("#81bc78", 0, "#81bc78"));
+            theme.SetStylebox("fill", "ProgressBar", PixelPanel("#e8b84e", 0, "#e8b84e"));
         }
         return theme;
     }

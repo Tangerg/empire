@@ -17,5 +17,5 @@ public sealed record TacticalHudSection(string Key, string Title, IReadOnlyList<
 public sealed record TacticalHudGauge(double Value, double Maximum);
 public sealed record TacticalHudPortrait(string UnitType, string? ActorKey, string TeamColor);
 public sealed record TacticalHudPartyMember(int Id, string Name, TacticalHudPortrait Portrait, TacticalHudGauge Health,
-    bool Ready, bool Selected);
+    bool Ready, bool Selected, bool CanInspect);
 public sealed record TacticalHudProjection(TacticalStamp Stamp, string Hint, IReadOnlyList<TacticalHudSection> Sections, TacticalHudPortrait? Portrait = null, bool Busy = false, string CloseLabel = "×", TacticalHit? DossierSubject = null, string ReadingHint = "", IReadOnlyList<TacticalHudPartyMember>? Party = null);

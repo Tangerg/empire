@@ -759,7 +759,8 @@ public sealed partial class GrayFlagSession
             .Where(unit => N(unit, "owner") == N(objectivePlayer, "id") && visible.Contains(N(unit, "id")))
             .Select(unit => new TacticalHudPartyMember(N(unit,"id"), Name(unit), UnitIcon(unit),
                 new(D(unit,"hp"), D(Definition("units", S(unit,"type")), "maxHp")),
-                human && engine.Turns.MayAct(state,unit), selection.UnitId == N(unit,"id"))).ToArray();
+                human && engine.Turns.MayAct(state,unit), selection.UnitId == N(unit,"id")
+                    || selection.UnitId is null && inspect is not null && N(inspect,"id") == N(unit,"id"), human)).ToArray();
         var result = new TacticalHudProjection(
             stamp,
             selectionHint,

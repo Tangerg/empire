@@ -304,8 +304,8 @@ public partial class BattleScreen : Control
         _world.Visible = _miniature is null;
         _viewportFeedback.Visible = _miniature is null;
         _overlay.ConfigureDecorations(authoredScene.BoardDecorationPath);
-        _hud.ConfigureArt(TacticalHudArt.Load(rules.Board.Assets, rules.Portraits));
         _hudProfile = TacticalHudPresentation.Resolve(authoredScene);
+        _hud.ConfigureArt(TacticalHudArt.Load(rules.Board.Assets, rules.Portraits, _hudProfile.IconOverridesPath));
         _hud.ConfigurePresentation(_hudProfile);
         Theme = _hudProfile.PlainSurfaces ? TacticalHudStyle.CreatePlain(_hudProfile.PixelChrome) : TacticalHudStyle.Create();
         ConfigureFeedbackLayout();
@@ -715,7 +715,7 @@ public partial class BattleScreen : Control
             Name = "LandscapeBackdrop", ZIndex = -4096, MouseFilter = MouseFilterEnum.Ignore,
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-            TextureFilter = TextureFilterEnum.Nearest, Visible = false
+            TextureFilter = TextureFilterEnum.Linear, Visible = false
         };
         AddChild(_landscapeBackdrop);
         MoveChild(_landscapeBackdrop, 1);
@@ -913,7 +913,13 @@ public partial class BattleScreen : Control
     {
         // The compact forest HUD occupies the left column; keep transient journal
         // and artwork notices in the open center lane, not on top of objective text.
-        if (_hudProfile.PlainSurfaces)
+        if (_hudProfile.PixelChrome)
+        {
+            OverlayRect(_eventLog, .5f, 0, .5f, 0, -190, 112, 190, 144);
+            OverlayRect(_coverage, .5f, 0, .5f, 0, -190, 148, 190, 170);
+            _eventLog.HorizontalAlignment = _coverage.HorizontalAlignment = HorizontalAlignment.Center;
+        }
+        else if (_hudProfile.PlainSurfaces)
         {
             OverlayRect(_eventLog, .5f, 0, .5f, 0, -164, 8, 164, 50);
             OverlayRect(_coverage, .5f, 0, .5f, 0, -164, 52, 164, 88);
@@ -960,6 +966,20 @@ public partial class BattleScreen : Control
         if (_camera is null || !_camera.HasViewport)
             return;
         _miniature?.SyncCamera(_camera, _mapArea.Size);
+        if (_landscapeBackdrop.Visible)
+        {
+            // A distant scene follows the same camera at a much shallower rate.
+            // Overscan keeps the edge outside the viewport throughout a pan.
+            var margin = Math.Max(64f, Math.Min(Size.X, Size.Y) * .12f);
+            var size = _board.FieldSize;
+            var center = _camera.Position;
+            var shift = new Vector2((float)(.5 - center.X / Math.Max(1, size.X)),
+                (float)(.5 - center.Y / Math.Max(1, size.Y))) * margin * 1.4f;
+            _landscapeBackdrop.OffsetLeft = -margin + shift.X;
+            _landscapeBackdrop.OffsetRight = margin + shift.X;
+            _landscapeBackdrop.OffsetTop = -margin + shift.Y;
+            _landscapeBackdrop.OffsetBottom = margin + shift.Y;
+        }
         var scale = Vector2.One * (float)_camera.Zoom;
         var position = new Vector2((float)_camera.FieldOrigin.X, (float)_camera.FieldOrigin.Y);
         if (_world.Scale == scale && _world.Position == position)

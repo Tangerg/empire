@@ -29,8 +29,8 @@ public sealed class BoardDecorationDocument
     {
         get; init;
     }
-    public string PathTemplate { get; init; } = "";
-    public string ArrowTemplate { get; init; } = "";
+    public string PathTemplate { get; set; } = "";
+    public string ArrowTemplate { get; set; } = "";
     public static BoardDecorationDocument Load(string? appearancePath = null)
     {
         var document = PresentationJson.Load<BoardDecorationDocument>("res://data/board-decorations.json");
@@ -41,6 +41,8 @@ public sealed class BoardDecorationDocument
                 document.Spots[role] = markup;
             foreach (var (role, markup) in appearance.Rings)
                 document.Rings[role] = markup;
+            if (appearance.PathTemplate.Length > 0) document.PathTemplate = appearance.PathTemplate;
+            if (appearance.ArrowTemplate.Length > 0) document.ArrowTemplate = appearance.ArrowTemplate;
         }
         return document;
     }

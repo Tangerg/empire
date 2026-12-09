@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1251,
+  "componentCount": 1259,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -5802,6 +5802,214 @@
           "groundFront": [
             15,
             19
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-cliff-lip",
+      "resourcePath": "res://assets/ruins-c01/cliff-lip.png",
+      "png": "cliff-lip.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 23,
+      "cellHeight": 23,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-cliff-lip",
+          "anchor": [
+            11,
+            10
+          ],
+          "groundFront": [
+            11,
+            10
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-cliff-corner",
+      "resourcePath": "res://assets/ruins-c01/cliff-corner.png",
+      "png": "cliff-corner.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 26,
+      "cellHeight": 26,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-cliff-corner",
+          "anchor": [
+            13,
+            11
+          ],
+          "groundFront": [
+            13,
+            11
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-cliff-vines",
+      "resourcePath": "res://assets/ruins-c01/cliff-vines.png",
+      "png": "cliff-vines.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 27,
+      "cellHeight": 28,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-cliff-vines",
+          "anchor": [
+            13,
+            12
+          ],
+          "groundFront": [
+            13,
+            12
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-cliff-roots",
+      "resourcePath": "res://assets/ruins-c01/cliff-roots.png",
+      "png": "cliff-roots.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 27,
+      "cellHeight": 24,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-cliff-roots",
+          "anchor": [
+            13,
+            10
+          ],
+          "groundFront": [
+            13,
+            10
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-cliff-talus",
+      "resourcePath": "res://assets/ruins-c01/cliff-talus.png",
+      "png": "cliff-talus.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 36,
+      "cellHeight": 23,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-cliff-talus",
+          "anchor": [
+            18,
+            22
+          ],
+          "groundFront": [
+            18,
+            22
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-shore-stones",
+      "resourcePath": "res://assets/ruins-c01/shore-stones.png",
+      "png": "shore-stones.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 28,
+      "cellHeight": 15,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-shore-stones",
+          "anchor": [
+            14,
+            14
+          ],
+          "groundFront": [
+            14,
+            14
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-shore-ferns",
+      "resourcePath": "res://assets/ruins-c01/shore-ferns.png",
+      "png": "shore-ferns.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 26,
+      "cellHeight": 17,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-shore-ferns",
+          "anchor": [
+            13,
+            16
+          ],
+          "groundFront": [
+            13,
+            16
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-cliff-knob",
+      "resourcePath": "res://assets/ruins-c01/cliff-knob.png",
+      "png": "cliff-knob.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 27,
+      "cellHeight": 23,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-cliff-knob",
+          "anchor": [
+            13,
+            10
+          ],
+          "groundFront": [
+            13,
+            10
           ],
           "presentationScale": 1
         }

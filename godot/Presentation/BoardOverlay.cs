@@ -21,6 +21,7 @@ public partial class BoardOverlay : Node2D
     private string? _decorationPath;
     private readonly List<BoardRangePlane> _ranges = new();
     private readonly Dictionary<int, BoardSurfacePatch[]> _rangePatches = new();
+    private readonly Dictionary<int, FrozenSet<BoardCell>> _rangeCells = new();
     private readonly Dictionary<int, (int Start, int End)> _rangeIntervals = new();
     internal int RangeDepth => _ranges.Count == 0 ? -2 : _ranges[0].ZIndex;
     internal int OwnedTextureCount => _resources?.TextureCount ?? 0;
@@ -120,6 +121,7 @@ public partial class BoardOverlay : Node2D
         }
         _ranges.Clear();
         _rangePatches.Clear();
+        _rangeCells.Clear();
         _rangeIntervals.Clear();
     }
     private void RebuildRangePlanes()
@@ -137,7 +139,9 @@ public partial class BoardOverlay : Node2D
             foreach (var partition in _projection.DepthPartitions)
             {
                 var depth = _projection.LayerAtDepth(partition.StartDepth, BoardDepthLayer.Range);
-                candidates.Add(depth, partition.Patches.ToArray());
+                var patches = partition.Patches.Where(patch => _projection.IsInteractiveCell(patch.Source.Cell)).ToArray();
+                if (patches.Length == 0) continue;
+                candidates.Add(depth, patches);
                 intervals.Add(depth, (partition.StartDepth, partition.EndDepthExclusive));
                 planes.Add(new BoardRangePlane
                 {
@@ -156,7 +160,10 @@ public partial class BoardOverlay : Node2D
         }
         ClearRangePlanes();
         foreach (var pair in candidates)
+        {
             _rangePatches.Add(pair.Key, pair.Value);
+            _rangeCells.Add(pair.Key, pair.Value.Select(patch => new BoardCell(patch.Source.Cell.X, patch.Source.Cell.Y)).ToFrozenSet());
+        }
         foreach (var pair in intervals)
             _rangeIntervals.Add(pair.Key, pair.Value);
         foreach (var plane in planes)
@@ -193,10 +200,11 @@ public partial class BoardOverlay : Node2D
     {
         if (_resources is null || _projection is null)
             return;
-        foreach (var group in RangeOrder().GroupBy(item => item.Role))
+        var localRanges = RangeOrder().Where(item => _rangeCells[canvas.ZIndex].Contains(item.Cell)).ToArray();
+        foreach (var group in localRanges.GroupBy(item => item.Role))
             BoardDecorations.DrawProjected(canvas, _resources.Spot(group.Key),
                 group.Select(item => new Vector2(item.Cell.X * 32, item.Cell.Y * 32)).ToArray(), _rangePatches[canvas.ZIndex]);
-        foreach (var (role, cell) in RangeOrder())
+        foreach (var (role, cell) in localRanges)
         {
             if (role == "incoming" && _projection.Depth(new(cell.X * 32 + 16, cell.Y * 32 + 16)) >= _rangeIntervals[canvas.ZIndex].Start
                 && _projection.Depth(new(cell.X * 32 + 16, cell.Y * 32 + 16)) < _rangeIntervals[canvas.ZIndex].End)

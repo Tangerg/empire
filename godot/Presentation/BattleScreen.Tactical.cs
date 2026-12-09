@@ -135,7 +135,7 @@ public partial class BattleScreen
             return;
         if (intent.Kind == TacticalHudIntentKind.FocusUnit && intent.Unit is { } unitId)
         {
-            HandleTactical(_tactical.FocusReadyUnit(intent.Stamp, unitId));
+            HandleTactical(_tactical.FocusPartyUnit(intent.Stamp, unitId));
             return;
         }
         if (intent.Kind == TacticalHudIntentKind.FocusObjective)

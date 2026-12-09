@@ -1,14 +1,17 @@
 {
   "spots": {
-    "move": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#38b9ce\" fill-opacity=\"0.25\" stroke=\"#b1eeff\" stroke-width=\"1.2\"/>",
-    "attack": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#b84939\" fill-opacity=\"0.25\" stroke=\"#ffc0a0\" stroke-width=\"1.2\"/>",
-    "heal": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#5fbc73\" fill-opacity=\"0.25\" stroke=\"#b5f4bd\" stroke-width=\"1.2\"/>",
-    "threat": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#b84939\" fill-opacity=\"0.25\" stroke=\"#d47766\" stroke-width=\"1.2\"/>",
-    "controlled": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#a090d3\" fill-opacity=\"0.25\" stroke=\"#d8c8fa\" stroke-width=\"1.2\"/>",
-    "incoming": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#d8b85d\" fill-opacity=\"0.25\" stroke=\"#fce19b\" stroke-width=\"1.2\"/>",
-    "fog": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#142c34\" fill-opacity=\"0.25\" stroke=\"#223b40\" stroke-width=\"1.2\"/>"
+    "move": "<g><rect x=\"0.6\" y=\"0.6\" width=\"30.8\" height=\"30.8\" rx=\"1.2\" fill=\"#218aaf\" fill-opacity=\"0.38\" stroke=\"#202528\" stroke-opacity=\".6\" stroke-width=\"1.7\"/><rect x=\"1.6\" y=\"1.6\" width=\"28.8\" height=\"28.8\" rx=\"1\" fill=\"none\" stroke=\"#c1f5ff\" stroke-opacity=\".93\" stroke-width=\"1.35\"/></g>",
+    "attack": "<g><rect x=\"0.6\" y=\"0.6\" width=\"30.8\" height=\"30.8\" rx=\"1.2\" fill=\"#ad3154\" fill-opacity=\"0.48\" stroke=\"#202528\" stroke-opacity=\".6\" stroke-width=\"1.7\"/><rect x=\"1.6\" y=\"1.6\" width=\"28.8\" height=\"28.8\" rx=\"1\" fill=\"none\" stroke=\"#ffd4a3\" stroke-opacity=\".93\" stroke-width=\"1.35\"/></g>",
+    "heal": "<g><rect x=\"0.6\" y=\"0.6\" width=\"30.8\" height=\"30.8\" rx=\"1.2\" fill=\"#448b50\" fill-opacity=\"0.42\" stroke=\"#202528\" stroke-opacity=\".6\" stroke-width=\"1.7\"/><rect x=\"1.6\" y=\"1.6\" width=\"28.8\" height=\"28.8\" rx=\"1\" fill=\"none\" stroke=\"#c5f8ae\" stroke-opacity=\".93\" stroke-width=\"1.35\"/></g>",
+    "threat": "<g><rect x=\"0.6\" y=\"0.6\" width=\"30.8\" height=\"30.8\" rx=\"1.2\" fill=\"#962b40\" fill-opacity=\"0.27\" stroke=\"#202528\" stroke-opacity=\".6\" stroke-width=\"1.7\"/><rect x=\"1.6\" y=\"1.6\" width=\"28.8\" height=\"28.8\" rx=\"1\" fill=\"none\" stroke=\"#d67c77\" stroke-opacity=\".93\" stroke-width=\"1.35\"/></g>",
+    "controlled": "<g><rect x=\"0.6\" y=\"0.6\" width=\"30.8\" height=\"30.8\" rx=\"1.2\" fill=\"#7b58b0\" fill-opacity=\"0.29\" stroke=\"#202528\" stroke-opacity=\".6\" stroke-width=\"1.7\"/><rect x=\"1.6\" y=\"1.6\" width=\"28.8\" height=\"28.8\" rx=\"1\" fill=\"none\" stroke=\"#e7d4ff\" stroke-opacity=\".93\" stroke-width=\"1.35\"/></g>",
+    "incoming": "<g><rect x=\"0.6\" y=\"0.6\" width=\"30.8\" height=\"30.8\" rx=\"1.2\" fill=\"#bd7833\" fill-opacity=\"0.36\" stroke=\"#202528\" stroke-opacity=\".6\" stroke-width=\"1.7\"/><rect x=\"1.6\" y=\"1.6\" width=\"28.8\" height=\"28.8\" rx=\"1\" fill=\"none\" stroke=\"#ffe49f\" stroke-opacity=\".93\" stroke-width=\"1.35\"/></g>",
+    "fog": "<g><rect x=\"0.6\" y=\"0.6\" width=\"30.8\" height=\"30.8\" rx=\"1.2\" fill=\"#183039\" fill-opacity=\"0.3\" stroke=\"#202528\" stroke-opacity=\".6\" stroke-width=\"1.7\"/><rect x=\"1.6\" y=\"1.6\" width=\"28.8\" height=\"28.8\" rx=\"1\" fill=\"none\" stroke=\"#31464a\" stroke-opacity=\".93\" stroke-width=\"1.35\"/></g>"
   },
   "rings": {
-    "selection": "<ellipse cx=\"16\" cy=\"27\" rx=\"13.5\" ry=\"5\" fill=\"none\" stroke=\"#f8df76\" stroke-width=\"2\" opacity=\"1\"/>"
-  }
+    "selection": "<g><ellipse cx=\"16\" cy=\"27\" rx=\"13.5\" ry=\"5.8\" fill=\"#ffe2a1\" fill-opacity=\".15\" stroke=\"#322411\" stroke-width=\"3.2\"/><ellipse cx=\"16\" cy=\"27\" rx=\"13.5\" ry=\"5.8\" fill=\"none\" stroke=\"#ffd66f\" stroke-width=\"1.9\"/></g>",
+    "cursor": "<path d=\"M3 23l0 -4 6 0M23 19l6 0 0 4M3 29l0 4 6 0M23 33l6 0 0 -4\" fill=\"none\" stroke=\"#fff2b7\" stroke-width=\"2.0\" stroke-linecap=\"square\"/>"
+  },
+  "pathTemplate": "<path d=\"{path}\" fill=\"none\" stroke=\"#292924\" stroke-width=\"5.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\" opacity=\".85\"/><path d=\"{path}\" fill=\"none\" stroke=\"#fff4bf\" stroke-width=\"4.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"{path}\" fill=\"none\" stroke=\"#52afbf\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>",
+  "arrowTemplate": "<g transform=\"translate(16 16) rotate({angle})\"><path d=\"M-5 -5 6 0 -5 5z\" fill=\"#7ed8e3\" stroke=\"#fff2b6\" stroke-width=\"1.3\"/></g>"
 }

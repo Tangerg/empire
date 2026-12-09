@@ -53,15 +53,24 @@ public partial class C01HudProfileChecks : Node
             }
             var opening = levels[0];
             var c01 = new GrayFlagSession(new(engine, presentation, new JsonArray()), opening);
+            var c01Profile = TacticalHudPresentation.Resolve(TerrainChecks.Scene(opening));
+            var c01Scene = TerrainChecks.Scene(opening);
+            var c01Art = TacticalHudArt.Load(AssetCatalog.Load(actorArtPath: c01Scene.ActorArtPath),
+                PortraitCatalogResources.Load(), c01Profile.IconOverridesPath);
+            Require(c01Art.Icon("ability:wait") is not null, "The native C01 wait order has authored icon art");
             var stateBefore = EcmaJson.Stringify(c01.Snapshot());
             var rows = c01.ProjectHud(new(4, 0), new(), null, null, false);
             foreach (var size in new[] { new Vector2I(960, 640), new Vector2I(968, 640), new Vector2I(1180, 760) })
             {
                 GetWindow().Size = size;
-                var hud = await Mount(rows, art, TacticalHudPresentation.Resolve(TerrainChecks.Scene(opening)));
+                var hud = await Mount(rows, c01Art, c01Profile);
                 var objectives = (VBoxContainer)hud.FindChild("objectives", true, false);
                 var toggle = objectives.GetChildren().OfType<Button>().Single();
-                Require(!toggle.ButtonPressed && !objectives.GetNode<Control>("Content").Visible, "C01 starts with compact objectives");
+                Require(toggle.ButtonPressed && objectives.GetNode<Control>("Content").Visible, "C01 starts with visible actionable objectives");
+                toggle.GrabFocus();
+                SendEnter();
+                await Frames();
+                Require(!toggle.ButtonPressed && !objectives.GetNode<Control>("Content").Visible, "C01 objectives can still collapse");
                 Require(hud.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.IsVisibleInTree() && l.Text == rows.Sections.Single(s => s.Key == "objectives").Rows.Single(r => r.Key == "failure:primary").Label), "Failure condition remains visible while objectives are collapsed");
                 Require(toggle.Text.Contains("0/2", StringComparison.Ordinal), "Compact summary preserves live aggregate progress");
                 var summary = rows.Sections.Single(section => section.Key == "objectives").Rows.First(row => row.Hint.Length > 0 && row.Intent is null);
@@ -93,6 +102,24 @@ public partial class C01HudProfileChecks : Node
                 await Frames();
                 Require(!toggle.ButtonPressed && toggle.HasFocus(), "Collapse retains keyboard disclosure focus");
                 CheckBounds(hud, size);
+                var members = rows.Party!.ToArray();
+                var first = members[0];
+                var card = hud.GetNode<HBoxContainer>("PartyStrip").GetNode<Button>($"PartyUnit_{first.Id}");
+                members[0] = first with { Ready = false, Selected = true, Health = new(first.Health.Value - 1, first.Health.Maximum) };
+                var updated = rows with { Party = members };
+                hud.Apply(updated);
+                await Frames();
+                Require(ReferenceEquals(card, hud.GetNode<HBoxContainer>("PartyStrip").GetNode<Button>($"PartyUnit_{first.Id}"))
+                    && !card.Disabled, "A spent unit retains its native inspectable card across projection updates");
+                var health = card.GetNode<ProgressBar>("Content/Health");
+                Require(health.Value == members[0].Health.Value && card.GetNode<Label>("Content/Portrait/ActionState/Mark").Text == "✓",
+                    "The retained card projects current HP and spent state");
+                emitted = null;
+                card.GrabFocus();
+                SendEnter();
+                await Frames();
+                Require(emitted is { Kind: TacticalHudIntentKind.FocusUnit } && emitted.Unit == first.Id && emitted.Stamp == rows.Stamp,
+                    "Spent roster selection emits only revision-bound inspection focus");
                 hud.ConfigurePresentation(TacticalHudPresentation.Default);
                 hud.Apply(rows);
                 await Frames();
