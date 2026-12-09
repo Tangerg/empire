@@ -71,6 +71,10 @@ public partial class AnimationChecks : Node
             await CheckMovementClipPlayback();
             await CheckReleasePlayback();
             await CheckHealingPlayback();
+            // The following synthetic source-clock suite exercises the frozen historical actor roster.
+            level = HistoricalPaintedC01Fixture.Level;
+            initial = new Empire.Core.Engine.BattleEngine(packs).CreateState(level);
+            initialBytes = initial.ToJsonString();
             var board = NewBoard();
             await CheckMovement(board);
             await CheckStrikeAndDeath(board);
@@ -92,7 +96,7 @@ public partial class AnimationChecks : Node
     {
         var board = new BoardView { AdvanceAnimationsAutomatically = false };
         AddChild(board);
-        board.Configure(new(assets, EnvironmentCatalog.Load(), new Empire.Core.Geometry.Square4Grid(), new Empire.Core.State.ReadOnlyContent(PresentationJson.Load<JsonArray>("res://data/content-packs.json")), BoardPlane.Dimetric), level, AuthoredScene.Load("res://data/scenes/c01-01.json"));
+        board.Configure(new(assets, EnvironmentCatalog.Load(), new Empire.Core.Geometry.Square4Grid(), new Empire.Core.State.ReadOnlyContent(PresentationJson.Load<JsonArray>("res://data/content-packs.json")), BoardPlane.Dimetric), level, HistoricalPaintedC01Fixture.Scene);
         board.ConfigureDynamicState();
         board.RenderState(initial);
         return board;
@@ -575,7 +579,7 @@ public partial class AnimationChecks : Node
         RemoveChild(board);
         Require(!await second && !board.IsPresenting, "ExitTree cancels without waiting for another process frame");
         AddChild(board);
-        board.Configure(new(assets, EnvironmentCatalog.Load(), new Empire.Core.Geometry.Square4Grid(), new Empire.Core.State.ReadOnlyContent(PresentationJson.Load<JsonArray>("res://data/content-packs.json")), BoardPlane.Dimetric), level, AuthoredScene.Load("res://data/scenes/c01-01.json"));
+        board.Configure(new(assets, EnvironmentCatalog.Load(), new Empire.Core.Geometry.Square4Grid(), new Empire.Core.State.ReadOnlyContent(PresentationJson.Load<JsonArray>("res://data/content-packs.json")), BoardPlane.Dimetric), level, HistoricalPaintedC01Fixture.Scene);
         board.ConfigureDynamicState();
         var published = new List<int>();
         void Presented(BattlePresentationTransition _, int index) => published.Add(index);

@@ -125,7 +125,12 @@ public partial class C01MissionChecks : Node
                 engine.Combat.Damage.Resolve(s, u["id"]!.GetValue<int>(), u["hp"]!.GetValue<double>(), false, _ => new JsonObject { ["type"] = "testDamage" }, _ => { });
         }
         bool Vanguard(JsonObject u) => new[] { "vanguard-1", "vanguard-2", "vanguard-archer" }.Contains(Key(u));
-        void Own(JsonObject s, int owner) => s["map"]!["owners"]![13 * 36 + 18] = owner;
+        var objectiveCell = level["scenario"]!["zones"]!.AsArray().OfType<JsonObject>()
+            .Single(zone => zone["id"]!.GetValue<string>() == "central-village")["cells"]![0]!.AsObject();
+        var objectiveX = objectiveCell["x"]!.GetValue<int>();
+        var objectiveY = objectiveCell["y"]!.GetValue<int>();
+        var objectiveIndex = objectiveY * level["width"]!.GetValue<int>() + objectiveX;
+        void Own(JsonObject s, int owner) => s["map"]!["owners"]![objectiveIndex] = owner;
         var s = engine.CreateState(level);
         Own(s, 1);
         Require(engine.Victory.Evaluate(s, _ => { }) is null, "capture alone does not win");
@@ -138,7 +143,7 @@ public partial class C01MissionChecks : Node
         Require(engine.Victory.Evaluate(s, _ => { }) is null, "three vanguard alone do not win");
         Own(s, 1);
         Require(engine.Victory.Evaluate(s, _ => { }) is { Kind: "objectiveCompleted", Team: 1, Objective: "primary" }, "capture and three vanguard suffice");
-        Require(Units(s).Any(u => Key(u) == "vanguard-cain") && Units(s).Any(u => Key(u) == "south-bow"), "Cain and optional south enemy can survive victory");
+        Require(Units(s).Any(u => Key(u) == "vanguard-cain") && Units(s).Any(u => Key(u) == "camp-bow"), "Cain and optional watch enemy can survive victory");
         s = engine.CreateState(level);
         Kill(s, u => u["owner"]!.GetValue<int>() == 2);
         var clear = engine.Victory.Evaluate(s, _ => { });
@@ -150,7 +155,7 @@ public partial class C01MissionChecks : Node
         engine.Victory.Evaluate(s, _ => { });
         Require(Status(s, "primary") == "failed", "Laiya failure dominates objective completion");
         s = engine.CreateState(level);
-        Kill(s, u => Key(u) == "west-spear");
+        Kill(s, u => Key(u) == "ridge-guard");
         // Detached scenario fixture supplies the death count normally owned by ActionExecutionContext.
         s["scenario"]!["eventCounts"]!["death"] = 1;
         var events = new List<JsonObject>();
@@ -170,17 +175,17 @@ public partial class C01MissionChecks : Node
             "death-count fixture detects the removed matching-orders trigger");
         var fixture = level.DeepClone().AsObject();
         var actor = fixture["units"]!.AsArray().Select(x => x!.AsObject()).Single(u => Key(u) == "campaign-torren");
-        actor["x"] = 18;
-        actor["y"] = 13;
+        actor["x"] = objectiveX;
+        actor["y"] = objectiveY;
         actor["hp"] = 49;
         var battle = engine.CreateBattle(fixture);
         var before = battle.Snapshot();
         var torren = Units(before).Single(u => Key(u) == "campaign-torren");
-        Require(before["map"]!["owners"]![13 * 36 + 18]!.GetValue<int>() == 0, "standing on village is not capture");
-        battle.Dispatch(new JsonObject { ["kind"] = "command", ["unit"] = torren["id"]!.DeepClone(), ["path"] = new JsonArray(new JsonObject { ["x"] = 18, ["y"] = 13 }), ["command"] = new JsonObject { ["ability"] = "capture" } });
+        Require(before["map"]!["owners"]![objectiveIndex]!.GetValue<int>() == 0, "standing on village is not capture");
+        battle.Dispatch(new JsonObject { ["kind"] = "command", ["unit"] = torren["id"]!.DeepClone(), ["path"] = new JsonArray(new JsonObject { ["x"] = objectiveX, ["y"] = objectiveY }), ["command"] = new JsonObject { ["ability"] = "capture" } });
         var partial = battle.Snapshot();
-        GD.Print("CAPTURE owner=" + partial["map"]!["owners"]![13 * 36 + 18] + " progress=" + partial["map"]!["captureProgress"]![13 * 36 + 18]);
-        Require(partial["map"]!["owners"]![13 * 36 + 18]!.GetValue<int>() == 0, "partial capture does not transfer owner");
+        GD.Print("CAPTURE owner=" + partial["map"]!["owners"]![objectiveIndex] + " progress=" + partial["map"]!["captureProgress"]![objectiveIndex]);
+        Require(partial["map"]!["owners"]![objectiveIndex]!.GetValue<int>() == 0, "partial capture does not transfer owner");
         Require(Status(partial, "village-control") == "active", "incomplete progressive capture stays active");
         GD.Print($"CONTRACTS {passed} passed");
     }

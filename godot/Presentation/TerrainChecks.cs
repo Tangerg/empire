@@ -70,8 +70,9 @@ internal static class TerrainChecks
                 if (scene.LevelId == "c01-01")
                 {
                     CheckCurrentC01Crossings(engine, state);
+                    CheckPixelRelief(engine, state, board.Projection);
                     // This bank cell is canonically walkable even when the illustrated rock overlaps it.
-                    var bank = new BoardCell(18, 18);
+                    var bank = new BoardCell(14, 12);
                     var bankPoint = board.Projection.CellCenter(new Coord(bank.X, bank.Y));
                     var bankHit = board.Pick(bankPoint);
                     Require(bankHit == TacticalHit.Ground(bank),
@@ -111,35 +112,64 @@ internal static class TerrainChecks
         var width = map["width"]!.GetValue<int>();
         var height = map["height"]!.GetValue<int>();
         var tiles = map["tiles"]!.AsArray().Select(tile => tile!.GetValue<string>()).ToArray();
-        string Terrain(int x, int y) => tiles[y * width + x];
-        var crossings = 0;
-        for (var y = 0; y < height; y++)
+        string Terrain(int x, int y) => x >= 0 && y >= 0 && x < width && y < height ? tiles[y * width + x] : "c01.outside";
+        var crossings = CrossingRenderer.Topology(width, height, (x,y) => Terrain(x,y) == "bridge",
+            (x,y) => Terrain(x,y) is "plain" or "road");
+        Require(crossings.Count == 3 && crossings.All(component => component.Runs.Count == 1 && component.Runs[0].Length == 2),
+            "The new ravine contains three independent two-cell bridges.");
+        foreach (var component in crossings)
         {
-            var river = Enumerable.Range(0, width).Where(x => Terrain(x, y) is "water" or "bridge").ToArray();
-            if (river.Length == 0)
-                continue;
-            Require(river.Length >= 2 && river[^1] - river[0] + 1 == river.Length,
-                "The live river must be a contiguous channel.");
-            var bridge = river.All(x => Terrain(x, y) == "bridge");
-            Require(bridge || river.All(x => Terrain(x, y) == "water"),
-                "A crossing must span the full channel, not end in water.");
-            if (bridge)
-                crossings++;
+            var run = component.Runs[0];
+            var dx = run.Horizontal ? 1 : 0;
+            var dy = run.Horizontal ? 0 : 1;
+            var first = new Coord(run.Start.X - dx, run.Start.Y - dy);
             foreach (var profile in new[] { "foot", "mounted", "heavy" })
-            {
-                for (var x = river[0] - 1; x < river[^1] + 1; x++)
+                for (var step = 0; step <= run.Length; step++)
                 {
-                    var from = new Coord(x, y);
-                    var to = new Coord(x + 1, y);
-                    var forward = field.TraversalCost(from, to, profile);
-                    var backward = field.TraversalCost(to, from, profile);
-                    Require(bridge ? forward is > 0 && backward is > 0 :
-                        (Terrain(x + 1, y) != "water" || forward is null) && (Terrain(x, y) != "water" || backward is null),
-                        "Ground units must cross a full bridge, never the river water.");
+                    var from = new Coord(first.X + step * dx, first.Y + step * dy);
+                    var to = new Coord(from.X + dx, from.Y + dy);
+                    Require(field.TraversalCost(from, to, profile) is > 0 && field.TraversalCost(to, from, profile) is > 0,
+                        "Bridge decks connect two real navigable landings in both directions.");
                 }
-            }
         }
-        Require(crossings == 3, "The authored river valley must offer three traversable approaches.");
+        foreach(var (x,y) in Enumerable.Range(0,width*height).Select(i=>(i%width,i/width)))
+            if(Terrain(x,y)=="water")
+                foreach(var (dx,dy) in new[]{(1,0),(-1,0),(0,1),(0,-1)})
+                    if(Terrain(x+dx,y+dy) is not ("water" or "c01.outside"))
+                        Require(field.TraversalCost(new Coord(x+dx,y+dy),new Coord(x,y),"foot") is null,
+                            "Water is not an invented alternate walking route.");
+    }
+
+    private static void CheckPixelRelief(BattleEngine engine, JsonObject state, BoardProjection projection)
+    {
+        var field = new TacticalBattlefield(state, engine.Catalog);
+        var water = new Coord(9, 13);
+        var land = new Coord(8, 13);
+        var bridge = new Coord(9, 15);
+        Require(field.Cell(land).Elevation == field.Cell(water).Elevation + 1
+            && field.Cell(bridge).Elevation == field.Cell(land).Elevation,
+            "The ravine floor is lower than the foothold and bridges connect their landings.");
+        Require(field.IsCliff(land, water) && field.TraversalCost(land, water, "foot") is null,
+            "A visible ravine wall is a real impassable edge.");
+        Require(projection.Faces.Any(face => face.HigherCell == land && face.LowerCell == water),
+            "The near-facing ravine wall projects an actual cliff face.");
+        foreach (var (lower, upper) in new[]
+        {
+            (new Coord(6, 12), new Coord(6, 11)),
+            (new Coord(12, 8), new Coord(12, 7)),
+            (new Coord(18, 10), new Coord(19, 10)),
+            (new Coord(12, 15), new Coord(12, 14))
+        })
+        {
+            Require(field.Cell(upper).Elevation == field.Cell(lower).Elevation + 1
+                && !field.IsCliff(lower, upper)
+                && field.TraversalCost(lower, upper, "foot") is > 0
+                && field.TraversalCost(upper, lower, "foot") is > 0,
+                "Each of the four new terrace approaches admits legal two-way climbing.");
+            var flat = projection.FlatGroundTransform * projection.LogicalCellContact(upper);
+            Require(projection.CellContact(upper).Y < flat.Y,
+                "Raised tactical cells project to their true elevated contact.");
+        }
     }
 
     internal static void CheckOpeningHills(BattleEngine engine, JsonObject state)

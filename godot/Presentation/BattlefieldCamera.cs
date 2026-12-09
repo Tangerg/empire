@@ -24,8 +24,10 @@ public sealed class BattlefieldCamera
     private CameraInsets padding;
     private double pendingZoom;
     public double ZoomLimit { get; }
+    public bool PixelArt { get; }
+    public double MinimumAllowedZoom => PixelArt ? 1 : MinimumZoom;
 
-    public BattlefieldCamera(CameraPoint fieldSize, CameraInsets sceneInsets, CameraPoint initialFocus, bool frameInitialGround = false, double initialZoom = InitialZoom, double zoomLimit = MaximumZoom)
+    public BattlefieldCamera(CameraPoint fieldSize, CameraInsets sceneInsets, CameraPoint initialFocus, bool frameInitialGround = false, double initialZoom = InitialZoom, double zoomLimit = MaximumZoom, bool pixelArt = false)
     {
         RequirePoint(fieldSize, nameof(fieldSize));
         if (fieldSize.X <= 0 || fieldSize.Y <= 0)
@@ -39,7 +41,8 @@ public sealed class BattlefieldCamera
         if (!double.IsFinite(zoomLimit) || zoomLimit < MaximumZoom)
             throw new ArgumentOutOfRangeException(nameof(zoomLimit));
         ZoomLimit = zoomLimit;
-        if (!double.IsFinite(initialZoom) || initialZoom < MinimumZoom || initialZoom > ZoomLimit)
+        PixelArt = pixelArt;
+        if (!double.IsFinite(initialZoom) || initialZoom < MinimumAllowedZoom || initialZoom > ZoomLimit || (pixelArt && (initialZoom != Math.Floor(initialZoom) || ZoomLimit != Math.Floor(ZoomLimit))))
             throw new ArgumentOutOfRangeException(nameof(initialZoom));
         Zoom = initialZoom;
     }
@@ -53,9 +56,15 @@ public sealed class BattlefieldCamera
     {
         get; private set;
     }
-    public CameraPoint FieldOrigin => new(
-        SceneOrigin.X + sceneInsets.Left * Zoom - Scroll.X,
-        SceneOrigin.Y + sceneInsets.Top * Zoom - Scroll.Y);
+    public CameraPoint FieldOrigin
+    {
+        get
+        {
+            var x = SceneOrigin.X + sceneInsets.Left * Zoom - Scroll.X;
+            var y = SceneOrigin.Y + sceneInsets.Top * Zoom - Scroll.Y;
+            return PixelArt ? new(Math.Round(x), Math.Round(y)) : new(x, y);
+        }
+    }
     public CameraPoint Position => ToField(UsefulCenter);
     public CameraPoint SafeMinimum => new(padding.Left, padding.Top);
     public CameraPoint SafeMaximum => new(viewport.X - padding.Right, viewport.Y - padding.Bottom);
@@ -125,7 +134,8 @@ public sealed class BattlefieldCamera
         var availableY = Math.Max(0, viewport.Y - padding.Top - padding.Bottom - 2 * screenMargin);
         var fitX = extent.X > 0 ? availableX / extent.X : Zoom;
         var fitY = extent.Y > 0 ? availableY / extent.Y : Zoom;
-        Zoom = Math.Clamp(Math.Min(Zoom, Math.Min(fitX, fitY)), MinimumZoom, ZoomLimit);
+        var fit = Math.Min(Zoom, Math.Min(fitX, fitY));
+        Zoom = Math.Clamp(PixelArt ? Math.Floor(fit) : fit, MinimumAllowedZoom, ZoomLimit);
         CenterOn(new(minimum.X + extent.X / 2, minimum.Y + extent.Y / 2));
         const double tolerance = 0.000001;
         return FieldOrigin.X + minimum.X * Zoom >= padding.Left + screenMargin - tolerance
@@ -203,7 +213,7 @@ public sealed class BattlefieldCamera
     {
         var step = pendingZoom;
         pendingZoom = 0;
-        var next = Math.Clamp(Zoom + step, MinimumZoom, ZoomLimit);
+        var next = Math.Clamp(Zoom + (PixelArt ? Math.Sign(step) : step), MinimumAllowedZoom, ZoomLimit);
         if (next == Zoom)
             return false;
         var center = Position;

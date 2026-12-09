@@ -485,7 +485,19 @@ public sealed class TacticalSelectionController
                 index = i;
                 break;
             }
-        var id = actors[(index + 1) % actors.Length];
+        return FocusActor(actors[(index + 1) % actors.Length]);
+    }
+
+    public TacticalInputResult FocusReadyUnit(TacticalStamp expected, int id)
+    {
+        var guard = Guard(expected, turn: true);
+        if (guard != TacticalInputStatus.Ready)
+            return Result(guard);
+        return CycleActors().Contains(id) ? FocusActor(id) : Result(TacticalInputStatus.Ignored);
+    }
+
+    private TacticalInputResult FocusActor(int id)
+    {
         Selection = Pick(TacticalSelectionKind.Unit, id);
         InspectId = id;
         var at = queries.Unit(id)!.At;

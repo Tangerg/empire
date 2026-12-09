@@ -23,13 +23,15 @@ internal partial class ProjectedGround : Node2D
     private ShaderMaterial? _waterMaterial;
     private readonly List<Polygon2D> _surfaces = new();
     private BoardProjection? _projection;
+    private bool _pixelArt;
+    private CanvasItem.TextureFilterEnum SurfaceFilter => _pixelArt ? CanvasItem.TextureFilterEnum.Nearest : CanvasItem.TextureFilterEnum.Linear;
     private CliffSurfaceMaterial? _cliff;
     private readonly Dictionary<(Vector2 Logical, Vector2 Projected), Color> _shades = new();
 
-    internal static ProjectedGround Create(GroundSurfaceRules rules, Node2D logicalGround, Vector2I size, (Node2D Mask, Shader Shader)? waterSurface = null)
+    internal static ProjectedGround Create(GroundSurfaceRules rules, Node2D logicalGround, Vector2I size, (Node2D Mask, Shader Shader)? waterSurface = null, bool pixelArt = false)
     {
         var projection = rules.Projection;
-        var result = new ProjectedGround { Name = "ProjectedGround", _cliff = rules.Cliff, _projection = projection };
+        var result = new ProjectedGround { Name = "ProjectedGround", _cliff = rules.Cliff, _projection = projection, _pixelArt = pixelArt };
         try
         {
             result._viewport = new SubViewport
@@ -88,7 +90,7 @@ internal partial class ProjectedGround : Node2D
                 return new Color(strength, strength, strength);
             }
             foreach (var key in normals.Keys)
-                result._shades.Add(key, Shade(key.Logical, key.Projected));
+                result._shades.Add(key, pixelArt ? Colors.White : Shade(key.Logical, key.Projected));
             result._projection = projection;
             projection.DepthPartitionsChanged += result.RebuildPartitions;
             result.RebuildPartitions();
@@ -120,7 +122,7 @@ internal partial class ProjectedGround : Node2D
             Centered = false,
             Transform = new Transform2D(projection.X / LogicalDensity,
                 projection.Y / LogicalDensity, projection.Origin),
-            TextureFilter = CanvasItem.TextureFilterEnum.Linear,
+            TextureFilter = SurfaceFilter,
             ZAsRelative = false,
             ZIndex = -4096
         };
@@ -168,7 +170,7 @@ internal partial class ProjectedGround : Node2D
                 polygon.VertexColors = colors.ToArray();
                 polygon.Texture = texture;
                 polygon.Material = _waterMaterial;
-                polygon.TextureFilter = CanvasItem.TextureFilterEnum.Linear;
+                polygon.TextureFilter = SurfaceFilter;
                 polygon.ZIndex = projection.LayerAtDepth(strip.StartDepth, BoardDepthLayer.Surface);
             }
             if (_cliff is { } cliff)
@@ -190,7 +192,8 @@ internal partial class ProjectedGround : Node2D
                         {
                             var distance = (vertex.Logical - face.LogicalA).Dot(edge.Normalized());
                             var top = face.ProjectedA.Lerp(face.ProjectedB, distance / edge.Length());
-                            return new Vector2(distance, vertex.Projected.Y - top.Y) / cliff.Period * cliff.Texture.GetSize();
+                            var tangent = _pixelArt ? vertex.Logical.Dot(edge.Normalized()) : distance;
+                            return new Vector2(tangent, vertex.Projected.Y - top.Y) / cliff.Period * cliff.Texture.GetSize();
                         }));
                     }
                     var polygon = new Polygon2D { Name = $"CliffStrip_{stripIndex++}", ZAsRelative = false };
@@ -201,6 +204,7 @@ internal partial class ProjectedGround : Node2D
                     polygon.Texture = cliff.Texture;
                     polygon.VertexColors = colors.ToArray();
                     polygon.TextureRepeat = CanvasItem.TextureRepeatEnum.Enabled;
+                    polygon.TextureFilter = SurfaceFilter;
                     polygon.ZIndex = projection.LayerAtDepth(group.Key, BoardDepthLayer.Surface);
                 }
 

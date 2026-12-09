@@ -1,0 +1,2139 @@
+{
+  "assets": [
+    {
+      "id": "ruins-c01-c01-unit-banner-guard-captain",
+      "topicId": "C01-UNIT-BANNER-GUARD",
+      "resourcePath": "res://assets/ruins-c01/commander.png",
+      "pixelDensity": 1,
+      "frames": 12,
+      "frameOrder": [
+        "idle",
+        "idle-breath",
+        "walk-a",
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
+      ],
+      "physicalWidth": 1536,
+      "physicalHeight": 112,
+      "presentationScale": 0.5,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "2b1de83bcf82e36fc608741c3db17941c84be2ddb820999279ca1d5e3a95246e",
+      "frameRegions": [
+        [
+          0,
+          0,
+          128,
+          112
+        ],
+        [
+          128,
+          0,
+          128,
+          112
+        ],
+        [
+          256,
+          0,
+          128,
+          112
+        ],
+        [
+          384,
+          0,
+          128,
+          112
+        ],
+        [
+          512,
+          0,
+          128,
+          112
+        ],
+        [
+          640,
+          0,
+          128,
+          112
+        ],
+        [
+          768,
+          0,
+          128,
+          112
+        ],
+        [
+          896,
+          0,
+          128,
+          112
+        ],
+        [
+          1024,
+          0,
+          128,
+          112
+        ],
+        [
+          1152,
+          0,
+          128,
+          112
+        ],
+        [
+          1280,
+          0,
+          128,
+          112
+        ],
+        [
+          1408,
+          0,
+          128,
+          112
+        ]
+      ],
+      "frameAnchors": [
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ]
+      ]
+    },
+    {
+      "id": "ruins-c01-c01-unit-heavy-knight-knight",
+      "topicId": "C01-UNIT-HEAVY-KNIGHT",
+      "resourcePath": "res://assets/ruins-c01/knight.png",
+      "pixelDensity": 1,
+      "frames": 12,
+      "frameOrder": [
+        "idle",
+        "idle-breath",
+        "walk-a",
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
+      ],
+      "physicalWidth": 1536,
+      "physicalHeight": 112,
+      "presentationScale": 0.5,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "304f6283e23c588012f7f8f5008b1d13c941b859556491e3605f22b1ac3a81f3",
+      "frameRegions": [
+        [
+          0,
+          0,
+          128,
+          112
+        ],
+        [
+          128,
+          0,
+          128,
+          112
+        ],
+        [
+          256,
+          0,
+          128,
+          112
+        ],
+        [
+          384,
+          0,
+          128,
+          112
+        ],
+        [
+          512,
+          0,
+          128,
+          112
+        ],
+        [
+          640,
+          0,
+          128,
+          112
+        ],
+        [
+          768,
+          0,
+          128,
+          112
+        ],
+        [
+          896,
+          0,
+          128,
+          112
+        ],
+        [
+          1024,
+          0,
+          128,
+          112
+        ],
+        [
+          1152,
+          0,
+          128,
+          112
+        ],
+        [
+          1280,
+          0,
+          128,
+          112
+        ],
+        [
+          1408,
+          0,
+          128,
+          112
+        ]
+      ],
+      "frameAnchors": [
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ]
+      ]
+    },
+    {
+      "id": "ruins-c01-c01-unit-legion-shield-red-captain",
+      "topicId": "C01-UNIT-LEGION-SHIELD",
+      "resourcePath": "res://assets/ruins-c01/enemy-commander.png",
+      "pixelDensity": 1,
+      "frames": 12,
+      "frameOrder": [
+        "idle",
+        "idle-breath",
+        "walk-a",
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
+      ],
+      "physicalWidth": 1536,
+      "physicalHeight": 112,
+      "presentationScale": 0.5,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "fd73e8d5f218db0ef60ceeb79fc56f579bc291cc60bf1788da0771320ad493d9",
+      "frameRegions": [
+        [
+          0,
+          0,
+          128,
+          112
+        ],
+        [
+          128,
+          0,
+          128,
+          112
+        ],
+        [
+          256,
+          0,
+          128,
+          112
+        ],
+        [
+          384,
+          0,
+          128,
+          112
+        ],
+        [
+          512,
+          0,
+          128,
+          112
+        ],
+        [
+          640,
+          0,
+          128,
+          112
+        ],
+        [
+          768,
+          0,
+          128,
+          112
+        ],
+        [
+          896,
+          0,
+          128,
+          112
+        ],
+        [
+          1024,
+          0,
+          128,
+          112
+        ],
+        [
+          1152,
+          0,
+          128,
+          112
+        ],
+        [
+          1280,
+          0,
+          128,
+          112
+        ],
+        [
+          1408,
+          0,
+          128,
+          112
+        ]
+      ],
+      "frameAnchors": [
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ]
+      ]
+    },
+    {
+      "id": "ruins-c01-c01-unit-swordsman-soldier",
+      "topicId": "C01-UNIT-SWORDSMAN",
+      "resourcePath": "res://assets/ruins-c01/knight.png",
+      "pixelDensity": 1,
+      "frames": 12,
+      "frameOrder": [
+        "idle",
+        "idle-breath",
+        "walk-a",
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
+      ],
+      "physicalWidth": 1536,
+      "physicalHeight": 112,
+      "presentationScale": 0.5,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "304f6283e23c588012f7f8f5008b1d13c941b859556491e3605f22b1ac3a81f3",
+      "frameRegions": [
+        [
+          0,
+          0,
+          128,
+          112
+        ],
+        [
+          128,
+          0,
+          128,
+          112
+        ],
+        [
+          256,
+          0,
+          128,
+          112
+        ],
+        [
+          384,
+          0,
+          128,
+          112
+        ],
+        [
+          512,
+          0,
+          128,
+          112
+        ],
+        [
+          640,
+          0,
+          128,
+          112
+        ],
+        [
+          768,
+          0,
+          128,
+          112
+        ],
+        [
+          896,
+          0,
+          128,
+          112
+        ],
+        [
+          1024,
+          0,
+          128,
+          112
+        ],
+        [
+          1152,
+          0,
+          128,
+          112
+        ],
+        [
+          1280,
+          0,
+          128,
+          112
+        ],
+        [
+          1408,
+          0,
+          128,
+          112
+        ]
+      ],
+      "frameAnchors": [
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ]
+      ]
+    },
+    {
+      "id": "ruins-c01-c01-unit-banner-guard-banner",
+      "topicId": "C01-UNIT-BANNER-GUARD",
+      "resourcePath": "res://assets/ruins-c01/guard.png",
+      "pixelDensity": 1,
+      "frames": 12,
+      "frameOrder": [
+        "idle",
+        "idle-breath",
+        "walk-a",
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
+      ],
+      "physicalWidth": 1536,
+      "physicalHeight": 112,
+      "presentationScale": 0.5,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "8002cdfc225075ab6ad182e6a591b14d6a834977e580a33cb5bb8e49c63ebc83",
+      "frameRegions": [
+        [
+          0,
+          0,
+          128,
+          112
+        ],
+        [
+          128,
+          0,
+          128,
+          112
+        ],
+        [
+          256,
+          0,
+          128,
+          112
+        ],
+        [
+          384,
+          0,
+          128,
+          112
+        ],
+        [
+          512,
+          0,
+          128,
+          112
+        ],
+        [
+          640,
+          0,
+          128,
+          112
+        ],
+        [
+          768,
+          0,
+          128,
+          112
+        ],
+        [
+          896,
+          0,
+          128,
+          112
+        ],
+        [
+          1024,
+          0,
+          128,
+          112
+        ],
+        [
+          1152,
+          0,
+          128,
+          112
+        ],
+        [
+          1280,
+          0,
+          128,
+          112
+        ],
+        [
+          1408,
+          0,
+          128,
+          112
+        ]
+      ],
+      "frameAnchors": [
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ]
+      ]
+    },
+    {
+      "id": "ruins-c01-c01-unit-archer-archer",
+      "topicId": "C01-UNIT-ARCHER",
+      "resourcePath": "res://assets/ruins-c01/archer.png",
+      "pixelDensity": 1,
+      "frames": 12,
+      "frameOrder": [
+        "idle",
+        "idle-breath",
+        "walk-a",
+        "walk-b",
+        "attack-ready",
+        "attack-windup",
+        "attack-release",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
+      ],
+      "physicalWidth": 1536,
+      "physicalHeight": 112,
+      "presentationScale": 0.5,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "3f021cdda279678ebb6cc77fa6b29ed786a2d21c6657df7b1c1b50c6bd16b0d1",
+      "frameRegions": [
+        [
+          0,
+          0,
+          128,
+          112
+        ],
+        [
+          128,
+          0,
+          128,
+          112
+        ],
+        [
+          256,
+          0,
+          128,
+          112
+        ],
+        [
+          384,
+          0,
+          128,
+          112
+        ],
+        [
+          512,
+          0,
+          128,
+          112
+        ],
+        [
+          640,
+          0,
+          128,
+          112
+        ],
+        [
+          768,
+          0,
+          128,
+          112
+        ],
+        [
+          896,
+          0,
+          128,
+          112
+        ],
+        [
+          1024,
+          0,
+          128,
+          112
+        ],
+        [
+          1152,
+          0,
+          128,
+          112
+        ],
+        [
+          1280,
+          0,
+          128,
+          112
+        ],
+        [
+          1408,
+          0,
+          128,
+          112
+        ]
+      ],
+      "frameAnchors": [
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ]
+      ]
+    },
+    {
+      "id": "ruins-c01-c01-unit-gravekeeper-healer",
+      "topicId": "C01-UNIT-GRAVEKEEPER",
+      "resourcePath": "res://assets/ruins-c01/healer.png",
+      "pixelDensity": 1,
+      "frames": 12,
+      "frameOrder": [
+        "idle",
+        "idle-breath",
+        "walk-a",
+        "walk-b",
+        "attack-ready",
+        "attack-windup",
+        "attack-release",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
+      ],
+      "physicalWidth": 1536,
+      "physicalHeight": 112,
+      "presentationScale": 0.5,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "49efcf7fb1885733ee541e688f0452e874af003c0028157bbd9170e452fb30d6",
+      "frameRegions": [
+        [
+          0,
+          0,
+          128,
+          112
+        ],
+        [
+          128,
+          0,
+          128,
+          112
+        ],
+        [
+          256,
+          0,
+          128,
+          112
+        ],
+        [
+          384,
+          0,
+          128,
+          112
+        ],
+        [
+          512,
+          0,
+          128,
+          112
+        ],
+        [
+          640,
+          0,
+          128,
+          112
+        ],
+        [
+          768,
+          0,
+          128,
+          112
+        ],
+        [
+          896,
+          0,
+          128,
+          112
+        ],
+        [
+          1024,
+          0,
+          128,
+          112
+        ],
+        [
+          1152,
+          0,
+          128,
+          112
+        ],
+        [
+          1280,
+          0,
+          128,
+          112
+        ],
+        [
+          1408,
+          0,
+          128,
+          112
+        ]
+      ],
+      "frameAnchors": [
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ]
+      ]
+    },
+    {
+      "id": "ruins-c01-c01-unit-swordsman-scout",
+      "topicId": "C01-UNIT-SWORDSMAN",
+      "resourcePath": "res://assets/ruins-c01/knight.png",
+      "pixelDensity": 1,
+      "frames": 12,
+      "frameOrder": [
+        "idle",
+        "idle-breath",
+        "walk-a",
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
+      ],
+      "physicalWidth": 1536,
+      "physicalHeight": 112,
+      "presentationScale": 0.5,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "304f6283e23c588012f7f8f5008b1d13c941b859556491e3605f22b1ac3a81f3",
+      "frameRegions": [
+        [
+          0,
+          0,
+          128,
+          112
+        ],
+        [
+          128,
+          0,
+          128,
+          112
+        ],
+        [
+          256,
+          0,
+          128,
+          112
+        ],
+        [
+          384,
+          0,
+          128,
+          112
+        ],
+        [
+          512,
+          0,
+          128,
+          112
+        ],
+        [
+          640,
+          0,
+          128,
+          112
+        ],
+        [
+          768,
+          0,
+          128,
+          112
+        ],
+        [
+          896,
+          0,
+          128,
+          112
+        ],
+        [
+          1024,
+          0,
+          128,
+          112
+        ],
+        [
+          1152,
+          0,
+          128,
+          112
+        ],
+        [
+          1280,
+          0,
+          128,
+          112
+        ],
+        [
+          1408,
+          0,
+          128,
+          112
+        ]
+      ],
+      "frameAnchors": [
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ]
+      ]
+    },
+    {
+      "id": "ruins-c01-c01-unit-legion-shield-red-shield",
+      "topicId": "C01-UNIT-LEGION-SHIELD",
+      "resourcePath": "res://assets/ruins-c01/red-guard.png",
+      "pixelDensity": 1,
+      "frames": 12,
+      "frameOrder": [
+        "idle",
+        "idle-breath",
+        "walk-a",
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
+      ],
+      "physicalWidth": 1536,
+      "physicalHeight": 112,
+      "presentationScale": 0.5,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "a1eea92338f6cb194ef696419f83814d4ea55b7be5b7c3d645fa84517c3c5b56",
+      "frameRegions": [
+        [
+          0,
+          0,
+          128,
+          112
+        ],
+        [
+          128,
+          0,
+          128,
+          112
+        ],
+        [
+          256,
+          0,
+          128,
+          112
+        ],
+        [
+          384,
+          0,
+          128,
+          112
+        ],
+        [
+          512,
+          0,
+          128,
+          112
+        ],
+        [
+          640,
+          0,
+          128,
+          112
+        ],
+        [
+          768,
+          0,
+          128,
+          112
+        ],
+        [
+          896,
+          0,
+          128,
+          112
+        ],
+        [
+          1024,
+          0,
+          128,
+          112
+        ],
+        [
+          1152,
+          0,
+          128,
+          112
+        ],
+        [
+          1280,
+          0,
+          128,
+          112
+        ],
+        [
+          1408,
+          0,
+          128,
+          112
+        ]
+      ],
+      "frameAnchors": [
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ]
+      ]
+    },
+    {
+      "id": "ruins-c01-c01-unit-swordsman-red-soldier",
+      "topicId": "C01-UNIT-SWORDSMAN",
+      "resourcePath": "res://assets/ruins-c01/red-knight.png",
+      "pixelDensity": 1,
+      "frames": 12,
+      "frameOrder": [
+        "idle",
+        "idle-breath",
+        "walk-a",
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
+      ],
+      "physicalWidth": 1536,
+      "physicalHeight": 112,
+      "presentationScale": 0.5,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "41875e8e2e62d5337b436454f1d5903d10920b621a7983704bde4e6249136bb2",
+      "frameRegions": [
+        [
+          0,
+          0,
+          128,
+          112
+        ],
+        [
+          128,
+          0,
+          128,
+          112
+        ],
+        [
+          256,
+          0,
+          128,
+          112
+        ],
+        [
+          384,
+          0,
+          128,
+          112
+        ],
+        [
+          512,
+          0,
+          128,
+          112
+        ],
+        [
+          640,
+          0,
+          128,
+          112
+        ],
+        [
+          768,
+          0,
+          128,
+          112
+        ],
+        [
+          896,
+          0,
+          128,
+          112
+        ],
+        [
+          1024,
+          0,
+          128,
+          112
+        ],
+        [
+          1152,
+          0,
+          128,
+          112
+        ],
+        [
+          1280,
+          0,
+          128,
+          112
+        ],
+        [
+          1408,
+          0,
+          128,
+          112
+        ]
+      ],
+      "frameAnchors": [
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ]
+      ]
+    },
+    {
+      "id": "ruins-c01-c01-unit-archer-red-archer",
+      "topicId": "C01-UNIT-ARCHER",
+      "resourcePath": "res://assets/ruins-c01/red-archer.png",
+      "pixelDensity": 1,
+      "frames": 12,
+      "frameOrder": [
+        "idle",
+        "idle-breath",
+        "walk-a",
+        "walk-b",
+        "attack-ready",
+        "attack-windup",
+        "attack-release",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
+      ],
+      "physicalWidth": 1536,
+      "physicalHeight": 112,
+      "presentationScale": 0.5,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "fdd48375e35faf8b95cee7fa60764171ce06e70b939adb13e44723c028a260b0",
+      "frameRegions": [
+        [
+          0,
+          0,
+          128,
+          112
+        ],
+        [
+          128,
+          0,
+          128,
+          112
+        ],
+        [
+          256,
+          0,
+          128,
+          112
+        ],
+        [
+          384,
+          0,
+          128,
+          112
+        ],
+        [
+          512,
+          0,
+          128,
+          112
+        ],
+        [
+          640,
+          0,
+          128,
+          112
+        ],
+        [
+          768,
+          0,
+          128,
+          112
+        ],
+        [
+          896,
+          0,
+          128,
+          112
+        ],
+        [
+          1024,
+          0,
+          128,
+          112
+        ],
+        [
+          1152,
+          0,
+          128,
+          112
+        ],
+        [
+          1280,
+          0,
+          128,
+          112
+        ],
+        [
+          1408,
+          0,
+          128,
+          112
+        ]
+      ],
+      "frameAnchors": [
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ]
+      ]
+    }
+  ],
+  "units": {
+    "c01.laiya": {
+      "topicId": "C01-UNIT-BANNER-GUARD",
+      "appearanceId": "ruins-c01-c01-unit-banner-guard-captain",
+      "actionClips": {
+        "attack": "ruins-c01.melee",
+        "idle": "ruins-c01.breathe",
+        "move": "ruins-c01.walk",
+        "hit": "ruins-c01.hit",
+        "death": "ruins-c01.fall",
+        "celebrate": "ruins-c01.cheer"
+      }
+    },
+    "c01.roderick": {
+      "topicId": "C01-UNIT-HEAVY-KNIGHT",
+      "appearanceId": "ruins-c01-c01-unit-heavy-knight-knight",
+      "actionClips": {
+        "attack": "ruins-c01.melee",
+        "idle": "ruins-c01.breathe",
+        "move": "ruins-c01.walk",
+        "hit": "ruins-c01.hit",
+        "death": "ruins-c01.fall",
+        "celebrate": "ruins-c01.cheer"
+      }
+    },
+    "c01.cain": {
+      "topicId": "C01-UNIT-LEGION-SHIELD",
+      "appearanceId": "ruins-c01-c01-unit-legion-shield-red-captain",
+      "actionClips": {
+        "attack": "ruins-c01.melee",
+        "idle": "ruins-c01.breathe",
+        "move": "ruins-c01.walk",
+        "hit": "ruins-c01.hit",
+        "death": "ruins-c01.fall",
+        "celebrate": "ruins-c01.cheer"
+      }
+    },
+    "c01.swordsman": {
+      "topicId": "C01-UNIT-SWORDSMAN",
+      "appearanceId": "ruins-c01-c01-unit-swordsman-soldier",
+      "actionClips": {
+        "attack": "ruins-c01.melee",
+        "idle": "ruins-c01.breathe",
+        "move": "ruins-c01.walk",
+        "hit": "ruins-c01.hit",
+        "death": "ruins-c01.fall",
+        "celebrate": "ruins-c01.cheer"
+      }
+    },
+    "c01.banner-guard": {
+      "topicId": "C01-UNIT-BANNER-GUARD",
+      "appearanceId": "ruins-c01-c01-unit-banner-guard-banner",
+      "actionClips": {
+        "attack": "ruins-c01.melee",
+        "idle": "ruins-c01.breathe",
+        "move": "ruins-c01.walk",
+        "hit": "ruins-c01.hit",
+        "death": "ruins-c01.fall",
+        "celebrate": "ruins-c01.cheer"
+      }
+    },
+    "c01.archer": {
+      "topicId": "C01-UNIT-ARCHER",
+      "appearanceId": "ruins-c01-c01-unit-archer-archer",
+      "actionClips": {
+        "attack": "ruins-c01.ranged",
+        "idle": "ruins-c01.breathe",
+        "move": "ruins-c01.walk",
+        "hit": "ruins-c01.hit",
+        "death": "ruins-c01.fall",
+        "celebrate": "ruins-c01.cheer"
+      }
+    },
+    "c01.knight": {
+      "topicId": "C01-UNIT-KNIGHT",
+      "appearanceId": "ruins-c01-c01-unit-knight-knight",
+      "actionClips": {
+        "attack": "ruins-c01.melee",
+        "idle": "ruins-c01.breathe",
+        "move": "ruins-c01.walk",
+        "hit": "ruins-c01.hit",
+        "death": "ruins-c01.fall",
+        "celebrate": "ruins-c01.cheer"
+      }
+    },
+    "c01.legion-shield": {
+      "topicId": "C01-UNIT-LEGION-SHIELD",
+      "appearanceId": "ruins-c01-c01-unit-legion-shield-knight",
+      "actionClips": {
+        "attack": "ruins-c01.melee",
+        "idle": "ruins-c01.breathe",
+        "move": "ruins-c01.walk",
+        "hit": "ruins-c01.hit",
+        "death": "ruins-c01.fall",
+        "celebrate": "ruins-c01.cheer"
+      }
+    },
+    "c01.gravekeeper": {
+      "topicId": "C01-UNIT-GRAVEKEEPER",
+      "appearanceId": "ruins-c01-c01-unit-gravekeeper-healer",
+      "actionClips": {
+        "attack": "ruins-c01.channel",
+        "idle": "ruins-c01.breathe",
+        "move": "ruins-c01.walk",
+        "hit": "ruins-c01.hit",
+        "death": "ruins-c01.fall",
+        "celebrate": "ruins-c01.cheer"
+      }
+    }
+  },
+  "actors": {
+    "campaign-laiya": {
+      "expectedUnitType": "c01.laiya",
+      "unitArt": {
+        "topicId": "C01-UNIT-BANNER-GUARD",
+        "appearanceId": "ruins-c01-c01-unit-banner-guard-captain",
+        "actionClips": {
+          "attack": "ruins-c01.melee",
+          "idle": "ruins-c01.breathe",
+          "move": "ruins-c01.walk",
+          "hit": "ruins-c01.hit",
+          "death": "ruins-c01.fall",
+          "celebrate": "ruins-c01.cheer"
+        }
+      }
+    },
+    "campaign-torren": {
+      "expectedUnitType": "c01.swordsman",
+      "unitArt": {
+        "topicId": "C01-UNIT-SWORDSMAN",
+        "appearanceId": "ruins-c01-c01-unit-swordsman-scout",
+        "actionClips": {
+          "attack": "ruins-c01.melee",
+          "idle": "ruins-c01.breathe",
+          "move": "ruins-c01.walk",
+          "hit": "ruins-c01.hit",
+          "death": "ruins-c01.fall",
+          "celebrate": "ruins-c01.cheer"
+        }
+      }
+    },
+    "campaign-elin": {
+      "expectedUnitType": "c01.archer",
+      "unitArt": {
+        "topicId": "C01-UNIT-ARCHER",
+        "appearanceId": "ruins-c01-c01-unit-archer-archer",
+        "actionClips": {
+          "attack": "ruins-c01.ranged",
+          "idle": "ruins-c01.breathe",
+          "move": "ruins-c01.walk",
+          "hit": "ruins-c01.hit",
+          "death": "ruins-c01.fall",
+          "celebrate": "ruins-c01.cheer"
+        }
+      }
+    },
+    "field-cleric": {
+      "expectedUnitType": "c01.gravekeeper",
+      "unitArt": {
+        "topicId": "C01-UNIT-GRAVEKEEPER",
+        "appearanceId": "ruins-c01-c01-unit-gravekeeper-healer",
+        "actionClips": {
+          "attack": "ruins-c01.channel",
+          "idle": "ruins-c01.breathe",
+          "move": "ruins-c01.walk",
+          "hit": "ruins-c01.hit",
+          "death": "ruins-c01.fall",
+          "celebrate": "ruins-c01.cheer"
+        }
+      }
+    },
+    "roderick-reserve": {
+      "expectedUnitType": "c01.roderick",
+      "unitArt": {
+        "topicId": "C01-UNIT-HEAVY-KNIGHT",
+        "appearanceId": "ruins-c01-c01-unit-heavy-knight-knight",
+        "actionClips": {
+          "attack": "ruins-c01.melee",
+          "idle": "ruins-c01.breathe",
+          "move": "ruins-c01.walk",
+          "hit": "ruins-c01.hit",
+          "death": "ruins-c01.fall",
+          "celebrate": "ruins-c01.cheer"
+        }
+      }
+    },
+    "ridge-scout": {
+      "expectedUnitType": "c01.archer",
+      "unitArt": {
+        "topicId": "C01-UNIT-ARCHER",
+        "appearanceId": "ruins-c01-c01-unit-archer-archer",
+        "actionClips": {
+          "attack": "ruins-c01.ranged",
+          "idle": "ruins-c01.breathe",
+          "move": "ruins-c01.walk",
+          "hit": "ruins-c01.hit",
+          "death": "ruins-c01.fall",
+          "celebrate": "ruins-c01.cheer"
+        }
+      }
+    },
+    "ridge-guard": {
+      "expectedUnitType": "c01.banner-guard",
+      "unitArt": {
+        "topicId": "C01-UNIT-BANNER-GUARD",
+        "appearanceId": "ruins-c01-c01-unit-banner-guard-banner",
+        "actionClips": {
+          "attack": "ruins-c01.melee",
+          "idle": "ruins-c01.breathe",
+          "move": "ruins-c01.walk",
+          "hit": "ruins-c01.hit",
+          "death": "ruins-c01.fall",
+          "celebrate": "ruins-c01.cheer"
+        }
+      }
+    },
+    "vanguard-1": {
+      "expectedUnitType": "c01.legion-shield",
+      "unitArt": {
+        "topicId": "C01-UNIT-LEGION-SHIELD",
+        "appearanceId": "ruins-c01-c01-unit-legion-shield-red-shield",
+        "actionClips": {
+          "attack": "ruins-c01.melee",
+          "idle": "ruins-c01.breathe",
+          "move": "ruins-c01.walk",
+          "hit": "ruins-c01.hit",
+          "death": "ruins-c01.fall",
+          "celebrate": "ruins-c01.cheer"
+        }
+      }
+    },
+    "vanguard-2": {
+      "expectedUnitType": "c01.swordsman",
+      "unitArt": {
+        "topicId": "C01-UNIT-SWORDSMAN",
+        "appearanceId": "ruins-c01-c01-unit-swordsman-red-soldier",
+        "actionClips": {
+          "attack": "ruins-c01.melee",
+          "idle": "ruins-c01.breathe",
+          "move": "ruins-c01.walk",
+          "hit": "ruins-c01.hit",
+          "death": "ruins-c01.fall",
+          "celebrate": "ruins-c01.cheer"
+        }
+      }
+    },
+    "vanguard-archer": {
+      "expectedUnitType": "c01.archer",
+      "unitArt": {
+        "topicId": "C01-UNIT-ARCHER",
+        "appearanceId": "ruins-c01-c01-unit-archer-red-archer",
+        "actionClips": {
+          "attack": "ruins-c01.ranged",
+          "idle": "ruins-c01.breathe",
+          "move": "ruins-c01.walk",
+          "hit": "ruins-c01.hit",
+          "death": "ruins-c01.fall",
+          "celebrate": "ruins-c01.cheer"
+        }
+      }
+    },
+    "vanguard-cain": {
+      "expectedUnitType": "c01.cain",
+      "unitArt": {
+        "topicId": "C01-UNIT-LEGION-SHIELD",
+        "appearanceId": "ruins-c01-c01-unit-legion-shield-red-captain",
+        "actionClips": {
+          "attack": "ruins-c01.melee",
+          "idle": "ruins-c01.breathe",
+          "move": "ruins-c01.walk",
+          "hit": "ruins-c01.hit",
+          "death": "ruins-c01.fall",
+          "celebrate": "ruins-c01.cheer"
+        }
+      }
+    },
+    "camp-bow": {
+      "expectedUnitType": "c01.archer",
+      "unitArt": {
+        "topicId": "C01-UNIT-ARCHER",
+        "appearanceId": "ruins-c01-c01-unit-archer-red-archer",
+        "actionClips": {
+          "attack": "ruins-c01.ranged",
+          "idle": "ruins-c01.breathe",
+          "move": "ruins-c01.walk",
+          "hit": "ruins-c01.hit",
+          "death": "ruins-c01.fall",
+          "celebrate": "ruins-c01.cheer"
+        }
+      }
+    }
+  },
+  "portraitRegion": [
+    34,
+    36,
+    60,
+    60
+  ],
+  "actorClips": {
+    "ruins-c01.breathe": {
+      "unit": "milliseconds",
+      "frames": [
+        {
+          "frame": "idle",
+          "span": 780
+        },
+        {
+          "frame": "idle-breath",
+          "span": 620
+        }
+      ]
+    },
+    "ruins-c01.walk": {
+      "unit": "cells",
+      "frames": [
+        {
+          "frame": "idle",
+          "span": 0.25
+        },
+        {
+          "frame": "walk-a",
+          "span": 0.25
+        },
+        {
+          "frame": "idle-breath",
+          "span": 0.25
+        },
+        {
+          "frame": "walk-b",
+          "span": 0.25
+        }
+      ]
+    },
+    "ruins-c01.ranged": {
+      "unit": "milliseconds",
+      "frames": [
+        {
+          "frame": "attack-ready",
+          "span": 140
+        },
+        {
+          "frame": "attack-windup",
+          "span": 180
+        },
+        {
+          "frame": "attack-release",
+          "span": 80
+        },
+        {
+          "frame": "attack-recover",
+          "span": 160
+        }
+      ],
+      "releaseMs": 320,
+      "showAccent": false
+    },
+    "ruins-c01.channel": {
+      "unit": "milliseconds",
+      "frames": [
+        {
+          "frame": "attack-ready",
+          "span": 140
+        },
+        {
+          "frame": "attack-windup",
+          "span": 180
+        },
+        {
+          "frame": "attack-release",
+          "span": 100
+        },
+        {
+          "frame": "attack-recover",
+          "span": 180
+        }
+      ],
+      "releaseMs": 320,
+      "showAccent": false
+    },
+    "ruins-c01.hit": {
+      "unit": "milliseconds",
+      "frames": [
+        {
+          "frame": "hit",
+          "span": 150
+        },
+        {
+          "frame": "idle",
+          "span": 90
+        }
+      ]
+    },
+    "ruins-c01.fall": {
+      "unit": "milliseconds",
+      "frames": [
+        {
+          "frame": "hit",
+          "span": 100
+        },
+        {
+          "frame": "stagger",
+          "span": 150
+        },
+        {
+          "frame": "fallen",
+          "span": 260
+        }
+      ],
+      "death": {
+        "mode": "after-clip",
+        "fadeMs": 180
+      }
+    },
+    "ruins-c01.cheer": {
+      "unit": "milliseconds",
+      "frames": [
+        {
+          "frame": "idle-breath",
+          "span": 180
+        },
+        {
+          "frame": "cheer",
+          "span": 460
+        },
+        {
+          "frame": "idle",
+          "span": 180
+        }
+      ]
+    },
+    "ruins-c01.melee": {
+      "unit": "milliseconds",
+      "frames": [
+        {
+          "frame": "attack-ready",
+          "span": 140
+        },
+        {
+          "frame": "attack-release",
+          "span": 90
+        },
+        {
+          "frame": "attack-follow-through",
+          "span": 120
+        },
+        {
+          "frame": "attack-recover",
+          "span": 130
+        }
+      ],
+      "releaseMs": 140,
+      "showAccent": false
+    }
+  },
+  "sharedAppearances": {
+    "ruins-c01-c01-unit-knight-knight": {
+      "topicId": "C01-UNIT-KNIGHT",
+      "sourceAppearanceId": "ruins-c01-c01-unit-heavy-knight-knight"
+    },
+    "ruins-c01-c01-unit-legion-shield-knight": {
+      "topicId": "C01-UNIT-LEGION-SHIELD",
+      "sourceAppearanceId": "ruins-c01-c01-unit-heavy-knight-knight"
+    }
+  },
+  "portraits": {
+    "campaign-laiya": "res://assets/ruins-c01/portrait-laiya.png",
+    "campaign-torren": "res://assets/ruins-c01/portrait-torren.png",
+    "campaign-elin": "res://assets/ruins-c01/portrait-elin.png",
+    "field-cleric": "res://assets/ruins-c01/portrait-cleric.png",
+    "roderick-reserve": "res://assets/ruins-c01/portrait-roderick.png",
+    "ridge-scout": "res://assets/ruins-c01/portrait-scout.png",
+    "ridge-guard": "res://assets/ruins-c01/portrait-guard.png",
+    "vanguard-cain": "res://assets/ruins-c01/portrait-vanguard.png"
+  }
+}

@@ -98,7 +98,7 @@ public partial class BattleScreen
             button.TooltipText = tooltip;
             button.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
             if (name == "EndTurn")
-                TacticalHudStyle.OrderBadge(button, prominent: true, plain: _hudProfile.PlainSurfaces);
+                TacticalHudStyle.OrderBadge(button, prominent: true, plain: _hudProfile.PlainSurfaces, pixel: _hudProfile.PixelChrome);
             button.Disabled = !enabled || IsInputBlocked;
             parent.AddChild(button);
             if (globalFocusName == name && !button.Disabled)
@@ -133,6 +133,11 @@ public partial class BattleScreen
     {
         if (_tactical is null || !Current(intent.Stamp))
             return;
+        if (intent.Kind == TacticalHudIntentKind.FocusUnit && intent.Unit is { } unitId)
+        {
+            HandleTactical(_tactical.FocusReadyUnit(intent.Stamp, unitId));
+            return;
+        }
         if (intent.Kind == TacticalHudIntentKind.FocusObjective)
         {
             var projection = _session!.ProjectHud(intent.Stamp, _tactical.Selection, _tactical.CursorHit, _tactical.InspectId, false);
@@ -194,7 +199,7 @@ public partial class BattleScreen
             var point = CellCenter(new(cell.X, cell.Y));
             if (_miniature is not null)
                 RevealMiniatureCells(new[] { cell }, result.Center);
-            else if (result.Center)
+            else if (result.Center && _camera is not { PixelArt: true })
                 _camera?.CenterOn(point);
             else if (_camera is not null)
                 _camera.Reveal(point, 32 * _camera.Zoom / 2);

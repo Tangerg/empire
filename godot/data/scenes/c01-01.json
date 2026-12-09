@@ -4,865 +4,408 @@
   "hudPresentationPath": "res://data/c01-hud-presentation.json",
   "runtimeReady": true,
   "mapSize": [
-    36,
-    30
+    25,
+    22
   ],
   "openingFocus": [
-    18,
-    14
+    12,
+    11
   ],
+  "openingZoom": 2,
+  "zoomLimit": 3,
+  "pixelGroundPath": "res://data/ruins-c01-ground.json",
+  "actorArtPath": "res://data/ruins-c01-actors.json",
+  "boardDecorationPath": "res://data/ruins-c01-board-decorations.json",
+  "backdropPath": "res://assets/ruins-c01/backdrop.png",
   "placements": [
     {
-      "id": "cartoon-great-tree",
-      "x": 0.9,
-      "y": 1.8,
+      "id": "ruins-c01-gatehouse",
+      "x": 12.5,
+      "y": 4.7,
       "layer": "under-units",
-      "scale": 0.974,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-oak",
-      "x": 0.7,
-      "y": 7.0,
-      "layer": "under-units",
-      "scale": 0.874,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-chibi-great-tree-green",
-      "x": 1.2,
-      "y": 16.8,
-      "layer": "under-units",
-      "scale": 1.042,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-pines",
-      "x": 1.8,
-      "y": 25.8,
-      "layer": "under-units",
-      "scale": 1.008,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-great-tree",
-      "x": 7.5,
-      "y": 0.8,
-      "layer": "under-units",
-      "scale": 0.907,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-great-tree",
-      "x": 28.1,
-      "y": 2.7,
-      "layer": "under-units",
-      "scale": 0.941,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-great-tree",
-      "x": 31.5,
-      "y": 4.3,
-      "layer": "under-units",
-      "scale": 1.008,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-pines",
-      "x": 34.3,
-      "y": 5.8,
-      "layer": "under-units",
-      "scale": 0.941,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-great-tree",
-      "x": 30.6,
-      "y": 13.2,
-      "layer": "under-units",
-      "scale": 0.974,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-chibi-great-tree-green",
-      "x": 29.9,
-      "y": 18.8,
-      "layer": "under-units",
-      "scale": 1.042,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-great-tree",
-      "x": 34.5,
-      "y": 26.8,
-      "layer": "under-units",
-      "scale": 1.008,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-pines",
-      "x": 10.3,
-      "y": 26.8,
-      "layer": "under-units",
-      "scale": 0.941,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-oak",
-      "x": 29.6,
-      "y": 27.6,
-      "layer": "under-units",
-      "scale": 0.941,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-river-stones",
-      "x": 2.7,
-      "y": 5.8,
-      "layer": "under-units",
-      "scale": 0.99,
+      "scale": 1,
       "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-rock-ledge",
-      "x": 3.0,
-      "y": 9.600000000000001,
+      "id": "ruins-c01-ruin-wall",
+      "x": 10.5,
+      "y": 4.5,
       "layer": "under-units",
-      "scale": 0.689,
+      "scale": 1,
       "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-river-stones",
-      "x": 2.9,
-      "y": 15.8,
-      "layer": "under-units",
-      "scale": 1.035,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-rock-ledge",
-      "x": 2.5,
-      "y": 21.8,
-      "layer": "under-units",
-      "scale": 0.729,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-river-stones",
-      "x": 6.9,
-      "y": 23.8,
-      "layer": "under-units",
-      "scale": 1.08,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-tropical-plant",
-      "x": 2.6,
-      "y": 21.1,
-      "layer": "under-units",
-      "scale": 0.446,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-autumn-tree",
-      "x": 29.8,
-      "y": 18.6,
-      "layer": "under-units",
-      "scale": 0.547,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-foliage",
-      "x": 29.4,
-      "y": 6.1,
-      "layer": "under-units",
-      "scale": 0.68,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-great-tree-green",
-      "x": 9.5,
-      "y": 6,
-      "layer": "under-units",
-      "scale": 1.109,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-pines",
-      "x": 8.4,
-      "y": 9.6,
-      "layer": "under-units",
-      "scale": 0.941,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-moss-boulder",
-      "x": 14.5,
-      "y": 22.3,
-      "layer": "under-units",
-      "scale": 0.729,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-moss-boulder",
+      "id": "ruins-c01-ruin-wall",
       "x": 15.2,
+      "y": 4.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-pillar",
+      "x": 10.5,
       "y": 5.5,
       "layer": "under-units",
-      "scale": 0.729,
+      "scale": 1,
       "flip": false,
-      "standingShadow": true
+      "standingShadow": false
     },
     {
-      "id": "cartoon-rock-ledge",
-      "x": 18.4,
+      "id": "ruins-c01-arch",
+      "x": 14.8,
+      "y": 5.4,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-crates",
+      "x": 13.7,
+      "y": 6.1,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-stairs",
+      "x": 12.5,
+      "y": 7.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-stairs",
+      "x": 6.5,
+      "y": 11.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-stairs",
+      "x": 12.5,
+      "y": 14.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-stairs",
+      "x": 18.5,
+      "y": 9.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-pillar",
+      "x": 11.4,
+      "y": 7.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-pillar",
+      "x": 15.5,
+      "y": 7.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-ruin-wall",
+      "x": 11.5,
+      "y": 11.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-boulders",
+      "x": 14.8,
+      "y": 12.7,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-ruin-wall",
+      "x": 6.7,
+      "y": 7.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-pillar",
+      "x": 7.5,
+      "y": 7.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-ruin-wall",
+      "x": 18.5,
+      "y": 4.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-ruin-wall",
+      "x": 18.5,
+      "y": 6.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-pillar",
+      "x": 20.5,
+      "y": 7.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-pines",
+      "x": 20.3,
       "y": 5.6,
       "layer": "under-units",
-      "scale": 0.729,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-moss-boulder",
-      "x": 18.3,
-      "y": 21.9,
-      "layer": "under-units",
-      "scale": 0.729,
+      "scale": 1,
       "flip": false,
-      "standingShadow": true
+      "standingShadow": false
     },
     {
-      "id": "cartoon-oak",
-      "x": 28.8,
-      "y": 8.2,
-      "layer": "under-units",
-      "scale": 0.71,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-chibi-great-tree-green",
-      "x": 28.5,
-      "y": 6,
-      "layer": "under-units",
-      "scale": 0.974,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-moss-boulder",
-      "x": 26.9,
-      "y": 22,
-      "layer": "under-units",
-      "scale": 0.535,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-rock-ledge",
-      "x": 18.5,
+      "id": "ruins-c01-oak",
+      "x": 20.6,
       "y": 10.1,
       "layer": "under-units",
-      "scale": 0.648,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-workshop",
-      "x": 20.45,
-      "y": 5.3,
-      "layer": "under-units",
-      "scale": 0.98,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-farmhouse",
-      "x": 26.05,
-      "y": 7.2,
-      "layer": "under-units",
-      "scale": 0.94,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-cottage",
-      "x": 24.4,
-      "y": 10.9,
-      "layer": "under-units",
-      "scale": 0.9,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-tropical-plant",
-      "x": 28.9,
-      "y": 10.0,
-      "layer": "under-units",
-      "scale": 0.54,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-bank-ledge",
-      "x": 15.1,
-      "y": 5.9,
-      "layer": "under-units",
-      "scale": 0.624,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-cattail-rock",
-      "x": 18.5,
-      "y": 7.0,
-      "layer": "under-units",
-      "scale": 0.612,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-cattail-rock",
-      "x": 15.2,
-      "y": 16.9,
-      "layer": "under-units",
-      "scale": 0.711,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-bank-ledge",
-      "x": 15.0,
-      "y": 21.7,
-      "layer": "under-units",
-      "scale": 0.624,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-lily-pads",
-      "x": 15.0,
-      "y": 10.0,
-      "layer": "under-units",
-      "scale": 0.85,
+      "scale": 1,
       "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-lily-pads",
-      "x": 16.1,
-      "y": 12.0,
+      "id": "ruins-c01-crates",
+      "x": 19.7,
+      "y": 10.4,
       "layer": "under-units",
-      "scale": 0.72,
-      "flip": true,
+      "scale": 1,
+      "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-lily-pads",
-      "x": 17.2,
-      "y": 21.0,
+      "id": "ruins-c01-ferns",
+      "x": 18.7,
+      "y": 8.5,
       "layer": "under-units",
-      "scale": 0.9,
-      "flip": true,
+      "scale": 1,
+      "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-wildflowers",
-      "x": 7.9,
+      "id": "ruins-c01-cliff-rock",
+      "x": 21.0,
+      "y": 8.9,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-oak",
+      "x": 4.4,
       "y": 14.3,
       "layer": "under-units",
-      "scale": 0.63,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-tropical-plant",
-      "x": 7.2,
-      "y": 23.5,
-      "layer": "under-units",
-      "scale": 1.021,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-oak",
-      "x": 7.2,
-      "y": 5.6,
-      "layer": "under-units",
-      "scale": 0.9,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-foliage",
-      "x": 8.5,
-      "y": 6.4,
-      "layer": "under-units",
-      "scale": 0.62,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-fern",
-      "x": 8.9,
-      "y": 7.0,
-      "layer": "under-units",
-      "scale": 0.52,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-oak",
-      "x": 29.2,
-      "y": 15.0,
-      "layer": "under-units",
-      "scale": 0.78,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-foliage",
-      "x": 30.0,
-      "y": 14.8,
-      "layer": "under-units",
-      "scale": 0.66,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-wildflowers",
-      "x": 7.5,
-      "y": 22.9,
-      "layer": "under-units",
-      "scale": 0.49,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-fern",
-      "x": 6.5,
-      "y": 23.1,
-      "layer": "under-units",
-      "scale": 0.5,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-garden",
-      "x": 22.75,
-      "y": 10.65,
-      "layer": "under-units",
-      "scale": 0.87,
+      "scale": 1,
       "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-tussocks",
-      "x": 9.9,
-      "y": 8.1,
+      "id": "ruins-c01-pines",
+      "x": 5.2,
+      "y": 7.7,
       "layer": "under-units",
-      "scale": 0.88,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-fern",
-      "x": 10.8,
-      "y": 6.8,
-      "layer": "under-units",
-      "scale": 0.9,
+      "scale": 1,
       "flip": true,
       "standingShadow": false
     },
     {
-      "id": "cartoon-wildflowers",
-      "x": 11.3,
-      "y": 8.8,
+      "id": "ruins-c01-boulders",
+      "x": 5.1,
+      "y": 8.5,
       "layer": "under-units",
-      "scale": 0.78,
+      "scale": 1,
       "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-tussocks",
-      "x": 6.9,
+      "id": "ruins-c01-oak",
+      "x": 8.3,
+      "y": 7.8,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-boulders",
+      "x": 8.1,
       "y": 15.4,
       "layer": "under-units",
-      "scale": 0.95,
+      "scale": 1,
       "flip": true,
       "standingShadow": false
     },
     {
-      "id": "cartoon-fern",
-      "x": 5.8,
-      "y": 16.1,
+      "id": "ruins-c01-ferns",
+      "x": 7.9,
+      "y": 12.6,
       "layer": "under-units",
-      "scale": 0.82,
+      "scale": 1,
       "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-tussocks",
+      "id": "ruins-c01-ferns",
+      "x": 7.5,
+      "y": 16.4,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-crates",
+      "x": 5.6,
+      "y": 13.4,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-reeds",
       "x": 9.0,
-      "y": 23.1,
+      "y": 13.4,
       "layer": "under-units",
-      "scale": 1.0,
+      "scale": 1,
       "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-fern",
-      "x": 10.1,
-      "y": 22.8,
+      "id": "ruins-c01-reeds",
+      "x": 10.4,
+      "y": 16.2,
       "layer": "under-units",
-      "scale": 0.85,
+      "scale": 1,
       "flip": true,
       "standingShadow": false
     },
     {
-      "id": "cartoon-wildflowers",
-      "x": 12.0,
-      "y": 24.0,
+      "id": "ruins-c01-reeds",
+      "x": 16.5,
+      "y": 11.8,
       "layer": "under-units",
-      "scale": 0.86,
-      "flip": true,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-tussocks",
-      "x": 29.0,
-      "y": 13.9,
-      "layer": "under-units",
-      "scale": 0.88,
-      "flip": true,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-fern",
-      "x": 28.6,
-      "y": 14.8,
-      "layer": "under-units",
-      "scale": 0.95,
+      "scale": 1,
       "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-tussocks",
-      "x": 27.4,
-      "y": 22.3,
+      "id": "ruins-c01-spires",
+      "x": 17.4,
+      "y": 6.2,
       "layer": "under-units",
-      "scale": 0.83,
+      "scale": 1,
       "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-wildflowers",
-      "x": 25.0,
-      "y": 23.6,
-      "layer": "under-units",
-      "scale": 0.83,
-      "flip": true,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-tussocks",
-      "x": 14.5,
-      "y": 10.9,
-      "layer": "under-units",
-      "scale": 0.75,
-      "flip": true,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-tussocks",
-      "x": 17.8,
-      "y": 20.7,
-      "layer": "under-units",
-      "scale": 0.8,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-stepping-stones",
-      "x": 20.4,
-      "y": 6.0,
-      "layer": "ground-decal",
-      "scale": 0.84,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-gravel",
-      "x": 20.9,
-      "y": 6.65,
-      "layer": "ground-decal",
-      "scale": 0.75,
-      "flip": true,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-stepping-stones",
-      "x": 25.9,
+      "id": "ruins-c01-reeds",
+      "x": 17.5,
       "y": 8.2,
-      "layer": "ground-decal",
-      "scale": 0.82,
+      "layer": "under-units",
+      "scale": 1,
       "flip": true,
       "standingShadow": false
     },
     {
-      "id": "cartoon-chibi-gravel",
-      "x": 25.6,
-      "y": 8.7,
-      "layer": "ground-decal",
-      "scale": 0.72,
+      "id": "ruins-c01-boulders",
+      "x": 15.8,
+      "y": 14.2,
+      "layer": "under-units",
+      "scale": 1,
       "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-chibi-stepping-stones",
-      "x": 24.4,
-      "y": 11.7,
-      "layer": "ground-decal",
-      "scale": 0.88,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-gravel",
-      "x": 23.75,
-      "y": 12.0,
-      "layer": "ground-decal",
-      "scale": 0.72,
+      "id": "ruins-c01-cliff-rock",
+      "x": 10.4,
+      "y": 7.0,
+      "layer": "under-units",
+      "scale": 1,
       "flip": true,
       "standingShadow": false
     },
     {
-      "id": "cartoon-chibi-gravel",
-      "x": 18.75,
-      "y": 14.8,
-      "layer": "ground-decal",
-      "scale": 0.82,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-gravel",
-      "x": 20.8,
-      "y": 19.7,
-      "layer": "ground-decal",
-      "scale": 0.77,
-      "flip": true,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-meadow-blooms",
-      "x": 11.6,
-      "y": 9.0,
-      "layer": "ground-decal",
-      "scale": 0.82,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-meadow-blooms",
-      "x": 27.3,
-      "y": 12.2,
-      "layer": "ground-decal",
-      "scale": 0.8,
-      "flip": true,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-bank-sedge",
-      "x": 13.65,
-      "y": 11.2,
-      "layer": "ground-decal",
-      "scale": 0.9,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-bank-sedge",
-      "x": 19.25,
-      "y": 16.1,
-      "layer": "ground-decal",
-      "scale": 0.88,
-      "flip": true,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-bank-sedge",
-      "x": 14.9,
-      "y": 20.2,
-      "layer": "ground-decal",
-      "scale": 0.92,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-forest-litter",
-      "x": 9.1,
-      "y": 6.5,
-      "layer": "ground-decal",
-      "scale": 0.88,
-      "flip": true,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-forest-litter",
-      "x": 8.0,
-      "y": 7.85,
-      "layer": "ground-decal",
-      "scale": 0.7,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-forest-litter",
-      "x": 28.5,
-      "y": 6.9,
-      "layer": "ground-decal",
-      "scale": 0.9,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-forest-litter",
-      "x": 29.6,
-      "y": 18.7,
-      "layer": "ground-decal",
-      "scale": 0.86,
-      "flip": true,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-forest-litter",
-      "x": 6.55,
-      "y": 23.3,
-      "layer": "ground-decal",
-      "scale": 0.86,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-forest-litter",
-      "x": 8.6,
-      "y": 23.8,
-      "layer": "ground-decal",
-      "scale": 0.7,
-      "flip": true,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-meadow-tufts",
-      "x": 11.9,
-      "y": 8.05,
-      "layer": "ground-decal",
-      "scale": 0.84,
-      "flip": true,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-meadow-tufts",
-      "x": 12.4,
-      "y": 12.3,
-      "layer": "ground-decal",
-      "scale": 0.73,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-meadow-tufts",
-      "x": 19.6,
-      "y": 12.7,
-      "layer": "ground-decal",
-      "scale": 0.86,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-meadow-tufts",
-      "x": 23.4,
+      "id": "ruins-c01-ferns",
+      "x": 13.8,
       "y": 15.3,
-      "layer": "ground-decal",
-      "scale": 0.7,
-      "flip": true,
-      "standingShadow": false
-    },
-    {
-      "id": "cartoon-chibi-meadow-tufts",
-      "x": 25.6,
-      "y": 19.15,
-      "layer": "ground-decal",
-      "scale": 0.82,
+      "layer": "under-units",
+      "scale": 1,
       "flip": false,
       "standingShadow": false
     },
     {
-      "id": "cartoon-chibi-river-reeds",
-      "x": 14.2,
-      "y": 10.25,
+      "id": "ruins-c01-pillar",
+      "x": 11.4,
+      "y": 16.2,
       "layer": "under-units",
-      "scale": 0.9,
+      "scale": 1,
       "flip": false,
-      "standingShadow": true
+      "standingShadow": false
     },
     {
-      "id": "cartoon-chibi-river-reeds",
-      "x": 18.2,
-      "y": 12.2,
+      "id": "ruins-c01-boulders",
+      "x": 14.5,
+      "y": 16.0,
       "layer": "under-units",
-      "scale": 0.78,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-chibi-river-reeds",
-      "x": 19.1,
-      "y": 16.6,
-      "layer": "under-units",
-      "scale": 0.9,
+      "scale": 1,
       "flip": false,
-      "standingShadow": true
+      "standingShadow": false
     },
     {
-      "id": "cartoon-chibi-river-reeds",
-      "x": 15.25,
-      "y": 20.3,
+      "id": "ruins-c01-reeds",
+      "x": 12.6,
+      "y": 17.4,
       "layer": "under-units",
-      "scale": 0.87,
-      "flip": true,
-      "standingShadow": true
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
     }
   ],
   "framePlacements": [],
-  "zones": [],
-  "actorArtPath": "res://data/cartoon-c01-actors.json",
-  "boardDecorationPath": "res://data/cartoon-c01-board-decorations.json",
-  "cartoonGroundPath": "res://data/cartoon-c01-ground.json",
-  "openingZoom": 1.1
+  "zones": []
 }

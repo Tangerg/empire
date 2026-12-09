@@ -1,0 +1,14 @@
+{
+  "spots": {
+    "move": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#38b9ce\" fill-opacity=\"0.25\" stroke=\"#b1eeff\" stroke-width=\"1.2\"/>",
+    "attack": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#b84939\" fill-opacity=\"0.25\" stroke=\"#ffc0a0\" stroke-width=\"1.2\"/>",
+    "heal": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#5fbc73\" fill-opacity=\"0.25\" stroke=\"#b5f4bd\" stroke-width=\"1.2\"/>",
+    "threat": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#b84939\" fill-opacity=\"0.25\" stroke=\"#d47766\" stroke-width=\"1.2\"/>",
+    "controlled": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#a090d3\" fill-opacity=\"0.25\" stroke=\"#d8c8fa\" stroke-width=\"1.2\"/>",
+    "incoming": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#d8b85d\" fill-opacity=\"0.25\" stroke=\"#fce19b\" stroke-width=\"1.2\"/>",
+    "fog": "<rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" fill=\"#142c34\" fill-opacity=\"0.25\" stroke=\"#223b40\" stroke-width=\"1.2\"/>"
+  },
+  "rings": {
+    "selection": "<ellipse cx=\"16\" cy=\"27\" rx=\"13.5\" ry=\"5\" fill=\"none\" stroke=\"#f8df76\" stroke-width=\"2\" opacity=\"1\"/>"
+  }
+}

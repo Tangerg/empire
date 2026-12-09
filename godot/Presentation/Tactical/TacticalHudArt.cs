@@ -23,6 +23,7 @@ public sealed class TacticalPortraitBinding
     {
         get; init;
     }
+    public string? ResourcePath { get; init; }
     [System.Text.Json.Serialization.JsonRequired]
     public string? PortraitId
     {
@@ -42,13 +43,22 @@ public sealed class TacticalHudArt
     private readonly TacticalHudArtDocument document;
     private readonly AssetCatalog assets;
     private readonly Dictionary<(string Binding, string Asset), AtlasTexture> genericPortraitTextures = new();
-    private readonly Dictionary<string, AtlasTexture> portraitTextures = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Texture2D> portraitTextures = new(StringComparer.Ordinal);
     public TacticalHudArt(AssetCatalog assets, PortraitCatalog portraits, TacticalHudArtDocument document)
     {
         if (document.Schema != 2)
             throw new InvalidOperationException("Unknown tactical HUD art schema.");
         foreach (var (key, binding) in document.Portraits)
         {
+            if (binding.ResourcePath is { } path)
+            {
+                if (binding.PortraitId is not null || !path.StartsWith("res://assets/", StringComparison.Ordinal)
+                    || path.Contains("..", StringComparison.Ordinal) || !ResourceLoader.Exists(path, "Texture2D"))
+                    throw new MissingArtResourceException(key, "Invalid explicit scene portrait: " + path);
+                var authored = GD.Load<Texture2D>(path);
+                portraitTextures.Add(key, binding.PortraitRegion is { } crop ? Crop(authored, crop, key) : authored);
+                continue;
+            }
             if (binding.PortraitId is not { } id)
             {
                 if (binding.PortraitRegion is { } region)
@@ -88,6 +98,14 @@ public sealed class TacticalHudArt
                 document.Portraits[type] = new() { UnitType = type, PortraitId = null, PortraitRegion = art.PortraitRegion };
             foreach (var (key, actor) in art.Actors)
                 document.Portraits[key] = new() { UnitType = actor.ExpectedUnitType, ActorKey = key, PortraitId = null, PortraitRegion = art.PortraitRegion };
+            foreach (var (key, path) in art.Portraits)
+            {
+                if (!art.Actors.ContainsKey(key) && !art.Units.ContainsKey(key))
+                    throw new InvalidOperationException("Scene portrait lacks an authored actor or type: " + key);
+                var previous = document.Portraits[key];
+                document.Portraits[key] = new() { UnitType = previous.UnitType, ActorKey = previous.ActorKey,
+                    PortraitId = null, ResourcePath = path, PortraitRegion = null };
+            }
         }
         return new(assets, portraits, document);
     }
@@ -120,7 +138,7 @@ public sealed class TacticalHudArt
             throw new MissingArtResourceException(key, "Missing source HUD portrait binding: " + key);
         if (binding.UnitType != portrait.UnitType)
             throw new InvalidOperationException("HUD actor portrait type mismatch: " + key);
-        if (binding.PortraitId is not null)
+        if (binding.PortraitId is not null || binding.ResourcePath is not null)
             return portraitTextures[key];
         var unit = assets.ResolveUnit(portrait.UnitType, portrait.ActorKey);
         var idle = assets.CreateFrameTexture(unit, AssetCatalog.FrameIndex(unit, "idle"));

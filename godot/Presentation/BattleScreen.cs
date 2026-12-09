@@ -31,6 +31,7 @@ public partial class BattleScreen : Control
     private BoardOverlay _overlay = null!;
     private MiniatureBoardView? _miniature;
     private readonly Control _mapArea;
+    private TextureRect _landscapeBackdrop = null!;
     private readonly Node2D _world;
     private readonly Control _viewportFeedback;
     private BattlefieldCamera? _camera;
@@ -183,7 +184,7 @@ public partial class BattleScreen : Control
         if (_bound && _camera?.ApplyPendingZoom() == true)
             ApplyCamera();
         var zoomBlocked = !_bound || IsInputBlocked || _camera is null;
-        _zoomOut.Disabled = zoomBlocked || _camera!.Zoom <= BattlefieldCamera.MinimumZoom;
+        _zoomOut.Disabled = zoomBlocked || _camera!.Zoom <= _camera.MinimumAllowedZoom;
         _zoomIn.Disabled = zoomBlocked || _camera!.Zoom >= _camera.ZoomLimit;
     }
 
@@ -261,6 +262,9 @@ public partial class BattleScreen : Control
         _battleText = battleText;
         AutoTranslateMode = AutoTranslateModeEnum.Disabled;
         BuildInterface();
+        _landscapeBackdrop.Texture = authoredScene.BackdropPath is { } backdropPath
+            ? GD.Load<Texture2D>(backdropPath) : null;
+        _landscapeBackdrop.Visible = _landscapeBackdrop.Texture is not null;
         _bindingGeneration++;
         _tacticalBinding++;
         _tactical = null;
@@ -303,7 +307,7 @@ public partial class BattleScreen : Control
         _hud.ConfigureArt(TacticalHudArt.Load(rules.Board.Assets, rules.Portraits));
         _hudProfile = TacticalHudPresentation.Resolve(authoredScene);
         _hud.ConfigurePresentation(_hudProfile);
-        Theme = _hudProfile.PlainSurfaces ? TacticalHudStyle.CreatePlain() : TacticalHudStyle.Create();
+        Theme = _hudProfile.PlainSurfaces ? TacticalHudStyle.CreatePlain(_hudProfile.PixelChrome) : TacticalHudStyle.Create();
         ConfigureFeedbackLayout();
         _session = session;
         _tactical = new TacticalSelectionController(_session.GetTacticalQueries(_tacticalBinding));
@@ -323,8 +327,8 @@ public partial class BattleScreen : Control
             focus = CellCenter(new CameraPoint(opening[0], opening[1]));
         }
         _camera = new BattlefieldCamera(new(_board.FieldSize.X, _board.FieldSize.Y), new(74, 62, 74, 74), focus,
-            frameInitialGround: authoredScene.CartoonGroundPath is not null || authoredScene.PaintedGroundPath is not null || authoredScene.AssembledGroundPath is not null,
-            initialZoom: authoredScene.OpeningZoom ?? BattlefieldCamera.InitialZoom, zoomLimit: authoredScene.ZoomLimit ?? BattlefieldCamera.MaximumZoom);
+            frameInitialGround: authoredScene.PixelGroundPath is not null || authoredScene.CartoonGroundPath is not null || authoredScene.PaintedGroundPath is not null || authoredScene.AssembledGroundPath is not null,
+            initialZoom: authoredScene.OpeningZoom ?? BattlefieldCamera.InitialZoom, zoomLimit: authoredScene.ZoomLimit ?? BattlefieldCamera.MaximumZoom, pixelArt: authoredScene.PixelGroundPath is not null);
         _gestures = new BattlefieldGestures(new(ProjectMapPoint, PressField, HoverField, () => HoverField(null), delta => { _camera?.Pan(delta); ApplyCamera(); }, notches => QueueZoom(notches * .1)));
         ResizeCamera();
     }
@@ -569,7 +573,8 @@ public partial class BattleScreen : Control
             RevealMiniatureTransition(transition);
         else if (BattlefieldFocus.CommandDestination(transition, CellCenter) is { } destination)
         {
-            _camera?.CenterOn(destination);
+            if (_camera is { PixelArt: true }) _camera.Reveal(destination, 40 * _camera.Zoom);
+            else _camera?.CenterOn(destination);
             ApplyCamera();
         }
         else if (BattlefieldFocus.StationaryAttack(transition, CellCenter) is { } attack)
@@ -705,6 +710,16 @@ public partial class BattleScreen : Control
         background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(background);
         MoveChild(background, 0);
+        _landscapeBackdrop = new TextureRect
+        {
+            Name = "LandscapeBackdrop", ZIndex = -4096, MouseFilter = MouseFilterEnum.Ignore,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            TextureFilter = TextureFilterEnum.Nearest, Visible = false
+        };
+        AddChild(_landscapeBackdrop);
+        MoveChild(_landscapeBackdrop, 1);
+        _landscapeBackdrop.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _overlay = new BoardOverlay { Name = "LegalTargets", ZIndex = 3000 };
         _world.AddChild(_overlay);
         _mapArea.GuiInput += MapInput;

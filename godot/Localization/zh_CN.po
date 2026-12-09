@@ -139,34 +139,34 @@ msgid "story.c01.brief-01.kicker"
 msgstr "第一章 · 战斗 01"
 
 msgid "story.c01.brief-01.title"
-msgstr "双子丘陵 · 河谷夺村"
+msgstr "双子丘陵 · 古关遗址"
 
 msgid "story.c01.brief-01.date"
 msgstr "战役第 0 年 · 初夏"
 
 msgid "story.c01.brief-01.location"
-msgstr "灰境北丘 · 林间河谷"
+msgstr "灰境北丘 · 古关遗址"
 
 msgid "story.c01.brief-01.summary"
-msgstr "帝国前锋封住东岸市场，北桥附近的斥候回不来。莱娅第一次独立指挥：拿下市场，给他们留出退路。"
+msgstr "帝国前锋封住古关的中央石台，林间高地的斥候无法退回。莱娅第一次独立指挥：夺回关口，给他们留出退路。"
 
 msgid "story.c01.brief-01.beat.exposed-high-ground.text"
-msgstr "西岸营地能收拢队伍。中桥直通市场，北桥和南桥则提供另外两条渡河路线。"
+msgstr "西侧低台能收拢队伍。登上北岭可经上桥抵达中央石台，低台的木桥也能接近关口。"
 
 msgid "story.c01.brief-01.beat.seize-the-village.text"
-msgstr "帝国前锋还没站稳。守住市场与中桥，我们就能接应北桥的斥候，不用一路追击。"
+msgstr "帝国前锋还没站稳。夺回中央关口，我们就能打通高低石台之间的退路，不必一路追击。"
 
 msgid "story.c01.brief-01.beat.contradictory-reports.text"
 msgstr "两份互称对方先越境的军报，在同一个清晨把年轻人推向彼此。"
 
 msgid "story.c01.brief-01.mission.objective"
-msgstr "让莱娅存活，占领中央市场并击退三名前锋；不必追击其余敌军。"
+msgstr "让莱娅存活，占领中央关口并击退三名前锋；不必追击其余敌军。"
 
 msgid "story.c01.brief-01.mission.danger"
-msgstr "若让托伦先往北桥，他将带伤开战。接应他，再经中桥或南桥渡河，不要被河水隔断援护。"
+msgstr "若让托伦先登北岭，他将带伤开战。接应他，利用阶梯与桥梁汇合，不要被低洼水域隔断援护。"
 
 msgid "story.c01.brief-01.mission.lesson"
-msgstr "辨认桥梁与林地，用朝向、援护和伤害预测守住渡口。"
+msgstr "辨认高度、峭壁与阶梯，用朝向、援护和伤害预测守住关口。"
 
 msgid "story.c01.aftermath-01.kicker"
 msgstr "战后"
@@ -178,7 +178,7 @@ msgid "story.c01.aftermath-01.date"
 msgstr "战役第 0 年 · 初夏"
 
 msgid "story.c01.aftermath-01.location"
-msgstr "双子丘陵 · 中央市场"
+msgstr "双子丘陵 · 中央关口"
 
 msgid "story.c01.aftermath-01.summary"
 msgstr "胜利没有解释战争。帝国尸体上的调令与洛恩军令在同一天签发。"
@@ -1054,22 +1054,22 @@ msgid "choice.c01.choice-first-command.prompt"
 msgstr "莱娅如何开始第一次指挥？"
 
 msgid "choice.c01.choice-first-command.context"
-msgstr "市场是东岸村落的渡河枢纽。先遣队能抢到北桥，却会离开罗德里克的援护。"
+msgstr "中央关口扼守古关遗迹。先遣队能抢到北岭的上桥，却会离开罗德里克的援护。"
 
 msgid "choice.c01.choice-first-command.option.rush-north-hill.label"
-msgstr "先遣北桥"
+msgstr "先遣北岭"
 
 msgid "choice.c01.choice-first-command.option.rush-north-hill.detail"
-msgstr "让托伦带伤从北桥开战，就近接应斥候，再向市场推进。"
+msgstr "让托伦带伤从北岭开战，就近接应斥候，再向中央关口推进。"
 
 msgid "choice.c01.choice-first-command.option.rush-north-hill.consequence"
 msgstr "提高“果断”，并真实承担救援成本。"
 
 msgid "choice.c01.choice-first-command.option.steady-advance.label"
-msgstr "西岸整队"
+msgstr "低台整队"
 
 msgid "choice.c01.choice-first-command.option.steady-advance.detail"
-msgstr "保持队形和援护，从西岸营地出发，在市场前接住帝国前锋。"
+msgstr "保持队形和援护，从西侧低台出发，在中央关口前接住帝国前锋。"
 
 msgid "choice.c01.choice-first-command.option.steady-advance.consequence"
 msgstr "提高“克制”，保留完整阵线。"
@@ -1723,7 +1723,7 @@ msgid "battle.player.neutral"
 msgstr "中立方"
 
 msgid "objective.c01_01.p1.primary"
-msgstr "夺取中央市场 · 击退三名前锋"
+msgstr "夺取中央关口 · 击退三名前锋"
 
 msgid "objective.c01_01.p2.route"
 msgstr "击退敌军"
@@ -3340,7 +3340,7 @@ msgid "level.c01_01.title"
 msgstr "01 · 双子丘陵"
 
 msgid "level.c01_01.description"
-msgstr "第一次指挥：渡过河谷，夺回市场，为北桥斥候打开退路。"
+msgstr "第一次指挥：穿过古关遗迹，夺回中央关口，为北岭斥候打开退路。"
 
 msgid "battle.signal.found_matching_orders"
 msgstr "发现相同军令"
@@ -3854,10 +3854,10 @@ msgid "battle.hint.c01_08.ledger.instruction"
 msgstr "让任一我方单位停在标记区域并完成一次行动（待机即可）；仅经过不会取得。"
 
 msgid "objective.c01_01.p1.secure_village"
-msgstr "占领中央市场并击退三名前锋"
+msgstr "占领中央关口并击退三名前锋"
 
 msgid "objective.c01_01.p1.village_control"
-msgstr "占领中央市场"
+msgstr "占领中央关口"
 
 msgid "objective.c01_01.p1.break_vanguard"
 msgstr "击退三名前锋"

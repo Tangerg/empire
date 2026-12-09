@@ -56,10 +56,10 @@ public static class TacticalHudStyle
         MouseFilter = Control.MouseFilterEnum.Ignore
     };
 
-    public static Control CommandTray(bool plain = false)
+    public static Control CommandTray(bool plain = false, bool pixel = false)
     {
         if (plain)
-            return SlatePlate();
+            return SlatePlate(pixel);
         const float density = .15f;
         var surface = new Control { MouseFilter = Control.MouseFilterEnum.Stop };
         var frame = new NinePatchRect
@@ -82,11 +82,11 @@ public static class TacticalHudStyle
         return surface;
     }
 
-    public static void OrderBadge(Button button, bool prominent = false, bool plain = false)
+    public static void OrderBadge(Button button, bool prominent = false, bool plain = false, bool pixel = false)
     {
         if (plain)
         {
-            PlainButton(button, 10, prominent);
+            PlainButton(button, 10, prominent, pixel);
             return;
         }
         var empty = new StyleBoxEmpty
@@ -114,53 +114,75 @@ public static class TacticalHudStyle
         return panel;
     }
 
-    public static Panel SlatePlate()
+    public static StyleBoxFlat PixelPanel(string fill, int padding, string border)
+    {
+        var surface = Panel(fill, padding, border);
+        surface.BorderWidthLeft = surface.BorderWidthRight = surface.BorderWidthTop = surface.BorderWidthBottom = 2;
+        surface.CornerRadiusTopLeft = surface.CornerRadiusTopRight = surface.CornerRadiusBottomLeft = surface.CornerRadiusBottomRight = 0;
+        surface.AntiAliasing = false;
+        return surface;
+    }
+
+    public static Panel SlatePlate(bool pixel = false)
     {
         var panel = new Panel { MouseFilter = Control.MouseFilterEnum.Stop };
-        var surface = CartoonPanel("#263b35e6", 0, "#34483b");
-        surface.ShadowColor = new Color("#14231c88");
+        var surface = pixel ? PixelPanel("#202b32ef", 0, "#61757b") : CartoonPanel("#263b35e6", 0, "#34483b");
+        surface.ShadowColor = new Color(pixel ? "#111619cc" : "#14231c88");
         surface.ShadowSize = 1;
         surface.ShadowOffset = new Vector2(0, 2);
         panel.AddThemeStyleboxOverride("panel", surface);
         return panel;
     }
 
-    public static void PlainButton(Button button, int padding = 9, bool prominent = false)
+    public static void PlainButton(Button button, int padding = 9, bool prominent = false, bool pixel = false)
     {
-        foreach (var (state, fill, edge) in new[]
+        var palette = pixel ? new[]
+        {
+            ("normal", prominent ? "#b88740" : "#344b56", prominent ? "#e3ba74" : "#788b91"),
+            ("hover", prominent ? "#cf9c52" : "#426574", prominent ? "#ffe1a5" : "#c9d9d7"),
+            ("pressed", prominent ? "#806134" : "#293e48", "#e9c77b"),
+            ("hover_pressed", prominent ? "#806134" : "#293e48", "#e9c77b"),
+            ("disabled", "#26333a", "#435159")
+        } : new[]
         {
             ("normal", prominent ? "#9e7438" : "#385b4b", prominent ? "#49391f" : "#253b31"),
             ("hover", prominent ? "#b48b48" : "#537d61", prominent ? "#ebd292" : "#adc58a"),
             ("pressed", prominent ? "#6e5129" : "#294c3d", "#edca77"),
             ("hover_pressed", prominent ? "#6e5129" : "#294c3d", "#edca77"),
             ("disabled", "#34453c", "#293830")
-        })
+        };
+        foreach (var (state, fill, edge) in palette)
         {
-            var surface = CartoonPanel(fill, padding, edge);
+            var surface = pixel ? PixelPanel(fill, padding, edge) : CartoonPanel(fill, padding, edge);
             surface.BorderWidthBottom = state is "pressed" or "hover_pressed" ? 2 : 4;
             surface.ContentMarginTop = 4;
             surface.ContentMarginBottom = 8;
             button.AddThemeStyleboxOverride(state, surface);
         }
-        var focus = CartoonPanel("#00000000", 0, "#ffe2a1");
+        var focus = pixel ? PixelPanel("#00000000", 0, "#b7e8ee") : CartoonPanel("#00000000", 0, "#ffe2a1");
         focus.BorderWidthLeft = focus.BorderWidthRight = focus.BorderWidthTop = focus.BorderWidthBottom = 2;
         button.AddThemeStyleboxOverride("focus", focus);
     }
 
-    public static Theme CreatePlain()
+    public static Theme CreatePlain(bool pixel = false)
     {
         var theme = Create();
         foreach (var type in new[] { "Label", "Button", "TooltipLabel" })
             theme.SetColor("font_color", type, new Color("#e6e2d3"));
         theme.SetColor("font_hover_color", "Button", new Color("#faf6e8"));
         theme.SetColor("font_pressed_color", "Button", new Color("#faf6e8"));
-        theme.SetStylebox("panel", "TooltipPanel", CartoonPanel("#223b3b", 10, "#162c2e"));
-        theme.SetStylebox("panel", "AcceptDialog", CartoonPanel("#223b3b", 16, "#162c2e"));
+        theme.SetStylebox("panel", "TooltipPanel", pixel ? PixelPanel("#202b32", 10, "#61757b") : CartoonPanel("#223b3b", 10, "#162c2e"));
+        theme.SetStylebox("panel", "AcceptDialog", pixel ? PixelPanel("#202b32", 16, "#61757b") : CartoonPanel("#223b3b", 16, "#162c2e"));
         var button = new Button();
-        PlainButton(button);
+        PlainButton(button, pixel: pixel);
         foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
             theme.SetStylebox(state, "Button", button.GetThemeStylebox(state));
         button.Free();
+        if (pixel)
+        {
+            theme.SetStylebox("background", "ProgressBar", PixelPanel("#10191d", 0, "#61757b"));
+            theme.SetStylebox("fill", "ProgressBar", PixelPanel("#81bc78", 0, "#81bc78"));
+        }
         return theme;
     }
 

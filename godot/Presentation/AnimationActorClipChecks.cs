@@ -644,8 +644,11 @@ public partial class AnimationChecks
     private void CheckClipShadow(Sprite2D sprite)
     {
         var shadow = sprite.GetNode<SpriteShadows>("SourceSpriteShadows");
+        var nativePixel = sprite.Texture is AtlasTexture atlas && atlas.Atlas.ResourcePath.StartsWith("res://assets/ruins-c01/", StringComparison.Ordinal);
+        var expectedDensity = nativePixel ? 1 : 2;
         Require(shadow.GetMeta("source_texture").AsUInt64() == sprite.Texture!.GetInstanceId()
-            && (shadow.Scale * sprite.Scale.Abs()).IsEqualApprox(Vector2.One / 2)
+            && (shadow.Scale * sprite.Scale.Abs()).IsEqualApprox(Vector2.One / expectedDensity)
+            && (!nativePixel || shadow.TextureFilter == CanvasItem.TextureFilterEnum.Nearest)
             && shadow.GetMeta("composition_inputs").AsInt32() == 3 && sprite.SelfModulate.A == 0,
             "The composited figure follows the exact clip texture and compensates its new scale without drawing a second body.");
     }

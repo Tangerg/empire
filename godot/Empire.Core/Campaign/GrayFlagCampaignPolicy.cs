@@ -39,8 +39,9 @@ public static class GrayFlagCampaignPolicy
             case "c01-01" when Flag("twin_hills_rushed"):
                 if (Unit("campaign-torren") is { } torren)
                 {
-                    torren["x"] = 15;
-                    torren["y"] = 7;
+                    var deployment = Object(Object(level["extra"], "extra")["rushDeployment"], "rush deployment");
+                    torren["x"] = Integer(deployment, "x");
+                    torren["y"] = Integer(deployment, "y");
                     torren["hp"] = Math.Min(Number(torren, "hp", 98), 72);
                 }
                 break;

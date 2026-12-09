@@ -6,7 +6,7 @@ namespace Empire.Presentation.Tactical;
 
 public enum TacticalHudIntentKind
 {
-    Command, Tactic, Recruit, DeployPick, Disembark, Back, Action, FocusObjective
+    Command, Tactic, Recruit, DeployPick, Disembark, Back, Action, FocusObjective, FocusUnit
 }
 public sealed record TacticalHudIntent(TacticalStamp Stamp, TacticalHudIntentKind Kind, string? Key = null,
     int? Unit = null, JsonElement? Action = null, TacticalSelectionContext? Context = null);
@@ -16,4 +16,6 @@ public sealed record TacticalHudSection(string Key, string Title, IReadOnlyList<
 /// <summary>Detached immutable presentation facts. No widget may originate a battle transition.</summary>
 public sealed record TacticalHudGauge(double Value, double Maximum);
 public sealed record TacticalHudPortrait(string UnitType, string? ActorKey, string TeamColor);
-public sealed record TacticalHudProjection(TacticalStamp Stamp, string Hint, IReadOnlyList<TacticalHudSection> Sections, TacticalHudPortrait? Portrait = null, bool Busy = false, string CloseLabel = "×", TacticalHit? DossierSubject = null, string ReadingHint = "");
+public sealed record TacticalHudPartyMember(int Id, string Name, TacticalHudPortrait Portrait, TacticalHudGauge Health,
+    bool Ready, bool Selected);
+public sealed record TacticalHudProjection(TacticalStamp Stamp, string Hint, IReadOnlyList<TacticalHudSection> Sections, TacticalHudPortrait? Portrait = null, bool Busy = false, string CloseLabel = "×", TacticalHit? DossierSubject = null, string ReadingHint = "", IReadOnlyList<TacticalHudPartyMember>? Party = null);

@@ -43,9 +43,9 @@
   },
   "storyScenes": {
     "C01-CH01-S01": {
-      "source": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s01.png",
-      "resourcePath": "res://assets/runtime-hd/narrative-static/ch01-s01.png",
-      "sha256": "071b12d5d44e5ca3dc609700a7ec3ea7b219fed331724428dd3833d82bae01cf"
+      "source": "original C01 ruins briefing illustration",
+      "resourcePath": "res://assets/ruins-c01/briefing.png",
+      "sha256": "748a713a600b220225facc33678627fecd4a9628d36fa1f9e5faa669a138c62d"
     },
     "C01-CH01-S02": {
       "source": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s02.png",
@@ -130,14 +130,14 @@
       "order": 1,
       "briefingId": "c01/brief-01",
       "chapterArt": {
-        "source": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/arch-three-bridges.png",
-        "resourcePath": "res://assets/runtime-hd/narrative-static/arch-three-bridges.png",
-        "sha256": "9d5347d2af5dc5ff4e42884a7c63ed9e2ddfc1e6b31097e5106e177217bf9bec"
+        "source": "original C01 ruins briefing illustration",
+        "resourcePath": "res://assets/ruins-c01/briefing.png",
+        "sha256": "748a713a600b220225facc33678627fecd4a9628d36fa1f9e5faa669a138c62d"
       },
       "briefingArt": {
-        "source": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s01.png",
-        "resourcePath": "res://assets/runtime-hd/narrative-static/ch01-s01.png",
-        "sha256": "071b12d5d44e5ca3dc609700a7ec3ea7b219fed331724428dd3833d82bae01cf"
+        "source": "original C01 ruins briefing illustration",
+        "resourcePath": "res://assets/ruins-c01/briefing.png",
+        "sha256": "748a713a600b220225facc33678627fecd4a9628d36fa1f9e5faa669a138c62d"
       }
     },
     "c01-02": {

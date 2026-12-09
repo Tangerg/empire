@@ -15,6 +15,7 @@ public partial class CameraChecks : Node
         try
         {
             CheckWorldTransform();
+            CheckPixelCamera();
             CheckBoundsFraming();
             CheckBoundsReveal();
             CheckRegisteredOpening();
@@ -24,6 +25,24 @@ public partial class CameraChecks : Node
             GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
+    }
+
+    private void CheckPixelCamera()
+    {
+        var camera = new BattlefieldCamera(new(1056, 576), default, new(528,288),
+            initialZoom: 2, zoomLimit: 3, pixelArt: true);
+        camera.Resize(new(1279, 719));
+        Require(camera.Zoom == 2 && camera.FieldOrigin.X == Math.Round(camera.FieldOrigin.X)
+            && camera.FieldOrigin.Y == Math.Round(camera.FieldOrigin.Y), "Pixel art uses an integer world transform.");
+        camera.QueueZoom(.15);
+        Require(camera.ApplyPendingZoom() && camera.Zoom == 3, "A pixel zoom step moves to the next whole scale.");
+        camera.QueueZoom(-.15);
+        Require(camera.ApplyPendingZoom() && camera.Zoom == 2, "A pixel zoom step returns to the prior whole scale.");
+        var point = new CameraPoint(153, 117);
+        var field = camera.ToField(point);
+        Require(Math.Abs(camera.FieldOrigin.X + field.X * camera.Zoom - point.X) < .000001
+            && Math.Abs(camera.FieldOrigin.Y + field.Y * camera.Zoom - point.Y) < .000001,
+            "Pixel snapping is shared by rendering and inverse picking.");
     }
 
     private void CheckBoundsReveal()

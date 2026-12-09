@@ -755,6 +755,11 @@ public sealed partial class GrayFlagSession
                 || !selection.TargetSubjects.Any(subject => subject.Accepts(cursorHit))
                 || cursorHit.Kind == TacticalHitKind.Unit && cursorUnit is null))
             selectionHint = text.Format("ui.hud.selection.preview_held");
+        var party = state["units"]!.AsArray().OfType<JsonObject>()
+            .Where(unit => N(unit, "owner") == N(objectivePlayer, "id") && visible.Contains(N(unit, "id")))
+            .Select(unit => new TacticalHudPartyMember(N(unit,"id"), Name(unit), UnitIcon(unit),
+                new(D(unit,"hp"), D(Definition("units", S(unit,"type")), "maxHp")),
+                human && engine.Turns.MayAct(state,unit), selection.UnitId == N(unit,"id"))).ToArray();
         var result = new TacticalHudProjection(
             stamp,
             selectionHint,
@@ -765,7 +770,7 @@ public sealed partial class GrayFlagSession
             inspect is not null ? TacticalHit.Unit(new(N(inspect, "x"), N(inspect, "y")), N(inspect, "id"))
                 : inspectionCell is not null && sections.Any(section => section.Key is "site" or "structure")
                     ? inspectionHit : null,
-            text.Format("ui.hud.dossier_reading_hint"));
+            text.Format("ui.hud.dossier_reading_hint"), System.Array.AsReadOnly(party));
         if (stamp.Revision != revision)
             throw new DomainInvariantException("Battle changed during HUD projection.");
         hudReadState = (stamp.Revision, state);

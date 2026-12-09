@@ -28,11 +28,11 @@ public sealed class ShadowCache : IDisposable
         return new(raster.Image, -Vector2.One * raster.Padding / density, density);
     });
 
-    internal Frame Figure(Sprite2D source, Color team, bool painted = false)
+    internal Frame Figure(Sprite2D source, Color team, bool painted = false, bool pixelArt = false)
     {
         var scale = source.Scale.Abs();
         var offset = source.Offset * scale;
-        var key = ("figure", source.Texture.GetInstanceId(), scale, offset, source.FlipH, source.FlipV, team, source.TextureFilter, painted);
+        var key = ("figure", source.Texture.GetInstanceId(), scale, offset, source.FlipH, source.FlipV, team, source.TextureFilter, painted, pixelArt);
         return Get(key, () =>
         {
             if (!_bodies.TryGetValue((team, painted), out var body))
@@ -46,7 +46,7 @@ public sealed class ShadowCache : IDisposable
                 new LayerFilterComposition.Layer(body.Image, new(body.Origin, (Vector2)body.Image.GetSize() / body.Density)),
                 new LayerFilterComposition.Layer(input, new(offset, source.Texture.GetSize() * scale),
                     AreaMinification: source.TextureFilter == CanvasItem.TextureFilterEnum.Linear)
-            }, painted ? 4 : 2);
+            }, pixelArt ? 1 : painted ? 4 : 2);
             using (composition.Image)
                 return LayerFilterComposition.Filter(composition, ShadowKind.Figure);
         });
@@ -106,6 +106,7 @@ public partial class SpriteShadows : Sprite2D
     private ShadowCache _cache = null!;
     private Color? _figureTeam;
     private bool _paintedFigure;
+    private bool _pixelFigure;
 
     public static SpriteShadows Create(Sprite2D source, ShadowKind kind, float texturePixelsPerStyleUnit, ShadowCache cache)
     {
@@ -126,7 +127,7 @@ public partial class SpriteShadows : Sprite2D
     }
 
     /// <summary>The source figure owns contact, team ring and current strip, never badges.</summary>
-    public static SpriteShadows CreateFigure(Sprite2D source, Color team, ShadowCache cache, bool painted = false)
+    public static SpriteShadows CreateFigure(Sprite2D source, Color team, ShadowCache cache, bool painted = false, bool pixelArt = false)
     {
         ArgumentNullException.ThrowIfNull(cache);
         if (source.Centered || source.Rotation != 0 || source.Scale.X == 0 || source.Scale.Y <= 0)
@@ -134,10 +135,11 @@ public partial class SpriteShadows : Sprite2D
         var effect = new SpriteShadows
         {
             Name = "SourceSpriteShadows",
-            TextureFilter = TextureFilterEnum.Linear,
+            TextureFilter = pixelArt ? TextureFilterEnum.Nearest : TextureFilterEnum.Linear,
             _cache = cache,
             _figureTeam = team,
-            _paintedFigure = painted
+            _paintedFigure = painted,
+            _pixelFigure = pixelArt
         };
         try
         {
@@ -158,7 +160,7 @@ public partial class SpriteShadows : Sprite2D
         {
             if (kind != ShadowKind.Figure)
                 throw new ArgumentException("A compound figure cannot change its filter owner.");
-            var frame = cache.Figure(source, team, _paintedFigure);
+            var frame = cache.Figure(source, team, _paintedFigure, _pixelFigure);
             Texture = frame.Texture;
             Centered = false;
             Offset = frame.Origin * frame.Density;

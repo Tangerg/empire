@@ -161,7 +161,7 @@ public partial class BoardView : Node2D
                     var sprite = placement.TopicId is { } topic
                         ? CreateTopicPlacement(catalog, topic, placement)
                         : environment.CreateSprite(placement.Id!, (float)placement.Scale,
-                            placement.Flip, (float)placement.Opacity, scene.CartoonGroundPath is null ? shadows : null,
+                            placement.Flip, (float)placement.Opacity, scene.CartoonGroundPath is null && scene.PixelGroundPath is null ? shadows : null,
                             placement.StandingShadow ? ShadowKind.Standing : ShadowKind.Environment);
                     if (placement.TopicId is { } topicId)
                         sprite.AddChild(SpriteShadows.Create(sprite, ShadowKind.Topic, catalog.ResolveTopic(topicId).PixelDensity, shadows));
@@ -182,7 +182,7 @@ public partial class BoardView : Node2D
                                 ground.AddChild(BoardLighting.CartoonSceneryContact(sprite, sprite.Position, shadows, cartoonArt));
                             standing.AddChild(sprite);
                             entries.Add(new StandingEntry(sprite, sprite.Position, 2, index,
-                                new SpriteStandingVisual(sprite, receivesPointer: scene.CartoonGroundPath is null)));
+                                new SpriteStandingVisual(sprite, receivesPointer: scene.CartoonGroundPath is null && scene.PixelGroundPath is null)));
                             break;
                         case "over-units":
                             frame.AddChild(sprite);
@@ -436,7 +436,10 @@ public partial class BoardView : Node2D
             // Mirroring and shadows share the canonical foot, not the sheet center.
             if (FacesLeft(Projection.FacingVector(unit.Facing)))
                 sprite.Scale = new Vector2(-sprite.Scale.X, sprite.Scale.Y);
-            sprite.AddChild(SpriteShadows.CreateFigure(sprite, snapshot.Colors[unit.Owner], _shadows, _scene?.CartoonGroundPath is not null));
+            var nativePixel = _scene?.PixelGroundPath is not null && asset.TextureFilter == CanvasItem.TextureFilterEnum.Nearest
+                && asset.PresentationScale == asset.PixelDensity;
+            sprite.AddChild(SpriteShadows.CreateFigure(sprite, snapshot.Colors[unit.Owner], _shadows,
+                _scene?.CartoonGroundPath is not null, nativePixel));
             actor.AddChild(sprite);
             if (_dynamicState is not null)
                 actor.AddChild(_dynamicState.CreateUnitBadges(unit.Type, unit.Hp, unit.Done,

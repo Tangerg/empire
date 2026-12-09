@@ -23,6 +23,7 @@ public sealed class AssetManifest
 public sealed class SceneActorArt
 {
     public int[]? PortraitRegion { get; init; }
+    public Dictionary<string, string> Portraits { get; init; } = new(StringComparer.Ordinal);
     public List<AssetRecord> Assets { get; init; } = new();
     public Dictionary<string, SharedActorAppearance> SharedAppearances { get; init; } = new();
     public Dictionary<string, ActorClipRecord> ActorClips { get; init; } = new();
@@ -372,6 +373,8 @@ public sealed record StructureArtBinding
 public sealed class AuthoredScene
 {
     public string? CartoonGroundPath { get; init; }
+    public string? PixelGroundPath { get; init; }
+    public string? BackdropPath { get; init; }
     public string? ActorArtPath { get; init; }
     public string? BoardDecorationPath { get; init; }
 
