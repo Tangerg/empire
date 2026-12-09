@@ -1,5 +1,5 @@
 {
-  "grass": "res://assets/cartoon-c01/court-surround.png",
+  "grass": "res://assets/cartoon-c01/sage-turf.png",
   "siteArt": {
     "village": "cartoon-court-market",
     "c01.outpost": "cartoon-court-outpost",
@@ -135,7 +135,7 @@
       ]
     }
   ],
-  "water": "res://assets/cartoon-c01/water.png",
+  "water": "res://assets/cartoon-c01/river-quiet.png",
   "clearings": [
     {
       "center": [
@@ -198,7 +198,7 @@
       ]
     }
   ],
-  "path": "res://assets/cartoon-c01/path.png",
+  "path": "res://assets/cartoon-c01/earth-trail.png",
   "patches": [
     {
       "center": [
@@ -206,11 +206,11 @@
         4.7
       ],
       "radius": [
-        2.8,
-        2.1
+        1.2376,
+        0.9316000000000001
       ],
-      "texture": "res://assets/cartoon-c01/ink-ground-moss.png",
-      "opacity": 0.85
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.83
     },
     {
       "center": [
@@ -218,11 +218,11 @@
         3.5
       ],
       "radius": [
-        3.5,
-        2.0
+        1.5436,
+        0.8840000000000001
       ],
-      "texture": "res://assets/cartoon-c01/ink-ground-meadow.png",
-      "opacity": 0.82
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.83
     },
     {
       "center": [
@@ -230,11 +230,11 @@
         7.3
       ],
       "radius": [
-        2.5,
-        2.6
+        1.1016000000000001,
+        1.1492
       ],
-      "texture": "res://assets/cartoon-c01/ink-ground-moss.png",
-      "opacity": 0.9
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.83
     },
     {
       "center": [
@@ -242,11 +242,11 @@
         11.6
       ],
       "radius": [
-        2.8,
-        2.3
+        1.2376,
+        1.0132
       ],
-      "texture": "res://assets/cartoon-c01/ink-ground-meadow.png",
-      "opacity": 0.88
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.83
     },
     {
       "center": [
@@ -254,11 +254,11 @@
         14.3
       ],
       "radius": [
-        3.2,
-        2.4
+        1.4144,
+        1.0608000000000002
       ],
-      "texture": "res://assets/cartoon-c01/ink-ground-meadow.png",
-      "opacity": 0.8
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.83
     },
     {
       "center": [
@@ -266,11 +266,11 @@
         12.3
       ],
       "radius": [
-        2.4,
-        1.9
+        1.0608000000000002,
+        0.8364
       ],
-      "texture": "res://assets/cartoon-c01/ink-ground-soil.png",
-      "opacity": 0.8
+      "texture": "res://assets/cartoon-c01/ground-worn-earth.png",
+      "opacity": 0.83
     },
     {
       "center": [
@@ -278,11 +278,11 @@
         7.0
       ],
       "radius": [
-        1.6,
-        1.8
+        0.7072,
+        0.7956
       ],
-      "texture": "res://assets/cartoon-c01/ink-ground-moss.png",
-      "opacity": 0.78
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.83
     },
     {
       "center": [
@@ -290,11 +290,11 @@
         14.4
       ],
       "radius": [
-        2.1,
-        1.7
+        0.9316000000000001,
+        0.7480000000000001
       ],
-      "texture": "res://assets/cartoon-c01/ink-ground-moss.png",
-      "opacity": 0.84
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.83
     },
     {
       "center": [
@@ -302,11 +302,471 @@
         14.8
       ],
       "radius": [
-        3.0,
-        2.2
+        1.326,
+        0.9724
       ],
-      "texture": "res://assets/cartoon-c01/ink-ground-moss.png",
-      "opacity": 0.84
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.83
+    },
+    {
+      "center": [
+        20.0,
+        12.7
+      ],
+      "radius": [
+        0.68,
+        0.48960000000000004
+      ],
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.64
+    },
+    {
+      "center": [
+        21.0,
+        4.7
+      ],
+      "radius": [
+        0.6120000000000001,
+        0.476
+      ],
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.74
+    },
+    {
+      "center": [
+        27,
+        12.8
+      ],
+      "radius": [
+        0.68,
+        0.6120000000000001
+      ],
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.7000000000000001
+    },
+    {
+      "center": [
+        18.5,
+        8.2
+      ],
+      "radius": [
+        0.476,
+        0.40800000000000003
+      ],
+      "texture": "res://assets/cartoon-c01/ground-worn-earth.png",
+      "opacity": 0.83
+    },
+    {
+      "center": [
+        18.0,
+        11.0
+      ],
+      "radius": [
+        0.51,
+        0.44200000000000006
+      ],
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.74
+    },
+    {
+      "center": [
+        12.4,
+        15.6
+      ],
+      "radius": [
+        0.952,
+        0.6120000000000001
+      ],
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.6900000000000001
+    },
+    {
+      "center": [
+        10.5,
+        19.7
+      ],
+      "radius": [
+        1.02,
+        0.7480000000000001
+      ],
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.6900000000000001
+    },
+    {
+      "center": [
+        21.1,
+        17.9
+      ],
+      "radius": [
+        0.7480000000000001,
+        0.7480000000000001
+      ],
+      "texture": "res://assets/cartoon-c01/ground-woodland-clover.png",
+      "opacity": 0.6900000000000001
+    },
+    {
+      "center": [
+        15.8,
+        12.1
+      ],
+      "radius": [
+        0.65,
+        0.52
+      ],
+      "texture": "res://assets/cartoon-c01/ground-worn-earth.png",
+      "opacity": 0.75,
+      "overTrail": true
+    },
+    {
+      "center": [
+        12.5,
+        17.2
+      ],
+      "radius": [
+        0.65,
+        0.52
+      ],
+      "texture": "res://assets/cartoon-c01/ground-worn-earth.png",
+      "opacity": 0.75,
+      "overTrail": true
+    },
+    {
+      "center": [
+        17.9,
+        17.8
+      ],
+      "radius": [
+        0.65,
+        0.52
+      ],
+      "texture": "res://assets/cartoon-c01/ground-worn-earth.png",
+      "opacity": 0.75,
+      "overTrail": true
+    },
+    {
+      "center": [
+        21.1,
+        20.1
+      ],
+      "radius": [
+        0.65,
+        0.52
+      ],
+      "texture": "res://assets/cartoon-c01/ground-worn-earth.png",
+      "opacity": 0.75,
+      "overTrail": true
+    },
+    {
+      "center": [
+        28.2,
+        9.7
+      ],
+      "radius": [
+        0.65,
+        0.52
+      ],
+      "texture": "res://assets/cartoon-c01/ground-worn-earth.png",
+      "opacity": 0.75,
+      "overTrail": true
+    },
+    {
+      "center": [
+        26.4,
+        13.4
+      ],
+      "radius": [
+        0.65,
+        0.52
+      ],
+      "texture": "res://assets/cartoon-c01/ground-worn-earth.png",
+      "opacity": 0.75,
+      "overTrail": true
+    },
+    {
+      "center": [
+        22.6,
+        8.7
+      ],
+      "radius": [
+        0.65,
+        0.52
+      ],
+      "texture": "res://assets/cartoon-c01/ground-worn-earth.png",
+      "opacity": 0.75,
+      "overTrail": true
+    },
+    {
+      "center": [
+        18.7,
+        3.6
+      ],
+      "radius": [
+        1.3,
+        0.8
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-forest.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        19.2,
+        4.4
+      ],
+      "radius": [
+        0.83,
+        0.7
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-meadow.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        13.6,
+        10.7
+      ],
+      "radius": [
+        0.74,
+        0.58
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-sedge.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        13.1,
+        10.1
+      ],
+      "radius": [
+        0.5,
+        0.45
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-meadow.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        13.8,
+        18.7
+      ],
+      "radius": [
+        1,
+        0.75
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-meadow.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        12.8,
+        18.1
+      ],
+      "radius": [
+        0.6,
+        0.5
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-meadow.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        18.8,
+        20.6
+      ],
+      "radius": [
+        0.8,
+        0.65
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-sedge.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        19.3,
+        17.6
+      ],
+      "radius": [
+        0.85,
+        0.6
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-sedge.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        22.4,
+        3.5
+      ],
+      "radius": [
+        1.6,
+        0.9
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-forest.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        23.7,
+        3.15
+      ],
+      "radius": [
+        1.2,
+        0.8
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-meadow.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        27.7,
+        4.4
+      ],
+      "radius": [
+        1.45,
+        1
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-forest.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        27.6,
+        5.6
+      ],
+      "radius": [
+        0.85,
+        0.75
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-meadow.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        28,
+        8.5
+      ],
+      "radius": [
+        1.5,
+        1
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-forest.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        28.3,
+        9.8
+      ],
+      "radius": [
+        1.1,
+        0.75
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-forest.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        27.2,
+        13.3
+      ],
+      "radius": [
+        1.2,
+        0.9
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-forest.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        26.5,
+        14.3
+      ],
+      "radius": [
+        0.8,
+        0.65
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-meadow.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        25.6,
+        15.0
+      ],
+      "radius": [
+        0.65,
+        0.5
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-meadow.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        20.2,
+        13.8
+      ],
+      "radius": [
+        1.12,
+        0.65
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-meadow.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        18.7,
+        11.95
+      ],
+      "radius": [
+        0.8,
+        0.5
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-meadow.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        18.6,
+        8.8
+      ],
+      "radius": [
+        0.57,
+        0.48
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-sedge.png",
+      "opacity": 0.86,
+      "overTrail": false
+    },
+    {
+      "center": [
+        20.8,
+        19.4
+      ],
+      "radius": [
+        0.84,
+        0.68
+      ],
+      "texture": "res://assets/cartoon-c01/foliage-meadow.png",
+      "opacity": 0.86,
+      "overTrail": false
     }
   ],
   "bridge": "res://assets/cartoon-c01/bridge-horizontal.png",
@@ -379,10 +839,9 @@
         ]
       }
     ],
-    "fascia": "res://assets/cartoon-c01/court-fascia.png",
     "walls": [
       {
-        "art": "cartoon-ink-wall-x",
+        "art": "cartoon-hamlet-shop",
         "cells": [
           [
             19,
@@ -397,10 +856,10 @@
             5
           ]
         ],
-        "flip": false
+        "flip": true
       },
       {
-        "art": "cartoon-court-graphic-wall",
+        "art": "cartoon-hamlet-inn",
         "cells": [
           [
             26,
@@ -409,13 +868,7 @@
           [
             26,
             8
-          ]
-        ],
-        "flip": true
-      },
-      {
-        "art": "cartoon-court-graphic-wall",
-        "cells": [
+          ],
           [
             25,
             6
@@ -425,7 +878,7 @@
             7
           ]
         ],
-        "flip": true
+        "flip": false
       },
       {
         "art": "cartoon-ink-low-x",
@@ -450,7 +903,7 @@
         "flip": false
       },
       {
-        "art": "cartoon-ink-low-pillar",
+        "art": "cartoon-hamlet-barrels",
         "cells": [
           [
             23,
@@ -468,7 +921,7 @@
         ]
       },
       {
-        "art": "cartoon-ink-low-pillar",
+        "art": "cartoon-court-well",
         "cells": [
           [
             24,
@@ -476,27 +929,32 @@
           ]
         ]
       }
-    ]
+    ],
+    "edge": "res://assets/cartoon-c01/ground-broken-stone.png",
+    "edgePlants": "res://assets/cartoon-c01/foliage-meadow.png"
   },
   "forestArt": [
     "cartoon-court-oak-wide",
     "cartoon-court-birch",
-    "cartoon-court-spruce",
-    "cartoon-court-oak"
+    "cartoon-court-spruce"
   ],
-  "forestFloor": "res://assets/cartoon-c01/ink-ground-moss.png",
-  "riverBankFloor": "res://assets/cartoon-c01/ink-ground-soil.png",
+  "forestFloor": "res://assets/cartoon-c01/foliage-forest.png",
+  "riverBankFloor": "res://assets/cartoon-c01/ground-river-mud.png",
   "bridgeRail": {
     "texture": "res://assets/cartoon-c01/court-bridge-railing.png",
     "start": [
       77.5,
-      220.5
+      220.0
     ],
     "end": [
-      745.0,
-      431.0
+      747.0,
+      430.5
     ],
-    "sourcePostHeight": 195,
-    "logicalPostHeight": 14.5
-  }
+    "sourcePostHeight": 202,
+    "logicalPostHeight": 16
+  },
+  "pathPeriod": 320,
+  "waterPeriod": 270,
+  "grassPeriod": 480,
+  "riverBankPlants": "res://assets/cartoon-c01/foliage-sedge.png"
 }

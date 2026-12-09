@@ -900,7 +900,7 @@ public partial class TacticalHud : Control
     }
 
     private StyleBoxFlat DossierSurface() => presentation.PlainSurfaces
-        ? TacticalHudStyle.CartoonPanel("#343d2e", 14, "#968764")
+        ? TacticalHudStyle.CartoonPanel("#2d4138", 14, "#718777")
         : TacticalHudStyle.Panel("#30291e", 14, "#756344");
 
     private static Panel CompactHeaderPlate()

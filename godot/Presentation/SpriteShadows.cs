@@ -46,7 +46,7 @@ public sealed class ShadowCache : IDisposable
                 new LayerFilterComposition.Layer(body.Image, new(body.Origin, (Vector2)body.Image.GetSize() / body.Density)),
                 new LayerFilterComposition.Layer(input, new(offset, source.Texture.GetSize() * scale),
                     AreaMinification: source.TextureFilter == CanvasItem.TextureFilterEnum.Linear)
-            }, 2);
+            }, painted ? 4 : 2);
             using (composition.Image)
                 return LayerFilterComposition.Filter(composition, ShadowKind.Figure);
         });

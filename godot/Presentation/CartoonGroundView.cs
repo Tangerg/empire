@@ -15,7 +15,7 @@ public sealed record PaintedCourtRoom(string Floor, int[] Origin, int[] Size, fl
     public Rect2I Area => new(new Vector2I(Origin[0], Origin[1]), new Vector2I(Size[0], Size[1]));
 }
 public sealed record PaintedCourtWall(string Art, int[][] Cells, bool Flip = false);
-public sealed record PaintedCourt(PaintedCourtRoom[] Rooms, PaintedCourtWall[] Walls, string Fascia);
+public sealed record PaintedCourt(PaintedCourtRoom[] Rooms, PaintedCourtWall[] Walls, string Edge, string EdgePlants);
 public sealed record PaintedBridgeRail(string Texture, float[] Start, float[] End, float SourcePostHeight, float LogicalPostHeight);
 
 public sealed class CartoonGroundDocument
@@ -24,12 +24,16 @@ public sealed class CartoonGroundDocument
     public string Water { get; init; } = "";
     public string Bridge { get; init; } = "";
     public string Path { get; init; } = "";
+    public float? GrassPeriod { get; init; }
+    public float? PathPeriod { get; init; }
+    public float? WaterPeriod { get; init; }
     public CartoonGroundPatch[] Patches { get; init; } = Array.Empty<CartoonGroundPatch>();
     public CartoonClearing[] Clearings { get; init; } = Array.Empty<CartoonClearing>();
     public Dictionary<string, string> SiteArt { get; init; } = new(StringComparer.Ordinal);
     public string[] ForestArt { get; init; } = Array.Empty<string>();
     public string? ForestFloor { get; init; }
     public string? RiverBankFloor { get; init; }
+    public string? RiverBankPlants { get; init; }
     public PaintedBridgeRail? BridgeRail { get; init; }
     public CartoonTrail[] Trails { get; init; } = Array.Empty<CartoonTrail>();
     public PaintedCourt? Court { get; init; }
@@ -144,44 +148,7 @@ public partial class CartoonGroundView : BoardGroundView
         }
     }
 
-    private static void AddCourtFascia(Node2D parent, BoardProjection projection, PaintedCourt court)
-    {
-        var cells = court.Rooms.SelectMany(room => Enumerable.Range(room.Area.Position.Y, room.Area.Size.Y)
-            .SelectMany(y => Enumerable.Range(room.Area.Position.X, room.Area.Size.X)
-                .Select(x => new Coord(x, y)))).ToHashSet();
-        var texture = ResourceLoader.Load<Texture2D>(court.Fascia)
-            ?? throw new InvalidOperationException($"Missing painted floor edge: {court.Fascia}.");
-        var sliceWidth = texture.GetWidth() / 4f;
-        const float thickness = 5f;
-        foreach (var cell in cells)
-        {
-            var p = new Vector2(cell.X, cell.Y) * BoardProjection.TileSize;
-            var step = BoardProjection.TileSize;
-            void Face(Vector2 from, Vector2 to, Color tint)
-            {
-                var a = projection.Project(from);
-                var b = projection.Project(to);
-                var offset = ((cell.X * 3 + cell.Y) & 3) * sliceWidth;
-                var side = new Polygon2D
-                {
-                    Name = $"PaintedFloorEdge_{cell.X}_{cell.Y}",
-                    Polygon = [a, b, b + Vector2.Down * thickness, a + Vector2.Down * thickness],
-                    UV = [new(offset, 0), new(offset + sliceWidth, 0),
-                        new(offset + sliceWidth, texture.GetHeight()), new(offset, texture.GetHeight())],
-                    Texture = texture, Color = tint,
-                    ZAsRelative = false, ZIndex = projection.LayerAtDepth(
-                        Mathf.Max(projection.Depth(from), projection.Depth(to)) + thickness, BoardDepthLayer.Surface)
-                };
-                parent.AddChild(side);
-            }
-            if (!cells.Contains(new(cell.X + 1, cell.Y)))
-                Face(p + new Vector2(step, 0), p + new Vector2(step, step), new Color(.83f, .79f, .68f));
-            if (!cells.Contains(new(cell.X, cell.Y + 1)))
-                Face(p + new Vector2(0, step), p + new Vector2(step, step), Colors.White);
-        }
-    }
-
-    private void AddCourtWalls(Node2D parent, BoardProjection projection, string[] tiles, Vector2I size, PaintedCourt court)
+    private void AddCourtWalls(Node2D parent, Node2D ground, BoardProjection projection, string[] tiles, Vector2I size, PaintedCourt court)
     {
         var areas = court.Rooms.Select(room => room.Area).ToArray();
         var expected = Enumerable.Range(0, tiles.Length)
@@ -200,8 +167,11 @@ public partial class CartoonGroundView : BoardGroundView
             sprite.Name = $"PaintedCourtWall_{cells[0].X}_{cells[0].Y}";
             sprite.Position = projection.Project(contact);
             parent.AddChild(sprite);
-            if (wall.Art is "cartoon-ink-wall-x" or "cartoon-court-graphic-wall")
-                sprite.AddChild(BoardLighting.CreateCourtGlow(sprite, new Color(1f, .68f, .30f, .17f), new(.56f, .47f), new(98, 90)));
+            var shadow = BoardLighting.CartoonSceneryContact(sprite, contact, _shadows);
+            shadow.ZIndex = 1;
+            ground.AddChild(shadow);
+            if (wall.Art is "cartoon-hamlet-shop" or "cartoon-hamlet-inn")
+                sprite.AddChild(BoardLighting.CreateCourtGlow(sprite, new Color(1f, .67f, .31f, .14f), new(.56f, .47f), new(98, 90)));
             _depth.Add(new(sprite, contact, 1, new SpriteStandingVisual(sprite, receivesPointer: false)));
         }
         if (!claimed.SetEquals(expected))
@@ -255,8 +225,7 @@ public partial class CartoonGroundView : BoardGroundView
             AddBridgeRails(replacement, projection, tiles, size, bridgeRail);
         if (_art.Court is { } court)
         {
-            AddCourtFascia(replacement, projection, court);
-            AddCourtWalls(replacement, projection, tiles, size, court);
+            AddCourtWalls(replacement, logical, projection, tiles, size, court);
         }
 
         for (var index = 0; index < tiles.Length; index++)
@@ -305,7 +274,7 @@ internal partial class CartoonField : Node2D
     private Texture2D? _path;
     private GradientTexture2D? _bridgeShadow;
     private readonly Dictionary<string, Texture2D> _surfaceTextures = new(StringComparer.Ordinal);
-    private static readonly Color GrassTint = new(1.03f, 1.05f, 1.0f);
+    private static readonly Color GrassTint = Colors.White;
 
     public override void _Draw()
     {
@@ -319,7 +288,14 @@ internal partial class CartoonField : Node2D
         _grass ??= ResourceLoader.Load<Texture2D>(Art.Grass);
         TextureRepeat = TextureRepeatEnum.Enabled;
         var groundRect = new Rect2(Vector2.Zero, size);
-        DrawTextureRect(_grass, Backdrop ? new Rect2(groundRect.Position - _grass.GetSize(), groundRect.Size + _grass.GetSize() * 2) : groundRect, true, GrassTint);
+        var margin = Vector2.One * BoardProjection.TileSize * 36;
+        if (Backdrop)
+            groundRect = new Rect2(groundRect.Position - margin, groundRect.Size + margin * 2);
+        // Register the brushwork to world coordinates in both the board and
+        // its scenic continuation; source resolution is not world scale.
+        DrawMaterial([groundRect.Position, new(groundRect.End.X, groundRect.Position.Y),
+            groundRect.End, new(groundRect.Position.X, groundRect.End.Y)],
+            _grass!, GrassTint, Art.GrassPeriod);
         _bridgeShadow ??= new GradientTexture2D
         {
             Width = 128, Height = 128, Fill = GradientTexture2D.FillEnum.Radial,
@@ -365,9 +341,17 @@ internal partial class CartoonField : Node2D
         var rooms = court.Rooms.Select(room => (room.Floor, room.Tint, Rect: new Rect2(
             (Vector2)room.Area.Position * BoardProjection.TileSize,
             (Vector2)room.Area.Size * BoardProjection.TileSize))).ToArray();
-        foreach (var (_, _, rect) in rooms)
-            DrawRect(rect.Grow(2.5f), new Color("#4d4a38"));
-        var period = 2.5f * BoardProjection.TileSize;
+        // Outdoor flagstones sit in the soil, not on a raised game board.
+        // A continuous weathered apron is generated from the same room geometry.
+        _path ??= ResourceLoader.Load<Texture2D>(Art.Path);
+        var aprons = rooms.Select(room =>
+        {
+            var r = room.Rect.Grow(7);
+            return new[] { r.Position, new Vector2(r.End.X, r.Position.Y),
+                r.End, new Vector2(r.Position.X, r.End.Y) };
+        }).ToArray();
+        DrawFeatheredSurface(aprons, _path!);
+        var period = 3.6f * BoardProjection.TileSize;
         foreach (var (floor, tint, rect) in rooms)
         {
             var points = new[] { rect.Position, new Vector2(rect.End.X, rect.Position.Y),
@@ -375,6 +359,30 @@ internal partial class CartoonField : Node2D
             var color = tint is null ? Colors.White : new Color(tint[0], tint[1], tint[2]);
             DrawPolygon(points, new[] { color }, points.Select(point => point / period).ToArray(), SurfaceTexture(floor));
         }
+        if (Backdrop)
+            return;
+        var edge = SurfaceTexture(court.Edge);
+        var plants = SurfaceTexture(court.EdgePlants);
+        var cells = court.Rooms.SelectMany(room => Enumerable.Range(room.Area.Position.Y, room.Area.Size.Y)
+            .SelectMany(y => Enumerable.Range(room.Area.Position.X, room.Area.Size.X)
+                .Select(x => new Vector2I(x, y)))).ToHashSet();
+        // Hand-painted crumbled flagstone and small grasses break the exposed
+        // perimeter; internal room seams stay flush and traversability is unchanged.
+        foreach (var cell in cells.OrderBy(c => c.Y).ThenBy(c => c.X))
+            foreach (var direction in new[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down })
+            {
+                if (cells.Contains(cell + direction))
+                    continue;
+                var variant = (cell.X * 17 + cell.Y * 11 + direction.X * 3 + direction.Y * 7) & 7;
+                if (variant == 0 || variant == 5)
+                    continue;
+                var center = ((Vector2)cell + new Vector2(.5f, .5f)
+                    + (Vector2)direction * .58f) * BoardProjection.TileSize;
+                var span = new Vector2(25 + variant * 2, 23 + variant);
+                var material = variant % 3 == 1 ? plants : edge;
+                DrawTextureRect(material, new Rect2(center - span / 2, span), false,
+                    new Color(1, 1, 1, variant % 3 == 1 ? .85f : .82f));
+            }
     }
 
     private void DrawPatches(bool overTrail)
@@ -449,22 +457,28 @@ internal partial class CartoonField : Node2D
         // actual reference game. Organic dry soil is one layer; a narrow
         // darker water lip separates it without turning it into a raised cliff.
         var shore = RiverRibbon(river, 13, organicShore: true);
-        DrawFeatheredSurface(new[] { shore }, _grass!, new Color(.91f, .86f, .71f));
+        DrawFeatheredSurface(new[] { shore }, _grass!, new Color(.83f, .85f, .79f));
         // Broad irregular painted soil patches meet the wet lip, rather than
         // a uniform artificial embankment stripe. The water layer clips the
         // inward half of each stamp; canonical traversal is untouched.
         if (!Backdrop && Art.RiverBankFloor is { } bankFloor)
         {
             var texture = SurfaceTexture(bankFloor);
+            var plants = Art.RiverBankPlants is { } bankPlants ? SurfaceTexture(bankPlants) : texture;
             for (var i = 2; i < course.Count - 2; i++)
             {
                 var sample = course[i];
                 if (bridges.Any(bridge => Mathf.Abs(bridge - sample.Center.Y) < cell * .85f))
                     continue;
-                var side = (i % 3 == 0) ? -1 : 1;
-                var edge = RiverEdge(sample, 10, side, true);
-                var span = new Vector2(cell * 1.22f, cell * (1.18f + .22f * (i % 3)));
-                DrawTextureRect(texture, new Rect2(edge - span / 2, span), false, new Color(1, 1, 1, .67f));
+                foreach (var side in new[] { -1, 1 })
+                {
+                    if ((i + side * 2) % 5 == 0)
+                        continue;
+                    var edge = RiverEdge(sample, 7, side, true);
+                    var span = new Vector2(cell * (1.25f + .13f * (i % 4)), cell * (1.15f + .18f * (i % 3)));
+                    var material = (i + side) % 3 == 0 ? plants : texture;
+                    DrawTextureRect(material, new Rect2(edge - span / 2, span), false, new Color(1, 1, 1, .83f));
+                }
             }
         }
         // Landing aprons connect the dry paths to the bridge deck. Water is
@@ -480,10 +494,10 @@ internal partial class CartoonField : Node2D
             }
         // Sky reflection fills the channel; a low-contrast shallows band
         // blends into the wet earth instead of a black artificial outline.
-        DrawColoredPolygon(RiverRibbon(river, 2), new Color("#667857"));
-        DrawColoredPolygon(RiverRibbon(river, 0), new Color("#6e957e"));
+        DrawColoredPolygon(RiverRibbon(river, 1.5f), new Color("#434e46"));
+        DrawColoredPolygon(RiverRibbon(river, -.5f), new Color("#526b60"));
         _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
-        DrawMaterial(RiverRibbon(river, -2.5f), _water);
+        DrawMaterial(RiverRibbon(river, -2.5f), _water, period: Art.WaterPeriod);
         if (!Backdrop)
             foreach (var row in rows.Where(row => row.Bridge))
                 DrawBridge(BridgeDeck(row.Start, row.End, row.Y));
@@ -552,7 +566,8 @@ internal partial class CartoonField : Node2D
     // meadow at its perimeter. Independent opaque splats produced isolated holes.
     private void DrawFeatheredSurface(Vector2[][] surfaces, Texture2D material, Color? tint = null)
     {
-        var color = tint ?? (material == _path ? new Color(.87f, .83f, .70f) : Colors.White);
+        var color = tint ?? (material == _path ? new Color(.93f, .96f, .91f) : Colors.White);
+        var period = (material == _path ? Art.PathPeriod : material == _grass ? Art.GrassPeriod : null) is { } logical ? Vector2.One * logical : material.GetSize();
         var vertices = new List<Vector2>();
         var colors = new List<Color>();
         var indices = new List<int>();
@@ -581,7 +596,7 @@ internal partial class CartoonField : Node2D
         }
         if (indices.Count > 0)
             RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(), indices.ToArray(),
-                vertices.ToArray(), colors.ToArray(), vertices.Select(point => point / material.GetSize()).ToArray(),
+                vertices.ToArray(), colors.ToArray(), vertices.Select(point => point / period).ToArray(),
                 [], [], material.GetRid());
 
         // Submit all interiors after the feather so overlapping paths and
@@ -598,7 +613,7 @@ internal partial class CartoonField : Node2D
         }
         if (indices.Count > 0)
             RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(), indices.ToArray(), vertices.ToArray(),
-                [color], vertices.Select(point => point / material.GetSize()).ToArray(), [], [], material.GetRid());
+                [color], vertices.Select(point => point / period).ToArray(), [], [], material.GetRid());
     }
 
     private static float Noise(Vector2 point, float frequency) =>
@@ -619,8 +634,9 @@ internal partial class CartoonField : Node2D
 
     private static Vector2 CellPoint(float[] point) => new Vector2(point[0], point[1]) * BoardProjection.TileSize;
 
-    private void DrawMaterial(Vector2[] points, Texture2D texture, Color? tint = null) =>
-        DrawPolygon(points, new[] { tint ?? Colors.White }, points.Select(point => point / texture.GetSize()).ToArray(), texture);
+    private void DrawMaterial(Vector2[] points, Texture2D texture, Color? tint = null, float? period = null) =>
+        DrawPolygon(points, new[] { tint ?? Colors.White },
+            points.Select(point => point / (period is { } logical ? Vector2.One * logical : texture.GetSize())).ToArray(), texture);
 
     private static Vector2[] OrganicEllipse(float[] centerCells, float[] radiusCells)
     {

@@ -14,19 +14,10 @@
   "placements": [
     {
       "id": "cartoon-court-desk",
-      "x": 20.5,
-      "y": 5.68,
+      "x": 18.85,
+      "y": 4.2,
       "layer": "under-units",
-      "scale": 0.9,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-court-shelf",
-      "x": 22.1,
-      "y": 5.95,
-      "layer": "under-units",
-      "scale": 0.9,
+      "scale": 0.88,
       "flip": false,
       "standingShadow": true
     },
@@ -40,18 +31,9 @@
       "standingShadow": true
     },
     {
-      "id": "cartoon-court-shelf",
-      "x": 24.5,
-      "y": 7.3,
-      "layer": "under-units",
-      "scale": 0.86,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
       "id": "cartoon-court-brazier",
-      "x": 26.2,
-      "y": 8.2,
+      "x": 24.5,
+      "y": 7.5,
       "layer": "under-units",
       "scale": 0.9,
       "flip": false,
@@ -94,20 +76,20 @@
       "standingShadow": true
     },
     {
-      "id": "cartoon-court-shrub",
+      "id": "cartoon-court-reeds",
       "x": 18.95,
       "y": 3.65,
       "layer": "under-units",
-      "scale": 0.7,
+      "scale": 0.5599999999999999,
       "flip": false,
       "standingShadow": true
     },
     {
-      "id": "cartoon-court-shrub",
+      "id": "cartoon-court-reeds",
       "x": 27.4,
       "y": 5.15,
       "layer": "under-units",
-      "scale": 0.79,
+      "scale": 0.6320000000000001,
       "flip": true,
       "standingShadow": true
     },
@@ -148,29 +130,20 @@
       "standingShadow": true
     },
     {
-      "id": "cartoon-court-shrub",
+      "id": "cartoon-court-reeds",
       "x": 20.2,
       "y": 13.8,
       "layer": "under-units",
-      "scale": 0.63,
+      "scale": 0.504,
       "flip": true,
       "standingShadow": true
     },
     {
       "id": "cartoon-court-table",
       "x": 24.0,
-      "y": 11.25,
+      "y": 11.4,
       "layer": "under-units",
-      "scale": 0.94,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-court-stools",
-      "x": 24.1,
-      "y": 12.05,
-      "layer": "under-units",
-      "scale": 0.85,
+      "scale": 0.92,
       "flip": false,
       "standingShadow": true
     },
@@ -194,10 +167,10 @@
     },
     {
       "id": "cartoon-court-planter",
-      "x": 24.2,
-      "y": 8.35,
+      "x": 25.2,
+      "y": 8.7,
       "layer": "under-units",
-      "scale": 0.83,
+      "scale": 0.84,
       "flip": false,
       "standingShadow": true
     },
@@ -211,11 +184,11 @@
       "standingShadow": true
     },
     {
-      "id": "cartoon-court-shrub",
+      "id": "cartoon-court-reeds",
       "x": 23.3,
       "y": 3.8,
       "layer": "under-units",
-      "scale": 0.88,
+      "scale": 0.7040000000000001,
       "flip": false,
       "standingShadow": true
     },
@@ -238,11 +211,11 @@
       "standingShadow": true
     },
     {
-      "id": "cartoon-court-shrub",
+      "id": "cartoon-court-reeds",
       "x": 27.6,
       "y": 10.0,
       "layer": "under-units",
-      "scale": 0.88,
+      "scale": 0.7040000000000001,
       "flip": false,
       "standingShadow": true
     },
@@ -256,21 +229,12 @@
       "standingShadow": true
     },
     {
-      "id": "cartoon-court-shrub",
+      "id": "cartoon-court-reeds",
       "x": 25.6,
       "y": 14.3,
       "layer": "under-units",
-      "scale": 0.84,
+      "scale": 0.672,
       "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "cartoon-court-planter",
-      "x": 19.2,
-      "y": 7.3,
-      "layer": "under-units",
-      "scale": 0.9,
-      "flip": false,
       "standingShadow": true
     },
     {
@@ -297,6 +261,60 @@
       "y": 9.0,
       "layer": "under-units",
       "scale": 0.88,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-hamlet-bench",
+      "x": 21.8,
+      "y": 5.9,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-court-reeds",
+      "x": 14.0,
+      "y": 7.45,
+      "layer": "under-units",
+      "scale": 0.95,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-court-rock",
+      "x": 14.3,
+      "y": 10.5,
+      "layer": "under-units",
+      "scale": 0.68,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-court-reeds",
+      "x": 19.5,
+      "y": 17.1,
+      "layer": "under-units",
+      "scale": 0.82,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-court-rock",
+      "x": 13.35,
+      "y": 18.4,
+      "layer": "under-units",
+      "scale": 0.78,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "cartoon-court-reeds",
+      "x": 18.9,
+      "y": 20.25,
+      "layer": "under-units",
+      "scale": 0.8,
       "flip": false,
       "standingShadow": true
     }

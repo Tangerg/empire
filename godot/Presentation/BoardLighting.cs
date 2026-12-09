@@ -138,8 +138,8 @@ public static class BoardLighting
         var centre = logicalFoot + new Vector2(offset + 1, -3);
         contact.Position += centre;
         var site = sprite.GetMeta("environment_cell", "").AsString();
-        var structure = site is "cartoon-cottage" or "cartoon-watchtower" or "cartoon-market" or "cartoon-workshop" or "cartoon-farmhouse";
-        var tree = site is "cartoon-great-tree" or "cartoon-oak" or "cartoon-pines" or "cartoon-autumn-tree";
+        var structure = site is "cartoon-cottage" or "cartoon-watchtower" or "cartoon-market" or "cartoon-workshop" or "cartoon-farmhouse" or "cartoon-hamlet-shop" or "cartoon-hamlet-inn" or "cartoon-court-market" or "cartoon-court-outpost" or "cartoon-court-desk";
+        var tree = site is "cartoon-great-tree" or "cartoon-oak" or "cartoon-pines" or "cartoon-autumn-tree" or "cartoon-court-oak-wide" or "cartoon-court-birch" or "cartoon-court-spruce";
         if (!structure && !tree)
             return contact;
         // The broad ambient footprint belongs to the standing object; paths

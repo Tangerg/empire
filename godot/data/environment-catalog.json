@@ -5029,110 +5029,6 @@
       "textureFilter": "linear"
     },
     {
-      "id": "cartoon-court-rock",
-      "resourcePath": "res://assets/cartoon-c01/props/court-rock.png",
-      "png": "court-rock.png",
-      "pixelDensity": 4,
-      "columns": 1,
-      "rows": 1,
-      "cellWidth": 50,
-      "cellHeight": 46,
-      "componentCount": 1,
-      "cells": [
-        {
-          "id": "cartoon-court-rock",
-          "anchor": [
-            25.0,
-            40.25
-          ],
-          "groundFront": [
-            25.0,
-            45.25
-          ],
-          "presentationScale": 1
-        }
-      ],
-      "textureFilter": "linear"
-    },
-    {
-      "id": "cartoon-court-planter",
-      "resourcePath": "res://assets/cartoon-c01/props/court-planter.png",
-      "png": "court-planter.png",
-      "pixelDensity": 4,
-      "columns": 1,
-      "rows": 1,
-      "cellWidth": 33,
-      "cellHeight": 32,
-      "componentCount": 1,
-      "cells": [
-        {
-          "id": "cartoon-court-planter",
-          "anchor": [
-            16.5,
-            27.25
-          ],
-          "groundFront": [
-            16.5,
-            31.25
-          ],
-          "presentationScale": 1
-        }
-      ],
-      "textureFilter": "linear"
-    },
-    {
-      "id": "cartoon-court-table",
-      "resourcePath": "res://assets/cartoon-c01/props/court-table.png",
-      "png": "court-table.png",
-      "pixelDensity": 4,
-      "columns": 1,
-      "rows": 1,
-      "cellWidth": 65,
-      "cellHeight": 61,
-      "componentCount": 1,
-      "cells": [
-        {
-          "id": "cartoon-court-table",
-          "anchor": [
-            32.5,
-            54.0
-          ],
-          "groundFront": [
-            32.5,
-            60.0
-          ],
-          "presentationScale": 1
-        }
-      ],
-      "textureFilter": "linear"
-    },
-    {
-      "id": "cartoon-ink-low-x",
-      "resourcePath": "res://assets/cartoon-c01/props/ink-low-x.png",
-      "png": "ink-low-x.png",
-      "pixelDensity": 4,
-      "columns": 1,
-      "rows": 1,
-      "cellWidth": 115,
-      "cellHeight": 82,
-      "componentCount": 1,
-      "cells": [
-        {
-          "id": "cartoon-ink-low-x",
-          "anchor": [
-            57.5,
-            51.75
-          ],
-          "groundFront": [
-            57.5,
-            80.75
-          ],
-          "presentationScale": 1
-        }
-      ],
-      "textureFilter": "linear"
-    },
-    {
       "id": "cartoon-ink-wall-x",
       "resourcePath": "res://assets/cartoon-c01/props/ink-wall-x.png",
       "png": "ink-wall-x.png",
@@ -5185,58 +5081,6 @@
       "textureFilter": "linear"
     },
     {
-      "id": "cartoon-court-shrub",
-      "resourcePath": "res://assets/cartoon-c01/props/court-shrub.png",
-      "png": "court-shrub.png",
-      "pixelDensity": 4,
-      "columns": 1,
-      "rows": 1,
-      "cellWidth": 36,
-      "cellHeight": 32,
-      "componentCount": 1,
-      "cells": [
-        {
-          "id": "cartoon-court-shrub",
-          "anchor": [
-            18.0,
-            26.25
-          ],
-          "groundFront": [
-            18.0,
-            31.25
-          ],
-          "presentationScale": 1
-        }
-      ],
-      "textureFilter": "linear"
-    },
-    {
-      "id": "cartoon-court-brazier",
-      "resourcePath": "res://assets/cartoon-c01/props/court-brazier.png",
-      "png": "court-brazier.png",
-      "pixelDensity": 4,
-      "columns": 1,
-      "rows": 1,
-      "cellWidth": 24,
-      "cellHeight": 42,
-      "componentCount": 1,
-      "cells": [
-        {
-          "id": "cartoon-court-brazier",
-          "anchor": [
-            12.0,
-            36.25
-          ],
-          "groundFront": [
-            12.0,
-            41.25
-          ],
-          "presentationScale": 1
-        }
-      ],
-      "textureFilter": "linear"
-    },
-    {
       "id": "cartoon-court-stools",
       "resourcePath": "res://assets/cartoon-c01/props/court-stools.png",
       "png": "court-stools.png",
@@ -5256,136 +5100,6 @@
           "groundFront": [
             19.5,
             33.25
-          ],
-          "presentationScale": 1
-        }
-      ],
-      "textureFilter": "linear"
-    },
-    {
-      "id": "cartoon-ink-low-pillar",
-      "resourcePath": "res://assets/cartoon-c01/props/ink-low-pillar.png",
-      "png": "ink-low-pillar.png",
-      "pixelDensity": 4,
-      "columns": 1,
-      "rows": 1,
-      "cellWidth": 24,
-      "cellHeight": 32,
-      "componentCount": 1,
-      "cells": [
-        {
-          "id": "cartoon-ink-low-pillar",
-          "anchor": [
-            12.0,
-            24.25
-          ],
-          "groundFront": [
-            12.0,
-            31.25
-          ],
-          "presentationScale": 1
-        }
-      ],
-      "textureFilter": "linear"
-    },
-    {
-      "id": "cartoon-court-reeds",
-      "resourcePath": "res://assets/cartoon-c01/props/court-reeds.png",
-      "png": "court-reeds.png",
-      "pixelDensity": 4,
-      "columns": 1,
-      "rows": 1,
-      "cellWidth": 26,
-      "cellHeight": 21,
-      "componentCount": 1,
-      "cells": [
-        {
-          "id": "cartoon-court-reeds",
-          "anchor": [
-            13.0,
-            16.5
-          ],
-          "groundFront": [
-            13.0,
-            20.5
-          ],
-          "presentationScale": 1
-        }
-      ],
-      "textureFilter": "linear"
-    },
-    {
-      "id": "cartoon-court-market",
-      "resourcePath": "res://assets/cartoon-c01/props/court-market.png",
-      "png": "court-market.png",
-      "pixelDensity": 4,
-      "columns": 1,
-      "rows": 1,
-      "cellWidth": 63,
-      "cellHeight": 59,
-      "componentCount": 1,
-      "cells": [
-        {
-          "id": "cartoon-court-market",
-          "anchor": [
-            31.5,
-            52.25
-          ],
-          "groundFront": [
-            31.5,
-            58.25
-          ],
-          "presentationScale": 1
-        }
-      ],
-      "textureFilter": "linear"
-    },
-    {
-      "id": "cartoon-court-outpost",
-      "resourcePath": "res://assets/cartoon-c01/props/court-outpost.png",
-      "png": "court-outpost.png",
-      "pixelDensity": 4,
-      "columns": 1,
-      "rows": 1,
-      "cellWidth": 59,
-      "cellHeight": 51,
-      "componentCount": 1,
-      "cells": [
-        {
-          "id": "cartoon-court-outpost",
-          "anchor": [
-            29.5,
-            44.0
-          ],
-          "groundFront": [
-            29.5,
-            50.0
-          ],
-          "presentationScale": 1
-        }
-      ],
-      "textureFilter": "linear"
-    },
-    {
-      "id": "cartoon-court-desk",
-      "resourcePath": "res://assets/cartoon-c01/props/court-desk.png",
-      "png": "court-desk.png",
-      "pixelDensity": 4,
-      "columns": 1,
-      "rows": 1,
-      "cellWidth": 56,
-      "cellHeight": 50,
-      "componentCount": 1,
-      "cells": [
-        {
-          "id": "cartoon-court-desk",
-          "anchor": [
-            28.0,
-            44.25
-          ],
-          "groundFront": [
-            28.0,
-            49.25
           ],
           "presentationScale": 1
         }
@@ -5419,25 +5133,337 @@
       "textureFilter": "linear"
     },
     {
+      "id": "cartoon-court-market",
+      "resourcePath": "res://assets/cartoon-c01/props/court-market.png",
+      "png": "court-market.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 61,
+      "cellHeight": 58,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-court-market",
+          "anchor": [
+            30.5,
+            51.0
+          ],
+          "groundFront": [
+            30.5,
+            57.0
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-court-desk",
+      "resourcePath": "res://assets/cartoon-c01/props/court-desk.png",
+      "png": "court-desk.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 62,
+      "cellHeight": 62,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-court-desk",
+          "anchor": [
+            31.0,
+            53.25
+          ],
+          "groundFront": [
+            31.0,
+            61.25
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-court-well",
+      "resourcePath": "res://assets/cartoon-c01/props/court-well.png",
+      "png": "court-well.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 48,
+      "cellHeight": 46,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-court-well",
+          "anchor": [
+            24.0,
+            37.25
+          ],
+          "groundFront": [
+            24.0,
+            45.25
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-court-table",
+      "resourcePath": "res://assets/cartoon-c01/props/court-table.png",
+      "png": "court-table.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 59,
+      "cellHeight": 43,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-court-table",
+          "anchor": [
+            29.5,
+            35.75
+          ],
+          "groundFront": [
+            29.5,
+            41.75
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-hamlet-shop",
+      "resourcePath": "res://assets/cartoon-c01/props/hamlet-shop.png",
+      "png": "hamlet-shop.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 102,
+      "cellHeight": 70,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-hamlet-shop",
+          "anchor": [
+            51.0,
+            45.0
+          ],
+          "groundFront": [
+            51.0,
+            69.0
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-hamlet-inn",
+      "resourcePath": "res://assets/cartoon-c01/props/hamlet-inn.png",
+      "png": "hamlet-inn.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 110,
+      "cellHeight": 94,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-hamlet-inn",
+          "anchor": [
+            55.0,
+            68.0
+          ],
+          "groundFront": [
+            55.0,
+            93.0
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-ink-low-x",
+      "resourcePath": "res://assets/cartoon-c01/props/ink-low-x.png",
+      "png": "ink-low-x.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 115,
+      "cellHeight": 60,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-ink-low-x",
+          "anchor": [
+            57.5,
+            29.75
+          ],
+          "groundFront": [
+            57.5,
+            58.75
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-ink-low-pillar",
+      "resourcePath": "res://assets/cartoon-c01/props/ink-low-pillar.png",
+      "png": "ink-low-pillar.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 24,
+      "cellHeight": 23,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-ink-low-pillar",
+          "anchor": [
+            12.0,
+            15.0
+          ],
+          "groundFront": [
+            12.0,
+            22.0
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-court-rock",
+      "resourcePath": "res://assets/cartoon-c01/props/court-rock.png",
+      "png": "court-rock.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 49,
+      "cellHeight": 38,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-court-rock",
+          "anchor": [
+            24.5,
+            32.25
+          ],
+          "groundFront": [
+            24.5,
+            37.25
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-court-shrub",
+      "resourcePath": "res://assets/cartoon-c01/props/court-shrub.png",
+      "png": "court-shrub.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 37,
+      "cellHeight": 33,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-court-shrub",
+          "anchor": [
+            18.5,
+            27.25
+          ],
+          "groundFront": [
+            18.5,
+            32.25
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-court-planter",
+      "resourcePath": "res://assets/cartoon-c01/props/court-planter.png",
+      "png": "court-planter.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 31,
+      "cellHeight": 36,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-court-planter",
+          "anchor": [
+            15.5,
+            31.0
+          ],
+          "groundFront": [
+            15.5,
+            35.0
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-court-brazier",
+      "resourcePath": "res://assets/cartoon-c01/props/court-brazier.png",
+      "png": "court-brazier.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 23,
+      "cellHeight": 38,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-court-brazier",
+          "anchor": [
+            11.5,
+            32.0
+          ],
+          "groundFront": [
+            11.5,
+            37.0
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
       "id": "cartoon-court-oak-wide",
       "resourcePath": "res://assets/cartoon-c01/props/court-oak-wide.png",
       "png": "court-oak-wide.png",
       "pixelDensity": 4,
       "columns": 1,
       "rows": 1,
-      "cellWidth": 65,
-      "cellHeight": 78,
+      "cellWidth": 69,
+      "cellHeight": 56,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-court-oak-wide",
           "anchor": [
-            32.5,
-            69.0
+            34.5,
+            47.0
           ],
           "groundFront": [
-            32.5,
-            77.0
+            34.5,
+            55.0
           ],
           "presentationScale": 1
         }
@@ -5451,19 +5477,19 @@
       "pixelDensity": 4,
       "columns": 1,
       "rows": 1,
-      "cellWidth": 47,
-      "cellHeight": 71,
+      "cellWidth": 46,
+      "cellHeight": 63,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-court-birch",
           "anchor": [
-            23.5,
-            63.25
+            23.0,
+            55.5
           ],
           "groundFront": [
-            23.5,
-            70.25
+            23.0,
+            62.5
           ],
           "presentationScale": 1
         }
@@ -5478,18 +5504,122 @@
       "columns": 1,
       "rows": 1,
       "cellWidth": 55,
-      "cellHeight": 82,
+      "cellHeight": 67,
       "componentCount": 1,
       "cells": [
         {
           "id": "cartoon-court-spruce",
           "anchor": [
             27.5,
-            74.25
+            59.25
           ],
           "groundFront": [
             27.5,
-            81.25
+            66.25
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-court-outpost",
+      "resourcePath": "res://assets/cartoon-c01/props/court-outpost.png",
+      "png": "court-outpost.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 55,
+      "cellHeight": 55,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-court-outpost",
+          "anchor": [
+            27.5,
+            48.0
+          ],
+          "groundFront": [
+            27.5,
+            54.0
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-hamlet-bench",
+      "resourcePath": "res://assets/cartoon-c01/props/hamlet-bench.png",
+      "png": "hamlet-bench.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 33,
+      "cellHeight": 20,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-hamlet-bench",
+          "anchor": [
+            16.5,
+            15.5
+          ],
+          "groundFront": [
+            16.5,
+            19.5
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-court-reeds",
+      "resourcePath": "res://assets/cartoon-c01/props/court-reeds.png",
+      "png": "court-reeds.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 30,
+      "cellHeight": 22,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-court-reeds",
+          "anchor": [
+            15.0,
+            17.25
+          ],
+          "groundFront": [
+            15.0,
+            21.25
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-hamlet-barrels",
+      "resourcePath": "res://assets/cartoon-c01/props/hamlet-barrels.png",
+      "png": "hamlet-barrels.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 33,
+      "cellHeight": 26,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-hamlet-barrels",
+          "anchor": [
+            16.5,
+            20.25
+          ],
+          "groundFront": [
+            16.5,
+            25.25
           ],
           "presentationScale": 1
         }
