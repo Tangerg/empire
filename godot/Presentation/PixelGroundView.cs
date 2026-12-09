@@ -19,6 +19,7 @@ public sealed class PixelGroundDocument
     public string Bridge { get; init; } = "";
     public string BridgeStructure { get; init; } = "";
     public string BridgeFront { get; init; } = "";
+    public string[] ScenicTerrain { get; init; } = [];
     public PixelTrail[] Trails { get; init; } = [];
     public Dictionary<string, string> SiteArt { get; init; } = new(StringComparer.Ordinal);
 }
@@ -51,6 +52,24 @@ public partial class PixelGroundView : BoardGroundView
         Name = "PixelGround", _art = art, _environment = rules.Environment
     };
 
+    public override IReadOnlySet<Coord> ScenicCells(string[] tiles, Vector2I size)
+    {
+        if (_art.ScenicTerrain.Length == 0) return new HashSet<Coord>();
+        if (_art.ScenicTerrain.Length != size.Y || _art.ScenicTerrain.Any(row => row.Length != size.X))
+            throw new InvalidOperationException("Scenic terrain must match the canonical map extent.");
+        var cells = new HashSet<Coord>();
+        for (var y = 0; y < size.Y; y++)
+            for (var x = 0; x < size.X; x++)
+            {
+                var ch = _art.ScenicTerrain[y][x];
+                if (ch == '_') continue;
+                if (ch is not ('f' or 'g' or 'p' or 'w') || tiles[y * size.X + x] != "c01.outside")
+                    throw new InvalidOperationException($"Invalid authored scenic tile at {x},{y}.");
+                cells.Add(new Coord(x, y));
+            }
+        return cells;
+    }
+
     public override void ConfigureAuthoredGround(Node2D ground)
     {
         if (_authoredGround is not null || ground.GetParent() is not null)
@@ -77,13 +96,6 @@ public partial class PixelGroundView : BoardGroundView
             projection.Faces.Select(face => face.HigherCell).ToHashSet());
         var next = new Node2D { Name = "PixelComposition" };
         var surface = ProjectedGround.Create(new(projection, cliff), field, size, pixelArt: true);
-        var margin = new PixelField
-        {
-            Name = "PixelLandscapeMargin", Art = _art, Tiles = tiles.ToArray(), MapSize = size,
-            Elevation = elevation.ToArray(), MarginOnly = true, Transform = projection.FlatGroundTransform,
-            ZAsRelative = false, ZIndex = -4096
-        };
-        next.AddChild(margin);
         next.AddChild(surface);
         if (_authoredGround is { } ground)
         {
@@ -149,7 +161,6 @@ internal partial class PixelField : Node2D
     public string[] Tiles { get; init; } = [];
     public Vector2I MapSize { get; init; }
     public int[] Elevation { get; init; } = [];
-    public bool MarginOnly { get; init; }
     private Texture2D? _grass, _forest, _earth, _stone, _water, _bridge;
 
     public override void _Draw()
@@ -164,8 +175,16 @@ internal partial class PixelField : Node2D
         var stone = _stone ??= GD.Load<Texture2D>(Art.Stone);
         var water = _water ??= GD.Load<Texture2D>(Art.Water);
         var bridge = _bridge ??= GD.Load<Texture2D>(Art.Bridge);
-        string Tile(int x, int y) => x < 0 || y < 0 || x >= MapSize.X || y >= MapSize.Y
-            ? "c01.outside" : Tiles[y * MapSize.X + x];
+        string Tile(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= MapSize.X || y >= MapSize.Y) return "c01.outside";
+            var tile = Tiles[y * MapSize.X + x];
+            if (tile != "c01.outside" || Art.ScenicTerrain.Length == 0) return tile;
+            return Art.ScenicTerrain[y][x] switch
+            {
+                'f' => "forest", 'g' => "plain", 'p' => "road", 'w' => "water", _ => "c01.outside"
+            };
+        }
         void Fill(Texture2D texture, Rect2 area, Color? tint = null)
         {
             // Retain material phase across adjacent cells, rather than restarting every tile.
@@ -179,30 +198,7 @@ internal partial class PixelField : Node2D
                 var type = Tile(x, y);
                 var start = new Vector2(x * cell, y * cell);
                 var area = new Rect2(start, new Vector2(cell, cell));
-                if (type == "c01.outside")
-                {
-                    if (!MarginOnly) continue;
-                    // The margin is a narrow organic landscape silhouette, not a second rectangular game board.
-                    var adjacent = new List<Rect2>();
-                    for (int dy = -2; dy <= 2; dy++)
-                        for (int dx = -2; dx <= 2; dx++)
-                            if (Tile(x + dx, y + dy) is not ("c01.outside" or "water"))
-                                adjacent.Add(new Rect2(start + new Vector2(dx, dy) * cell, Vector2.One * cell));
-                    if (adjacent.Count == 0) continue;
-                    for (int py = 0; py < cell; py += 4)
-                        for (int px = 0; px < cell; px += 4)
-                        {
-                            var sample = start + new Vector2(px + 2, py + 2);
-                            var distance = adjacent.Min(rect => sample.DistanceTo(sample.Clamp(rect.Position, rect.End)));
-                            var limit = 30 + 8 * Mathf.Sin(sample.X * .08f + sample.Y * .047f)
-                                + 5 * Mathf.Sin(sample.Y * .14f);
-                            if (distance > limit) continue;
-                            var patch = new Rect2(start + new Vector2(px, py), new Vector2(4, 4));
-                            Fill(forest, patch, new Color(.83f, .88f, .84f));
-                        }
-                    continue;
-                }
-                if (MarginOnly) continue;
+                if (type == "c01.outside") continue;
                 var material = type switch
                 {
                     "water" => water,
@@ -214,6 +210,43 @@ internal partial class PixelField : Node2D
                 };
                 var height = Elevation[y * MapSize.X + x];
                 var tint = height switch { 2 => new Color(1.02f, 1.04f, .99f), 3 => new Color(1.10f, 1.08f, .98f), _ => Colors.White };
+                var scenic = Tiles[y * MapSize.X + x] == "c01.outside";
+                if (scenic && type != "water") tint *= new Color(.82f, .88f, .84f, 1);
+                if (scenic)
+                {
+                    // Only the remote scenery fades; the true playable/scenic seam
+                    // stays on the shared heightfield at full opacity.
+                    var nearPlayable = false;
+                    for (var dy = -2; dy <= 2 && !nearPlayable; dy++)
+                        for (var dx = -2; dx <= 2; dx++)
+                        {
+                            var nx = x + dx; var ny = y + dy;
+                            if (nx >= 0 && nx < MapSize.X && ny >= 0 && ny < MapSize.Y
+                                && Tiles[ny * MapSize.X + nx] != "c01.outside")
+                            { nearPlayable = true; break; }
+                        }
+                    if (!nearPlayable)
+                    {
+                        var distantMaterial = type == "forest" ? forest : material;
+                        var edge = Math.Min(Math.Min(x, MapSize.X - x - 1), Math.Min(y, MapSize.Y - y - 1));
+                        if (edge >= 2) Fill(distantMaterial, area, tint);
+                        else
+                        {
+                            const int fadeStep = 4;
+                            for (var py = 0; py < cell; py += fadeStep)
+                                for (var px = 0; px < cell; px += fadeStep)
+                                {
+                                    var point = start + new Vector2(px + 2, py + 2);
+                                    var distance = Math.Min(Math.Min(point.X, MapSize.X * cell - point.X),
+                                        Math.Min(point.Y, MapSize.Y * cell - point.Y));
+                                    var opacity = Mathf.SmoothStep(0, cell * 2, distance);
+                                    var color = new Color(tint.R, tint.G, tint.B, opacity);
+                                    Fill(distantMaterial, new Rect2(start + new Vector2(px,py), Vector2.One * fadeStep), color);
+                                }
+                        }
+                        continue;
+                    }
+                }
                 if (type == "water")
                 {
                     // At a scenic perimeter, dissolve the water into the distant gorge instead

@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1243,
+  "componentCount": 1251,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -5594,6 +5594,214 @@
           "groundFront": [
             19,
             42
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-lilies",
+      "resourcePath": "res://assets/ruins-c01/lilies.png",
+      "png": "lilies.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 22,
+      "cellHeight": 13,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-lilies",
+          "anchor": [
+            11,
+            12
+          ],
+          "groundFront": [
+            11,
+            12
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-water-rock",
+      "resourcePath": "res://assets/ruins-c01/water-rock.png",
+      "png": "water-rock.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 34,
+      "cellHeight": 19,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-water-rock",
+          "anchor": [
+            17,
+            18
+          ],
+          "groundFront": [
+            17,
+            18
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-cattails",
+      "resourcePath": "res://assets/ruins-c01/cattails.png",
+      "png": "cattails.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 22,
+      "cellHeight": 23,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-cattails",
+          "anchor": [
+            11,
+            22
+          ],
+          "groundFront": [
+            11,
+            22
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-fallen-log",
+      "resourcePath": "res://assets/ruins-c01/fallen-log.png",
+      "png": "fallen-log.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 40,
+      "cellHeight": 26,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-fallen-log",
+          "anchor": [
+            20,
+            25
+          ],
+          "groundFront": [
+            20,
+            25
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-vine-wall",
+      "resourcePath": "res://assets/ruins-c01/vine-wall.png",
+      "png": "vine-wall.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 43,
+      "cellHeight": 40,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-vine-wall",
+          "anchor": [
+            21,
+            39
+          ],
+          "groundFront": [
+            21,
+            39
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-broken-arch",
+      "resourcePath": "res://assets/ruins-c01/broken-arch.png",
+      "png": "broken-arch.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 38,
+      "cellHeight": 48,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-broken-arch",
+          "anchor": [
+            19,
+            47
+          ],
+          "groundFront": [
+            19,
+            47
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-waterfall",
+      "resourcePath": "res://assets/ruins-c01/waterfall.png",
+      "png": "waterfall.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 49,
+      "cellHeight": 47,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-waterfall",
+          "anchor": [
+            24,
+            46
+          ],
+          "groundFront": [
+            24,
+            46
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-underbrush",
+      "resourcePath": "res://assets/ruins-c01/underbrush.png",
+      "png": "underbrush.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 30,
+      "cellHeight": 20,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-underbrush",
+          "anchor": [
+            15,
+            19
+          ],
+          "groundFront": [
+            15,
+            19
           ],
           "presentationScale": 1
         }

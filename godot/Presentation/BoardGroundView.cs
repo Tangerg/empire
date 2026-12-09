@@ -29,6 +29,7 @@ public abstract partial class BoardGroundView : Node2D
         get;
     }
     public bool OwnsMapStructureBody(Coord cell) => Sites.Any(site => site.Cell == cell && site.OwnsMapStructureBody);
+    public virtual IReadOnlySet<Coord> ScenicCells(string[] tiles, Vector2I size) => new HashSet<Coord>();
     public abstract void ConfigureAuthoredGround(Node2D authoredGround);
     public abstract Node2D DetachAuthoredGround();
     /// <summary>Complete draw-only projections after Render and the board's final depth assignment.</summary>

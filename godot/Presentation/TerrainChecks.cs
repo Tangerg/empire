@@ -71,6 +71,17 @@ internal static class TerrainChecks
                 {
                     CheckCurrentC01Crossings(engine, state);
                     CheckPixelRelief(engine, state, board.Projection);
+                    // Scenic terrain is a real visual continuation of the shared
+                    // heightfield, but it never becomes a legal tactical cell.
+                    var scenicCell = new Coord(33, 7);
+                    var scenicPoint = board.Projection.CellContact(scenicCell);
+                    Require(board.Projection.Triangles.Any(triangle => triangle.Cell == scenicCell),
+                        "The outer forest participates in projected terrain.");
+                    Require(board.Projection.Pick(scenicPoint)?.Cell is null,
+                        "Outside scenic land remains non-interactive.");
+                    var field = new TacticalBattlefield(state, engine.Catalog);
+                    Require(field.TraversalCost(new Coord(29, 7), new Coord(30, 7), "foot") is null,
+                        "The decorative continuation cannot become a legal walking route.");
                     // This bank cell is canonically walkable even when the illustrated rock overlaps it.
                     var bank = new BoardCell(14, 12);
                     var bankPoint = board.Projection.CellCenter(new Coord(bank.X, bank.Y));
@@ -160,14 +171,15 @@ internal static class TerrainChecks
             (new Coord(18, 10), new Coord(19, 10)),
             (new Coord(12, 15), new Coord(12, 14)),
             (new Coord(22, 11), new Coord(22, 10)),
-            (new Coord(24, 16), new Coord(24, 15))
+            (new Coord(24, 16), new Coord(24, 15)),
+            (new Coord(28, 11), new Coord(28, 10))
         })
         {
             Require(field.Cell(upper).Elevation == field.Cell(lower).Elevation + 1
                 && !field.IsCliff(lower, upper)
                 && field.TraversalCost(lower, upper, "foot") is > 0
                 && field.TraversalCost(upper, lower, "foot") is > 0,
-                "Each of six distinct terrace approaches admits legal two-way climbing.");
+                "Each authored terrace approach admits legal two-way climbing.");
             var flat = projection.FlatGroundTransform * projection.LogicalCellContact(upper);
             Require(projection.CellContact(upper).Y < flat.Y,
                 "Raised tactical cells project to their true elevated contact.");

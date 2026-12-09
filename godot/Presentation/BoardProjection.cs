@@ -74,6 +74,7 @@ public sealed class BoardProjection
     private const float Epsilon = 0.0001f;
     private readonly ITacticalGrid _grid;
     private readonly HashSet<Coord> _playable;
+    private readonly HashSet<Coord> _scenic;
     private readonly Dictionary<Coord, BoardSurfaceTriangle[]> _cells = new();
     private readonly BoardPlane _plane;
     private readonly int _surfaceWidth;
@@ -100,13 +101,15 @@ public sealed class BoardProjection
     public IReadOnlyList<BoardSurfacePatch> DepthPatches { get; private set; } = Array.Empty<BoardSurfacePatch>();
     public IReadOnlyList<BoardDepthPartition> DepthPartitions { get; private set; } = Array.Empty<BoardDepthPartition>();
 
-    public BoardProjection(ITacticalGrid grid, BoardPlaneFactory createPlane, JsonObject map, IReadOnlySet<Coord> playable)
+    public BoardProjection(ITacticalGrid grid, BoardPlaneFactory createPlane, JsonObject map, IReadOnlySet<Coord> playable, IReadOnlySet<Coord>? scenic = null)
     {
         ArgumentNullException.ThrowIfNull(grid);
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(playable);
         _grid = grid;
         _playable = new HashSet<Coord>(playable);
+        _scenic = scenic is null ? new() : new(scenic);
+        if (_scenic.Overlaps(_playable)) throw new ArgumentException("Scenic and interactive surface cells must be disjoint.", nameof(scenic));
         var width = Integer(map["width"], "map width");
         var height = Integer(map["height"], "map height");
         if (width <= 0 || height <= 0)
@@ -126,7 +129,7 @@ public sealed class BoardProjection
         _surfaceHeights = heights;
         if (tiles.Any(node => node is not JsonValue scalar || scalar.GetValueKind() != JsonValueKind.String))
             throw new ArgumentException("Canonical tiles must contain terrain identifiers.", nameof(map));
-        foreach (var cell in _playable)
+        foreach (var cell in _playable.Concat(_scenic))
             if (cell.X < 0 || cell.Y < 0 || cell.X >= width || cell.Y >= height)
                 throw new ArgumentException($"Playable cell {cell} is outside canonical map bounds.", nameof(playable));
         _logicalSize = Pixel(grid.Extent(new GridExtent(width, height)));
@@ -205,7 +208,7 @@ public sealed class BoardProjection
         }
         var triangles = new List<BoardSurfaceTriangle>();
         var faces = new List<BoardSurfaceFace>();
-        foreach (var cell in _playable.OrderBy(value => value.Y).ThenBy(value => value.X))
+        foreach (var cell in _playable.Concat(_scenic).OrderBy(value => value.Y).ThenBy(value => value.X))
         {
             var center = Pixel(grid.Center(cell));
             var projectedCenter = Raise(center, Height(cell));
@@ -355,6 +358,7 @@ public sealed class BoardProjection
     {
         RequireFinite(projectedPixel);
         Coord? nearest = null;
+        Coord? nearestSurface = null;
         var nearestDepth = float.NegativeInfinity;
         foreach (var triangle in Triangles)
         {
@@ -362,13 +366,14 @@ public sealed class BoardProjection
                 continue;
             var logical = Blend(triangle.LogicalA, triangle.LogicalB, triangle.LogicalC, weights);
             var cell = _grid.CellAt(new TilePoint(logical.X / TileSize, logical.Y / TileSize));
-            if (cell != triangle.Cell || !_playable.Contains(cell))
+            if (cell != triangle.Cell)
                 continue;
             var depth = Depth(logical);
             if (depth > nearestDepth || depth == nearestDepth &&
-                (nearest is null || cell.Y > nearest.Value.Y || cell.Y == nearest.Value.Y && cell.X > nearest.Value.X))
+                (nearestSurface is null || cell.Y > nearestSurface.Value.Y || cell.Y == nearestSurface.Value.Y && cell.X > nearestSurface.Value.X))
             {
-                nearest = cell;
+                nearestSurface = cell;
+                nearest = _playable.Contains(cell) ? cell : null;
                 nearestDepth = depth;
             }
         }
@@ -404,8 +409,8 @@ public sealed class BoardProjection
         _plane.BasisX.IsEqualApprox(plane.BasisX) && _plane.BasisY.IsEqualApprox(plane.BasisY)
         && _plane.Origin.IsEqualApprox(plane.Origin) && _plane.CanvasSize.IsEqualApprox(plane.CanvasSize);
 
-    public bool MatchesSurface(JsonObject map, IReadOnlySet<Coord> playable) =>
-        _playable.SetEquals(playable) && MatchesTerrainGeometry(map);
+    public bool MatchesSurface(JsonObject map, IReadOnlySet<Coord> playable, IReadOnlySet<Coord>? scenic = null) =>
+        _playable.SetEquals(playable) && (scenic is null ? _scenic.Count == 0 : _scenic.SetEquals(scenic)) && MatchesTerrainGeometry(map);
 
     public bool MatchesTerrainGeometry(JsonObject map)
     {

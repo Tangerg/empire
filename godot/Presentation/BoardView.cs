@@ -282,8 +282,9 @@ public partial class BoardView : Node2D
             return !terrain.GetProperty("tags").EnumerateArray().Any(tag => tag.GetString() == "outside");
         }).Select(index => new Coord(index % _mapSize.X, index / _mapSize.X)).ToHashSet();
         var map = canonicalState["map"]!.AsObject();
-        if (_surface is null || !_surface.MatchesSurface(map, playable))
-            _surface = new BoardProjection(_grid!, _createPlane, map, playable);
+        var scenic = _terrain?.ScenicCells(snapshot.Tiles, _mapSize);
+        if (_surface is null || !_surface.MatchesSurface(map, playable, scenic))
+            _surface = new BoardProjection(_grid!, _createPlane, map, playable, scenic);
         foreach (var entry in _authoredStanding)
             entry.Node.Position = Projection.Project(entry.Contact);
         foreach (var node in new[] { "AuthoredFrame", "DistantFrame" }
