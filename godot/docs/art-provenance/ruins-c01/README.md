@@ -1,0 +1,28 @@
+# C01 fortress ruins: asset origin and release review
+
+This is a provenance record, not a license determination. The shipped file paths
+below are relative to `godot/assets/ruins-c01/`. Asset registration and runtime
+identity remain owned by the relevant catalogs and manifests; Git tracks the
+actual bytes and their subsequent modifications.
+
+| Original generated source (2026-12-09) | Derived game assets | First integration |
+| --- | --- | --- |
+| OpenAI image generation, exec-5c14dbbe-a742-4ae7-9bb9-77d47d016a41.png | stone-lip-worn.png, stone-lip-chipped.png, stone-lip-moss.png, stone-foot-rubble.png | 672815a |
+| OpenAI image generation, exec-159a958b-47d9-4689-9a5e-5e45f03f7e3c.png | capture-shrine.png, supply-station.png, supply-cache.png, ruin-workbench.png | f79d9b5 |
+| OpenAI image generation, exec-a3566995-1b1e-499d-9cce-d4cb4d3b56eb.png | grass.png, forest.png, earth.png, stone.png (seam blending and palette processing) | 746f891 |
+
+The existing commander.png and enemy-commander.png sheets had edge matte removed
+in 746f891. Their source and usage rights still require verification. The entries
+above are a partial record; do not treat unlisted assets as cleared or infer
+their origin.
+
+Metal Slug Tactics official [press screenshots](https://www.dotemu.com/PressKit/project/Games/MetalSlugTactics)
+were visual references for terrain composition, color hierarchy and HUD
+readability, not intended as shipped artwork. Maintain an independent medieval
+fantasy visual identity.
+
+Before commercial release, reconcile exported assets with verified origin and
+usage rights, including fonts, audio and earlier generated assets, and complete
+the Steam content survey accurately. See [Steam content survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)
+and [store asset requirements](https://partner.steamgames.com/doc/store/assets/standard).
+This record neither authorizes publication nor establishes Steam approval.

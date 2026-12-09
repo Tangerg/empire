@@ -426,27 +426,34 @@ internal partial class PixelField : Node2D
 
                 // Art contact is independent from terrain identity: forest canopies have
                 // irregular soft-edged ground contacts and worn paving meets grass in drifts.
-                if (type is "forest" or "road")
+                if (type is "forest" or "road" or "village" or "c01.outpost" or "c01.field-post")
                 {
                     var forestTile = type == "forest";
+                    var siteTile = type is "village" or "c01.outpost" or "c01.field-post";
                     bool IsSeam(string neighbor) => forestTile
                         ? neighbor != "forest"
                         : neighbor is "plain" or "forest";
                     bool[] seam = [IsSeam(Tile(x-1,y)), IsSeam(Tile(x+1,y)),
                         IsSeam(Tile(x,y-1)), IsSeam(Tile(x,y+1))];
-                    if (forestTile || seam.Any(value => value))
+                    bool[] corners = [IsSeam(Tile(x-1,y-1)), IsSeam(Tile(x+1,y-1)),
+                        IsSeam(Tile(x-1,y+1)), IsSeam(Tile(x+1,y+1))];
+                    if (forestTile || seam.Any(value => value) || corners.Any(value => value))
                     {
                         const int seamStep = 2;
                         for (var py = 0; py < cell; py += seamStep)
                             for (var px = 0; px < cell; px += seamStep)
                             {
-                                var dist = Mathf.Min(Mathf.Min(seam[0] ? px + 1 : cell, seam[1] ? cell - px - 1 : cell),
+                                float dist = Mathf.Min(Mathf.Min(seam[0] ? px + 1 : cell, seam[1] ? cell - px - 1 : cell),
                                     Mathf.Min(seam[2] ? py + 1 : cell, seam[3] ? cell - py - 1 : cell));
+                                for (var corner = 0; corner < 4; corner++)
+                                    if (corners[corner])
+                                        dist = Mathf.Min(dist, new Vector2(px + 1, py + 1).DistanceTo(
+                                            new Vector2(corner % 2 * cell, corner / 2 * cell)));
                                 var phase = (x * cell + px) * .21f + (y * cell + py) * .12f;
                                 var variation = 4.2f * Mathf.Sin(phase) + 1.8f * Mathf.Sin(phase * 2.3f);
                                 var alpha = forestTile
                                     ? Mathf.SmoothStep(0, 15, dist + variation - 2)
-                                    : 1 - Mathf.SmoothStep(0, 10, dist + variation);
+                                    : 1 - Mathf.SmoothStep(0, siteTile ? 12 : 10, dist + variation);
                                 if (alpha <= 0) continue;
                                 Fill(forestTile ? forest : grass, new Rect2(start + new Vector2(px,py),
                                     Vector2.One * seamStep), new Color(tint.R,tint.G,tint.B,alpha));
