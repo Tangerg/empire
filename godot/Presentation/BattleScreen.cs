@@ -264,6 +264,17 @@ public partial class BattleScreen : Control
         BuildInterface();
         _landscapeBackdrop.Texture = authoredScene.BackdropPath is { } backdropPath
             ? GD.Load<Texture2D>(backdropPath) : null;
+        if (authoredScene.BackdropRegion is { } region)
+        {
+            if (_landscapeBackdrop.Texture is not { } source || region.Length != 4
+                || region[0] < 0 || region[1] < 0 || region[2] <= 0 || region[3] <= 0
+                || region[0] + (long)region[2] > source.GetWidth() || region[1] + (long)region[3] > source.GetHeight())
+                throw new InvalidOperationException("Backdrop region must lie within its authored texture.");
+            _landscapeBackdrop.Texture = new AtlasTexture
+            {
+                Atlas = source, Region = new Rect2(region[0], region[1], region[2], region[3]), FilterClip = true
+            };
+        }
         _landscapeBackdrop.Visible = _landscapeBackdrop.Texture is not null;
         _bindingGeneration++;
         _tacticalBinding++;

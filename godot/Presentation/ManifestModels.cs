@@ -375,6 +375,7 @@ public sealed class AuthoredScene
     public string? CartoonGroundPath { get; init; }
     public string? PixelGroundPath { get; init; }
     public string? BackdropPath { get; init; }
+    public int[]? BackdropRegion { get; init; }
     public string? ActorArtPath { get; init; }
     public string? BoardDecorationPath { get; init; }
 

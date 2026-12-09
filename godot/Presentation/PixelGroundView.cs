@@ -331,10 +331,10 @@ internal partial class PixelField : Node2D
                                 && Tiles[ny * MapSize.X + nx] is not ("c01.outside" or "water"))
                             { nearPlayable = true; break; }
                         }
-                    if (!nearPlayable)
+                    var edge = Math.Min(Math.Min(x, MapSize.X - x - 1), Math.Min(y, MapSize.Y - y - 1));
+                    if (!nearPlayable || edge < 2)
                     {
                         var distantMaterial = type == "forest" ? forest : material;
-                        var edge = Math.Min(Math.Min(x, MapSize.X - x - 1), Math.Min(y, MapSize.Y - y - 1));
                         if (edge >= 2) Fill(distantMaterial, area, tint);
                         else
                         {
@@ -345,7 +345,9 @@ internal partial class PixelField : Node2D
                                     var point = start + new Vector2(px + 2, py + 2);
                                     var distance = Math.Min(Math.Min(point.X, MapSize.X * cell - point.X),
                                         Math.Min(point.Y, MapSize.Y * cell - point.Y));
-                                    var opacity = Mathf.SmoothStep(0, cell * 2, distance);
+                                    var phase = point.X * .13f + point.Y * .21f;
+                                    var shoulder = cell * (1.8f + .35f * Mathf.Sin(phase) + .15f * Mathf.Sin(phase * 2.17f));
+                                    var opacity = Mathf.SmoothStep(0, shoulder, distance);
                                     var color = new Color(tint.R, tint.G, tint.B, opacity);
                                     Fill(distantMaterial, new Rect2(start + new Vector2(px,py), Vector2.One * fadeStep), color);
                                 }

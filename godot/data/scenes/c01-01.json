@@ -17,6 +17,7 @@
   "actorArtPath": "res://data/ruins-c01-actors.json",
   "boardDecorationPath": "res://data/ruins-c01-board-decorations.json",
   "backdropPath": "res://assets/ruins-c01/backdrop.png",
+  "backdropRegion": [240, 270, 1120, 630],
   "placements": [
     {
       "id": "ruins-c01-gatehouse",
