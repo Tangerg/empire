@@ -938,9 +938,18 @@ public partial class TacticalHud : Control
             var button = strip.GetNode<Button>($"PartyUnit_{member.Id}");
             button.Disabled = !member.CanInspect || projection.Busy;
             button.TooltipText = $"{member.Name}  {member.Health.Value:0}/{member.Health.Maximum:0}";
-            button.AddThemeStyleboxOverride("normal", member.Selected
-                ? TacticalHudStyle.PixelFrame("#615036", 4, "#ffd575")
-                : TacticalHudStyle.PixelFrame("#423b31", 4, "#bba27f"));
+            var rim = member.Selected ? "#ffd575" : "#bba27f";
+            var face = member.Selected ? "#615036" : "#423b31";
+            button.AddThemeStyleboxOverride("normal", TacticalHudStyle.PixelFrame(face, 4, rim));
+            button.AddThemeStyleboxOverride("hover", TacticalHudStyle.PixelFrame(
+                member.Selected ? "#725a34" : "#514638", 4, rim));
+            button.AddThemeStyleboxOverride("pressed", TacticalHudStyle.PixelFrame(face, 4, rim, pressed: true));
+            button.AddThemeStyleboxOverride("hover_pressed", TacticalHudStyle.PixelFrame(face, 4, rim, pressed: true));
+            var namePlate = button.GetNode<Panel>("Content/NamePlate");
+            namePlate.AddThemeStyleboxOverride("panel", TacticalHudStyle.PixelPanel(
+                member.Selected ? "#bb8637" : "#302c27", 0, member.Selected ? "#e8bd64" : "#514637"));
+            namePlate.GetNode<Label>("Name").AddThemeColorOverride("font_color",
+                new Color(member.Selected ? "#211b14" : "#f0debd"));
             var portrait = button.GetNode<TextureRect>("Content/Portrait");
             portrait.Modulate = member.Ready ? Colors.White : new Color(.72f,.72f,.69f);
             var status = portrait.GetNode<Panel>("ActionState");
@@ -1001,10 +1010,17 @@ public partial class TacticalHud : Control
                 VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
             mark.AddThemeFontSizeOverride("font_size", 11);
             status.AddChild(mark); mark.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            var name = new Label { Text = member.Name, HorizontalAlignment = HorizontalAlignment.Center,
-                TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, MouseFilter = MouseFilterEnum.Ignore };
-            name.AddThemeFontSizeOverride("font_size", 12);
-            content.AddChild(name);
+            var namePlate = new Panel { Name = "NamePlate", CustomMinimumSize = new Vector2(0, 17),
+                MouseFilter = MouseFilterEnum.Ignore };
+            content.AddChild(namePlate);
+            var name = new Label { Name = "Name", Text = member.Name, HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
+                MouseFilter = MouseFilterEnum.Ignore };
+            name.AddThemeFontSizeOverride("font_size", 13);
+            namePlate.AddChild(name);
+            name.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            name.OffsetLeft = 2;
+            name.OffsetRight = -2;
             var hp = new ProgressBar
             {
                 Name = "Health", ShowPercentage = false,
