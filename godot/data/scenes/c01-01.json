@@ -25,7 +25,7 @@
       "layer": "under-units",
       "scale": 1,
       "flip": false,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-ruin-wall",
@@ -205,7 +205,7 @@
       "layer": "under-units",
       "scale": 0.95,
       "flip": false,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-crates",
@@ -241,7 +241,7 @@
       "layer": "under-units",
       "scale": 0.95,
       "flip": false,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-gold-aspen",
@@ -421,7 +421,7 @@
       "layer": "under-units",
       "scale": 1,
       "flip": false,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-gold-maple",
@@ -430,7 +430,7 @@
       "layer": "under-units",
       "scale": 0.95,
       "flip": false,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-wildflower-cluster",
@@ -457,7 +457,7 @@
       "layer": "under-units",
       "scale": 0.85,
       "flip": false,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-ruin-wall",
@@ -493,7 +493,7 @@
       "layer": "under-units",
       "scale": 0.75,
       "flip": false,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-reeds",
@@ -529,7 +529,7 @@
       "layer": "under-units",
       "scale": 0.9,
       "flip": false,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-arch",
@@ -574,7 +574,7 @@
       "layer": "under-units",
       "scale": 0.9,
       "flip": false,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-wildflower-cluster",
@@ -601,7 +601,7 @@
       "layer": "under-units",
       "scale": 0.807,
       "flip": false,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-ruin-wall",
@@ -667,34 +667,15 @@
       "standingShadow": false
     },
     {
-      "id": "ruins-c01-pines",
-      "x": 0.5,
-      "y": 3.5,
-      "layer": "under-units",
-      "scale": 1.08,
-      "flip": false,
-      "opacity": 0.352,
-      "standingShadow": false
-    },
-    {
       "id": "ruins-c01-red-maple",
       "x": 2.2,
       "y": 3.2,
       "layer": "under-units",
       "scale": 0.988,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
-    },
-    {
-      "id": "ruins-c01-pines",
-      "x": 3.6,
-      "y": 1.3,
-      "layer": "under-units",
-      "scale": 1.16,
-      "flip": false,
-      "opacity": 0.69,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-gold-aspen",
@@ -703,8 +684,9 @@
       "layer": "under-units",
       "scale": 1.0,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-cliff-rock",
@@ -713,8 +695,9 @@
       "layer": "under-units",
       "scale": 1.15,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -723,8 +706,9 @@
       "layer": "under-units",
       "scale": 1.08,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-ruin-wall",
@@ -733,8 +717,9 @@
       "layer": "under-units",
       "scale": 1.1,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-arch",
@@ -743,8 +728,9 @@
       "layer": "under-units",
       "scale": 1.1,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -753,8 +739,9 @@
       "layer": "under-units",
       "scale": 1.08,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-gold-maple",
@@ -763,8 +750,9 @@
       "layer": "under-units",
       "scale": 0.912,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -773,8 +761,9 @@
       "layer": "under-units",
       "scale": 1.12,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-cliff-rock",
@@ -783,8 +772,9 @@
       "layer": "under-units",
       "scale": 1.2,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -793,8 +783,9 @@
       "layer": "under-units",
       "scale": 0.96,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-gold-maple",
@@ -803,8 +794,9 @@
       "layer": "under-units",
       "scale": 0.76,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -813,8 +805,9 @@
       "layer": "under-units",
       "scale": 1.08,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-oak",
@@ -843,8 +836,9 @@
       "layer": "under-units",
       "scale": 1.08,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-oak",
@@ -863,8 +857,9 @@
       "layer": "under-units",
       "scale": 1.16,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -873,8 +868,9 @@
       "layer": "under-units",
       "scale": 1.04,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-red-maple",
@@ -883,8 +879,9 @@
       "layer": "under-units",
       "scale": 0.95,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -893,18 +890,9 @@
       "layer": "under-units",
       "scale": 1.12,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
-    },
-    {
-      "id": "ruins-c01-pines",
-      "x": 0.8,
-      "y": 28.4,
-      "layer": "under-units",
-      "scale": 1.2,
-      "flip": false,
-      "opacity": 0.47,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-cliff-rock",
@@ -913,8 +901,9 @@
       "layer": "under-units",
       "scale": 1.15,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-ruin-wall",
@@ -923,8 +912,9 @@
       "layer": "under-units",
       "scale": 1,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pillar",
@@ -974,7 +964,7 @@
       "scale": 0.855,
       "flip": false,
       "opacity": 1,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-pines",
@@ -983,8 +973,9 @@
       "layer": "under-units",
       "scale": 1.28,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-gold-maple",
@@ -993,8 +984,9 @@
       "layer": "under-units",
       "scale": 1.026,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -1003,8 +995,9 @@
       "layer": "under-units",
       "scale": 1.12,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-gold-aspen",
@@ -1013,8 +1006,9 @@
       "layer": "under-units",
       "scale": 1.2,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-spring-birch",
@@ -1023,8 +1017,9 @@
       "layer": "under-units",
       "scale": 1.12,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -1033,8 +1028,9 @@
       "layer": "under-units",
       "scale": 1.2,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-cliff-rock",
@@ -1043,8 +1039,9 @@
       "layer": "under-units",
       "scale": 1.25,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -1053,8 +1050,9 @@
       "layer": "under-units",
       "scale": 1.04,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-gold-maple",
@@ -1063,8 +1061,9 @@
       "layer": "under-units",
       "scale": 1.064,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -1073,8 +1072,9 @@
       "layer": "under-units",
       "scale": 1.2,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-gold-aspen",
@@ -1083,8 +1083,9 @@
       "layer": "under-units",
       "scale": 1.28,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -1093,8 +1094,9 @@
       "layer": "under-units",
       "scale": 1.2,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -1103,8 +1105,9 @@
       "layer": "under-units",
       "scale": 1.08,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-red-maple",
@@ -1113,8 +1116,9 @@
       "layer": "under-units",
       "scale": 1.064,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -1123,8 +1127,9 @@
       "layer": "under-units",
       "scale": 1.2,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-ruin-wall",
@@ -1154,7 +1159,7 @@
       "scale": 1.0,
       "flip": false,
       "opacity": 1,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-gold-maple",
@@ -1164,7 +1169,7 @@
       "scale": 0.95,
       "flip": false,
       "opacity": 1,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-pines",
@@ -1173,8 +1178,9 @@
       "layer": "under-units",
       "scale": 1.0,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-ruin-wall",
@@ -1183,8 +1189,9 @@
       "layer": "under-units",
       "scale": 0.9,
       "flip": false,
-      "opacity": 0.86,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-pines",
@@ -1193,8 +1200,9 @@
       "layer": "under-units",
       "scale": 1.12,
       "flip": false,
-      "opacity": 0.856,
-      "standingShadow": false
+      "opacity": 1,
+      "standingShadow": false,
+      "tint": "#edf2df"
     },
     {
       "id": "ruins-c01-lilies",

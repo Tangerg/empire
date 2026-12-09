@@ -236,7 +236,9 @@ internal partial class ProjectedGround : Node2D
         var normal = new Vector2(face.LowerCell.X - face.HigherCell.X,
             face.LowerCell.Y - face.HigherCell.Y).Normalized();
         var light = new Vector2(-0.4f, -0.6f).Normalized();
-        var brightness = organic ? .99f + .11f * normal.Dot(light) : .88f + .16f * normal.Dot(light);
+        // The illustrated scene uses a clear sunlit face and a cool shaded face;
+        // keep flat tops bright without lifting the entire relief into the same tonal band.
+        var brightness = organic ? .79f + .25f * normal.Dot(new Vector2(-.66f, .75f)) : .88f + .16f * normal.Dot(light);
         if (!fieldTop)
         {
             yield return (face, new Color(brightness, brightness, brightness));
@@ -261,13 +263,13 @@ internal partial class ProjectedGround : Node2D
             ProjectedC = soilB,
             ProjectedD = soilA
         },
-            organic ? new Color(.85f, .68f, .49f) : new Color(.65f, .49f, .30f));
+            organic ? new Color(.78f, .61f, .42f) : new Color(.65f, .49f, .30f));
         yield return (face with
         {
             ProjectedC = grassB,
             ProjectedD = grassA
         },
-            organic ? new Color(.92f, .99f, .63f) : new Color(.75f, .83f, .43f));
+            organic ? new Color(.88f, .98f, .57f) : new Color(.75f, .83f, .43f));
     }
 
     private void ClearSurfaces()

@@ -180,6 +180,18 @@ public partial class BoardView : Node2D
                         case "under-units":
                             if (cartoonArt is not null && placement.StandingShadow)
                                 ground.AddChild(BoardLighting.CartoonSceneryContact(sprite, sprite.Position, shadows, cartoonArt));
+                            else if (scene.PixelGroundPath is not null && placement.StandingShadow)
+                            {
+                                // Ground-only shadow, projected with the terrain beneath the painted sprite.
+                                var frameSize = sprite.GetRect().Size * sprite.Scale.Abs();
+                                var contact = BoardLighting.CreateGroundContact(new Vector2(
+                                    Mathf.Clamp(frameSize.X * .39f, 8, 28),
+                                    Mathf.Clamp(frameSize.Y * .24f, 5, 21)).Round(), shadows, painted: true);
+                                contact.Position += sprite.Position + new Vector2(4, 1);
+                                contact.Modulate = new Color(1, 1, 1, (float)placement.Opacity);
+                                contact.TextureFilter = TextureFilterEnum.Nearest;
+                                ground.AddChild(contact);
+                            }
                             standing.AddChild(sprite);
                             entries.Add(new StandingEntry(sprite, sprite.Position, 2, index,
                                 new SpriteStandingVisual(sprite, receivesPointer: scene.CartoonGroundPath is null && scene.PixelGroundPath is null)));
