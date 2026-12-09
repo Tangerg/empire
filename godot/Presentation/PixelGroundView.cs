@@ -100,7 +100,7 @@ public partial class PixelGroundView : BoardGroundView
             return tile is "plain" or "forest" || tile == "c01.outside" && _art.ScenicTerrain.Length > 0
                 && _art.ScenicTerrain[cell.Y][cell.X] is 'f' or 'g';
         }
-        var cliff = new CliffSurfaceMaterial(GD.Load<Texture2D>(_art.Cliff), new Vector2(384, 64),
+        var cliff = new CliffSurfaceMaterial(GD.Load<Texture2D>(_art.Cliff), new Vector2(224, 48),
             projection.Faces.Select(face => face.HigherCell).Where(NaturalTop).ToHashSet());
         var next = new Node2D { Name = "PixelComposition" };
         var surface = ProjectedGround.Create(new(projection, cliff), field, size, pixelArt: true);
@@ -141,18 +141,19 @@ public partial class PixelGroundView : BoardGroundView
             var bottom = faces.Select(item => (item.ProjectedC + item.ProjectedD) * .5f).Aggregate(Vector2.Zero, (a,b) => a+b) / faces.Length;
             var direction = face.ProjectedB - face.ProjectedA;
             var flip = direction.X * direction.Y < 0;
-            if (_art.CliffLipArt.Length > 0 && hash % 3 == 0 && bottom.Y - top.Y >= 8)
+            var riverBank = tiles[l.Y * size.X + l.X] == "water";
+            if (_art.CliffLipArt.Length > 0 && hash % (riverBank ? 2 : 3) == 0 && bottom.Y - top.Y >= 8)
             {
                 var sprite = _environment.CreateSprite(_art.CliffLipArt[(hash / 3) % _art.CliffLipArt.Length],
-                    Math.Clamp((bottom.Y-top.Y)/19f,.58f,.92f), flip);
+                    riverBank ? Math.Clamp((bottom.Y-top.Y)/16f,.9f,1.25f) : Math.Clamp((bottom.Y-top.Y)/19f,.58f,.92f), flip);
                 sprite.Position = top + Vector2.Down * 1.5f;
                 next.AddChild(sprite);
                 _depth.Add(new(sprite, logical, 0));
             }
-            if (_art.CliffFootArt.Length > 0 && hash % 5 == 0 && bottom.Y - top.Y >= 12)
+            if (_art.CliffFootArt.Length > 0 && hash % (riverBank ? 2 : 5) == 0 && bottom.Y - top.Y >= 12)
             {
-                var sprite = _environment.CreateSprite(_art.CliffFootArt[(hash / 5) % _art.CliffFootArt.Length], .63f, flip);
-                sprite.Position = bottom + Vector2.Down * 2;
+                var sprite = _environment.CreateSprite(_art.CliffFootArt[(hash / 5) % _art.CliffFootArt.Length], riverBank ? .84f : .63f, flip);
+                sprite.Position = bottom + Vector2.Down * (riverBank ? 1 : 2);
                 next.AddChild(sprite);
                 _depth.Add(new(sprite, logical + new Vector2(1,1), 0));
             }
@@ -219,7 +220,6 @@ internal partial class PixelField : Node2D
     public override void _Draw()
     {
         const int cell = (int)BoardProjection.TileSize;
-        const int pixel = 1;
         TextureFilter = TextureFilterEnum.Nearest;
         TextureRepeat = TextureRepeatEnum.Enabled;
         var grass = _grass ??= GD.Load<Texture2D>(Art.Grass);
@@ -320,26 +320,57 @@ internal partial class PixelField : Node2D
                             }
                     }
                     else Fill(water, area, tint);
-                    for (var side = 0; side < 4; side++)
+                    // Shallow margins are a continuous material on the low water surface.
+                    // Include corner neighbors so a concave shore wraps instead of leaving
+                    // isolated right-angle strips. Traversal still uses the canonical cells.
+                    bool Bank(int bx, int by) => Tile(bx, by) is not ("water" or "bridge" or "c01.outside");
+                    bool[] banks = [Bank(x-1,y), Bank(x+1,y), Bank(x,y-1), Bank(x,y+1)];
+                    bool[] corners = [Bank(x-1,y-1), Bank(x+1,y-1), Bank(x-1,y+1), Bank(x+1,y+1)];
+                    if (banks.Any(value => value) || corners.Any(value => value))
                     {
-                        var neighbor = side switch { 0 => Tile(x-1,y), 1 => Tile(x+1,y), 2 => Tile(x,y-1), _ => Tile(x,y+1) };
-                        if (neighbor is "water" or "bridge" or "c01.outside") continue;
-                        for (var along = 0; along < cell; along += pixel)
-                        {
-                            var phase = (x*cell+y*cell+along)*.17f;
-                            var width = 2.5f + 2f * (1 + Mathf.Sin(phase)) + .8f * Mathf.Sin(phase * 2.7f);
-                            var strip = side switch
+                        const int shoreStep = 2;
+                        for (var py = 0; py < cell; py += shoreStep)
+                            for (var px = 0; px < cell; px += shoreStep)
                             {
-                                0 => new Rect2(0,along,width,pixel), 1 => new Rect2(cell-width,along,width,pixel),
-                                2 => new Rect2(along,0,pixel,width), _ => new Rect2(along,cell-width,pixel,width)
-                            };
-                            DrawRect(new Rect2(start+strip.Position,strip.Size),new Color("#afd5b28a"));
-                        }
+                                var point = new Vector2(px + 1, py + 1);
+                                var dist = Mathf.Min(Mathf.Min(banks[0] ? point.X : cell, banks[1] ? cell-point.X : cell),
+                                    Mathf.Min(banks[2] ? point.Y : cell, banks[3] ? cell-point.Y : cell));
+                                for (var corner = 0; corner < 4; corner++)
+                                    if (corners[corner])
+                                        dist = Math.Min(dist, point.DistanceTo(new Vector2(corner % 2 * cell, corner / 2 * cell)));
+                                var phase = (start.X + point.X) * .13f + (start.Y + point.Y) * .19f;
+                                var irregular = 2.3f * Mathf.Sin(phase) + 1.4f * Mathf.Sin(phase * 2.21f);
+                                var margin = 1f - Mathf.SmoothStep(1, 11, dist + irregular);
+                                var contact = 1f - Mathf.SmoothStep(0, 3.8f, dist + irregular * .45f);
+                                var patch = new Rect2(start + new Vector2(px,py), Vector2.One * shoreStep);
+                                if (margin > 0) DrawRect(patch, new Color(.45f,.61f,.39f,margin*.30f));
+                                if (contact > 0) DrawRect(patch, new Color(.16f,.28f,.21f,contact*.42f));
+                            }
                     }
                     continue;
                 }
                 Fill(material, area, tint);
                 if (type is "bridge" or "wall") continue;
+                if (type is "plain" or "forest")
+                {
+                    bool[] wet = [Tile(x-1,y) == "water", Tile(x+1,y) == "water",
+                        Tile(x,y-1) == "water", Tile(x,y+1) == "water"];
+                    if (wet.Any(value => value))
+                    {
+                        const int bankStep = 2;
+                        for (var py = 0; py < cell; py += bankStep)
+                            for (var px = 0; px < cell; px += bankStep)
+                            {
+                                var dist = Math.Min(Math.Min(wet[0] ? px+1 : cell, wet[1] ? cell-px-1 : cell),
+                                    Math.Min(wet[2] ? py+1 : cell, wet[3] ? cell-py-1 : cell));
+                                var phase = (start.X+px)*.14f + (start.Y+py)*.18f;
+                                var opacity = (1-Mathf.SmoothStep(0, 6, dist + 2*Mathf.Sin(phase)))*.38f;
+                                if (opacity > 0) Fill(earth, new Rect2(start + new Vector2(px,py),
+                                    Vector2.One * bankStep), new Color(tint.R,tint.G,tint.B,opacity));
+                            }
+                    }
+                }
+
                 // Art contact is independent from terrain identity: forest canopies have
                 // irregular soft-edged ground contacts and worn paving meets grass in drifts.
                 if (type is "forest" or "road")
