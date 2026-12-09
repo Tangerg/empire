@@ -37,6 +37,7 @@ public partial class PixelGroundView : BoardGroundView
     private string[]? _tiles;
     private PixelGroundDocument _art = null!;
     private EnvironmentCatalog _environment = null!;
+    private ShadowCache _shadows = null!;
     private readonly List<TerrainDepthEntry> _depth = [];
     private readonly List<GroundSite> _sites = [];
     public override IReadOnlyList<string> Diagnostics => Array.Empty<string>();
@@ -54,7 +55,7 @@ public partial class PixelGroundView : BoardGroundView
 
     public static BoardGroundFactory Factory(PixelGroundDocument art) => (rules, _) => new PixelGroundView
     {
-        Name = "PixelGround", _art = art, _environment = rules.Environment
+        Name = "PixelGround", _art = art, _environment = rules.Environment, _shadows = rules.Shadows
     };
 
     public override IReadOnlySet<Coord> ScenicCells(string[] tiles, Vector2I size)
@@ -230,10 +231,18 @@ public partial class PixelGroundView : BoardGroundView
             var cell = new Coord(i % size.X, i / size.X);
             var sprite = _environment.CreateSprite(prop);
             sprite.Position = projection.CellContact(cell);
+            var frameSize = sprite.GetRect().Size * sprite.Scale.Abs();
+            var contact = BoardLighting.CreateGroundContact(new Vector2(
+                Mathf.Clamp(frameSize.X * .36f, 8, 28),
+                Mathf.Clamp(frameSize.Y * .18f, 5, 14)).Round(), _shadows, painted: true);
+            contact.Position = (contact.Position + new Vector2(2, -3)) / sprite.Scale.Abs();
+            contact.Scale /= sprite.Scale.Abs();
+            contact.TextureFilter = TextureFilterEnum.Nearest;
+            sprite.AddChild(contact);
             next.AddChild(sprite);
             var siteFootprint = Geometry2D.ConvexHull(projection.Triangles.Where(triangle => triangle.Cell == cell)
                 .SelectMany(triangle => new[] { triangle.ProjectedA, triangle.ProjectedB, triangle.ProjectedC })
-                .Select(point => point - sprite.Position).Distinct().ToArray());
+                .Select(point => (point - sprite.Position) / sprite.Scale).Distinct().ToArray());
             _depth.Add(new(sprite, projection.LogicalCellContact(cell), 1,
                 new SpriteStandingVisual(sprite, localPointer: siteFootprint), cell));
             _sites.Add(new($"pixel-site-{cell.X}-{cell.Y}", cell, true));

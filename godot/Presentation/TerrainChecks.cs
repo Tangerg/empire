@@ -81,6 +81,22 @@ internal static class TerrainChecks
                         "C01 paved terraces need visible chipped coping in the actual scene.");
 
 
+                    // Landmark sprites are projections of the three real capturable cells,
+                    // not decorative duplicates that advertise phantom interactions.
+                    var landmarks = board.FindChildren("*", "Sprite2D", true, false).OfType<Sprite2D>()
+                        .Where(sprite => sprite.HasMeta("environment_cell"))
+                        .Where(sprite => sprite.GetMeta("environment_cell").AsString() is
+                            "ruins-c01-capture-shrine" or "ruins-c01-supply-station").ToArray();
+                    Require(landmarks.Length == 3 && landmarks.All(sprite => sprite.GetNodeOrNull<Sprite2D>("SourceStructureContact") is not null),
+                        "Each canonical capturable site has a unique authored landmark and terrain contact.");
+                    foreach (var (cell, art) in new[] { (new BoardCell(13, 9), "ruins-c01-capture-shrine"),
+                        (new BoardCell(4, 16), "ruins-c01-supply-station"), (new BoardCell(19, 6), "ruins-c01-supply-station") })
+                    {
+                        var target = board.Projection.CellContact(new Coord(cell.X, cell.Y));
+                        Require(landmarks.Any(sprite => sprite.GetMeta("environment_cell").AsString() == art
+                            && sprite.Position.IsEqualApprox(target)), "Landmark must track its actual terrain cell.");
+                    }
+
                     // Scenic terrain is a real visual continuation of the shared
                     // heightfield, but it never becomes a legal tactical cell.
                     var scenicCell = new Coord(33, 7);

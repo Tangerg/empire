@@ -64,11 +64,11 @@
       "standingShadow": false
     },
     {
-      "id": "ruins-c01-crates",
+      "id": "ruins-c01-supply-cache",
       "x": 13.7,
       "y": 6.1,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.85,
       "flip": false,
       "standingShadow": false
     },
@@ -127,11 +127,11 @@
       "standingShadow": false
     },
     {
-      "id": "ruins-c01-ruin-wall",
-      "x": 11.5,
-      "y": 11.5,
+      "id": "ruins-c01-ruin-workbench",
+      "x": 11.25,
+      "y": 12.35,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.9,
       "flip": false,
       "standingShadow": false
     },
@@ -191,10 +191,10 @@
     },
     {
       "id": "ruins-c01-spring-birch",
-      "x": 20.3,
-      "y": 5.6,
+      "x": 22.5,
+      "y": 6.6,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.9,
       "flip": false,
       "standingShadow": false
     },
@@ -208,11 +208,11 @@
       "standingShadow": true
     },
     {
-      "id": "ruins-c01-crates",
+      "id": "ruins-c01-supply-cache",
       "x": 19.7,
       "y": 10.4,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.85,
       "flip": false,
       "standingShadow": false
     },
@@ -236,10 +236,10 @@
     },
     {
       "id": "ruins-c01-red-maple",
-      "x": 4.4,
-      "y": 14.3,
+      "x": 2.45,
+      "y": 16.2,
       "layer": "under-units",
-      "scale": 0.95,
+      "scale": 0.88,
       "flip": false,
       "standingShadow": true
     },
@@ -272,10 +272,10 @@
     },
     {
       "id": "ruins-c01-boulders",
-      "x": 8.1,
-      "y": 15.4,
+      "x": 8.4,
+      "y": 13.25,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.8,
       "flip": true,
       "standingShadow": false
     },
@@ -298,11 +298,11 @@
       "standingShadow": false
     },
     {
-      "id": "ruins-c01-crates",
+      "id": "ruins-c01-supply-cache",
       "x": 5.6,
       "y": 13.4,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.85,
       "flip": true,
       "standingShadow": false
     },
@@ -613,7 +613,7 @@
       "standingShadow": false
     },
     {
-      "id": "ruins-c01-statue",
+      "id": "ruins-c01-broken-arch",
       "x": 20.5,
       "y": 16.5,
       "layer": "under-units",
@@ -1463,6 +1463,24 @@
       "flip": false,
       "opacity": 1,
       "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-supply-cache",
+      "x": 3.25,
+      "y": 17.5,
+      "layer": "under-units",
+      "scale": 0.7,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "ruins-c01-supply-cache",
+      "x": 18.55,
+      "y": 5.7,
+      "layer": "under-units",
+      "scale": 0.8,
+      "flip": true,
+      "standingShadow": true
     }
   ],
   "framePlacements": [],

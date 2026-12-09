@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1273,
+  "componentCount": 1277,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -6374,6 +6374,110 @@
           "groundFront": [
             15.5,
             14.72
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-capture-shrine",
+      "resourcePath": "res://assets/ruins-c01/capture-shrine.png",
+      "png": "capture-shrine.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 52,
+      "cellHeight": 38,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-capture-shrine",
+          "anchor": [
+            26,
+            37
+          ],
+          "groundFront": [
+            26,
+            37
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-supply-station",
+      "resourcePath": "res://assets/ruins-c01/supply-station.png",
+      "png": "supply-station.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 56,
+      "cellHeight": 40,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-supply-station",
+          "anchor": [
+            28,
+            39
+          ],
+          "groundFront": [
+            28,
+            39
+          ],
+          "presentationScale": 0.9
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-supply-cache",
+      "resourcePath": "res://assets/ruins-c01/supply-cache.png",
+      "png": "supply-cache.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 31,
+      "cellHeight": 16,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-supply-cache",
+          "anchor": [
+            15,
+            15
+          ],
+          "groundFront": [
+            15,
+            15
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-ruin-workbench",
+      "resourcePath": "res://assets/ruins-c01/ruin-workbench.png",
+      "png": "ruin-workbench.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 48,
+      "cellHeight": 26,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-ruin-workbench",
+          "anchor": [
+            24,
+            25
+          ],
+          "groundFront": [
+            24,
+            25
           ],
           "presentationScale": 1
         }

@@ -452,7 +452,7 @@ public partial class BoardView : Node2D
             var nativePixel = _scene?.PixelGroundPath is not null && asset.TextureFilter == CanvasItem.TextureFilterEnum.Nearest
                 && asset.PresentationScale == asset.PixelDensity;
             sprite.AddChild(SpriteShadows.CreateFigure(sprite, snapshot.Colors[unit.Owner], _shadows,
-                _scene?.CartoonGroundPath is not null, nativePixel));
+                _scene?.CartoonGroundPath is not null || _scene?.PixelGroundPath is not null, nativePixel));
             actor.AddChild(sprite);
             if (_dynamicState is not null)
                 actor.AddChild(_dynamicState.CreateUnitBadges(unit.Type, unit.Hp, unit.Done,

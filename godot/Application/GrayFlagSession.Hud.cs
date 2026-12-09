@@ -152,7 +152,8 @@ public sealed partial class GrayFlagSession
                 while (tasks.Children.Count == 1)
                     tasks = tasks.Children[0];
                 if (root && tasks.Children.Count > 1)
-                    yield return new(objective.Id, progress, description);
+                    yield return new(objective.Id, progress, description, Gauge: tasks.Kind == "all"
+                        ? new(tasks.Facts.GetProperty("completed").GetDouble(), tasks.Facts.GetProperty("total").GetDouble()) : null);
                 foreach (var child in objective.Children)
                     foreach (var row in ObjectiveRows(child, false, spatialAvailable))
                         yield return row;

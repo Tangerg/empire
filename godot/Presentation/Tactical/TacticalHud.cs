@@ -359,6 +359,21 @@ public partial class TacticalHud : Control
                     goal.AutowrapMode = TextServer.AutowrapMode.WordSmart;
                     goal.TooltipText = summary.Hint;
                     group.AddChild(goal);
+                    if (presentation.PixelChrome && summary.Gauge is { Maximum: > 0 } gauge)
+                    {
+                        var meter = new ProgressBar
+                        {
+                            Name = "ObjectiveProgress",
+                            MaxValue = gauge.Maximum,
+                            Value = gauge.Value,
+                            ShowPercentage = false,
+                            MouseFilter = MouseFilterEnum.Ignore,
+                            CustomMinimumSize = new Vector2(0, 7)
+                        };
+                        meter.AddThemeStyleboxOverride("background", TacticalHudStyle.PixelPanel("#201c17", 0, "#69573d"));
+                        meter.AddThemeStyleboxOverride("fill", TacticalHudStyle.PixelPanel("#e6b54b", 0, "#f4ce75"));
+                        group.AddChild(meter);
+                    }
                 }
                 var toggle = new Button
                 {
