@@ -115,8 +115,8 @@ internal static class TerrainChecks
         string Terrain(int x, int y) => x >= 0 && y >= 0 && x < width && y < height ? tiles[y * width + x] : "c01.outside";
         var crossings = CrossingRenderer.Topology(width, height, (x,y) => Terrain(x,y) == "bridge",
             (x,y) => Terrain(x,y) is "plain" or "road");
-        Require(crossings.Count == 3 && crossings.All(component => component.Runs.Count == 1 && component.Runs[0].Length == 2),
-            "The new ravine contains three independent two-cell bridges.");
+        Require(crossings.Count == 4 && crossings.All(component => component.Runs.Count == 1 && component.Runs[0].Length == 2),
+            "The new ravine contains four independent two-cell bridges.");
         foreach (var component in crossings)
         {
             var run = component.Runs[0];
@@ -158,14 +158,16 @@ internal static class TerrainChecks
             (new Coord(6, 12), new Coord(6, 11)),
             (new Coord(12, 8), new Coord(12, 7)),
             (new Coord(18, 10), new Coord(19, 10)),
-            (new Coord(12, 15), new Coord(12, 14))
+            (new Coord(12, 15), new Coord(12, 14)),
+            (new Coord(22, 11), new Coord(22, 10)),
+            (new Coord(24, 16), new Coord(24, 15))
         })
         {
             Require(field.Cell(upper).Elevation == field.Cell(lower).Elevation + 1
                 && !field.IsCliff(lower, upper)
                 && field.TraversalCost(lower, upper, "foot") is > 0
                 && field.TraversalCost(upper, lower, "foot") is > 0,
-                "Each of the four new terrace approaches admits legal two-way climbing.");
+                "Each of six distinct terrace approaches admits legal two-way climbing.");
             var flat = projection.FlatGroundTransform * projection.LogicalCellContact(upper);
             Require(projection.CellContact(upper).Y < flat.Y,
                 "Raised tactical cells project to their true elevated contact.");

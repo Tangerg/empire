@@ -4,14 +4,14 @@
   "hudPresentationPath": "res://data/c01-hud-presentation.json",
   "runtimeReady": true,
   "mapSize": [
-    25,
-    22
+    32,
+    28
   ],
   "openingFocus": [
-    12,
-    11
+    14,
+    12
   ],
-  "openingZoom": 2,
+  "openingZoom": 1.5,
   "zoomLimit": 3,
   "pixelGroundPath": "res://data/ruins-c01-ground.json",
   "actorArtPath": "res://data/ruins-c01-actors.json",
@@ -20,8 +20,8 @@
   "placements": [
     {
       "id": "ruins-c01-gatehouse",
-      "x": 12.5,
-      "y": 4.7,
+      "x": 13.2,
+      "y": 1.6,
       "layer": "under-units",
       "scale": 1,
       "flip": false,
@@ -402,6 +402,267 @@
       "y": 17.4,
       "layer": "under-units",
       "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-arch",
+      "x": 12.5,
+      "y": 3.5,
+      "layer": "under-units",
+      "scale": 0.85,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-pines",
+      "x": 2.3,
+      "y": 12.7,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-oak",
+      "x": 2.4,
+      "y": 17.4,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-ferns",
+      "x": 3.2,
+      "y": 16.3,
+      "layer": "under-units",
+      "scale": 0.8,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-boulders",
+      "x": 4.4,
+      "y": 19.5,
+      "layer": "under-units",
+      "scale": 0.8,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-pines",
+      "x": 6,
+      "y": 19.9,
+      "layer": "under-units",
+      "scale": 0.85,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-ruin-wall",
+      "x": 10.5,
+      "y": 20.4,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-pillar",
+      "x": 11.6,
+      "y": 22.4,
+      "layer": "under-units",
+      "scale": 0.85,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-ferns",
+      "x": 14.7,
+      "y": 21.4,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-oak",
+      "x": 14.7,
+      "y": 22.4,
+      "layer": "under-units",
+      "scale": 0.75,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-reeds",
+      "x": 16.5,
+      "y": 21.5,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-ruin-wall",
+      "x": 23.5,
+      "y": 4.8,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-pillar",
+      "x": 24.7,
+      "y": 6.3,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-pines",
+      "x": 25.4,
+      "y": 6.6,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-arch",
+      "x": 24.3,
+      "y": 8.2,
+      "layer": "under-units",
+      "scale": 0.85,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-crates",
+      "x": 22.2,
+      "y": 7.3,
+      "layer": "under-units",
+      "scale": 0.8,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-stairs",
+      "x": 22.5,
+      "y": 10.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-boulders",
+      "x": 26.1,
+      "y": 11.3,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-oak",
+      "x": 25.6,
+      "y": 12.5,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-ferns",
+      "x": 21.2,
+      "y": 12.7,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-stairs",
+      "x": 24.5,
+      "y": 15.5,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-pines",
+      "x": 24.1,
+      "y": 18.7,
+      "layer": "under-units",
+      "scale": 0.85,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-ruin-wall",
+      "x": 24.1,
+      "y": 20.4,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-statue",
+      "x": 20.5,
+      "y": 16.5,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-boulders",
+      "x": 19.1,
+      "y": 20.8,
+      "layer": "under-units",
+      "scale": 0.85,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-reeds",
+      "x": 17.4,
+      "y": 20.6,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-pillar",
+      "x": 10.4,
+      "y": 2.8,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-ruin-wall",
+      "x": 16.1,
+      "y": 2.5,
+      "layer": "under-units",
+      "scale": 0.8,
+      "flip": false,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-ferns",
+      "x": 15.4,
+      "y": 2.6,
+      "layer": "under-units",
+      "scale": 0.8,
       "flip": false,
       "standingShadow": false
     }

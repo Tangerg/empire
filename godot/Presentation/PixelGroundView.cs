@@ -214,9 +214,26 @@ internal partial class PixelField : Node2D
                 };
                 var height = Elevation[y * MapSize.X + x];
                 var tint = height switch { 2 => new Color(1.02f, 1.04f, .99f), 3 => new Color(1.10f, 1.08f, .98f), _ => Colors.White };
-                Fill(material, area, tint);
                 if (type == "water")
                 {
+                    // At a scenic perimeter, dissolve the water into the distant gorge instead
+                    // of ending it in a bright rectangular game-board edge. Canonical tiles stay intact.
+                    var open = new bool[] { Tile(x - 1, y) == "c01.outside", Tile(x + 1, y) == "c01.outside",
+                        Tile(x, y - 1) == "c01.outside", Tile(x, y + 1) == "c01.outside" };
+                    if (open.Any(value => value))
+                    {
+                        const int sampleStep = 2;
+                        for (var py = 0; py < cell; py += sampleStep)
+                            for (var px = 0; px < cell; px += sampleStep)
+                            {
+                                var distance = Math.Min(Math.Min(open[0] ? px + 1 : cell, open[1] ? cell - px - 1 : cell),
+                                    Math.Min(open[2] ? py + 1 : cell, open[3] ? cell - py - 1 : cell));
+                                var alpha = Mathf.SmoothStep(0, 22, distance);
+                                Fill(water, new Rect2(start + new Vector2(px, py), Vector2.One * sampleStep),
+                                    new Color(tint.R, tint.G, tint.B, alpha));
+                            }
+                    }
+                    else Fill(water, area, tint);
                     for (var side = 0; side < 4; side++)
                     {
                         var neighbor = side switch { 0 => Tile(x-1,y), 1 => Tile(x+1,y), 2 => Tile(x,y-1), _ => Tile(x,y+1) };
@@ -234,16 +251,36 @@ internal partial class PixelField : Node2D
                     }
                     continue;
                 }
+                Fill(material, area, tint);
                 if (type is "bridge" or "wall") continue;
-                if (type == "forest")
+                // Art contact is independent from terrain identity: forest canopies have
+                // irregular soft-edged ground contacts and worn paving meets grass in drifts.
+                if (type is "forest" or "road")
                 {
-                    for (var py = 0; py < cell; py += 4)
-                        for (var px = 0; px < cell; px += 4)
-                        {
-                            var dist = Mathf.Min(Mathf.Min(px,cell-px),Mathf.Min(py,cell-py));
-                            if (dist > 4 + 3*Mathf.Sin((x*cell+px)*.21f+(y*cell+py)*.12f))
-                                Fill(forest,new Rect2(start+new Vector2(px,py),new Vector2(4,4)),tint);
-                        }
+                    var forestTile = type == "forest";
+                    bool IsSeam(string neighbor) => forestTile
+                        ? neighbor != "forest"
+                        : neighbor is "plain" or "forest";
+                    bool[] seam = [IsSeam(Tile(x-1,y)), IsSeam(Tile(x+1,y)),
+                        IsSeam(Tile(x,y-1)), IsSeam(Tile(x,y+1))];
+                    if (forestTile || seam.Any(value => value))
+                    {
+                        const int seamStep = 2;
+                        for (var py = 0; py < cell; py += seamStep)
+                            for (var px = 0; px < cell; px += seamStep)
+                            {
+                                var dist = Mathf.Min(Mathf.Min(seam[0] ? px + 1 : cell, seam[1] ? cell - px - 1 : cell),
+                                    Mathf.Min(seam[2] ? py + 1 : cell, seam[3] ? cell - py - 1 : cell));
+                                var phase = (x * cell + px) * .21f + (y * cell + py) * .12f;
+                                var variation = 2.8f * Mathf.Sin(phase) + 1.4f * Mathf.Sin(phase * 2.3f);
+                                var alpha = forestTile
+                                    ? Mathf.SmoothStep(0, 12, dist + variation - 2)
+                                    : 1 - Mathf.SmoothStep(0, 7, dist + variation);
+                                if (alpha <= 0) continue;
+                                Fill(forestTile ? forest : grass, new Rect2(start + new Vector2(px,py),
+                                    Vector2.One * seamStep), new Color(tint.R,tint.G,tint.B,alpha));
+                            }
+                    }
                 }
                 // Dirt trails are authored center lines, sampled at this palette's integer grid.
                 for (var py = 0; py < cell; py += 4)

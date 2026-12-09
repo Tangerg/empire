@@ -33,11 +33,11 @@ public partial class CameraChecks : Node
             initialZoom: 2, zoomLimit: 3, pixelArt: true);
         camera.Resize(new(1279, 719));
         Require(camera.Zoom == 2 && camera.FieldOrigin.X == Math.Round(camera.FieldOrigin.X)
-            && camera.FieldOrigin.Y == Math.Round(camera.FieldOrigin.Y), "Pixel art uses an integer world transform.");
+            && camera.FieldOrigin.Y == Math.Round(camera.FieldOrigin.Y), "Illustrated pixel art retains an integer translation.");
         camera.QueueZoom(.15);
-        Require(camera.ApplyPendingZoom() && camera.Zoom == 3, "A pixel zoom step moves to the next whole scale.");
+        Require(camera.ApplyPendingZoom() && camera.Zoom == 2.5, "High-definition pixel artwork supports a half-step zoom.");
         camera.QueueZoom(-.15);
-        Require(camera.ApplyPendingZoom() && camera.Zoom == 2, "A pixel zoom step returns to the prior whole scale.");
+        Require(camera.ApplyPendingZoom() && camera.Zoom == 2, "A pixel zoom step returns to the prior scale.");
         var point = new CameraPoint(153, 117);
         var field = camera.ToField(point);
         Require(Math.Abs(camera.FieldOrigin.X + field.X * camera.Zoom - point.X) < .000001

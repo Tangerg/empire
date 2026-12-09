@@ -21,6 +21,7 @@ internal partial class ProjectedGround : Node2D
     private Sprite2D? _flatMargin;
     private SubViewport? _waterMask;
     private ShaderMaterial? _waterMaterial;
+    private CanvasItemMaterial? _viewportBlend;
     private readonly List<Polygon2D> _surfaces = new();
     private BoardProjection? _projection;
     private bool _pixelArt;
@@ -44,6 +45,9 @@ internal partial class ProjectedGround : Node2D
                 RenderTargetClearMode = SubViewport.ClearMode.Always,
             };
             result.AddChild(result._viewport);
+            // The transparent viewport has already composited its color with alpha.
+            // Borrow it using premultiplied blending so scenic feathered edges do not acquire dark fringes.
+            if (pixelArt) result._viewportBlend = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.PremultAlpha };
             logicalGround.Scale = Vector2.One * LogicalDensity;
             result._viewport.AddChild(logicalGround);
             if (waterSurface is { } water)
@@ -169,7 +173,7 @@ internal partial class ProjectedGround : Node2D
                 polygon.UV = uv.ToArray();
                 polygon.VertexColors = colors.ToArray();
                 polygon.Texture = texture;
-                polygon.Material = _waterMaterial;
+                polygon.Material = (Material?)_waterMaterial ?? _viewportBlend;
                 polygon.TextureFilter = SurfaceFilter;
                 polygon.ZIndex = projection.LayerAtDepth(strip.StartDepth, BoardDepthLayer.Surface);
             }
@@ -295,6 +299,8 @@ internal partial class ProjectedGround : Node2D
         if (GodotObject.IsInstanceValid(_viewport))
             _viewport!.Free();
         _viewport = null;
+        _viewportBlend?.Dispose();
+        _viewportBlend = null;
         if (_waterMaterial is not null)
         {
             _waterMaterial.SetShaderParameter("water_mask", default(Variant));

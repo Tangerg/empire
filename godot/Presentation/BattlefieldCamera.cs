@@ -15,6 +15,7 @@ public sealed class BattlefieldCamera
     public const double InitialZoom = 1.25;
     public const double MinimumZoom = 0.5;
     public const double MaximumZoom = 2.2;
+    private const double IllustratedZoomStep = .5;
 
     private readonly CameraPoint fieldSize;
     private readonly CameraInsets sceneInsets;
@@ -42,7 +43,7 @@ public sealed class BattlefieldCamera
             throw new ArgumentOutOfRangeException(nameof(zoomLimit));
         ZoomLimit = zoomLimit;
         PixelArt = pixelArt;
-        if (!double.IsFinite(initialZoom) || initialZoom < MinimumAllowedZoom || initialZoom > ZoomLimit || (pixelArt && (initialZoom != Math.Floor(initialZoom) || ZoomLimit != Math.Floor(ZoomLimit))))
+        if (!double.IsFinite(initialZoom) || initialZoom < MinimumAllowedZoom || initialZoom > ZoomLimit || (pixelArt && (initialZoom / IllustratedZoomStep != Math.Floor(initialZoom / IllustratedZoomStep) || ZoomLimit / IllustratedZoomStep != Math.Floor(ZoomLimit / IllustratedZoomStep))))
             throw new ArgumentOutOfRangeException(nameof(initialZoom));
         Zoom = initialZoom;
     }
@@ -135,7 +136,7 @@ public sealed class BattlefieldCamera
         var fitX = extent.X > 0 ? availableX / extent.X : Zoom;
         var fitY = extent.Y > 0 ? availableY / extent.Y : Zoom;
         var fit = Math.Min(Zoom, Math.Min(fitX, fitY));
-        Zoom = Math.Clamp(PixelArt ? Math.Floor(fit) : fit, MinimumAllowedZoom, ZoomLimit);
+        Zoom = Math.Clamp(PixelArt ? Math.Floor(fit / IllustratedZoomStep) * IllustratedZoomStep : fit, MinimumAllowedZoom, ZoomLimit);
         CenterOn(new(minimum.X + extent.X / 2, minimum.Y + extent.Y / 2));
         const double tolerance = 0.000001;
         return FieldOrigin.X + minimum.X * Zoom >= padding.Left + screenMargin - tolerance
@@ -213,7 +214,7 @@ public sealed class BattlefieldCamera
     {
         var step = pendingZoom;
         pendingZoom = 0;
-        var next = Math.Clamp(Zoom + (PixelArt ? Math.Sign(step) : step), MinimumAllowedZoom, ZoomLimit);
+        var next = Math.Clamp(Zoom + (PixelArt ? Math.Sign(step) * IllustratedZoomStep : step), MinimumAllowedZoom, ZoomLimit);
         if (next == Zoom)
             return false;
         var center = Position;
