@@ -5131,6 +5131,84 @@
         }
       ],
       "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-chibi-meadow-tufts",
+      "resourcePath": "res://assets/cartoon-c01/props/chibi-meadow-tufts.png",
+      "png": "chibi-meadow-tufts.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 36,
+      "cellHeight": 19,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-chibi-meadow-tufts",
+          "anchor": [
+            18.0,
+            18
+          ],
+          "groundFront": [
+            18.0,
+            18
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-chibi-forest-litter",
+      "resourcePath": "res://assets/cartoon-c01/props/chibi-forest-litter.png",
+      "png": "chibi-forest-litter.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 42,
+      "cellHeight": 20,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-chibi-forest-litter",
+          "anchor": [
+            21.0,
+            19
+          ],
+          "groundFront": [
+            21.0,
+            19
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
+    },
+    {
+      "id": "cartoon-chibi-river-reeds",
+      "resourcePath": "res://assets/cartoon-c01/props/chibi-river-reeds.png",
+      "png": "chibi-river-reeds.png",
+      "pixelDensity": 4,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 30,
+      "cellHeight": 22,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "cartoon-chibi-river-reeds",
+          "anchor": [
+            15.0,
+            21
+          ],
+          "groundFront": [
+            15.0,
+            21
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "linear"
     }
   ]
 }

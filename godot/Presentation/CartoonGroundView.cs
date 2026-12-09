@@ -155,11 +155,11 @@ internal partial class CartoonField : Node2D
             Gradient = new Gradient { Offsets = new[] { 0f, .45f, 1f }, Colors = new[] { Colors.White, new Color(1, 1, 1, .8f), new Color(1, 1, 1, 0) } }
         };
         var groves = Art.Patches.Where(patch => patch.Woodland)
-            .Select(patch => OrganicEllipse(patch.Center, patch.Radius, 1, roughness: 1.8f)).ToArray();
+            .Select(patch => OrganicEllipse(patch.Center, patch.Radius, 1, roughness: .95f)).ToArray();
         if (groves.Length > 0)
         {
             _woodland ??= ResourceLoader.Load<Texture2D>(Art.Woodland);
-            DrawSplatteredSurface(groves, _woodland, new Color(1.07f, 1.10f, 1.05f));
+            DrawBlendedSurface(groves, _woodland, new Color(1.07f, 1.10f, 1.05f));
         }
         foreach (var patch in Art.Patches.Where(patch => !patch.Woodland))
         {
@@ -237,7 +237,7 @@ internal partial class CartoonField : Node2D
         // darker water lip separates it without turning it into a raised cliff.
         _earth ??= ResourceLoader.Load<Texture2D>(Art.Earth);
         var shore = RiverRibbon(river, 13, organicShore: true);
-        DrawSplatteredSurface(new[] { shore }, _earth);
+        DrawBlendedSurface(new[] { shore }, _earth);
         // Landing aprons connect the dry paths to the bridge deck. Water is
         // drawn afterwards, so these do not invent additional traversable land.
         if (!Backdrop)
@@ -247,12 +247,12 @@ internal partial class CartoonField : Node2D
                 var y = deck.GetCenter().Y;
                 var landings = new[] { deck.Position.X + 3, deck.End.X - 3 }
                     .Select(x => Splatter(new Vector2(x, y), Vector2.Right, 17, 13, false)).ToArray();
-                DrawSplatteredSurface(landings, _path ??= ResourceLoader.Load<Texture2D>(Art.Path));
+                DrawBlendedSurface(landings, _path ??= ResourceLoader.Load<Texture2D>(Art.Path));
             }
         // Sky reflection fills the channel; a low-contrast shallows band
         // blends into the wet earth instead of a black artificial outline.
-        DrawColoredPolygon(RiverRibbon(river, 2), new Color("#746f59"));
-        DrawColoredPolygon(RiverRibbon(river, 0), new Color("#8ebbb4"));
+        DrawColoredPolygon(RiverRibbon(river, 2), new Color("#777b64"));
+        DrawColoredPolygon(RiverRibbon(river, -.5f), new Color("#7ba89f"));
         _water ??= ResourceLoader.Load<Texture2D>(Art.Water);
         DrawMaterial(RiverRibbon(river, -4), _water);
         if (!Backdrop)
@@ -290,9 +290,9 @@ internal partial class CartoonField : Node2D
     {
         _bridge ??= ResourceLoader.Load<Texture2D>(Art.Bridge);
         // A soft narrow bearing shadow below the deck, not a floating rectangle.
-        var shadow = new Rect2(deck.Position + new Vector2(2, deck.Size.Y * .55f),
-            new Vector2(deck.Size.X - 4, deck.Size.Y * .46f));
-        DrawTextureRect(_patch!, shadow, false, new Color(.16f, .23f, .19f, .38f));
+        var shadow = new Rect2(deck.Position + new Vector2(1, deck.Size.Y * .62f),
+            new Vector2(deck.Size.X - 2, deck.Size.Y * .72f));
+        DrawTextureRect(_patch!, shadow, false, new Color(.18f, .27f, .25f, .60f));
         DrawTextureRect(_bridge, deck, false);
     }
 
@@ -302,54 +302,75 @@ internal partial class CartoonField : Node2D
             Smooth(trail.Points.Select(CellPoint).ToArray(), 12), trail.Width));
         var clearings = Art.Clearings.Select(clearing => OrganicEllipse(clearing.Center, clearing.Radius, 1));
         _path ??= ResourceLoader.Load<Texture2D>(Art.Path);
-        DrawSplatteredSurface(paths.Concat(clearings).ToArray(), _path);
+        DrawBlendedSurface(paths.Concat(clearings).ToArray(), _path);
     }
 
-    // The visual surface extends independently of its logical shape. Rounded
-    // soil overlaps the meadow; grass has narrower pointed spill along the edge.
-    // Keep all sibling interiors intact at junctions and use world-registered UVs.
-    private void DrawSplatteredSurface(Vector2[][] surfaces, Texture2D material, Color? tint = null)
+    // A material's edge is a narrow painted transition, not a series of
+    // alternating opaque islands. Register the feather and the interior to
+    // the same world UVs so paths remain continuous at junctions.
+    private void DrawBlendedSurface(Vector2[][] surfaces, Texture2D material, Color? tint = null)
     {
-        var seams = new List<(Vector2 Point, Vector2 Tangent, Vector2 Outward)>();
+        var color = tint ?? (material == _path ? new Color(.96f, .98f, 1f) : Colors.White);
+        var vertices = new List<Vector2>();
+        var colors = new List<Color>();
+        var indices = new List<int>();
+        var paintedSurfaces = new List<Vector2[]>();
         foreach (var polygon in surfaces)
         {
-            float distance = 0;
-            var next = 4f;
+            // Densify long edges to vary the brush transition without
+            // introducing repeated jagged opaque grass splats.
+            var outline = new List<Vector2>();
             for (var i = 0; i < polygon.Length; i++)
             {
                 var a = polygon[i];
-                var delta = polygon[(i + 1) % polygon.Length] - a;
-                var length = delta.Length();
-                if (length < .01f)
-                    continue;
-                var tangent = delta / length;
-                var normal = tangent.Orthogonal();
-                while (next < distance + length)
-                {
-                    var point = a + tangent * (next - distance);
-                    var outward = Geometry2D.IsPointInPolygon(point + normal, polygon) ? -normal : normal;
-                    // Only the exposed perimeter: no decorative grass island
-                    // where another path or clearing continues the same surface.
-                    if (!surfaces.Any(other => !ReferenceEquals(other, polygon)
-                        && Geometry2D.IsPointInPolygon(point + outward * 2, other)))
-                        seams.Add((point, tangent, outward));
-                    next += 13f + 9f * Noise(point, .13f);
-                }
-                distance += length;
+                var b = polygon[(i + 1) % polygon.Length];
+                var steps = Math.Max(1, Mathf.CeilToInt(a.DistanceTo(b) / 7f));
+                for (var j = 0; j < steps; j++)
+                    outline.Add(a.Lerp(b, (float)j / steps));
+            }
+            var area = 0f;
+            for (var i = 0; i < outline.Count; i++)
+                area += outline[i].Cross(outline[(i + 1) % outline.Count]);
+            var sign = Mathf.Sign(area);
+            // Preserve the large-scale silhouette but give the brush edge
+            // small coherent lobes. Limit displacement by the local segment
+            // lengths so narrow corners cannot cross themselves.
+            var brushed = new Vector2[outline.Count];
+            for (var i = 0; i < outline.Count; i++)
+            {
+                var point = outline[i];
+                var left = point - outline[(i + outline.Count - 1) % outline.Count];
+                var right = outline[(i + 1) % outline.Count] - point;
+                var outward = new Vector2(left.Normalized().Y + right.Normalized().Y,
+                    -left.Normalized().X - right.Normalized().X).Normalized() * sign;
+                var room = Mathf.Min(3.5f, Mathf.Min(left.Length(), right.Length()) * .32f);
+                var brush = (Noise(point, .22f) - .35f) * room;
+                brushed[i] = point + outward * brush;
+            }
+            paintedSurfaces.Add(brushed);
+            var first = vertices.Count;
+            for (var i = 0; i < brushed.Length; i++)
+            {
+                var point = brushed[i];
+                var before = (point - brushed[(i + brushed.Length - 1) % brushed.Length]).Normalized();
+                var after = (brushed[(i + 1) % brushed.Length] - point).Normalized();
+                var outward = new Vector2(before.Y + after.Y, -before.X - after.X).Normalized() * sign;
+                // Short soft brush falloff rather than a blurred border.
+                var feather = 1.5f + 3.5f * Noise(point, .17f);
+                vertices.Add(point);
+                vertices.Add(point + outward * feather);
+                colors.Add(color);
+                colors.Add(new Color(color, 0));
+                var a = first + i * 2;
+                var b = first + ((i + 1) % brushed.Length) * 2;
+                indices.AddRange([a, b, a + 1, a + 1, b, b + 1]);
             }
         }
-        var mud = seams.Select(seam =>
-        {
-            var scale = 3.5f + 4.7f * Noise(seam.Point, .16f);
-            return Splatter(seam.Point + seam.Outward * 2.5f, seam.Tangent, scale * 1.6f, scale, false);
-        });
-        DrawMaterialBatch(mud.Concat(surfaces), material, tint ?? (material == _path ? new Color(.96f, .98f, 1f) : null));
-        var grass = seams.Where(seam => Noise(seam.Point, .27f) > .23f).Select(seam =>
-        {
-            var scale = 3.4f + 4.6f * Noise(seam.Point, .21f);
-            return Splatter(seam.Point + seam.Outward * 2.5f, seam.Tangent, scale * 1.4f, scale, true);
-        });
-        DrawMaterialBatch(grass, _grass!, GrassTint);
+        if (indices.Count > 0)
+            RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(), indices.ToArray(),
+                vertices.ToArray(), colors.ToArray(), vertices.Select(point => point / material.GetSize()).ToArray(),
+                [], [], material.GetRid());
+        DrawMaterialBatch(paintedSurfaces, material, color);
     }
 
     // Static materials share the same sampled texture and can be submitted in
