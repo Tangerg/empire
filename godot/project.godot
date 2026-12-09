@@ -4,8 +4,8 @@ run/main_scene="res://Scenes/GrayFlagGame.tscn"
 config/name="Empire GrayFlag Migration"
 config/features=PackedStringArray("4.6", "C#", "GL Compatibility")
 [display]
-window/size/viewport_width=1280
-window/size/viewport_height=720
+window/size/viewport_width=1920
+window/size/viewport_height=1080
 [rendering]
 textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="gl_compatibility"

@@ -60,7 +60,7 @@ public partial class C01HudProfileChecks : Node
             Require(c01Art.Icon("ability:wait") is not null, "The native C01 wait order has authored icon art");
             var stateBefore = EcmaJson.Stringify(c01.Snapshot());
             var rows = c01.ProjectHud(new(4, 0), new(), null, null, false);
-            foreach (var size in new[] { new Vector2I(960, 640), new Vector2I(968, 640), new Vector2I(1180, 760) })
+            foreach (var size in new[] { new Vector2I(960, 640), new Vector2I(968, 640), new Vector2I(1180, 760), new Vector2I(1920, 1080) })
             {
                 GetWindow().Size = size;
                 var hud = await Mount(rows, c01Art, c01Profile);
