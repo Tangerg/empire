@@ -107,7 +107,12 @@ public partial class PixelGroundView : BoardGroundView
         var cliff = new CliffSurfaceMaterial(GD.Load<Texture2D>(_art.Cliff), new Vector2(224, 48),
             projection.Faces.Select(face => face.HigherCell).Where(NaturalTop).ToHashSet());
         var next = new Node2D { Name = "PixelComposition" };
-        var surface = ProjectedGround.Create(new(projection, cliff), field, size, pixelArt: true);
+        var waterMask = new PixelField
+        {
+            Art = _art, Tiles = field.Tiles, MapSize = size, Elevation = field.Elevation, WaterMask = true
+        };
+        var surface = ProjectedGround.Create(new(projection, cliff), field, size,
+            (waterMask, GD.Load<Shader>("res://assets/ruins-c01/river_surface.gdshader")), pixelArt: true);
         next.AddChild(surface);
         if (_authoredGround is { } ground)
         {
@@ -265,6 +270,7 @@ internal partial class PixelField : Node2D
     public string[] Tiles { get; init; } = [];
     public Vector2I MapSize { get; init; }
     public int[] Elevation { get; init; } = [];
+    public bool WaterMask { get; init; }
     private Texture2D? _grass, _forest, _earth, _stone, _water, _bridge;
 
     public override void _Draw()
@@ -272,12 +278,6 @@ internal partial class PixelField : Node2D
         const int cell = (int)BoardProjection.TileSize;
         TextureFilter = TextureFilterEnum.Nearest;
         TextureRepeat = TextureRepeatEnum.Enabled;
-        var grass = _grass ??= GD.Load<Texture2D>(Art.Grass);
-        var forest = _forest ??= GD.Load<Texture2D>(Art.Forest);
-        var earth = _earth ??= GD.Load<Texture2D>(Art.Earth);
-        var stone = _stone ??= GD.Load<Texture2D>(Art.Stone);
-        var water = _water ??= GD.Load<Texture2D>(Art.Water);
-        var bridge = _bridge ??= GD.Load<Texture2D>(Art.Bridge);
         string Tile(int x, int y)
         {
             if (x < 0 || y < 0 || x >= MapSize.X || y >= MapSize.Y) return "c01.outside";
@@ -288,6 +288,20 @@ internal partial class PixelField : Node2D
                 'f' => "forest", 'g' => "plain", 'p' => "road", 'w' => "water", _ => "c01.outside"
             };
         }
+        if (WaterMask)
+        {
+            for (var y = 0; y < MapSize.Y; y++)
+                for (var x = 0; x < MapSize.X; x++)
+                    if (Tile(x, y) == "water")
+                        DrawRect(new Rect2(x * cell, y * cell, cell, cell), Colors.White);
+            return;
+        }
+        var grass = _grass ??= GD.Load<Texture2D>(Art.Grass);
+        var forest = _forest ??= GD.Load<Texture2D>(Art.Forest);
+        var earth = _earth ??= GD.Load<Texture2D>(Art.Earth);
+        var stone = _stone ??= GD.Load<Texture2D>(Art.Stone);
+        var water = _water ??= GD.Load<Texture2D>(Art.Water);
+        var bridge = _bridge ??= GD.Load<Texture2D>(Art.Bridge);
         void Fill(Texture2D texture, Rect2 area, Color? tint = null)
         {
             // Retain material phase across adjacent cells, rather than restarting every tile.
