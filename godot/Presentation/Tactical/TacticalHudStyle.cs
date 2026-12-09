@@ -135,13 +135,17 @@ public static class TacticalHudStyle
             using var image = Image.CreateEmpty(20, 20, false, Image.Format.Rgba8);
             var baseColor = new Color(fill);
             var rim = new Color(edge);
-            image.Fill(new Color("#111716"));
-            image.FillRect(new Rect2I(1, 1, 18, 18), rim.Darkened(.48f));
+            image.Fill(new Color("#242a29"));
+            image.FillRect(new Rect2I(1, 1, 18, 18), rim.Darkened(.34f));
             image.FillRect(new Rect2I(2, 2, 16, 16), rim);
-            image.FillRect(new Rect2I(3, 3, 14, 14), rim.Darkened(.58f));
+            image.FillRect(new Rect2I(3, 3, 14, 14), rim.Darkened(.43f));
             image.FillRect(new Rect2I(4, 4, 12, 12), baseColor);
-            image.FillRect(new Rect2I(4, 4, 12, 1), pressed ? baseColor.Darkened(.35f) : baseColor.Lightened(.19f));
-            image.FillRect(new Rect2I(4, 15, 12, 1), pressed ? baseColor.Lightened(.06f) : baseColor.Darkened(.36f));
+            image.FillRect(new Rect2I(4, 4, 12, 1), pressed ? baseColor.Darkened(.35f) : baseColor.Lightened(.25f));
+            image.FillRect(new Rect2I(4, 15, 12, 1), pressed ? baseColor.Lightened(.06f) : baseColor.Darkened(.27f));
+            // Chamfer the corners without filtering the hand-drawn metal pixel rim.
+            foreach (var x in new[] { 0, 19 })
+                foreach (var y in new[] { 0, 19 })
+                    image.SetPixel(x, y, Colors.Transparent);
             texture = ImageTexture.CreateFromImage(image);
             Frames.Add(key, texture);
         }
@@ -170,7 +174,7 @@ public static class TacticalHudStyle
         var panel = new Panel { MouseFilter = Control.MouseFilterEnum.Stop };
         if (pixel)
         {
-            panel.AddThemeStyleboxOverride("panel", PixelFrame("#292e2bed", 0, "#8d8875"));
+            panel.AddThemeStyleboxOverride("panel", PixelFrame("#3b413ced", 0, "#b3a68a"));
             return panel;
         }
         var surface = CartoonPanel("#263b35e6", 0, "#34483b");

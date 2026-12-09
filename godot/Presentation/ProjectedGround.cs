@@ -236,14 +236,14 @@ internal partial class ProjectedGround : Node2D
         var normal = new Vector2(face.LowerCell.X - face.HigherCell.X,
             face.LowerCell.Y - face.HigherCell.Y).Normalized();
         var light = new Vector2(-0.4f, -0.6f).Normalized();
-        var brightness = 0.88f + 0.16f * normal.Dot(light);
+        var brightness = organic ? .99f + .11f * normal.Dot(light) : .88f + .16f * normal.Dot(light);
         if (!fieldTop)
         {
             yield return (face, new Color(brightness, brightness, brightness));
             yield break;
         }
-        float Grass(Vector2 point) => organic ? 1.35f + .85f * Mathf.Sin(point.X * .17f + point.Y * .13f) : 1.2f;
-        float Soil(Vector2 point) => organic ? Grass(point) + 1.1f + .75f * Mathf.Sin(point.X * .11f - point.Y * .19f) : 3f;
+        float Grass(Vector2 point) => organic ? 2.1f + 1.2f * Mathf.Sin(point.X * .17f + point.Y * .13f) + .5f * Mathf.Sin(point.X * .37f - point.Y * .29f) : 1.2f;
+        float Soil(Vector2 point) => organic ? Grass(point) + 1.7f + 1.15f * Mathf.Sin(point.X * .11f - point.Y * .19f) : 3f;
         var grassA = face.ProjectedA + Vector2.Down * Math.Min(Grass(face.LogicalA), face.ProjectedD.Y - face.ProjectedA.Y);
         var grassB = face.ProjectedB + Vector2.Down * Math.Min(Grass(face.LogicalB), face.ProjectedC.Y - face.ProjectedB.Y);
         var soilA = face.ProjectedA + Vector2.Down * Math.Min(Soil(face.LogicalA), face.ProjectedD.Y - face.ProjectedA.Y);
@@ -261,13 +261,13 @@ internal partial class ProjectedGround : Node2D
             ProjectedC = soilB,
             ProjectedD = soilA
         },
-            new Color(0.65f, 0.49f, 0.30f));
+            organic ? new Color(.85f, .68f, .49f) : new Color(.65f, .49f, .30f));
         yield return (face with
         {
             ProjectedC = grassB,
             ProjectedD = grassA
         },
-            new Color(0.75f, 0.83f, 0.43f));
+            organic ? new Color(.92f, .99f, .63f) : new Color(.75f, .83f, .43f));
     }
 
     private void ClearSurfaces()

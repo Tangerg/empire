@@ -141,17 +141,17 @@ public partial class PixelGroundView : BoardGroundView
             var bottom = faces.Select(item => (item.ProjectedC + item.ProjectedD) * .5f).Aggregate(Vector2.Zero, (a,b) => a+b) / faces.Length;
             var direction = face.ProjectedB - face.ProjectedA;
             var flip = direction.X * direction.Y < 0;
-            if (_art.CliffLipArt.Length > 0 && hash % 4 == 0 && bottom.Y - top.Y >= 8)
+            if (_art.CliffLipArt.Length > 0 && hash % 3 == 0 && bottom.Y - top.Y >= 8)
             {
-                var sprite = _environment.CreateSprite(_art.CliffLipArt[(hash / 4) % _art.CliffLipArt.Length],
-                    Math.Clamp((bottom.Y-top.Y)/20f,.54f,.85f), flip);
+                var sprite = _environment.CreateSprite(_art.CliffLipArt[(hash / 3) % _art.CliffLipArt.Length],
+                    Math.Clamp((bottom.Y-top.Y)/19f,.58f,.92f), flip);
                 sprite.Position = top + Vector2.Down * 1.5f;
                 next.AddChild(sprite);
                 _depth.Add(new(sprite, logical, 0));
             }
-            if (_art.CliffFootArt.Length > 0 && hash % 7 == 0 && bottom.Y - top.Y >= 12)
+            if (_art.CliffFootArt.Length > 0 && hash % 5 == 0 && bottom.Y - top.Y >= 12)
             {
-                var sprite = _environment.CreateSprite(_art.CliffFootArt[(hash / 7) % _art.CliffFootArt.Length], .63f, flip);
+                var sprite = _environment.CreateSprite(_art.CliffFootArt[(hash / 5) % _art.CliffFootArt.Length], .63f, flip);
                 sprite.Position = bottom + Vector2.Down * 2;
                 next.AddChild(sprite);
                 _depth.Add(new(sprite, logical + new Vector2(1,1), 0));
@@ -264,7 +264,7 @@ internal partial class PixelField : Node2D
                 var height = Elevation[y * MapSize.X + x];
                 var tint = height switch { 2 => new Color(1.02f, 1.04f, .99f), 3 => new Color(1.04f, 1.03f, .99f), _ => Colors.White };
                 var scenic = Tiles[y * MapSize.X + x] == "c01.outside";
-                if (scenic && type != "water") tint *= new Color(.82f, .88f, .84f, 1);
+                if (scenic && type != "water") tint *= new Color(.92f, .95f, .91f, 1);
                 if (scenic)
                 {
                     // Only the remote scenery fades; the true playable/scenic seam
@@ -326,13 +326,14 @@ internal partial class PixelField : Node2D
                         if (neighbor is "water" or "bridge" or "c01.outside") continue;
                         for (var along = 0; along < cell; along += pixel)
                         {
-                            var width = 2f + 1.3f * (1 + Mathf.Sin((x*cell+y*cell+along)*.17f));
+                            var phase = (x*cell+y*cell+along)*.17f;
+                            var width = 2.5f + 2f * (1 + Mathf.Sin(phase)) + .8f * Mathf.Sin(phase * 2.7f);
                             var strip = side switch
                             {
                                 0 => new Rect2(0,along,width,pixel), 1 => new Rect2(cell-width,along,width,pixel),
                                 2 => new Rect2(along,0,pixel,width), _ => new Rect2(along,cell-width,pixel,width)
                             };
-                            DrawRect(new Rect2(start+strip.Position,strip.Size),new Color("#74a99b88"));
+                            DrawRect(new Rect2(start+strip.Position,strip.Size),new Color("#afd5b28a"));
                         }
                     }
                     continue;
@@ -358,10 +359,10 @@ internal partial class PixelField : Node2D
                                 var dist = Mathf.Min(Mathf.Min(seam[0] ? px + 1 : cell, seam[1] ? cell - px - 1 : cell),
                                     Mathf.Min(seam[2] ? py + 1 : cell, seam[3] ? cell - py - 1 : cell));
                                 var phase = (x * cell + px) * .21f + (y * cell + py) * .12f;
-                                var variation = 2.8f * Mathf.Sin(phase) + 1.4f * Mathf.Sin(phase * 2.3f);
+                                var variation = 4.2f * Mathf.Sin(phase) + 1.8f * Mathf.Sin(phase * 2.3f);
                                 var alpha = forestTile
-                                    ? Mathf.SmoothStep(0, 12, dist + variation - 2)
-                                    : 1 - Mathf.SmoothStep(0, 7, dist + variation);
+                                    ? Mathf.SmoothStep(0, 15, dist + variation - 2)
+                                    : 1 - Mathf.SmoothStep(0, 10, dist + variation);
                                 if (alpha <= 0) continue;
                                 Fill(forestTile ? forest : grass, new Rect2(start + new Vector2(px,py),
                                     Vector2.One * seamStep), new Color(tint.R,tint.G,tint.B,alpha));
