@@ -101,7 +101,7 @@ public partial class BoardOverlay : Node2D
         if (_objective.SequenceEqual(cells))
             return;
         _objective = cells.ToArray();
-        QueueRedraw();
+        RedrawPlanes();
     }
 
     private void RedrawPlanes()
@@ -195,6 +195,9 @@ public partial class BoardOverlay : Node2D
         }
         foreach (var cell in _unseen.Where(Contains))
             yield return ("fog", cell);
+        if (_resources?.HasSpot("objective") == true)
+            foreach (var cell in _objective.Where(Contains))
+                yield return ("objective", cell);
     }
     internal void DrawRanges(Node2D canvas)
     {
@@ -224,7 +227,7 @@ public partial class BoardOverlay : Node2D
             return;
         // Public task geometry sits above fog without exposing actors or terrain facts.
         // Use the authored surface triangles, not a second square/isometric projection.
-        foreach (var cell in _objective.Where(Contains))
+        foreach (var cell in _resources.HasSpot("objective") ? System.Array.Empty<BoardCell>() : _objective.Where(Contains))
         {
             var triangles = _projection.Triangles.Where(triangle => triangle.Cell.X == cell.X && triangle.Cell.Y == cell.Y);
             var edges = triangles.SelectMany(triangle => new[]
@@ -239,6 +242,17 @@ public partial class BoardOverlay : Node2D
                 DrawLine(edge.A, edge.B, new Color("#30251c"), 4, true);
                 DrawLine(edge.A, edge.B, new Color("#ffe39a"), 2, true);
             }
+        }
+        // A single focused landmark gets a small overhead chevron, while the
+        // ground corners remain correctly occluded by the standing artwork.
+        if (_resources.HasSpot("objective") && _objective.Length == 1 && Contains(_objective[0]))
+        {
+            var cell = _objective[0];
+            var point = _projection.CellContact(new(cell.X, cell.Y)) + new Vector2(0, -45);
+            DrawColoredPolygon([point + new Vector2(-6, -9), point + new Vector2(6, -9),
+                point + new Vector2(0, 0)], new Color("#402d19"));
+            DrawColoredPolygon([point + new Vector2(-4, -7), point + new Vector2(4, -7),
+                point + new Vector2(0, -2)], new Color("#ffe39a"));
         }
         if (_tactical?.Selected is { } selected && Contains(selected))
             DrawDecoration(this, _resources.Ring("selection"), ContactRingOffset(selected));

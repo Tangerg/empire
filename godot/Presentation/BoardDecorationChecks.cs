@@ -94,6 +94,17 @@ public partial class BoardDecorationChecks : Node
             RemoveChild(overlay);
             Require(overlay.OwnedTextureCount == 0 && overlay.GetChildCount() == 0, "Detach releases commands, planes and resources before rebind");
         }
+        overlay.ConfigureDecorations("res://data/ruins-c01-board-decorations.json");
+        AddChild(overlay);
+        overlay.ShowPublicState(projection, new HashSet<BoardCell> { cell }, new HashSet<BoardCell>(), null);
+        overlay.ShowObjective(new[] { cell, outside });
+        Require(overlay.RangeOrder().Last() == ("objective", cell),
+            "C01 objective marks use the depth-correct surface after fog, without marking outside land.");
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        overlay.ShowObjective(System.Array.Empty<BoardCell>());
+        Require(!overlay.RangeOrder().Any(item => item.Role == "objective"),
+            "Clearing the locator removes its projected objective mark.");
+        RemoveChild(overlay);
         overlay.Free();
     }
     private void RouteCells()

@@ -156,6 +156,7 @@ internal sealed class BoardDecorations : IDisposable
         return output;
     }
 
+    internal bool HasSpot(string role) => document.Spots.ContainsKey(role);
     internal Drawing Spot(string role) => Static("spot:" + role, document.Spots[role]);
     internal Drawing Ring(string role) => Static("ring:" + role, document.Rings[role]);
     private Drawing Static(string key, string markup)

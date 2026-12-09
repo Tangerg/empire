@@ -291,7 +291,10 @@ internal partial class PixelField : Node2D
         void Fill(Texture2D texture, Rect2 area, Color? tint = null)
         {
             // Retain material phase across adjacent cells, rather than restarting every tile.
-            var sample = texture == bridge ? area : new Rect2(area.Position * 2, area.Size * 2);
+            // Flagstones read at a human-scale cadence, while the broader
+            // meadow and forest textures keep their natural landscape scale.
+            var density = texture == bridge ? 1f : texture == stone ? 3f : 2f;
+            var sample = new Rect2(area.Position * density, area.Size * density);
             DrawTextureRectRegion(texture, area, sample, tint ?? Colors.White, false, false);
         }
 
@@ -450,27 +453,34 @@ internal partial class PixelField : Node2D
                             }
                     }
                 }
-                // Dirt trails are authored center lines, sampled at this palette's integer grid.
-                for (var py = 0; py < cell; py += 4)
-                    for (var px = 0; px < cell; px += 4)
+                // Worn footpaths connect authored landmarks across legal open grass.
+                // Feather the shoulders into the same continuous material instead
+                // of carving a second hard-edged road or changing terrain identity.
+                if (type != "plain" || scenic || Art.Trails.Length == 0) continue;
+                const int trailStep = 2;
+                for (var py = 0; py < cell; py += trailStep)
+                    for (var px = 0; px < cell; px += trailStep)
                     {
-                        var at = start + new Vector2(px + 2, py + 2);
-                        if (Art.Trails.Any(trail => OnTrail(trail, at)))
-                            Fill(earth, new Rect2(start + new Vector2(px, py), new Vector2(4, 4)));
+                        var at = start + new Vector2(px + 1, py + 1);
+                        var opacity = Art.Trails.Max(trail => TrailOpacity(trail, at));
+                        if (opacity > 0)
+                            Fill(earth, new Rect2(start + new Vector2(px, py), Vector2.One * trailStep),
+                                new Color(tint.R, tint.G, tint.B, opacity));
                     }
             }
 
     }
 
-    private static bool OnTrail(PixelTrail trail, Vector2 point)
+    private static float TrailOpacity(PixelTrail trail, Vector2 point)
     {
+        var distance = float.PositiveInfinity;
         for (var i = 1; i < trail.Points.Length; i++)
         {
             var from = new Vector2(trail.Points[i - 1][0], trail.Points[i - 1][1]) * BoardProjection.TileSize;
             var to = new Vector2(trail.Points[i][0], trail.Points[i][1]) * BoardProjection.TileSize;
-            if (Geometry2D.GetClosestPointToSegment(point, from, to).DistanceTo(point) <= trail.Width * .5f)
-                return true;
+            distance = Math.Min(distance, Geometry2D.GetClosestPointToSegment(point, from, to).DistanceTo(point));
         }
-        return false;
+        var irregular = Mathf.Sin(point.X * .13f + point.Y * .19f) * 1.5f;
+        return .83f * (1 - Mathf.SmoothStep(trail.Width * .23f, trail.Width * .68f, distance + irregular));
     }
 }
