@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1263,
+  "componentCount": 1269,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -6114,6 +6114,162 @@
           "groundFront": [
             15.5,
             13.5
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-gold-maple",
+      "resourcePath": "res://assets/ruins-c01/gold-maple.png",
+      "png": "gold-maple.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 61,
+      "cellHeight": 62,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-gold-maple",
+          "anchor": [
+            30.5,
+            61
+          ],
+          "groundFront": [
+            30.5,
+            61
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-red-maple",
+      "resourcePath": "res://assets/ruins-c01/red-maple.png",
+      "png": "red-maple.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 64,
+      "cellHeight": 62,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-red-maple",
+          "anchor": [
+            32.0,
+            61
+          ],
+          "groundFront": [
+            32.0,
+            61
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-gold-aspen",
+      "resourcePath": "res://assets/ruins-c01/gold-aspen.png",
+      "png": "gold-aspen.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 53,
+      "cellHeight": 66,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-gold-aspen",
+          "anchor": [
+            26.5,
+            65
+          ],
+          "groundFront": [
+            26.5,
+            65
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-spring-birch",
+      "resourcePath": "res://assets/ruins-c01/spring-birch.png",
+      "png": "spring-birch.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 59,
+      "cellHeight": 66,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-spring-birch",
+          "anchor": [
+            29.5,
+            65
+          ],
+          "groundFront": [
+            29.5,
+            65
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-coral-shrub",
+      "resourcePath": "res://assets/ruins-c01/coral-shrub.png",
+      "png": "coral-shrub.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 32,
+      "cellHeight": 23,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-coral-shrub",
+          "anchor": [
+            16.0,
+            22
+          ],
+          "groundFront": [
+            16.0,
+            22
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-wildflower-cluster",
+      "resourcePath": "res://assets/ruins-c01/wildflower-cluster.png",
+      "png": "wildflower-cluster.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 32,
+      "cellHeight": 17,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-wildflower-cluster",
+          "anchor": [
+            16.0,
+            16
+          ],
+          "groundFront": [
+            16.0,
+            16
           ],
           "presentationScale": 1
         }
