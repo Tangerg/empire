@@ -22,6 +22,7 @@ public sealed class PixelGroundDocument
     public string[] ScenicTerrain { get; init; } = [];
     public string[] CliffLipArt { get; init; } = [];
     public string[] CliffFootArt { get; init; } = [];
+    public string[] RiverBankArt { get; init; } = [];
     public PixelTrail[] Trails { get; init; } = [];
     public Dictionary<string, string> SiteArt { get; init; } = new(StringComparer.Ordinal);
 }
@@ -142,17 +143,29 @@ public partial class PixelGroundView : BoardGroundView
             var direction = face.ProjectedB - face.ProjectedA;
             var flip = direction.X * direction.Y < 0;
             var riverBank = tiles[l.Y * size.X + l.X] == "water";
-            if (_art.CliffLipArt.Length > 0 && hash % (riverBank ? 2 : 3) == 0 && bottom.Y - top.Y >= 8)
+            // Adjacent-cell hashes have correlated low bits; use higher bits for shoreline variants.
+            var decorationHash = riverBank ? hash >> 3 : hash;
+            if (_art.CliffLipArt.Length > 0 && decorationHash % (riverBank ? 2 : 3) == 0 && bottom.Y - top.Y >= 8)
             {
-                var sprite = _environment.CreateSprite(_art.CliffLipArt[(hash / 3) % _art.CliffLipArt.Length],
+                var sprite = _environment.CreateSprite(_art.CliffLipArt[(decorationHash / 3) % _art.CliffLipArt.Length],
                     riverBank ? Math.Clamp((bottom.Y-top.Y)/16f,.9f,1.25f) : Math.Clamp((bottom.Y-top.Y)/19f,.58f,.92f), flip);
                 sprite.Position = top + Vector2.Down * 1.5f;
                 next.AddChild(sprite);
                 _depth.Add(new(sprite, logical, 0));
             }
-            if (_art.CliffFootArt.Length > 0 && hash % (riverBank ? 2 : 5) == 0 && bottom.Y - top.Y >= 12)
+            // Natural foot shelves interrupt the tall, rectilinear water contact at selected
+            // real shore faces. They are decorative terrain, not additional playable cells.
+            if (riverBank && _art.RiverBankArt.Length > 0 && decorationHash % 4 == 2 && bottom.Y - top.Y >= 10)
             {
-                var sprite = _environment.CreateSprite(_art.CliffFootArt[(hash / 5) % _art.CliffFootArt.Length], riverBank ? .84f : .63f, flip);
+                var sprite = _environment.CreateSprite(_art.RiverBankArt[(decorationHash / 4) % _art.RiverBankArt.Length],
+                    Math.Clamp((bottom.Y - top.Y) / 24f, .74f, 1.1f), flip);
+                sprite.Position = bottom + Vector2.Down * 4;
+                next.AddChild(sprite);
+                _depth.Add(new(sprite, logical + new Vector2(3,3), 0));
+            }
+            else if (_art.CliffFootArt.Length > 0 && decorationHash % (riverBank ? 2 : 5) == 0 && bottom.Y - top.Y >= 12)
+            {
+                var sprite = _environment.CreateSprite(_art.CliffFootArt[(decorationHash / 5) % _art.CliffFootArt.Length], riverBank ? .84f : .63f, flip);
                 sprite.Position = bottom + Vector2.Down * (riverBank ? 1 : 2);
                 next.AddChild(sprite);
                 _depth.Add(new(sprite, logical + new Vector2(1,1), 0));

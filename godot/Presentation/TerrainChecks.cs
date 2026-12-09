@@ -71,6 +71,11 @@ internal static class TerrainChecks
                 {
                     CheckCurrentC01Crossings(engine, state);
                     CheckPixelRelief(engine, state, board.Projection);
+                    Require(board.FindChildren("*", "Sprite2D", true, false).OfType<Sprite2D>().Count(sprite =>
+                        sprite.HasMeta("environment_cell") && sprite.GetMeta("environment_cell").AsString()
+                            .StartsWith("ruins-c01-bank-", StringComparison.Ordinal)) >= 4,
+                        "C01 must render authored rock shelves along its interior streams, not merely register unused resources.");
+
                     // Scenic terrain is a real visual continuation of the shared
                     // heightfield, but it never becomes a legal tactical cell.
                     var scenicCell = new Coord(33, 7);

@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1259,
+  "componentCount": 1263,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -6010,6 +6010,110 @@
           "groundFront": [
             13,
             10
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-bank-shelf",
+      "resourcePath": "res://assets/ruins-c01/bank-shelf.png",
+      "png": "bank-shelf.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 34,
+      "cellHeight": 17,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-bank-shelf",
+          "anchor": [
+            17.0,
+            15.5
+          ],
+          "groundFront": [
+            17.0,
+            15.5
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-bank-corner",
+      "resourcePath": "res://assets/ruins-c01/bank-corner.png",
+      "png": "bank-corner.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 30,
+      "cellHeight": 21,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-bank-corner",
+          "anchor": [
+            15.0,
+            19.5
+          ],
+          "groundFront": [
+            15.0,
+            19.5
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-bank-root-ledge",
+      "resourcePath": "res://assets/ruins-c01/bank-root-ledge.png",
+      "png": "bank-root-ledge.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 34,
+      "cellHeight": 18,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-bank-root-ledge",
+          "anchor": [
+            17.0,
+            16.5
+          ],
+          "groundFront": [
+            17.0,
+            16.5
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-bank-shallows",
+      "resourcePath": "res://assets/ruins-c01/bank-shallows.png",
+      "png": "bank-shallows.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 31,
+      "cellHeight": 15,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-bank-shallows",
+          "anchor": [
+            15.5,
+            13.5
+          ],
+          "groundFront": [
+            15.5,
+            13.5
           ],
           "presentationScale": 1
         }
