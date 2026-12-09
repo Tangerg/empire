@@ -924,8 +924,8 @@ public partial class TacticalHud : Control
             button.Disabled = !member.CanInspect || projection.Busy;
             button.TooltipText = $"{member.Name}  {member.Health.Value:0}/{member.Health.Maximum:0}";
             button.AddThemeStyleboxOverride("normal", member.Selected
-                ? TacticalHudStyle.PixelFrame("#555644", 4, "#ffd575")
-                : TacticalHudStyle.PixelFrame("#454841", 4, "#a29b85"));
+                ? TacticalHudStyle.PixelFrame("#615036", 4, "#ffd575")
+                : TacticalHudStyle.PixelFrame("#423b31", 4, "#bba27f"));
             var portrait = button.GetNode<TextureRect>("Content/Portrait");
             portrait.Modulate = member.Ready ? Colors.White : new Color(.72f,.72f,.69f);
             var status = portrait.GetNode<Panel>("ActionState");
@@ -952,8 +952,8 @@ public partial class TacticalHud : Control
         void Fit()
         {
             if (!GodotObject.IsInstanceValid(strip) || !strip.IsInsideTree()) return;
-            var width = Math.Clamp(Size.X - 524, party.Count * 60, party.Count * 72);
-            Place(strip, 0, 0, 0, 0, 260, 8, 260 + width, 104);
+            var width = Math.Clamp(Size.X - 580, party.Count * 60, party.Count * 94);
+            Place(strip, 0, 0, 0, 0, 260, 8, 260 + width, Size.X >= 1500 ? 124 : 104);
         }
         Resized += Fit;
         strip.TreeExiting += () => Resized -= Fit;
@@ -981,25 +981,25 @@ public partial class TacticalHud : Control
             content.AddChild(portrait);
             var status = new Panel { Name = "ActionState", MouseFilter = MouseFilterEnum.Ignore };
             portrait.AddChild(status);
-            Place(status, 1,0,1,0,-14,0,0,14);
+            Place(status, 1,0,1,0,-17,0,0,17);
             var mark = new Label { Name = "Mark", HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
-            mark.AddThemeFontSizeOverride("font_size", 10);
+            mark.AddThemeFontSizeOverride("font_size", 11);
             status.AddChild(mark); mark.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             var name = new Label { Text = member.Name, HorizontalAlignment = HorizontalAlignment.Center,
                 TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, MouseFilter = MouseFilterEnum.Ignore };
-            name.AddThemeFontSizeOverride("font_size", 11);
+            name.AddThemeFontSizeOverride("font_size", 12);
             content.AddChild(name);
             var hp = new ProgressBar
             {
                 Name = "Health", ShowPercentage = false,
-                CustomMinimumSize = new Vector2(0, 15), MouseFilter = MouseFilterEnum.Ignore
+                CustomMinimumSize = new Vector2(0, 17), MouseFilter = MouseFilterEnum.Ignore
             };
             content.AddChild(hp);
             var amount = new Label { Name = "Amount",
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 MouseFilter = MouseFilterEnum.Ignore };
-            amount.AddThemeFontSizeOverride("font_size", 10);
+            amount.AddThemeFontSizeOverride("font_size", 11);
             amount.AddThemeColorOverride("font_color", new Color("#fff4d7"));
             amount.AddThemeColorOverride("font_outline_color", new Color("#2f2619"));
             amount.AddThemeConstantOverride("outline_size", 3);

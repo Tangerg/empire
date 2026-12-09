@@ -135,7 +135,7 @@ public static class TacticalHudStyle
             using var image = Image.CreateEmpty(20, 20, false, Image.Format.Rgba8);
             var baseColor = new Color(fill);
             var rim = new Color(edge);
-            image.Fill(new Color("#242a29"));
+            image.Fill(new Color("#201c17"));
             image.FillRect(new Rect2I(1, 1, 18, 18), rim.Darkened(.34f));
             image.FillRect(new Rect2I(2, 2, 16, 16), rim);
             image.FillRect(new Rect2I(3, 3, 14, 14), rim.Darkened(.43f));
@@ -162,7 +162,7 @@ public static class TacticalHudStyle
     {
         var background = PixelPanel("#151b19", 0, "#151b19");
         background.BorderWidthLeft = background.BorderWidthRight = background.BorderWidthTop = background.BorderWidthBottom = 1;
-        var color = maximum > 0 && value / maximum <= .3 ? "#c45f45" : "#e8b84e";
+        var color = maximum > 0 && value / maximum <= .3 ? "#c45f45" : "#f2bc41";
         var fill = PixelPanel(color, 0, color);
         fill.BorderWidthLeft = fill.BorderWidthRight = fill.BorderWidthTop = fill.BorderWidthBottom = 0;
         bar.AddThemeStyleboxOverride("background", background);
@@ -174,7 +174,7 @@ public static class TacticalHudStyle
         var panel = new Panel { MouseFilter = Control.MouseFilterEnum.Stop };
         if (pixel)
         {
-            panel.AddThemeStyleboxOverride("panel", PixelFrame("#3b413ced", 0, "#b3a68a"));
+            panel.AddThemeStyleboxOverride("panel", PixelFrame("#39342bee", 0, "#b9a286"));
             return panel;
         }
         var surface = CartoonPanel("#263b35e6", 0, "#34483b");
@@ -189,10 +189,10 @@ public static class TacticalHudStyle
     {
         var palette = pixel ? new[]
         {
-            ("normal", prominent ? "#c48426" : "#454841", prominent ? "#f4cd69" : "#a29b85"),
-            ("hover", prominent ? "#dfa535" : "#5d6252", prominent ? "#ffe5a0" : "#d4cbb0"),
-            ("pressed", prominent ? "#9a5c1d" : "#333a31", "#f1c965"),
-            ("hover_pressed", prominent ? "#9a5c1d" : "#333a31", "#f1c965"),
+            ("normal", prominent ? "#c57823" : "#443d32", prominent ? "#f4cd69" : "#a29b85"),
+            ("hover", prominent ? "#e39732" : "#645644", prominent ? "#ffe5a0" : "#d4cbb0"),
+            ("pressed", prominent ? "#9f5718" : "#352f26", "#f1c965"),
+            ("hover_pressed", prominent ? "#9f5718" : "#352f26", "#f1c965"),
             ("disabled", "#2b302d", "#585e55")
         } : new[]
         {

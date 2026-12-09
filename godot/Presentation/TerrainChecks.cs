@@ -75,6 +75,11 @@ internal static class TerrainChecks
                         sprite.HasMeta("environment_cell") && sprite.GetMeta("environment_cell").AsString()
                             .StartsWith("ruins-c01-bank-", StringComparison.Ordinal)) >= 4,
                         "C01 must render authored rock shelves along its interior streams, not merely register unused resources.");
+                    Require(board.FindChildren("*", "Sprite2D", true, false).OfType<Sprite2D>().Count(sprite =>
+                        sprite.HasMeta("environment_cell") && sprite.GetMeta("environment_cell").AsString()
+                            .StartsWith("ruins-c01-stone-lip-", StringComparison.Ordinal)) >= 4,
+                        "C01 paved terraces need visible chipped coping in the actual scene.");
+
 
                     // Scenic terrain is a real visual continuation of the shared
                     // heightfield, but it never becomes a legal tactical cell.

@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1269,
+  "componentCount": 1273,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -6270,6 +6270,110 @@
           "groundFront": [
             16.0,
             16
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-stone-lip-worn",
+      "resourcePath": "res://assets/ruins-c01/stone-lip-worn.png",
+      "png": "stone-lip-worn.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 32,
+      "cellHeight": 17,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-stone-lip-worn",
+          "anchor": [
+            16.0,
+            7.14
+          ],
+          "groundFront": [
+            16.0,
+            7.14
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-stone-lip-chipped",
+      "resourcePath": "res://assets/ruins-c01/stone-lip-chipped.png",
+      "png": "stone-lip-chipped.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 28,
+      "cellHeight": 19,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-stone-lip-chipped",
+          "anchor": [
+            14.0,
+            7.98
+          ],
+          "groundFront": [
+            14.0,
+            7.98
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-stone-lip-moss",
+      "resourcePath": "res://assets/ruins-c01/stone-lip-moss.png",
+      "png": "stone-lip-moss.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 32,
+      "cellHeight": 17,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-stone-lip-moss",
+          "anchor": [
+            16.0,
+            7.14
+          ],
+          "groundFront": [
+            16.0,
+            7.14
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-stone-foot-rubble",
+      "resourcePath": "res://assets/ruins-c01/stone-foot-rubble.png",
+      "png": "stone-foot-rubble.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 31,
+      "cellHeight": 16,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-stone-foot-rubble",
+          "anchor": [
+            15.5,
+            14.72
+          ],
+          "groundFront": [
+            15.5,
+            14.72
           ],
           "presentationScale": 1
         }

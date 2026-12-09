@@ -23,6 +23,8 @@ public sealed class PixelGroundDocument
     public string[] CliffLipArt { get; init; } = [];
     public string[] CliffFootArt { get; init; } = [];
     public string[] RiverBankArt { get; init; } = [];
+    public string[] StoneLipArt { get; init; } = [];
+    public string? StoneFootArt { get; init; }
     public PixelTrail[] Trails { get; init; } = [];
     public Dictionary<string, string> SiteArt { get; init; } = new(StringComparer.Ordinal);
 }
@@ -118,8 +120,12 @@ public partial class PixelGroundView : BoardGroundView
         foreach (var group in projection.Faces.GroupBy(face => (face.HigherCell, face.LowerCell)))
         {
             var face = group.First();
-            if (!NaturalTop(face.HigherCell)) continue;
             var h = face.HigherCell; var l = face.LowerCell;
+            var higherTile = tiles[h.Y * size.X + h.X];
+            var lowerTile = tiles[l.Y * size.X + l.X];
+            var natural = NaturalTop(h);
+            var paved = higherTile is "road" or "wall" or "village" or "c01.outpost" or "c01.field-post";
+            if (!natural && !paved) continue;
             // Remote scenic silhouettes already fade into the distant plate. Do
             // not leave opaque decorative tufts detached beyond that transition.
             if (tiles[h.Y * size.X + h.X] == "c01.outside")
@@ -142,9 +148,31 @@ public partial class PixelGroundView : BoardGroundView
             var bottom = faces.Select(item => (item.ProjectedC + item.ProjectedD) * .5f).Aggregate(Vector2.Zero, (a,b) => a+b) / faces.Length;
             var direction = face.ProjectedB - face.ProjectedA;
             var flip = direction.X * direction.Y < 0;
-            var riverBank = tiles[l.Y * size.X + l.X] == "water";
+            var riverBank = lowerTile == "water";
             // Adjacent-cell hashes have correlated low bits; use higher bits for shoreline variants.
-            var decorationHash = riverBank ? hash >> 3 : hash;
+            var decorationHash = riverBank || paved ? hash >> 3 : hash;
+            if (paved)
+            {
+                // A hard-cut paved terrace needs its own chipped coping, not grass over stone.
+                // Every fragment follows the real cliff face and remains outside the picking model.
+                var drop = bottom.Y - top.Y;
+                if (lowerTile != "bridge" && drop >= 7 && _art.StoneLipArt.Length > 0 && decorationHash % 3 != 0)
+                {
+                    var chip = _environment.CreateSprite(_art.StoneLipArt[(decorationHash / 3) % _art.StoneLipArt.Length],
+                        Math.Clamp(drop / 24f, .62f, 1.02f), flip);
+                    chip.Position = top + Vector2.Down * 1.5f;
+                    next.AddChild(chip);
+                    _depth.Add(new(chip, logical, 0));
+                }
+                if (lowerTile != "bridge" && drop >= 18 && _art.StoneFootArt is { } rubble && decorationHash % 5 == 1)
+                {
+                    var fragment = _environment.CreateSprite(rubble, .82f, flip);
+                    fragment.Position = bottom + Vector2.Down * 3;
+                    next.AddChild(fragment);
+                    _depth.Add(new(fragment, logical + new Vector2(2,2), 0));
+                }
+                continue;
+            }
             if (_art.CliffLipArt.Length > 0 && decorationHash % (riverBank ? 2 : 3) == 0 && bottom.Y - top.Y >= 8)
             {
                 var sprite = _environment.CreateSprite(_art.CliffLipArt[(decorationHash / 3) % _art.CliffLipArt.Length],
