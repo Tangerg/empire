@@ -2,27 +2,49 @@
   "assets": [
     {
       "topicId": "C03-SHEN-LI-ACTOR",
-      "resourcePath": "res://assets/founding-c03/actor-shen-li-party.png",
+      "resourcePath": "res://assets/founding-c03/actor-shen-li-party-gait.png",
       "pixelDensity": 1,
-      "frames": 1,
+      "frames": 3,
       "frameOrder": [
-        "idle"
+        "idle",
+        "walk-a",
+        "walk-b"
       ],
-      "physicalWidth": 44,
+      "physicalWidth": 146,
       "physicalHeight": 92,
       "presentationScale": 0.38,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "7e91568a26389adcfa21e38937c99aa8ffa25a29e33eaa0c0af2dc5982e92875",
+      "sha256": "85cb25d05967169efe853327f38f7cc7f847d6cf36200157eb34a2240d0ba5fc",
       "frameRegions": [
         [
           0,
           0,
           44,
           92
+        ],
+        [
+          44,
+          0,
+          54,
+          92
+        ],
+        [
+          98,
+          0,
+          48,
+          92
         ]
       ],
       "frameAnchors": [
+        [
+          23,
+          90
+        ],
+        [
+          26,
+          90
+        ],
         [
           23,
           90
@@ -37,29 +59,51 @@
     },
     {
       "topicId": "C03-GUARD-ACTOR",
-      "resourcePath": "res://assets/founding-c03/actor-guard-party.png",
+      "resourcePath": "res://assets/founding-c03/actor-guard-party-gait.png",
       "pixelDensity": 1,
-      "frames": 1,
+      "frames": 3,
       "frameOrder": [
-        "idle"
+        "idle",
+        "walk-a",
+        "walk-b"
       ],
-      "physicalWidth": 38,
+      "physicalWidth": 139,
       "physicalHeight": 92,
       "presentationScale": 0.38,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "d5afc56111632a5306b03b7daee698fbd439fa51c38f46c35b3c91e423c105be",
+      "sha256": "89d92c8b3ed8adbc53d42ed81d8ccbc02bc912c0abfb511b2c64eb520ce7555c",
       "frameRegions": [
         [
           0,
           0,
           38,
           92
+        ],
+        [
+          38,
+          0,
+          49,
+          92
+        ],
+        [
+          87,
+          0,
+          52,
+          92
         ]
       ],
       "frameAnchors": [
         [
           20,
+          90
+        ],
+        [
+          24,
+          90
+        ],
+        [
+          25,
           90
         ]
       ],
@@ -72,29 +116,51 @@
     },
     {
       "topicId": "C03-ARCHER-ACTOR",
-      "resourcePath": "res://assets/founding-c03/actor-archer-party.png",
+      "resourcePath": "res://assets/founding-c03/actor-archer-party-gait.png",
       "pixelDensity": 1,
-      "frames": 1,
+      "frames": 3,
       "frameOrder": [
-        "idle"
+        "idle",
+        "walk-a",
+        "walk-b"
       ],
-      "physicalWidth": 39,
+      "physicalWidth": 141,
       "physicalHeight": 92,
       "presentationScale": 0.38,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "625fbe8d7d6f35b3a4da0bc7da7c4fb229dfbfaf567a6112fb05bc6d7eb7c848",
+      "sha256": "b05eebc370450a7e07f57514043265b2199f5c7aa19eed23f114352383a725cc",
       "frameRegions": [
         [
           0,
           0,
           39,
           92
+        ],
+        [
+          39,
+          0,
+          52,
+          92
+        ],
+        [
+          91,
+          0,
+          50,
+          92
         ]
       ],
       "frameAnchors": [
         [
           21,
+          90
+        ],
+        [
+          25,
+          90
+        ],
+        [
+          24,
           90
         ]
       ],
@@ -107,23 +173,37 @@
     },
     {
       "topicId": "C03-SHEN-LI-ACTOR",
-      "resourcePath": "res://assets/founding-c03/actor-shen-li-rival.png",
+      "resourcePath": "res://assets/founding-c03/actor-shen-li-rival-gait.png",
       "pixelDensity": 1,
-      "frames": 1,
+      "frames": 3,
       "frameOrder": [
-        "idle"
+        "idle",
+        "walk-a",
+        "walk-b"
       ],
-      "physicalWidth": 45,
+      "physicalWidth": 153,
       "physicalHeight": 92,
       "presentationScale": 0.38,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "bbe6e231b1754c3bfb0d4bb53f9220925eb3fa4b006be750ad53f4809af05a8f",
+      "sha256": "8acd272b64636828b3ecec85eab7611b1cc702a026e19a481e403b8d939a2bd3",
       "frameRegions": [
         [
           0,
           0,
           45,
+          92
+        ],
+        [
+          45,
+          0,
+          56,
+          92
+        ],
+        [
+          101,
+          0,
+          52,
           92
         ]
       ],
@@ -131,29 +211,51 @@
         [
           24,
           90
+        ],
+        [
+          27,
+          90
+        ],
+        [
+          25,
+          90
         ]
       ],
       "id": "founding-c03-shen-li-rival"
     },
     {
       "topicId": "C03-GUARD-ACTOR",
-      "resourcePath": "res://assets/founding-c03/actor-guard-rival.png",
+      "resourcePath": "res://assets/founding-c03/actor-guard-rival-gait.png",
       "pixelDensity": 1,
-      "frames": 1,
+      "frames": 3,
       "frameOrder": [
-        "idle"
+        "idle",
+        "walk-a",
+        "walk-b"
       ],
-      "physicalWidth": 40,
+      "physicalWidth": 145,
       "physicalHeight": 92,
       "presentationScale": 0.38,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "b9ae17423d2d27ad5fe73f4c1739d9347d0dd028ff1a3df800cbc76c5420cd60",
+      "sha256": "acdb02970dae54f1cc3d44caef1a1ca9af180693c12c48bf742edfd38c35bed7",
       "frameRegions": [
         [
           0,
           0,
           40,
+          92
+        ],
+        [
+          40,
+          0,
+          52,
+          92
+        ],
+        [
+          92,
+          0,
+          53,
           92
         ]
       ],
@@ -161,35 +263,65 @@
         [
           21,
           90
+        ],
+        [
+          25,
+          90
+        ],
+        [
+          25,
+          90
         ]
       ],
       "id": "founding-c03-guard-rival"
     },
     {
       "topicId": "C03-ARCHER-ACTOR",
-      "resourcePath": "res://assets/founding-c03/actor-archer-rival.png",
+      "resourcePath": "res://assets/founding-c03/actor-archer-rival-gait.png",
       "pixelDensity": 1,
-      "frames": 1,
+      "frames": 3,
       "frameOrder": [
-        "idle"
+        "idle",
+        "walk-a",
+        "walk-b"
       ],
-      "physicalWidth": 39,
+      "physicalWidth": 145,
       "physicalHeight": 92,
       "presentationScale": 0.38,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "a46c3cf53a2d58a1e4a492f43683317b94e1df9c681483811a42f9bb0293bd8e",
+      "sha256": "02ea8866d8b31987335c621918e9a1208e68d96b78a7d11e557b226383d83ad8",
       "frameRegions": [
         [
           0,
           0,
           39,
           92
+        ],
+        [
+          39,
+          0,
+          54,
+          92
+        ],
+        [
+          93,
+          0,
+          52,
+          92
         ]
       ],
       "frameAnchors": [
         [
           21,
+          90
+        ],
+        [
+          26,
+          90
+        ],
+        [
+          25,
           90
         ]
       ],
@@ -200,19 +332,22 @@
     "c03.shen-li": {
       "topicId": "C03-SHEN-LI-ACTOR",
       "actionClips": {
-        "idle": "founding-c03.standing"
+        "idle": "founding-c03.standing",
+        "move": "founding-c03.walk"
       }
     },
     "c03.guard": {
       "topicId": "C03-GUARD-ACTOR",
       "actionClips": {
-        "idle": "founding-c03.standing"
+        "idle": "founding-c03.standing",
+        "move": "founding-c03.walk"
       }
     },
     "c03.archer": {
       "topicId": "C03-ARCHER-ACTOR",
       "actionClips": {
-        "idle": "founding-c03.standing"
+        "idle": "founding-c03.standing",
+        "move": "founding-c03.walk"
       }
     }
   },
@@ -223,7 +358,8 @@
         "topicId": "C03-SHEN-LI-ACTOR",
         "appearanceId": "founding-c03-shen-li-rival",
         "actionClips": {
-          "idle": "founding-c03.standing"
+          "idle": "founding-c03.standing",
+          "move": "founding-c03.walk"
         }
       }
     },
@@ -233,7 +369,8 @@
         "topicId": "C03-GUARD-ACTOR",
         "appearanceId": "founding-c03-guard-rival",
         "actionClips": {
-          "idle": "founding-c03.standing"
+          "idle": "founding-c03.standing",
+          "move": "founding-c03.walk"
         }
       }
     },
@@ -243,7 +380,8 @@
         "topicId": "C03-ARCHER-ACTOR",
         "appearanceId": "founding-c03-archer-rival",
         "actionClips": {
-          "idle": "founding-c03.standing"
+          "idle": "founding-c03.standing",
+          "move": "founding-c03.walk"
         }
       }
     },
@@ -253,7 +391,8 @@
         "topicId": "C03-GUARD-ACTOR",
         "appearanceId": "founding-c03-guard-rival",
         "actionClips": {
-          "idle": "founding-c03.standing"
+          "idle": "founding-c03.standing",
+          "move": "founding-c03.walk"
         }
       }
     },
@@ -263,7 +402,8 @@
         "topicId": "C03-ARCHER-ACTOR",
         "appearanceId": "founding-c03-archer-rival",
         "actionClips": {
-          "idle": "founding-c03.standing"
+          "idle": "founding-c03.standing",
+          "move": "founding-c03.walk"
         }
       }
     }
@@ -275,6 +415,27 @@
         {
           "frame": "idle",
           "span": 1000
+        }
+      ]
+    },
+    "founding-c03.walk": {
+      "unit": "cells",
+      "frames": [
+        {
+          "frame": "walk-a",
+          "span": 0.38
+        },
+        {
+          "frame": "idle",
+          "span": 0.12
+        },
+        {
+          "frame": "walk-b",
+          "span": 0.38
+        },
+        {
+          "frame": "idle",
+          "span": 0.12
         }
       ]
     }

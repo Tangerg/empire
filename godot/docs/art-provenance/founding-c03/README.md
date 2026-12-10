@@ -36,3 +36,6 @@ Original generated character sheet `exec-5bffc671-1ad6-42b0-9386-0ee2fd3563dd.pn
 
 ## Carved river valley and settlement hierarchy (2026-12-10)
 Original generated transparent sprite sheet `exec-598821e2-472d-4149-8936-53d7f47450ed.png`: mature broadleaf/bamboo woodland, timber dwelling, layered weathered rock outcrop and orange maple. Cropped and resampled to theme-owned 2× sprites, preserving alpha with low-alpha cleanup. The canonical map now has a carved river (height 0), bridge crossings (height 1), flanking 1–3 elevation terraces and authored cliff/ramp edges. Village dwellings occupy canonical nontraversable footprints with paths to the street, while coherent woodland clusters replace the noisy scenic floor ring. No external game artwork is shipped; rights clearance has not been independently determined.
+
+## First authored gait clips (2026-12-10)
+Generated reference-guided original movement sheet `exec-572fcabe-fae1-4ab7-b34c-387ecd5fd0c0.png`: two stride poses for each of six original faction/type bodies. Removed edge-connected light background before crop/resample, retained original idle, registered explicit per-frame contacts and cell-distance gait clip. Standing and gait exist; further attack, reaction and celebration poses remain outstanding. No third-party game art shipped.

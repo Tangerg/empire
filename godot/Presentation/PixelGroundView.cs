@@ -268,11 +268,11 @@ public partial class PixelGroundView : BoardGroundView
             contact.TextureFilter = TextureFilterEnum.Nearest;
             sprite.AddChild(contact);
             next.AddChild(sprite);
-            var siteFootprint = Geometry2D.ConvexHull(projection.Triangles.Where(triangle => triangle.Cell == cell)
-                .SelectMany(triangle => new[] { triangle.ProjectedA, triangle.ProjectedB, triangle.ProjectedC })
-                .Select(point => (point - sprite.Position) / sprite.Scale).Distinct().ToArray());
+            // The visible body is the affordance for this canonical capture site.
+            // Hit testing still uses its actual alpha and the board's shared depth order,
+            // so transparent corners and occluded actors are never selected through it.
             _depth.Add(new(sprite, projection.LogicalCellContact(cell), 1,
-                new SpriteStandingVisual(sprite, localPointer: siteFootprint), cell));
+                new SpriteStandingVisual(sprite), cell));
             _sites.Add(new($"pixel-site-{cell.X}-{cell.Y}", cell, true));
         }
         if (_composition is { } old)
