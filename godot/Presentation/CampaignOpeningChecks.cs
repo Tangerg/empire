@@ -14,7 +14,11 @@ public partial class CampaignOpeningChecks : Node
         {
             foreach (var id in new[] { "candidate-02", "candidate-03" })
             {
-                var (engine, level) = CampaignOpeningContent.Load(id);
+                var opening = CampaignOpeningContent.Load(id);
+                var (engine, level, _) = opening;
+                var presentation = opening.Presentation(Empire.Localization.GodotTextCatalog.LoadSimplifiedChinese());
+                var session = new GrayFlagSession(new(engine, presentation, new JsonArray()), level);
+                _ = session.ProjectHud(new(1, session.Revision), new(), null, null, false);
                 var battle = engine.CreateBattle(level);
                 var state = battle.Snapshot();
                 if (state["phase"]!.GetValue<string>() != "playing" || state["units"]!.AsArray().Count != level["units"]!.AsArray().Count)

@@ -1,0 +1,54 @@
+{
+  "terrains": {
+    "c02.outside": {
+      "name": "opening.c02.c02.outside.name"
+    },
+    "c02.deck": {
+      "name": "opening.c02.c02.deck.name"
+    },
+    "c02.concourse": {
+      "name": "opening.c02.c02.concourse.name"
+    },
+    "c02.machinery": {
+      "name": "opening.c02.c02.machinery.name"
+    },
+    "c02.bulkhead": {
+      "name": "opening.c02.c02.bulkhead.name"
+    },
+    "c02.relay": {
+      "name": "opening.c02.c02.relay.name"
+    }
+  },
+  "weapons": {
+    "c02.pulse-tool": {
+      "name": "opening.c02.c02.pulse-tool.name"
+    },
+    "c02.arc-tool": {
+      "name": "opening.c02.c02.arc-tool.name",
+      "bonuses": {
+        "assassination": "opening.c02.c02.arc-tool.assassination",
+        "backline-strike": "opening.c02.c02.arc-tool.backline-strike"
+      }
+    },
+    "c02.light-emitter": {
+      "name": "opening.c02.c02.light-emitter.name",
+      "bonuses": {
+        "anti-air": "opening.c02.c02.light-emitter.anti-air"
+      }
+    }
+  },
+  "units": {
+    "c02.commander": {
+      "name": "opening.c02.c02.commander.name",
+      "blurb": "opening.c02.c02.commander.blurb"
+    },
+    "c02.scout": {
+      "name": "opening.c02.c02.scout.name",
+      "blurb": "opening.c02.c02.scout.blurb"
+    },
+    "c02.support": {
+      "name": "opening.c02.c02.support.name",
+      "blurb": "opening.c02.c02.support.blurb"
+    }
+  }
+}

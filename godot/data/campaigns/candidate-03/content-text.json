@@ -1,0 +1,56 @@
+{
+  "terrains": {
+    "c03.outside": {
+      "name": "opening.c03.c03.outside.name"
+    },
+    "c03.field": {
+      "name": "opening.c03.c03.field.name"
+    },
+    "c03.street": {
+      "name": "opening.c03.c03.street.name"
+    },
+    "c03.grove": {
+      "name": "opening.c03.c03.grove.name"
+    },
+    "c03.wall": {
+      "name": "opening.c03.c03.wall.name"
+    },
+    "c03.market": {
+      "name": "opening.c03.c03.market.name"
+    },
+    "c03.canal": {
+      "name": "opening.c03.c03.canal.name"
+    },
+    "c03.bridge": {
+      "name": "opening.c03.c03.bridge.name"
+    }
+  },
+  "weapons": {
+    "c03.oath-blade": {
+      "name": "opening.c03.c03.oath-blade.name"
+    },
+    "c03.guard-blade": {
+      "name": "opening.c03.c03.guard-blade.name"
+    },
+    "c03.field-bow": {
+      "name": "opening.c03.c03.field-bow.name",
+      "bonuses": {
+        "anti-air": "opening.c03.c03.field-bow.anti-air"
+      }
+    }
+  },
+  "units": {
+    "c03.shen-li": {
+      "name": "opening.c03.c03.shen-li.name",
+      "blurb": "opening.c03.c03.shen-li.blurb"
+    },
+    "c03.guard": {
+      "name": "opening.c03.c03.guard.name",
+      "blurb": "opening.c03.c03.guard.blurb"
+    },
+    "c03.archer": {
+      "name": "opening.c03.c03.archer.name",
+      "blurb": "opening.c03.c03.archer.blurb"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 4,
+  "levels": {
+    "c03-northern-road": {
+      "title": {
+        "key": "opening.c03.title"
+      },
+      "description": {
+        "key": "opening.c03.description"
+      },
+      "signals": {},
+      "players": {
+        "1": {
+          "name": {
+            "key": "opening.c03.ally"
+          },
+          "objectives": {
+            "primary": {
+              "key": "opening.c03.protect",
+              "failure": {
+                "key": "opening.c03.failure"
+              }
+            },
+            "secure-site": {
+              "key": "opening.c03.site"
+            }
+          }
+        },
+        "2": {
+          "name": {
+            "key": "opening.c03.enemy"
+          },
+          "objectives": {
+            "route": {
+              "generated": true
+            }
+          }
+        }
+      },
+      "actors": {}
+    }
+  }
+}

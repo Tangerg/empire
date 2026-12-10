@@ -70,7 +70,7 @@ public partial class TerrainPreview : Node2D
             JsonObject level;
             if (_opening is { } opening)
             {
-                (engine, level) = CampaignOpeningContent.Load(opening);
+                (engine, level, _) = CampaignOpeningContent.Load(opening);
                 _levelId = level["id"]!.GetValue<string>();
             }
             else

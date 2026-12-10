@@ -1,0 +1,43 @@
+{
+  "schema": 4,
+  "levels": {
+    "c02-sector-1": {
+      "title": {
+        "key": "opening.c02.title"
+      },
+      "description": {
+        "key": "opening.c02.description"
+      },
+      "signals": {},
+      "players": {
+        "1": {
+          "name": {
+            "key": "opening.c02.ally"
+          },
+          "objectives": {
+            "primary": {
+              "key": "opening.c02.protect",
+              "failure": {
+                "key": "opening.c02.failure"
+              }
+            },
+            "secure-site": {
+              "key": "opening.c02.site"
+            }
+          }
+        },
+        "2": {
+          "name": {
+            "key": "opening.c02.enemy"
+          },
+          "objectives": {
+            "route": {
+              "generated": true
+            }
+          }
+        }
+      },
+      "actors": {}
+    }
+  }
+}
