@@ -12,5 +12,8 @@
     "c02.bulkhead": "wall",
     "c02.relay": "site"
   },
-  "organicSeams": false
+  "organicSeams": false,
+  "siteArt": {
+    "c02.relay": "stellar-c02-relay"
+  }
 }

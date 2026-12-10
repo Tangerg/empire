@@ -13,7 +13,62 @@
   "openingZoom": 2.5,
   "zoomLimit": 3,
   "pixelGroundPath": "res://data/campaigns/candidate-02/ground.json",
-  "placements": [],
+  "placements": [
+    {
+      "id": "stellar-c02-workshop",
+      "x": 8,
+      "y": 3,
+      "layer": "under-units",
+      "scale": 1,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-workshop",
+      "x": 15,
+      "y": 16,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-cargo",
+      "x": 5.5,
+      "y": 5.5,
+      "layer": "under-units",
+      "scale": 0.84,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-cargo",
+      "x": 16.5,
+      "y": 14.5,
+      "layer": "under-units",
+      "scale": 0.84,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-cooling",
+      "x": 16.5,
+      "y": 5.5,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-cooling",
+      "x": 5.5,
+      "y": 14.5,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": true,
+      "standingShadow": true
+    }
+  ],
   "framePlacements": [],
   "zones": []
 }
