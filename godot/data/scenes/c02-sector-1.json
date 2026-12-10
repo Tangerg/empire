@@ -15,178 +15,211 @@
   "pixelGroundPath": "res://data/campaigns/candidate-02/ground.json",
   "placements": [
     {
-      "id": "stellar-c02-workshop",
-      "x": 12,
-      "y": 7,
+      "id": "stellar-c02-research-hall",
+      "x": 20.25,
+      "y": 7.25,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 1.14,
       "flip": false,
       "standingShadow": true
     },
     {
-      "id": "stellar-c02-workshop",
-      "x": 19,
-      "y": 20,
-      "layer": "under-units",
-      "scale": 0.9,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "stellar-c02-cargo",
-      "x": 9.5,
-      "y": 9.5,
-      "layer": "under-units",
-      "scale": 0.84,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "stellar-c02-cargo",
-      "x": 20.5,
-      "y": 18.5,
-      "layer": "under-units",
-      "scale": 0.84,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "stellar-c02-cooling",
-      "x": 20.5,
-      "y": 9.5,
-      "layer": "under-units",
-      "scale": 0.9,
-      "flip": false,
-      "standingShadow": true
-    },
-    {
-      "id": "stellar-c02-cooling",
-      "x": 9.5,
-      "y": 18.5,
-      "layer": "under-units",
-      "scale": 0.9,
-      "flip": true,
-      "standingShadow": true
-    },
-    {
-      "id": "stellar-c02-greenhouse",
-      "x": 10.5,
-      "y": 4.5,
-      "layer": "under-units",
-      "scale": 1.4,
-      "flip": false,
-      "standingShadow": true,
-      "opacity": 0.94
-    },
-    {
-      "id": "stellar-c02-greenhouse",
-      "x": 23.3,
-      "y": 5.5,
-      "layer": "under-units",
-      "scale": 1.25,
-      "flip": true,
-      "standingShadow": true,
-      "opacity": 0.94
-    },
-    {
-      "id": "stellar-c02-recycler",
-      "x": 5.2,
-      "y": 8.5,
-      "layer": "under-units",
-      "scale": 1.05,
-      "flip": false,
-      "standingShadow": true,
-      "opacity": 0.95
-    },
-    {
-      "id": "stellar-c02-recycler",
-      "x": 7.5,
-      "y": 22.5,
-      "layer": "under-units",
-      "scale": 1.1,
-      "flip": true,
-      "standingShadow": true,
-      "opacity": 0.95
-    },
-    {
-      "id": "stellar-c02-transit",
-      "x": 16,
-      "y": 4,
-      "layer": "under-units",
-      "scale": 1.1,
-      "flip": true,
-      "standingShadow": true,
-      "opacity": 0.94
-    },
-    {
-      "id": "stellar-c02-transit",
-      "x": 16,
-      "y": 23,
-      "layer": "under-units",
-      "scale": 1.06,
-      "flip": true,
-      "standingShadow": true,
-      "opacity": 0.93
-    },
-    {
-      "id": "stellar-c02-solar",
-      "x": 25.5,
+      "id": "stellar-c02-habitat",
+      "x": 8.5,
       "y": 9.3,
       "layer": "under-units",
-      "scale": 1.1,
+      "scale": 0.9,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-habitat",
+      "x": 12.7,
+      "y": 17.8,
+      "layer": "under-units",
+      "scale": 0.96,
       "flip": false,
-      "standingShadow": true,
-      "opacity": 0.95
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-habitat",
+      "x": 23.5,
+      "y": 18.1,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-planted-court",
+      "x": 12.2,
+      "y": 7.4,
+      "layer": "under-units",
+      "scale": 0.94,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-planted-court",
+      "x": 23.7,
+      "y": 6.9,
+      "layer": "under-units",
+      "scale": 0.92,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-planted-court",
+      "x": 7.3,
+      "y": 17.65,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-workshop",
+      "x": 19.6,
+      "y": 20.3,
+      "layer": "under-units",
+      "scale": 1.08,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-cargo",
+      "x": 20.7,
+      "y": 21.0,
+      "layer": "under-units",
+      "scale": 0.88,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-cargo",
+      "x": 10.4,
+      "y": 20.2,
+      "layer": "under-units",
+      "scale": 0.84,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-cooling",
+      "x": 19.5,
+      "y": 12,
+      "layer": "under-units",
+      "scale": 0.8,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-cooling",
+      "x": 9.2,
+      "y": 16.3,
+      "layer": "under-units",
+      "scale": 0.83,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-greenhouse",
+      "x": 23.0,
+      "y": 21.0,
+      "layer": "under-units",
+      "scale": 1.14,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-greenhouse",
+      "x": 11,
+      "y": 4.5,
+      "layer": "under-units",
+      "scale": 1.48,
+      "flip": false,
+      "standingShadow": true
     },
     {
       "id": "stellar-c02-solar",
-      "x": 25.8,
-      "y": 20.5,
+      "x": 27.4,
+      "y": 20.4,
       "layer": "under-units",
-      "scale": 1.15,
-      "flip": true,
-      "standingShadow": true,
-      "opacity": 0.94
-    },
-    {
-      "id": "stellar-c02-cargo",
-      "x": 4.7,
-      "y": 16.6,
-      "layer": "under-units",
-      "scale": 0.88,
+      "scale": 1.16,
       "flip": false,
-      "standingShadow": true,
-      "opacity": 0.94
+      "standingShadow": true
     },
     {
-      "id": "stellar-c02-cargo",
-      "x": 24.4,
-      "y": 23.7,
+      "id": "stellar-c02-recycler",
+      "x": 5.0,
+      "y": 16.5,
       "layer": "under-units",
-      "scale": 0.88,
+      "scale": 1.1,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-recycler",
+      "x": 7.1,
+      "y": 22.3,
+      "layer": "under-units",
+      "scale": 1.1,
       "flip": true,
-      "standingShadow": true,
-      "opacity": 0.94
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-skywalk",
+      "x": 13.0,
+      "y": 3.0,
+      "layer": "under-units",
+      "scale": 0.9,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-habitat",
+      "x": 26.5,
+      "y": 6.1,
+      "layer": "under-units",
+      "scale": 1.05,
+      "flip": true,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-planted-court",
+      "x": 5.4,
+      "y": 10.5,
+      "layer": "under-units",
+      "scale": 1.08,
+      "flip": false,
+      "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-planted-court",
+      "x": 25.8,
+      "y": 11.1,
+      "layer": "under-units",
+      "scale": 0.97,
+      "flip": false,
+      "standingShadow": true
     },
     {
       "id": "stellar-c02-cooling",
-      "x": 6.2,
-      "y": 5.1,
+      "x": 18.8,
+      "y": 4.6,
       "layer": "under-units",
-      "scale": 0.95,
-      "flip": true,
-      "standingShadow": true,
-      "opacity": 0.94
+      "scale": 0.96,
+      "flip": false,
+      "standingShadow": true
     },
     {
-      "id": "stellar-c02-cooling",
-      "x": 22.7,
-      "y": 22.8,
+      "id": "stellar-c02-solar",
+      "x": 25.6,
+      "y": 8.0,
       "layer": "under-units",
-      "scale": 0.95,
+      "scale": 1.07,
       "flip": true,
-      "standingShadow": true,
-      "opacity": 0.94
+      "standingShadow": true
     }
   ],
   "framePlacements": [],

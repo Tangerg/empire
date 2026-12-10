@@ -31,3 +31,6 @@ Original generated sheet `exec-4702bc19-281c-4b36-aeab-8967d4529831.png`: greenh
 
 ## Opening character studies (2026-12-10)
 Original generated character sheet `exec-69c0fb07-b949-4e81-87ea-55177fc8ed24.png`: three expedition roles and three rival counterparts. Authored cropped body sprites, ground contacts, distinct rival variants and portraits; registered in the theme actor manifest. At this stage only the standing frame and idle clip are authored, not a finished gait or action animation. No third-party game art shipped; rights clearance is not independently determined.
+
+## Inhabited colony district (2026-12-10)
+Original generated transparent sheet `exec-3291d0ed-7b3b-4dd1-9a9a-0c0e542a7429.png`: research hall with occupied windows and entrance, habitat module, pedestrian access gateway, planted courtyard. Cropped, alpha cleaned and resized to theme-owned 2× sprites; separately registered actual facility footprints and street connections. The central relay remains canonical; three raised platforms and secondary roads replace the empty symmetrical cross layout. The original panel material and maintenance tile receive cool blue-gray color variants derived locally from the original generated assets. No third-party game art shipped; rights clearance not independently determined.

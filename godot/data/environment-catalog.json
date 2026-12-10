@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1301,
+  "componentCount": 1305,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -7102,6 +7102,110 @@
           "groundFront": [
             34,
             36
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "stellar-c02-research-hall",
+      "resourcePath": "res://assets/stellar-c02/research-hall.png",
+      "png": "research-hall.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 126,
+      "cellHeight": 73,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "stellar-c02-research-hall",
+          "anchor": [
+            63,
+            71
+          ],
+          "groundFront": [
+            63,
+            71
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "stellar-c02-habitat",
+      "resourcePath": "res://assets/stellar-c02/habitat.png",
+      "png": "habitat.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 93,
+      "cellHeight": 70,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "stellar-c02-habitat",
+          "anchor": [
+            46,
+            68
+          ],
+          "groundFront": [
+            46,
+            68
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "stellar-c02-skywalk",
+      "resourcePath": "res://assets/stellar-c02/skywalk.png",
+      "png": "skywalk.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 106,
+      "cellHeight": 74,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "stellar-c02-skywalk",
+          "anchor": [
+            53,
+            72
+          ],
+          "groundFront": [
+            53,
+            72
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "stellar-c02-planted-court",
+      "resourcePath": "res://assets/stellar-c02/planted-court.png",
+      "png": "planted-court.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 90,
+      "cellHeight": 60,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "stellar-c02-planted-court",
+          "anchor": [
+            45,
+            58
+          ],
+          "groundFront": [
+            45,
+            58
           ],
           "presentationScale": 1
         }
