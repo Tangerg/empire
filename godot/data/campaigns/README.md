@@ -31,5 +31,7 @@ actors). C02 has a first original alloy-deck material set, a non-symmetric
 station footprint and a raised concourse with designed access ramps;
 `runtimeReady` remains false. C01 and C02 share the pixel renderer, which
 resolves material roles from each scene's ground document and rejects an
-outside role inconsistent with canonical terrain. C03 ground assets and the
-actual playable entry point remain outstanding.
+outside role inconsistent with canonical terrain. C03 now extends to a 34×28 river valley with scenic margins, widened bends,
+two road causeways and an independent bamboo/grass/slate material set. Both
+scenes remain ground-only; localized characters, architecture/props, backgrounds,
+HUD and the actual playable campaign entries are outstanding.

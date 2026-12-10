@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "environment-scene-v1.1",
+  "levelId": "c03-northern-road",
+  "runtimeReady": false,
+  "mapSize": [
+    34,
+    28
+  ],
+  "openingFocus": [
+    16,
+    12
+  ],
+  "openingZoom": 2.5,
+  "zoomLimit": 3,
+  "pixelGroundPath": "res://data/campaigns/candidate-03/ground.json",
+  "placements": [],
+  "framePlacements": [],
+  "zones": []
+}
