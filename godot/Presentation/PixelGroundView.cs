@@ -9,6 +9,7 @@ using Godot;
 namespace Empire.Presentation;
 
 public sealed record PixelTrail(float Width, float[][] Points);
+public sealed record PixelBridgeArt(string Structure, string Front);
 public sealed class PixelGroundDocument
 {
     public string Grass { get; init; } = "";
@@ -18,8 +19,7 @@ public sealed class PixelGroundDocument
     public string Cliff { get; init; } = "";
     public string Water { get; init; } = "";
     public string Bridge { get; init; } = "";
-    public string BridgeStructure { get; init; } = "";
-    public string BridgeFront { get; init; } = "";
+    public Dictionary<int, PixelBridgeArt> HorizontalBridges { get; init; } = [];
     public string? WaterShader { get; init; }
     public bool OrganicSeams { get; init; } = true;
     public Dictionary<string, string> TerrainRoles { get; init; } = new(StringComparer.Ordinal);
@@ -232,10 +232,10 @@ public partial class PixelGroundView : BoardGroundView
         var crossings = CrossingRenderer.Topology(size.X, size.Y, (x,y) => TileIs(x,y,"bridge"), (x,y) => TileIs(x,y,"plain"));
         foreach (var run in crossings.SelectMany(component => component.Runs))
         {
-            var bridgeTexture = GD.Load<Texture2D>(_art.BridgeStructure);
-            var bridgeFront = GD.Load<Texture2D>(_art.BridgeFront);
-            if (!run.Horizontal || run.Length != 2)
-                throw new InvalidOperationException("Pixel bridge art is registered to a two-cell horizontal crossing.");
+            if (!run.Horizontal || !_art.HorizontalBridges.TryGetValue(run.Length, out var art))
+                throw new InvalidOperationException($"No authored pixel crossing for horizontal={run.Horizontal}, length={run.Length}.");
+            var bridgeTexture = GD.Load<Texture2D>(art.Structure);
+            var bridgeFront = GD.Load<Texture2D>(art.Front);
             var sprite = new Sprite2D
             {
                 Name = $"PixelBridge_{run.Start.X}_{run.Start.Y}", Texture = bridgeTexture,
@@ -250,7 +250,7 @@ public partial class PixelGroundView : BoardGroundView
                 TextureFilter = TextureFilterEnum.Nearest, Position = sprite.Position, Offset = sprite.Offset, Scale = sprite.Scale
             };
             next.AddChild(front);
-            _depth.Add(new(front, run.Pivot + new Vector2(31, 15), 0));
+            _depth.Add(new(front, run.Pivot + new Vector2(run.Length * 16 - 1, 15), 0));
         }
         for (var i = 0; i < tiles.Length; i++)
         {

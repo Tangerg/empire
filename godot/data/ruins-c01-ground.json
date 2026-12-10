@@ -6,8 +6,6 @@
   "cliff": "res://assets/ruins-c01/cliff.png",
   "water": "res://assets/ruins-c01/water.png",
   "bridge": "res://assets/ruins-c01/bridge-deck.png",
-  "bridgeStructure": "res://assets/ruins-c01/bridge-structure.png",
-  "bridgeFront": "res://assets/ruins-c01/bridge-front.png",
   "siteArt": {
     "village": "ruins-c01-capture-shrine",
     "c01.outpost": "ruins-c01-supply-station"
@@ -362,5 +360,11 @@
     "c01.outpost": "site",
     "c01.field-post": "site"
   },
-  "organicSeams": true
+  "organicSeams": true,
+  "horizontalBridges": {
+    "2": {
+      "structure": "res://assets/ruins-c01/bridge-structure.png",
+      "front": "res://assets/ruins-c01/bridge-front.png"
+    }
+  }
 }

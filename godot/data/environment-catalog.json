@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1294,
+  "componentCount": 1297,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -6920,6 +6920,84 @@
           "groundFront": [
             27,
             40
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "founding-c03-bank-shelf",
+      "resourcePath": "res://assets/founding-c03/bank-shelf.png",
+      "png": "bank-shelf.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 32,
+      "cellHeight": 15,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "founding-c03-bank-shelf",
+          "anchor": [
+            16,
+            13
+          ],
+          "groundFront": [
+            16,
+            13
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "founding-c03-bank-reeds",
+      "resourcePath": "res://assets/founding-c03/bank-reeds.png",
+      "png": "bank-reeds.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 38,
+      "cellHeight": 19,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "founding-c03-bank-reeds",
+          "anchor": [
+            19,
+            17
+          ],
+          "groundFront": [
+            19,
+            17
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "founding-c03-willows",
+      "resourcePath": "res://assets/founding-c03/willows.png",
+      "png": "willows.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 52,
+      "cellHeight": 32,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "founding-c03-willows",
+          "anchor": [
+            26,
+            30
+          ],
+          "groundFront": [
+            26,
+            30
           ],
           "presentationScale": 1
         }

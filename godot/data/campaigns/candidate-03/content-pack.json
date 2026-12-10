@@ -171,6 +171,31 @@
         "naval": 1,
         "amphibious": 1
       }
+    },
+    {
+      "defense": 0,
+      "vision": 0,
+      "opaque": false,
+      "cover": "none",
+      "obstructionHeight": 0,
+      "capturable": false,
+      "ownerTurnGrants": [],
+      "heal": 0,
+      "produces": [],
+      "hq": false,
+      "tags": [
+        "road",
+        "bridge"
+      ],
+      "id": "c03.bridge",
+      "cost": {
+        "foot": 1,
+        "mounted": 1,
+        "heavy": 1,
+        "flying": 1,
+        "naval": null,
+        "amphibious": 1
+      }
     }
   ],
   "terrainCharacters": {
@@ -180,7 +205,8 @@
     "M": "c03.grove",
     "X": "c03.wall",
     "V": "c03.market",
-    "W": "c03.canal"
+    "W": "c03.canal",
+    "B": "c03.bridge"
   },
   "weapons": [
     {

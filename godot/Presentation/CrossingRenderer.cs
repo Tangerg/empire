@@ -52,11 +52,14 @@ internal static class CrossingRenderer
                 var cells = queue.Select(cell => (cell, Directions.Select((delta, bit) =>
                     Inside(cell.X + delta.X, cell.Y + delta.Y) ? 1 << bit : 0).Aggregate(0, (a, b) => a | b))).ToArray();
                 var runs = new List<CrossingRun>();
+                var straightHorizontal = queue.Count > 1 && queue.All(other => other.Y == start.Y);
+                var straightVertical = queue.Count > 1 && queue.All(other => other.X == start.X);
                 foreach (var cell in queue)
                 {
-                    var horizontal = route(cell.X - 1, cell.Y) || route(cell.X + 1, cell.Y)
+                    var horizontal = straightHorizontal || !straightVertical &&
+                        (route(cell.X - 1, cell.Y) || route(cell.X + 1, cell.Y)
                         || !(route(cell.X, cell.Y - 1) || route(cell.X, cell.Y + 1))
-                            && (Inside(cell.X - 1, cell.Y) || Inside(cell.X + 1, cell.Y));
+                            && (Inside(cell.X - 1, cell.Y) || Inside(cell.X + 1, cell.Y)));
                     if (horizontal ? Inside(cell.X - 1, cell.Y) : Inside(cell.X, cell.Y - 1))
                         continue;
                     var length = 1;

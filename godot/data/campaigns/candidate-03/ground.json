@@ -13,7 +13,8 @@
     "c03.grove": "forest",
     "c03.wall": "wall",
     "c03.market": "site",
-    "c03.canal": "water"
+    "c03.canal": "water",
+    "c03.bridge": "bridge"
   },
   "scenicTerrain": [
     "fffffffffffffgwwgfffffffffffffffff",
@@ -47,5 +48,12 @@
   ],
   "siteArt": {
     "c03.market": "founding-c03-market"
+  },
+  "bridge": "res://assets/founding-c03/bridge-deck.png",
+  "horizontalBridges": {
+    "3": {
+      "structure": "res://assets/founding-c03/bridge.png",
+      "front": "res://assets/founding-c03/bridge-front.png"
+    }
   }
 }

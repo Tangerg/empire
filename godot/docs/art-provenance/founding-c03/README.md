@@ -27,3 +27,6 @@ Original generated raster sheet `exec-dafbb574-fafe-44a3-9be4-18bb8535304f.png` 
 
 ## Distant valley (2026-12-10)
 Original generated background sheet `exec-e5c04648-666f-486b-b30e-51beee82cbaf.png` (distant river, farming terraces, bamboo and villages), registered as C03 scene backdrop. No third-party game art shipped; rights clearance not independently determined.
+
+## Stone crossings and riverbank (2026-12-10)
+Original generated raster sheet `exec-bb2f5c33-8b91-4765-989f-0994369614a3.png`: three-span stone bridge, wet stone shelf, golden reeds, red willows. Cropped, isolated, resampled into campaign-owned 2× assets; bridge front separated for actor layering. Both causeways now have canonical bridge terrain with unchanged movement costs, and the bridge renderer resolves explicitly authored horizontal span lengths (C01 two, C03 three). No third-party art shipped; rights clearance has not been independently determined.
