@@ -1,0 +1,342 @@
+{
+  "id": "candidate-02",
+  "version": 1,
+  "dependencies": [
+    "empire.common",
+    "empire.ancient-empires"
+  ],
+  "terrains": [
+    {
+      "defense": 0,
+      "vision": 0,
+      "opaque": false,
+      "cover": "none",
+      "obstructionHeight": 0,
+      "capturable": false,
+      "ownerTurnGrants": [],
+      "heal": 0,
+      "produces": [],
+      "hq": false,
+      "tags": [
+        "outside"
+      ],
+      "id": "c02.outside",
+      "cost": {
+        "foot": null,
+        "mounted": null,
+        "heavy": null,
+        "flying": null,
+        "naval": null,
+        "amphibious": null
+      }
+    },
+    {
+      "defense": 0,
+      "vision": 0,
+      "opaque": false,
+      "cover": "none",
+      "obstructionHeight": 0,
+      "capturable": false,
+      "ownerTurnGrants": [],
+      "heal": 0,
+      "produces": [],
+      "hq": false,
+      "tags": [],
+      "id": "c02.deck",
+      "cost": {
+        "foot": 1,
+        "mounted": 1,
+        "heavy": 1,
+        "flying": 1,
+        "naval": null,
+        "amphibious": 1
+      }
+    },
+    {
+      "defense": 0,
+      "vision": 0,
+      "opaque": false,
+      "cover": "none",
+      "obstructionHeight": 0,
+      "capturable": false,
+      "ownerTurnGrants": [],
+      "heal": 0,
+      "produces": [],
+      "hq": false,
+      "tags": [
+        "road"
+      ],
+      "id": "c02.concourse",
+      "cost": {
+        "foot": 1,
+        "mounted": 1,
+        "heavy": 1,
+        "flying": 1,
+        "naval": null,
+        "amphibious": 1
+      }
+    },
+    {
+      "defense": 0.2,
+      "vision": 0,
+      "opaque": true,
+      "cover": "half",
+      "obstructionHeight": 2,
+      "capturable": false,
+      "ownerTurnGrants": [],
+      "heal": 0,
+      "produces": [],
+      "hq": false,
+      "tags": [
+        "rough"
+      ],
+      "id": "c02.machinery",
+      "cost": {
+        "foot": 2,
+        "mounted": 3,
+        "heavy": 3,
+        "flying": 1,
+        "naval": null,
+        "amphibious": 2
+      }
+    },
+    {
+      "defense": 0,
+      "vision": 0,
+      "opaque": true,
+      "cover": "full",
+      "obstructionHeight": 3,
+      "capturable": false,
+      "ownerTurnGrants": [],
+      "heal": 0,
+      "produces": [],
+      "hq": false,
+      "tags": [
+        "blocking"
+      ],
+      "id": "c02.bulkhead",
+      "cost": {
+        "foot": null,
+        "mounted": null,
+        "heavy": null,
+        "flying": null,
+        "naval": null,
+        "amphibious": null
+      }
+    },
+    {
+      "defense": 0.15,
+      "vision": 0,
+      "opaque": false,
+      "cover": "none",
+      "obstructionHeight": 0,
+      "capturable": true,
+      "ownerTurnGrants": [],
+      "heal": 20,
+      "produces": [],
+      "hq": false,
+      "tags": [
+        "building"
+      ],
+      "id": "c02.relay",
+      "cost": {
+        "foot": 1,
+        "mounted": 1,
+        "heavy": 1,
+        "flying": 1,
+        "naval": null,
+        "amphibious": 1
+      }
+    }
+  ],
+  "terrainCharacters": {
+    "_": "c02.outside",
+    "d": "c02.deck",
+    "l": "c02.concourse",
+    "M": "c02.machinery",
+    "X": "c02.bulkhead",
+    "V": "c02.relay"
+  },
+  "weapons": [
+    {
+      "minRange": 1,
+      "maxRange": 1,
+      "moveAndAttack": true,
+      "lineOfSight": "none",
+      "area": "single",
+      "canCounter": true,
+      "cooldown": 0,
+      "castTurns": 0,
+      "resources": {},
+      "resourceRequirements": [],
+      "resourceCosts": [],
+      "bonuses": [],
+      "hitEffects": [],
+      "tags": [
+        "melee"
+      ],
+      "damageType": "slash",
+      "id": "c02.pulse-tool",
+      "power": 38
+    },
+    {
+      "minRange": 1,
+      "maxRange": 1,
+      "moveAndAttack": true,
+      "lineOfSight": "none",
+      "area": "single",
+      "canCounter": true,
+      "cooldown": 0,
+      "castTurns": 0,
+      "resources": {},
+      "resourceRequirements": [],
+      "resourceCosts": [],
+      "bonuses": [
+        {
+          "targetTag": "support",
+          "multiplier": 1.3,
+          "id": "assassination"
+        },
+        {
+          "targetTag": "ranged",
+          "multiplier": 1.25,
+          "id": "backline-strike"
+        }
+      ],
+      "hitEffects": [
+        {
+          "type": "addStatus",
+          "status": "poisoned",
+          "duration": 2
+        }
+      ],
+      "tags": [
+        "melee"
+      ],
+      "damageType": "pierce",
+      "id": "c02.arc-tool",
+      "power": 46
+    },
+    {
+      "minRange": 1,
+      "maxRange": 2,
+      "moveAndAttack": true,
+      "lineOfSight": "none",
+      "area": "single",
+      "canCounter": true,
+      "cooldown": 0,
+      "castTurns": 0,
+      "resources": {},
+      "resourceRequirements": [],
+      "resourceCosts": [],
+      "bonuses": [
+        {
+          "targetTag": "flying",
+          "multiplier": 1.4,
+          "id": "anti-air"
+        }
+      ],
+      "hitEffects": [],
+      "tags": [
+        "ranged",
+        "projectile"
+      ],
+      "damageType": "pierce",
+      "id": "c02.light-emitter",
+      "power": 34
+    }
+  ],
+  "units": [
+    {
+      "maxHp": 115,
+      "defense": 0.1,
+      "movement": 4,
+      "resources": {},
+      "vision": 3,
+      "abilities": [
+        "attack",
+        "capture",
+        "wait"
+      ],
+      "defaultReaction": "counter",
+      "formations": [],
+      "tags": [
+        "infantry"
+      ],
+      "movementClass": "foot",
+      "armorClass": "light",
+      "value": 100,
+      "recruitCosts": [
+        {
+          "resource": "funds",
+          "amount": 100
+        }
+      ],
+      "id": "c02.commander",
+      "weapons": [
+        "c02.pulse-tool"
+      ]
+    },
+    {
+      "maxHp": 85,
+      "defense": 0,
+      "movement": 5,
+      "resources": {},
+      "vision": 3,
+      "abilities": [
+        "attack",
+        "capture",
+        "wait"
+      ],
+      "defaultReaction": "counter",
+      "formations": [],
+      "tags": [
+        "infantry"
+      ],
+      "movementClass": "foot",
+      "armorClass": "unarmored",
+      "value": 200,
+      "recruitCosts": [
+        {
+          "resource": "funds",
+          "amount": 200
+        }
+      ],
+      "id": "c02.scout",
+      "weapons": [
+        "c02.arc-tool"
+      ]
+    },
+    {
+      "maxHp": 95,
+      "defense": 0,
+      "movement": 3,
+      "resources": {},
+      "vision": 3,
+      "abilities": [
+        "attack",
+        "capture",
+        "wait"
+      ],
+      "defaultReaction": "counter",
+      "formations": [],
+      "tags": [
+        "infantry",
+        "ranged"
+      ],
+      "movementClass": "foot",
+      "armorClass": "unarmored",
+      "value": 150,
+      "recruitCosts": [
+        {
+          "resource": "funds",
+          "amount": 150
+        }
+      ],
+      "id": "c02.support",
+      "weapons": [
+        "c02.light-emitter"
+      ]
+    }
+  ]
+}
