@@ -21,3 +21,6 @@ checkerboard-like distant forest distribution. Grass and bamboo-floor
 received local contrast/softness processing (96-color palettes), and scenic
 forest patches were authored as coherent margins. The actual map also widens
 several river bends without moving any units into water.
+
+## River village scene props (2026-12-10)
+Original generated raster sheet `exec-dafbb574-fafe-44a3-9be4-18bb8535304f.png` depicts a covered produce market, timber inn, walled courtyard and bamboo/ginkgo grove. Cropped, white edge-connected background removed and resampled at authored 2× density; four unique environment cells. Canonical `c03.market` owns the capture-site visual. Buildings cluster along the upper settlement street on wall footprints, vegetation on grove terrain. No external artwork is shipped; rights clearance has not been independently determined.

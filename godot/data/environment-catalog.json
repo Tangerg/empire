@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1286,
+  "componentCount": 1290,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -6712,6 +6712,110 @@
           "groundFront": [
             26,
             31
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "founding-c03-market",
+      "resourcePath": "res://assets/founding-c03/market.png",
+      "png": "market.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 49,
+      "cellHeight": 29,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "founding-c03-market",
+          "anchor": [
+            24,
+            27
+          ],
+          "groundFront": [
+            24,
+            27
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "founding-c03-inn",
+      "resourcePath": "res://assets/founding-c03/inn.png",
+      "png": "inn.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 70,
+      "cellHeight": 40,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "founding-c03-inn",
+          "anchor": [
+            35,
+            38
+          ],
+          "groundFront": [
+            35,
+            38
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "founding-c03-courtyard",
+      "resourcePath": "res://assets/founding-c03/courtyard.png",
+      "png": "courtyard.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 67,
+      "cellHeight": 37,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "founding-c03-courtyard",
+          "anchor": [
+            33,
+            35
+          ],
+          "groundFront": [
+            33,
+            35
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "founding-c03-grove",
+      "resourcePath": "res://assets/founding-c03/grove.png",
+      "png": "grove.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 58,
+      "cellHeight": 35,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "founding-c03-grove",
+          "anchor": [
+            29,
+            33
+          ],
+          "groundFront": [
+            29,
+            33
           ],
           "presentationScale": 1
         }
