@@ -22,3 +22,6 @@ HUD and final scene integration are pending.
 
 ## Opening facility props (2026-12-10)
 Original generated raster sheet `exec-2d9c81e3-9ea3-41c7-8bdc-2e23576d8968.png`: fictional civilian energy relay, maintenance workshop, cargo stack, cooling station. Cropped, edge-connected white background removed, resampled to authored 2× pixel density. Four unique catalog cells in the shared environment resolver; relay art is bound to canonical `c02.relay` terrain, not a decorative duplicate. Workshop and service props are grouped by the facility deck. Reference is visual only; no external game imagery is shipped. Rights clearance has not been independently determined.
+
+## Distant colony (2026-12-10)
+Original generated background sheet `exec-8ab1e944-66be-44af-82f9-164fe3330f1c.png` (civilian colony, light deck and connected facilities), registered as the C02 scene backdrop. Reference only in prompt, no third-party game imagery shipped. Rights clearance not independently determined.

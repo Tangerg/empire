@@ -1,11 +1,30 @@
 #nullable enable
+using System;
 using System.Text.Json.Nodes;
+using Godot;
 
 namespace Empire.Presentation;
 
 /// <summary>Resolves the authored ground renderer and its matching coordinate registration together.</summary>
 public sealed record BoardSceneRendering(BoardPlaneFactory Plane, BoardGroundFactory Ground)
 {
+    public static Texture2D? LoadBackdrop(AuthoredScene scene)
+    {
+        var texture = scene.BackdropPath is { } path ? GD.Load<Texture2D>(path) : null;
+        if (scene.BackdropPath is not null && texture is null)
+            throw new InvalidOperationException($"Missing authored backdrop: {scene.BackdropPath}");
+        if (scene.BackdropRegion is not { } region)
+            return texture;
+        if (texture is null || region.Length != 4
+            || region[0] < 0 || region[1] < 0 || region[2] <= 0 || region[3] <= 0
+            || region[0] + (long)region[2] > texture.GetWidth() || region[1] + (long)region[3] > texture.GetHeight())
+            throw new InvalidOperationException("Backdrop region must lie within its authored texture.");
+        return new AtlasTexture
+        {
+            Atlas = texture, Region = new Rect2(region[0], region[1], region[2], region[3]), FilterClip = true
+        };
+    }
+
     public static BoardSceneRendering Load(AuthoredScene scene, JsonObject registeredLevel, JsonObject registeredMap)
     {
         if (scene.PixelGroundPath is { } pixelPath)

@@ -91,8 +91,22 @@ public partial class TerrainPreview : Node2D
                 || !_scenePath.EndsWith(".json", StringComparison.Ordinal) || _scenePath.Contains("..", StringComparison.Ordinal)))
                 throw new InvalidOperationException("Preview scene override must be an explicit authored-scene resource.");
             var scene = AuthoredScene.Load(_scenePath ?? $"res://data/scenes/{_levelId}.json");
+            if (BoardSceneRendering.LoadBackdrop(scene) is { } backdrop)
+            {
+                var landscape = new TextureRect
+                {
+                    Name = "LandscapeBackdrop", ZIndex = -4096, Texture = backdrop,
+                    MouseFilter = Control.MouseFilterEnum.Ignore,
+                    ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                    StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                    TextureFilter = CanvasItem.TextureFilterEnum.Linear
+                };
+                AddChild(landscape);
+                landscape.Size = GetViewportRect().Size;
+                GetViewport().SizeChanged += () => landscape.Size = GetViewportRect().Size;
+            }
             var rendering = BoardSceneRendering.Load(scene, level, state["map"]!.AsObject());
-            _board.Configure(new(AssetCatalog.Load(), EnvironmentCatalog.Load(), grid, engine.Catalog, rendering.Plane), level, scene);
+            _board.Configure(new(AssetCatalog.Load(actorArtPath: scene.ActorArtPath), EnvironmentCatalog.Load(), grid, engine.Catalog, rendering.Plane), level, scene);
             _board.ConfigureGround(rendering.Ground);
             _board.ConfigureDynamicState();
             _board.RenderState(state, _groundOnly ? new HashSet<int>() : null);

@@ -24,3 +24,6 @@ several river bends without moving any units into water.
 
 ## River village scene props (2026-12-10)
 Original generated raster sheet `exec-dafbb574-fafe-44a3-9be4-18bb8535304f.png` depicts a covered produce market, timber inn, walled courtyard and bamboo/ginkgo grove. Cropped, white edge-connected background removed and resampled at authored 2× density; four unique environment cells. Canonical `c03.market` owns the capture-site visual. Buildings cluster along the upper settlement street on wall footprints, vegetation on grove terrain. No external artwork is shipped; rights clearance has not been independently determined.
+
+## Distant valley (2026-12-10)
+Original generated background sheet `exec-e5c04648-666f-486b-b30e-51beee82cbaf.png` (distant river, farming terraces, bamboo and villages), registered as C03 scene backdrop. No third-party game art shipped; rights clearance not independently determined.
