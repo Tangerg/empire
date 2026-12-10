@@ -1978,20 +1978,20 @@
       "unit": "cells",
       "frames": [
         {
-          "frame": "idle",
-          "span": 0.25
-        },
-        {
           "frame": "walk-a",
-          "span": 0.25
+          "span": 0.38
         },
         {
-          "frame": "idle-breath",
-          "span": 0.25
+          "frame": "idle",
+          "span": 0.12
         },
         {
           "frame": "walk-b",
-          "span": 0.25
+          "span": 0.38
+        },
+        {
+          "frame": "idle-breath",
+          "span": 0.12
         }
       ]
     },
