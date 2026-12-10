@@ -10,6 +10,7 @@ actual bytes and their subsequent modifications.
 | OpenAI image generation, exec-5c14dbbe-a742-4ae7-9bb9-77d47d016a41.png | stone-lip-worn.png, stone-lip-chipped.png, stone-lip-moss.png, stone-foot-rubble.png | 672815a |
 | OpenAI image generation, exec-159a958b-47d9-4689-9a5e-5e45f03f7e3c.png | capture-shrine.png, supply-station.png, supply-cache.png, ruin-workbench.png | f79d9b5 |
 | OpenAI image generation, exec-a3566995-1b1e-499d-9cce-d4cb4d3b56eb.png | grass.png, forest.png, earth.png, stone.png (seam blending and palette processing) | 746f891 |
+| OpenAI image generation, exec-069100d7-8b6d-43ad-9970-251f7eee6ef3.png (2026-12-10) | guardhouse.png, watchpost.png, roadside-altar.png, arch-wall.png (alpha cleanup, crop and isometric sprite registration) | current architecture pass |
 
 The existing commander.png and enemy-commander.png sheets had edge matte removed
 in 746f891. Their source and usage rights still require verification. The entries
@@ -26,3 +27,10 @@ usage rights, including fonts, audio and earlier generated assets, and complete
 the Steam content survey accurately. See [Steam content survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)
 and [store asset requirements](https://partner.steamgames.com/doc/store/assets/standard).
 This record neither authorizes publication nor establishes Steam approval.
+
+Architecture atlas brief: four independent isometric sprites (ruined guardhouse,
+collapsed watchpost, roadside altar, arch with low wall), consistent 2:1
+projection, bright ivory limestone, terracotta roofing, olive shadows and
+sparse moss. Fine hand-drawn pixel clusters; transparent background; no
+existing game artwork, labels or platform. Generated with the built-in image
+tool, then cropped and registered at two-pixel density.

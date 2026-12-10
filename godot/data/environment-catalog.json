@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1277,
+  "componentCount": 1281,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -6478,6 +6478,110 @@
           "groundFront": [
             24,
             25
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-guardhouse",
+      "resourcePath": "res://assets/ruins-c01/guardhouse.png",
+      "png": "guardhouse.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 59,
+      "cellHeight": 61,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-guardhouse",
+          "anchor": [
+            29,
+            60
+          ],
+          "groundFront": [
+            29,
+            60
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-watchpost",
+      "resourcePath": "res://assets/ruins-c01/watchpost.png",
+      "png": "watchpost.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 64,
+      "cellHeight": 40,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-watchpost",
+          "anchor": [
+            32,
+            39
+          ],
+          "groundFront": [
+            32,
+            39
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-roadside-altar",
+      "resourcePath": "res://assets/ruins-c01/roadside-altar.png",
+      "png": "roadside-altar.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 35,
+      "cellHeight": 50,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-roadside-altar",
+          "anchor": [
+            17,
+            49
+          ],
+          "groundFront": [
+            17,
+            49
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-arch-wall",
+      "resourcePath": "res://assets/ruins-c01/arch-wall.png",
+      "png": "arch-wall.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 67,
+      "cellHeight": 42,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-arch-wall",
+          "anchor": [
+            33,
+            41
+          ],
+          "groundFront": [
+            33,
+            41
           ],
           "presentationScale": 1
         }

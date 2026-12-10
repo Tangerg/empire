@@ -17,7 +17,12 @@
   "actorArtPath": "res://data/ruins-c01-actors.json",
   "boardDecorationPath": "res://data/ruins-c01-board-decorations.json",
   "backdropPath": "res://assets/ruins-c01/backdrop.png",
-  "backdropRegion": [240, 270, 1120, 630],
+  "backdropRegion": [
+    240,
+    270,
+    1120,
+    630
+  ],
   "placements": [
     {
       "id": "ruins-c01-gatehouse",
@@ -29,13 +34,13 @@
       "standingShadow": true
     },
     {
-      "id": "ruins-c01-ruin-wall",
+      "id": "ruins-c01-watchpost",
       "x": 10.5,
       "y": 4.5,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.92,
       "flip": false,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-ruin-wall",
@@ -533,13 +538,13 @@
       "standingShadow": true
     },
     {
-      "id": "ruins-c01-arch",
+      "id": "ruins-c01-roadside-altar",
       "x": 24.3,
       "y": 8.2,
       "layer": "under-units",
-      "scale": 0.85,
+      "scale": 0.92,
       "flip": false,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-crates",
@@ -723,14 +728,14 @@
       "tint": "#edf2df"
     },
     {
-      "id": "ruins-c01-arch",
-      "x": 15.5,
-      "y": 0.9,
+      "id": "ruins-c01-guardhouse",
+      "x": 17.6,
+      "y": 0.45,
       "layer": "under-units",
-      "scale": 1.1,
+      "scale": 0.9,
       "flip": false,
       "opacity": 1,
-      "standingShadow": false,
+      "standingShadow": true,
       "tint": "#edf2df"
     },
     {
@@ -928,14 +933,14 @@
       "standingShadow": false
     },
     {
-      "id": "ruins-c01-arch",
+      "id": "ruins-c01-arch-wall",
       "x": 28.1,
       "y": 8.2,
       "layer": "under-units",
-      "scale": 0.8,
+      "scale": 0.9,
       "flip": false,
       "opacity": 1,
-      "standingShadow": false
+      "standingShadow": true
     },
     {
       "id": "ruins-c01-stairs",
