@@ -24,3 +24,12 @@ materials, HUD theme, campaign selection and end-to-end native 1080p
 interaction still need integration. The current C01 application and save
 paths are unaffected. Share the battle engine and presentation composition,
 not C01-specific story policy or medieval art.
+
+The terrain preview now accepts an isolated campaign opening using
+`--opening=candidate-02 --ground-only` (the latter explicitly suppresses
+actors). C02 has a first original alloy-deck material set, a non-symmetric
+station footprint and a raised concourse with designed access ramps;
+`runtimeReady` remains false. C01 and C02 share the pixel renderer, which
+resolves material roles from each scene's ground document and rejects an
+outside role inconsistent with canonical terrain. C03 ground assets and the
+actual playable entry point remain outstanding.

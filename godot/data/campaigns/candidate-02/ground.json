@@ -1,0 +1,16 @@
+{
+  "grass": "res://assets/stellar-c02/deck.png",
+  "forest": "res://assets/stellar-c02/service.png",
+  "earth": "res://assets/stellar-c02/maintenance.png",
+  "stone": "res://assets/stellar-c02/concourse.png",
+  "cliff": "res://assets/stellar-c02/bulkhead-face.png",
+  "terrainRoles": {
+    "c02.outside": "outside",
+    "c02.deck": "plain",
+    "c02.concourse": "road",
+    "c02.machinery": "forest",
+    "c02.bulkhead": "wall",
+    "c02.relay": "site"
+  },
+  "organicSeams": false
+}

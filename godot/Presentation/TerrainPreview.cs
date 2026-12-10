@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
 using Empire.Core.Engine;
+using Empire.Application;
 using Empire.Core.Geometry;
 using Godot;
 
@@ -16,6 +17,8 @@ public partial class TerrainPreview : Node2D
     private string? _captureDirectory;
     private string _levelId = "c01-02";
     private string? _scenePath;
+    private string? _opening;
+    private bool _groundOnly;
     private BoardView? _board;
     private Label? _heading;
     private int _sequence;
@@ -41,6 +44,10 @@ public partial class TerrainPreview : Node2D
                     }
                 if (argument == "--hide-assembled-objects")
                     _hideObjects = true;
+                if (argument.StartsWith("--opening=", StringComparison.Ordinal))
+                    _opening = argument[10..];
+                if (argument == "--ground-only")
+                    _groundOnly = true;
                 if (argument.StartsWith("--scene=", StringComparison.Ordinal))
                     _scenePath = argument[8..];
                 if (argument.StartsWith("--level=", StringComparison.Ordinal))
@@ -59,10 +66,19 @@ public partial class TerrainPreview : Node2D
             }
             if (_captureDirectory is not null && !Path.IsPathFullyQualified(_captureDirectory))
                 throw new InvalidOperationException("Capture directory must be absolute.");
-            var level = PresentationJson.Load<JsonArray>("res://data/grayflag-campaign-levels.json").OfType<JsonObject>()
-                .Single(value => value["id"]!.GetValue<string>() == _levelId);
-            var packs = PresentationJson.Load<JsonArray>("res://data/content-packs.json");
-            var engine = new BattleEngine(packs);
+            BattleEngine engine;
+            JsonObject level;
+            if (_opening is { } opening)
+            {
+                (engine, level) = CampaignOpeningContent.Load(opening);
+                _levelId = level["id"]!.GetValue<string>();
+            }
+            else
+            {
+                level = PresentationJson.Load<JsonArray>("res://data/grayflag-campaign-levels.json").OfType<JsonObject>()
+                    .Single(value => value["id"]!.GetValue<string>() == _levelId);
+                engine = new BattleEngine(PresentationJson.Load<JsonArray>("res://data/content-packs.json"));
+            }
             var state = engine.CreateState(level);
             if (_reviewFocus is { } focus && (focus.X < 0 || focus.Y < 0
                 || focus.X >= level["width"]!.GetValue<int>() || focus.Y >= level["height"]!.GetValue<int>()))
@@ -79,7 +95,7 @@ public partial class TerrainPreview : Node2D
             _board.Configure(new(AssetCatalog.Load(), EnvironmentCatalog.Load(), grid, engine.Catalog, rendering.Plane), level, scene);
             _board.ConfigureGround(rendering.Ground);
             _board.ConfigureDynamicState();
-            _board.RenderState(state);
+            _board.RenderState(state, _groundOnly ? new HashSet<int>() : null);
             if (_supportCells.Count > 0)
             {
                 if (_supportCells.Any(cell => cell.X < 0 || cell.Y < 0
@@ -108,7 +124,7 @@ public partial class TerrainPreview : Node2D
                 throw new InvalidOperationException("Terrain preview mutated canonical state.");
             _heading = new Label
             {
-                Text = $"{_levelId}  Native authored-scene preview | canonical initial state | no gameplay controls\nSurface ready: {_board.SurfaceReady}; rendering issues: {_board.RenderingIssueCount}; scale: {_reviewScale?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "fit"}",
+                Text = $"{_levelId}  Native authored-scene preview | canonical initial state | no gameplay controls{(_groundOnly ? " | ground only" : "")}\nSurface ready: {_board.SurfaceReady}; rendering issues: {_board.RenderingIssueCount}; scale: {_reviewScale?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "fit"}",
                 Position = new Vector2(18, 12),
                 ZIndex = 4095
             };

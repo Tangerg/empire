@@ -9,19 +9,19 @@
     "________________________",
     "____dddddddllddddddd____",
     "____ddddXddllddXdddd____",
-    "____dddddddllddddddd____",
-    "____dMMddddllddddMMd____",
-    "__XddddddddllddddddddX__",
-    "__dddddddMdllddddddddd__",
+    "__dddddddddllddddddd____",
+    "__dddMMddddllddddMMd____",
+    "__Xddddddddllddddddd____",
+    "__dddddddMdllddddddd____",
     "__dddddddddllddddddddd__",
     "__llllllllllVlllllllll__",
     "__llllllllllllllllllll__",
     "__dddddddddllddddddddd__",
     "__dddddddddlldMddddddd__",
     "__XddddddddllddddddddX__",
-    "____dMMddddllddddMMd____",
-    "____dddddddllddddddd____",
-    "____ddddXddllddXdddd____",
+    "____dMMddddllddddMMddd__",
+    "____dddddddllddddddddd__",
+    "____ddddXddllddXdddddd__",
     "____dddddddllddddddd____",
     "________________________",
     "________________________"
@@ -664,5 +664,247 @@
     "order": 1,
     "subtitle": "晨星站：恢复中央能源中枢。",
     "battleScale": "skirmish"
-  }
+  },
+  "cliffs": [
+    {
+      "from": {
+        "x": 9,
+        "y": 5
+      },
+      "to": {
+        "x": 9,
+        "y": 4
+      }
+    },
+    {
+      "from": {
+        "x": 10,
+        "y": 5
+      },
+      "to": {
+        "x": 10,
+        "y": 4
+      }
+    },
+    {
+      "from": {
+        "x": 13,
+        "y": 5
+      },
+      "to": {
+        "x": 13,
+        "y": 4
+      }
+    },
+    {
+      "from": {
+        "x": 14,
+        "y": 5
+      },
+      "to": {
+        "x": 14,
+        "y": 4
+      }
+    },
+    {
+      "from": {
+        "x": 9,
+        "y": 5
+      },
+      "to": {
+        "x": 8,
+        "y": 5
+      }
+    },
+    {
+      "from": {
+        "x": 14,
+        "y": 5
+      },
+      "to": {
+        "x": 15,
+        "y": 5
+      }
+    },
+    {
+      "from": {
+        "x": 9,
+        "y": 6
+      },
+      "to": {
+        "x": 8,
+        "y": 6
+      }
+    },
+    {
+      "from": {
+        "x": 14,
+        "y": 6
+      },
+      "to": {
+        "x": 15,
+        "y": 6
+      }
+    },
+    {
+      "from": {
+        "x": 9,
+        "y": 7
+      },
+      "to": {
+        "x": 8,
+        "y": 7
+      }
+    },
+    {
+      "from": {
+        "x": 14,
+        "y": 7
+      },
+      "to": {
+        "x": 15,
+        "y": 7
+      }
+    },
+    {
+      "from": {
+        "x": 9,
+        "y": 8
+      },
+      "to": {
+        "x": 8,
+        "y": 8
+      }
+    },
+    {
+      "from": {
+        "x": 14,
+        "y": 8
+      },
+      "to": {
+        "x": 15,
+        "y": 8
+      }
+    },
+    {
+      "from": {
+        "x": 9,
+        "y": 11
+      },
+      "to": {
+        "x": 8,
+        "y": 11
+      }
+    },
+    {
+      "from": {
+        "x": 14,
+        "y": 11
+      },
+      "to": {
+        "x": 15,
+        "y": 11
+      }
+    },
+    {
+      "from": {
+        "x": 9,
+        "y": 12
+      },
+      "to": {
+        "x": 8,
+        "y": 12
+      }
+    },
+    {
+      "from": {
+        "x": 14,
+        "y": 12
+      },
+      "to": {
+        "x": 15,
+        "y": 12
+      }
+    },
+    {
+      "from": {
+        "x": 9,
+        "y": 13
+      },
+      "to": {
+        "x": 8,
+        "y": 13
+      }
+    },
+    {
+      "from": {
+        "x": 14,
+        "y": 13
+      },
+      "to": {
+        "x": 15,
+        "y": 13
+      }
+    },
+    {
+      "from": {
+        "x": 9,
+        "y": 14
+      },
+      "to": {
+        "x": 8,
+        "y": 14
+      }
+    },
+    {
+      "from": {
+        "x": 9,
+        "y": 14
+      },
+      "to": {
+        "x": 9,
+        "y": 15
+      }
+    },
+    {
+      "from": {
+        "x": 10,
+        "y": 14
+      },
+      "to": {
+        "x": 10,
+        "y": 15
+      }
+    },
+    {
+      "from": {
+        "x": 13,
+        "y": 14
+      },
+      "to": {
+        "x": 13,
+        "y": 15
+      }
+    },
+    {
+      "from": {
+        "x": 14,
+        "y": 14
+      },
+      "to": {
+        "x": 15,
+        "y": 14
+      }
+    },
+    {
+      "from": {
+        "x": 14,
+        "y": 14
+      },
+      "to": {
+        "x": 14,
+        "y": 15
+      }
+    }
+  ]
 }

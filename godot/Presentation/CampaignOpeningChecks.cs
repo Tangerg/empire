@@ -1,5 +1,5 @@
 using System.Text.Json.Nodes;
-using Empire.Core.Engine;
+using Empire.Application;
 using Empire.Core.Geometry;
 using Godot;
 
@@ -14,14 +14,7 @@ public partial class CampaignOpeningChecks : Node
         {
             foreach (var id in new[] { "candidate-02", "candidate-03" })
             {
-                var root = $"res://data/campaigns/{id}";
-                var packs = PresentationJson.Load<JsonArray>("res://data/content-packs.json");
-                var common = new JsonArray(packs.OfType<JsonObject>()
-                    .Where(pack => pack["id"]!.GetValue<string>() is "empire.common" or "empire.ancient-empires")
-                    .Select(pack => pack.DeepClone()).ToArray());
-                common.Add(PresentationJson.Load<JsonObject>($"{root}/content-pack.json"));
-                var engine = new BattleEngine(common);
-                var level = PresentationJson.Load<JsonObject>($"{root}/opening-level.json");
+                var (engine, level) = CampaignOpeningContent.Load(id);
                 var battle = engine.CreateBattle(level);
                 var state = battle.Snapshot();
                 if (state["phase"]!.GetValue<string>() != "playing" || state["units"]!.AsArray().Count != level["units"]!.AsArray().Count)

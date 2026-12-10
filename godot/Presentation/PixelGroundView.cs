@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Empire.Core.Geometry;
+using Empire.Core.State;
 using Godot;
 
 namespace Empire.Presentation;
@@ -19,6 +20,9 @@ public sealed class PixelGroundDocument
     public string Bridge { get; init; } = "";
     public string BridgeStructure { get; init; } = "";
     public string BridgeFront { get; init; } = "";
+    public string? WaterShader { get; init; }
+    public bool OrganicSeams { get; init; } = true;
+    public Dictionary<string, string> TerrainRoles { get; init; } = new(StringComparer.Ordinal);
     public string[] ScenicTerrain { get; init; } = [];
     public string[] CliffLipArt { get; init; } = [];
     public string[] CliffFootArt { get; init; } = [];
@@ -27,6 +31,14 @@ public sealed class PixelGroundDocument
     public string? StoneFootArt { get; init; }
     public PixelTrail[] Trails { get; init; } = [];
     public Dictionary<string, string> SiteArt { get; init; } = new(StringComparer.Ordinal);
+
+    public string Role(string terrainId)
+    {
+        if (!TerrainRoles.TryGetValue(terrainId, out var role)
+            || role is not ("outside" or "plain" or "forest" or "road" or "wall" or "water" or "bridge" or "site"))
+            throw new InvalidOperationException($"Missing or invalid pixel material role for terrain '{terrainId}'.");
+        return role;
+    }
 }
 
 public partial class PixelGroundView : BoardGroundView
@@ -37,6 +49,7 @@ public partial class PixelGroundView : BoardGroundView
     private string[]? _tiles;
     private PixelGroundDocument _art = null!;
     private EnvironmentCatalog _environment = null!;
+    private ReadOnlyContent _content = null!;
     private ShadowCache _shadows = null!;
     private readonly List<TerrainDepthEntry> _depth = [];
     private readonly List<GroundSite> _sites = [];
@@ -55,11 +68,19 @@ public partial class PixelGroundView : BoardGroundView
 
     public static BoardGroundFactory Factory(PixelGroundDocument art) => (rules, _) => new PixelGroundView
     {
-        Name = "PixelGround", _art = art, _environment = rules.Environment, _shadows = rules.Shadows
+        Name = "PixelGround", _art = art, _environment = rules.Environment, _content = rules.Content, _shadows = rules.Shadows
     };
 
     public override IReadOnlySet<Coord> ScenicCells(string[] tiles, Vector2I size)
     {
+        foreach (var id in tiles.Distinct(StringComparer.Ordinal))
+        {
+            var definition = _content.Definition("terrains", id)
+                ?? throw new InvalidOperationException($"Unknown terrain '{id}'.");
+            var outside = definition.GetProperty("tags").EnumerateArray().Any(tag => tag.GetString() == "outside");
+            if (outside != (_art.Role(id) == "outside"))
+                throw new InvalidOperationException($"Pixel material role cannot change canonical outside terrain '{id}'.");
+        }
         if (_art.ScenicTerrain.Length == 0) return new HashSet<Coord>();
         if (_art.ScenicTerrain.Length != size.Y || _art.ScenicTerrain.Any(row => row.Length != size.X))
             throw new InvalidOperationException("Scenic terrain must match the canonical map extent.");
@@ -69,7 +90,7 @@ public partial class PixelGroundView : BoardGroundView
             {
                 var ch = _art.ScenicTerrain[y][x];
                 if (ch == '_') continue;
-                if (ch is not ('f' or 'g' or 'p' or 'w') || tiles[y * size.X + x] != "c01.outside")
+                if (ch is not ('f' or 'g' or 'p' or 'w') || _art.Role(tiles[y * size.X + x]) != "outside")
                     throw new InvalidOperationException($"Invalid authored scenic tile at {x},{y}.");
                 cells.Add(new Coord(x, y));
             }
@@ -97,22 +118,24 @@ public partial class PixelGroundView : BoardGroundView
     {
         if (ReferenceEquals(_projection, projection) && _tiles is not null && _tiles.SequenceEqual(tiles))
             return;
-        var field = new PixelField { Art = _art, Tiles = tiles.ToArray(), MapSize = size, Elevation = elevation.ToArray() };
+        var roles = tiles.Select(_art.Role).ToArray();
+        var field = new PixelField { Art = _art, Roles = roles, MapSize = size, Elevation = elevation.ToArray() };
         bool NaturalTop(Coord cell)
         {
-            var tile = tiles[cell.Y * size.X + cell.X];
-            return tile is "plain" or "forest" || tile == "c01.outside" && _art.ScenicTerrain.Length > 0
+            var tile = roles[cell.Y * size.X + cell.X];
+            return tile is "plain" or "forest" || tile == "outside" && _art.ScenicTerrain.Length > 0
                 && _art.ScenicTerrain[cell.Y][cell.X] is 'f' or 'g';
         }
         var cliff = new CliffSurfaceMaterial(GD.Load<Texture2D>(_art.Cliff), new Vector2(224, 48),
-            projection.Faces.Select(face => face.HigherCell).Where(NaturalTop).ToHashSet());
+            projection.Faces.Select(face => face.HigherCell).Where(cell => _art.OrganicSeams && NaturalTop(cell)).ToHashSet());
         var next = new Node2D { Name = "PixelComposition" };
-        var waterMask = new PixelField
-        {
-            Art = _art, Tiles = field.Tiles, MapSize = size, Elevation = field.Elevation, WaterMask = true
-        };
-        var surface = ProjectedGround.Create(new(projection, cliff), field, size,
-            (waterMask, GD.Load<Shader>("res://assets/ruins-c01/river_surface.gdshader")), pixelArt: true);
+        (Node2D Mask, Shader Shader)? waterSurface = null;
+        if (_art.WaterShader is { } shader && roles.Contains("water"))
+            waterSurface = (new PixelField
+            {
+                Art = _art, Roles = roles, MapSize = size, Elevation = field.Elevation, WaterMask = true
+            }, GD.Load<Shader>(shader));
+        var surface = ProjectedGround.Create(new(projection, cliff), field, size, waterSurface, pixelArt: true);
         next.AddChild(surface);
         if (_authoredGround is { } ground)
         {
@@ -127,14 +150,14 @@ public partial class PixelGroundView : BoardGroundView
         {
             var face = group.First();
             var h = face.HigherCell; var l = face.LowerCell;
-            var higherTile = tiles[h.Y * size.X + h.X];
-            var lowerTile = tiles[l.Y * size.X + l.X];
+            var higherTile = roles[h.Y * size.X + h.X];
+            var lowerTile = roles[l.Y * size.X + l.X];
             var natural = NaturalTop(h);
-            var paved = higherTile is "road" or "wall" or "village" or "c01.outpost" or "c01.field-post";
+            var paved = higherTile is "road" or "wall" or "site";
             if (!natural && !paved) continue;
             // Remote scenic silhouettes already fade into the distant plate. Do
             // not leave opaque decorative tufts detached beyond that transition.
-            if (tiles[h.Y * size.X + h.X] == "c01.outside")
+            if (roles[h.Y * size.X + h.X] == "outside")
             {
                 var adjacentLand = false;
                 for (var dy = -1; dy <= 1 && !adjacentLand; dy++)
@@ -142,7 +165,7 @@ public partial class PixelGroundView : BoardGroundView
                     {
                         var x = h.X + dx; var y = h.Y + dy;
                         if (x >= 0 && x < size.X && y >= 0 && y < size.Y
-                            && tiles[y*size.X+x] is not ("c01.outside" or "water"))
+                            && roles[y*size.X+x] is not ("outside" or "water"))
                         { adjacentLand = true; break; }
                     }
                 if (!adjacentLand) continue;
@@ -205,12 +228,12 @@ public partial class PixelGroundView : BoardGroundView
                 _depth.Add(new(sprite, logical + new Vector2(1,1), 0));
             }
         }
-        bool TileIs(int x, int y, string type) => x >= 0 && y >= 0 && x < size.X && y < size.Y && tiles[y * size.X + x] == type;
+        bool TileIs(int x, int y, string type) => x >= 0 && y >= 0 && x < size.X && y < size.Y && roles[y * size.X + x] == type;
         var crossings = CrossingRenderer.Topology(size.X, size.Y, (x,y) => TileIs(x,y,"bridge"), (x,y) => TileIs(x,y,"plain"));
-        var bridgeTexture = GD.Load<Texture2D>(_art.BridgeStructure);
-        var bridgeFront = GD.Load<Texture2D>(_art.BridgeFront);
         foreach (var run in crossings.SelectMany(component => component.Runs))
         {
+            var bridgeTexture = GD.Load<Texture2D>(_art.BridgeStructure);
+            var bridgeFront = GD.Load<Texture2D>(_art.BridgeFront);
             if (!run.Horizontal || run.Length != 2)
                 throw new InvalidOperationException("Pixel bridge art is registered to a two-cell horizontal crossing.");
             var sprite = new Sprite2D
@@ -267,7 +290,7 @@ public partial class PixelGroundView : BoardGroundView
 internal partial class PixelField : Node2D
 {
     public PixelGroundDocument Art { get; init; } = null!;
-    public string[] Tiles { get; init; } = [];
+    public string[] Roles { get; init; } = [];
     public Vector2I MapSize { get; init; }
     public int[] Elevation { get; init; } = [];
     public bool WaterMask { get; init; }
@@ -280,12 +303,12 @@ internal partial class PixelField : Node2D
         TextureRepeat = TextureRepeatEnum.Enabled;
         string Tile(int x, int y)
         {
-            if (x < 0 || y < 0 || x >= MapSize.X || y >= MapSize.Y) return "c01.outside";
-            var tile = Tiles[y * MapSize.X + x];
-            if (tile != "c01.outside" || Art.ScenicTerrain.Length == 0) return tile;
+            if (x < 0 || y < 0 || x >= MapSize.X || y >= MapSize.Y) return "outside";
+            var tile = Roles[y * MapSize.X + x];
+            if (tile != "outside" || Art.ScenicTerrain.Length == 0) return tile;
             return Art.ScenicTerrain[y][x] switch
             {
-                'f' => "forest", 'g' => "plain", 'p' => "road", 'w' => "water", _ => "c01.outside"
+                'f' => "forest", 'g' => "plain", 'p' => "road", 'w' => "water", _ => "outside"
             };
         }
         if (WaterMask)
@@ -300,8 +323,9 @@ internal partial class PixelField : Node2D
         var forest = _forest ??= GD.Load<Texture2D>(Art.Forest);
         var earth = _earth ??= GD.Load<Texture2D>(Art.Earth);
         var stone = _stone ??= GD.Load<Texture2D>(Art.Stone);
-        var water = _water ??= GD.Load<Texture2D>(Art.Water);
-        var bridge = _bridge ??= GD.Load<Texture2D>(Art.Bridge);
+        var water = Roles.Contains("water") || Art.ScenicTerrain.Any(row => row.Contains('w'))
+            ? _water ??= GD.Load<Texture2D>(Art.Water) : null;
+        var bridge = Roles.Contains("bridge") ? _bridge ??= GD.Load<Texture2D>(Art.Bridge) : null;
         void Fill(Texture2D texture, Rect2 area, Color? tint = null)
         {
             // Retain material phase across adjacent cells, rather than restarting every tile.
@@ -318,19 +342,19 @@ internal partial class PixelField : Node2D
                 var type = Tile(x, y);
                 var start = new Vector2(x * cell, y * cell);
                 var area = new Rect2(start, new Vector2(cell, cell));
-                if (type == "c01.outside") continue;
+                if (type == "outside") continue;
                 var material = type switch
                 {
-                    "water" => water,
-                    "forest" => grass,
+                    "water" => water!,
+                    "forest" => Art.OrganicSeams ? grass : forest,
                     "wall" or "road" => stone,
-                    "bridge" => bridge,
-                    "village" or "c01.outpost" or "c01.field-post" => earth,
+                    "bridge" => bridge!,
+                    "site" => earth,
                     _ => grass
                 };
                 var height = Elevation[y * MapSize.X + x];
                 var tint = height switch { 2 => new Color(1.02f, 1.04f, .99f), 3 => new Color(1.04f, 1.03f, .99f), _ => Colors.White };
-                var scenic = Tiles[y * MapSize.X + x] == "c01.outside";
+                var scenic = Roles[y * MapSize.X + x] == "outside";
                 if (scenic && type != "water") tint *= new Color(.92f, .95f, .91f, 1);
                 if (scenic)
                 {
@@ -342,7 +366,7 @@ internal partial class PixelField : Node2D
                         {
                             var nx = x + dx; var ny = y + dy;
                             if (nx >= 0 && nx < MapSize.X && ny >= 0 && ny < MapSize.Y
-                                && Tiles[ny * MapSize.X + nx] is not ("c01.outside" or "water"))
+                                && Roles[ny * MapSize.X + nx] is not ("outside" or "water"))
                             { nearPlayable = true; break; }
                         }
                     var edge = Math.Min(Math.Min(x, MapSize.X - x - 1), Math.Min(y, MapSize.Y - y - 1));
@@ -373,8 +397,8 @@ internal partial class PixelField : Node2D
                 {
                     // At a scenic perimeter, dissolve the water into the distant gorge instead
                     // of ending it in a bright rectangular game-board edge. Canonical tiles stay intact.
-                    var open = new bool[] { Tile(x - 1, y) == "c01.outside", Tile(x + 1, y) == "c01.outside",
-                        Tile(x, y - 1) == "c01.outside", Tile(x, y + 1) == "c01.outside" };
+                    var open = new bool[] { Tile(x - 1, y) == "outside", Tile(x + 1, y) == "outside",
+                        Tile(x, y - 1) == "outside", Tile(x, y + 1) == "outside" };
                     if (open.Any(value => value))
                     {
                         const int sampleStep = 2;
@@ -384,15 +408,15 @@ internal partial class PixelField : Node2D
                                 var distance = Math.Min(Math.Min(open[0] ? px + 1 : cell, open[1] ? cell - px - 1 : cell),
                                     Math.Min(open[2] ? py + 1 : cell, open[3] ? cell - py - 1 : cell));
                                 var alpha = Mathf.SmoothStep(0, 22, distance);
-                                Fill(water, new Rect2(start + new Vector2(px, py), Vector2.One * sampleStep),
+                                Fill(water!, new Rect2(start + new Vector2(px, py), Vector2.One * sampleStep),
                                     new Color(tint.R, tint.G, tint.B, alpha));
                             }
                     }
-                    else Fill(water, area, tint);
+                    else Fill(water!, area, tint);
                     // Shallow margins are a continuous material on the low water surface.
                     // Include corner neighbors so a concave shore wraps instead of leaving
                     // isolated right-angle strips. Traversal still uses the canonical cells.
-                    bool Bank(int bx, int by) => Tile(bx, by) is not ("water" or "bridge" or "c01.outside");
+                    bool Bank(int bx, int by) => Tile(bx, by) is not ("water" or "bridge" or "outside");
                     bool[] banks = [Bank(x-1,y), Bank(x+1,y), Bank(x,y-1), Bank(x,y+1)];
                     bool[] corners = [Bank(x-1,y-1), Bank(x+1,y-1), Bank(x-1,y+1), Bank(x+1,y+1)];
                     if (banks.Any(value => value) || corners.Any(value => value))
@@ -420,7 +444,7 @@ internal partial class PixelField : Node2D
                 }
                 Fill(material, area, tint);
                 if (type is "bridge" or "wall") continue;
-                if (type is "plain" or "forest")
+                if (Art.OrganicSeams && type is ("plain" or "forest"))
                 {
                     bool[] wet = [Tile(x-1,y) == "water", Tile(x+1,y) == "water",
                         Tile(x,y-1) == "water", Tile(x,y+1) == "water"];
@@ -442,10 +466,10 @@ internal partial class PixelField : Node2D
 
                 // Art contact is independent from terrain identity: forest canopies have
                 // irregular soft-edged ground contacts and worn paving meets grass in drifts.
-                if (type is "forest" or "road" or "village" or "c01.outpost" or "c01.field-post")
+                if (Art.OrganicSeams && type is ("forest" or "road" or "site"))
                 {
                     var forestTile = type == "forest";
-                    var siteTile = type is "village" or "c01.outpost" or "c01.field-post";
+                    var siteTile = type is "site";
                     bool IsSeam(string neighbor) => forestTile
                         ? neighbor != "forest"
                         : neighbor is "plain" or "forest";

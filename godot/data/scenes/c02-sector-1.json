@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "environment-scene-v1.1",
+  "levelId": "c02-sector-1",
+  "runtimeReady": false,
+  "mapSize": [
+    24,
+    20
+  ],
+  "openingFocus": [
+    12,
+    9
+  ],
+  "openingZoom": 2.5,
+  "zoomLimit": 3,
+  "pixelGroundPath": "res://data/campaigns/candidate-02/ground.json",
+  "placements": [],
+  "framePlacements": [],
+  "zones": []
+}

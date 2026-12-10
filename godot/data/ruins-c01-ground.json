@@ -348,5 +348,19 @@
     "ruins-c01-stone-lip-chipped",
     "ruins-c01-stone-lip-moss"
   ],
-  "stoneFootArt": "ruins-c01-stone-foot-rubble"
+  "stoneFootArt": "ruins-c01-stone-foot-rubble",
+  "waterShader": "res://assets/ruins-c01/river_surface.gdshader",
+  "terrainRoles": {
+    "plain": "plain",
+    "forest": "forest",
+    "road": "road",
+    "wall": "wall",
+    "water": "water",
+    "bridge": "bridge",
+    "c01.outside": "outside",
+    "village": "site",
+    "c01.outpost": "site",
+    "c01.field-post": "site"
+  },
+  "organicSeams": true
 }
