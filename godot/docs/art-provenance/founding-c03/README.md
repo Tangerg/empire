@@ -33,3 +33,6 @@ Original generated raster sheet `exec-bb2f5c33-8b91-4765-989f-0994369614a3.png`:
 
 ## Opening character studies (2026-12-10)
 Original generated character sheet `exec-5bffc671-1ad6-42b0-9386-0ee2fd3563dd.png`: three eastern historical party roles and rival counterparts. Authored cropped body sprites, foot contacts, distinct rival variants and portraits; registered in theme actor manifest. Only standing/idle artwork is present; complete action strips and native HUD remain outstanding. No third-party game art shipped; rights clearance is not independently determined.
+
+## Carved river valley and settlement hierarchy (2026-12-10)
+Original generated transparent sprite sheet `exec-598821e2-472d-4149-8936-53d7f47450ed.png`: mature broadleaf/bamboo woodland, timber dwelling, layered weathered rock outcrop and orange maple. Cropped and resampled to theme-owned 2× sprites, preserving alpha with low-alpha cleanup. The canonical map now has a carved river (height 0), bridge crossings (height 1), flanking 1–3 elevation terraces and authored cliff/ramp edges. Village dwellings occupy canonical nontraversable footprints with paths to the street, while coherent woodland clusters replace the noisy scenic floor ring. No external game artwork is shipped; rights clearance has not been independently determined.

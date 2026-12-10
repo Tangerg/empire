@@ -17,34 +17,34 @@
     "c03.bridge": "bridge"
   },
   "scenicTerrain": [
-    "fffffffffffffgwwgfffffffffffffffff",
-    "fffffffffffffgwwgfffffffffffffffff",
-    "fffffffffffffgwwgfffffffffffffffff",
-    "fffffffgfffffgwwgfffffffffffffffff",
-    "ffffffffggggggwwggggggggggffffffff",
-    "fffffffgg________________ggfffffff",
-    "ffffffgg__________________ggffffff",
-    "ffffffg____________________gffffff",
-    "fffffgg____________________gggffff",
-    "fffffg_______________________gffff",
-    "fffffg_______________________gffff",
-    "ffffgf_______________________gffff",
-    "ffffg________________________fffff",
-    "ffffg________________________fffff",
-    "ffffg_______________________ffffff",
-    "ffffg_______________________ffffff",
-    "ffffgg_______________________fffff",
-    "fffffg_______________________fffff",
-    "fffffg______________________ffffff",
-    "fffffgg____________________fffffff",
-    "ffffffg___________________ffffffff",
-    "fffffffg__________________ffffffff",
-    "fffffffgg________________ggfffffff",
-    "ffffffffgggggggggwwgggggggffffffff",
-    "ffffffffffffffgfgwwgffffffffffffff",
-    "ffffffffffffffffgwwgffffffffffffff",
-    "ffffffffffffffffgwwgffffffffffffff",
-    "ffffffffffffffffgwwgffffffffffffff"
+    "ggggggggggggggwwgggggggggggggggggg",
+    "ggggggggggggggwwgggggggggggggggggg",
+    "ggggggggggggggwwgggggggggggggggggg",
+    "ggggggggggggggwwgggggggggggggggggg",
+    "ggggggggggggggwwgggggggggggggggggg",
+    "ggggggggg________________ggggggggg",
+    "gggggggg__________________gggggggg",
+    "ggggggg____________________ggggggg",
+    "ggggggg____________________ggggggg",
+    "gggggg_______________________ggggg",
+    "gggggg_______________________ggggg",
+    "gggggg_______________________ggggg",
+    "ggggg________________________ggggg",
+    "ggggg________________________ggggg",
+    "ggggg_______________________gggggg",
+    "ggggg_______________________gggggg",
+    "gggggg_______________________ggggg",
+    "gggggg_______________________ggggg",
+    "gggggg______________________gggggg",
+    "ggggggg____________________ggggggg",
+    "ggggggg___________________gggggggg",
+    "gggggggg__________________gggggggg",
+    "ggggggggg________________ggggggggg",
+    "gggggggggggggggggwwggggggggggggggg",
+    "gggggggggggggggggwwggggggggggggggg",
+    "gggggggggggggggggwwggggggggggggggg",
+    "gggggggggggggggggwwggggggggggggggg",
+    "gggggggggggggggggwwggggggggggggggg"
   ],
   "siteArt": {
     "c03.market": "founding-c03-market"
@@ -55,5 +55,87 @@
       "structure": "res://assets/founding-c03/bridge.png",
       "front": "res://assets/founding-c03/bridge-front.png"
     }
-  }
+  },
+  "riverBankArt": [
+    "founding-c03-bank-shelf",
+    "founding-c03-bank-reeds",
+    "founding-c03-terrace-rock"
+  ],
+  "cliffFootArt": [
+    "founding-c03-bank-shelf",
+    "founding-c03-terrace-rock"
+  ],
+  "cliffLipArt": [
+    "founding-c03-bank-reeds"
+  ],
+  "trails": [
+    {
+      "width": 16,
+      "points": [
+        [
+          8.4,
+          9.4
+        ],
+        [
+          9.5,
+          9.5
+        ],
+        [
+          9.5,
+          10.5
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          10.4,
+          11.4
+        ],
+        [
+          9.5,
+          11.5
+        ],
+        [
+          9.5,
+          10.5
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          21.4,
+          16.4
+        ],
+        [
+          22.5,
+          16.5
+        ],
+        [
+          22.5,
+          17.5
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          23.4,
+          15.4
+        ],
+        [
+          22.5,
+          15.5
+        ],
+        [
+          22.5,
+          16.5
+        ]
+      ]
+    }
+  ]
 }
