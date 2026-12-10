@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1281,
+  "componentCount": 1282,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -6582,6 +6582,32 @@
           "groundFront": [
             33,
             41
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-cottage",
+      "resourcePath": "res://assets/ruins-c01/cottage.png",
+      "png": "cottage.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 53,
+      "cellHeight": 61,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-cottage",
+          "anchor": [
+            26,
+            60
+          ],
+          "groundFront": [
+            26,
+            60
           ],
           "presentationScale": 1
         }

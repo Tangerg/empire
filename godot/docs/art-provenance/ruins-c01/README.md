@@ -34,3 +34,13 @@ projection, bright ivory limestone, terracotta roofing, olive shadows and
 sparse moss. Fine hand-drawn pixel clusters; transparent background; no
 existing game artwork, labels or platform. Generated with the built-in image
 tool, then cropped and registered at two-pixel density.
+
+Civilian cottage (2026-12-10): built-in OpenAI image generation,
+`exec-c714bc4e-c1ee-42dd-869c-6a0f27b2df04.png`. Existing original guardhouse
+used only as style and projection reference. Brief: ochre plaster and timber,
+slate roof, rectangular door with step and stacked wood, daylight, isolated
+2:1 dimetric fine pixel sprite. Cropped transparent margins and resampled to
+two-pixel density as `cottage.png`; alpha cleanup. Rights review remains pending.
+For street-facing homes and adjacent working yards, the spatial reference was
+[English Heritage's Wharram Percy village description](https://www.english-heritage.org.uk/visit/places/wharram-percy-deserted-medieval-village/history/description),
+not artwork or a map copied into the game.
