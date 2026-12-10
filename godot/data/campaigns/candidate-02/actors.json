@@ -280,15 +280,13 @@
     }
   },
   "portraits": {
-    "campaign-hero": "res://assets/stellar-c02/portrait-commander-party.png",
-    "crew-1": "res://assets/stellar-c02/portrait-scout-party.png",
-    "crew-2": "res://assets/stellar-c02/portrait-support-party.png",
-    "crew-3": "res://assets/stellar-c02/portrait-scout-party.png",
-    "crew-4": "res://assets/stellar-c02/portrait-support-party.png",
     "opponent-1": "res://assets/stellar-c02/portrait-commander-rival.png",
     "opponent-2": "res://assets/stellar-c02/portrait-scout-rival.png",
     "opponent-3": "res://assets/stellar-c02/portrait-support-rival.png",
     "opponent-4": "res://assets/stellar-c02/portrait-scout-rival.png",
-    "opponent-5": "res://assets/stellar-c02/portrait-support-rival.png"
+    "opponent-5": "res://assets/stellar-c02/portrait-support-rival.png",
+    "c02.commander": "res://assets/stellar-c02/portrait-commander-party.png",
+    "c02.scout": "res://assets/stellar-c02/portrait-scout-party.png",
+    "c02.support": "res://assets/stellar-c02/portrait-support-party.png"
   }
 }

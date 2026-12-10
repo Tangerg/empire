@@ -280,15 +280,13 @@
     }
   },
   "portraits": {
-    "campaign-hero": "res://assets/founding-c03/portrait-shen-li-party.png",
-    "crew-1": "res://assets/founding-c03/portrait-guard-party.png",
-    "crew-2": "res://assets/founding-c03/portrait-archer-party.png",
-    "crew-3": "res://assets/founding-c03/portrait-guard-party.png",
-    "crew-4": "res://assets/founding-c03/portrait-archer-party.png",
     "opponent-1": "res://assets/founding-c03/portrait-shen-li-rival.png",
     "opponent-2": "res://assets/founding-c03/portrait-guard-rival.png",
     "opponent-3": "res://assets/founding-c03/portrait-archer-rival.png",
     "opponent-4": "res://assets/founding-c03/portrait-guard-rival.png",
-    "opponent-5": "res://assets/founding-c03/portrait-archer-rival.png"
+    "opponent-5": "res://assets/founding-c03/portrait-archer-rival.png",
+    "c03.shen-li": "res://assets/founding-c03/portrait-shen-li-party.png",
+    "c03.guard": "res://assets/founding-c03/portrait-guard-party.png",
+    "c03.archer": "res://assets/founding-c03/portrait-archer-party.png"
   }
 }
