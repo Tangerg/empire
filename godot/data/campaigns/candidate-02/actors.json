@@ -1,0 +1,294 @@
+{
+  "assets": [
+    {
+      "topicId": "C02-COMMANDER-ACTOR",
+      "resourcePath": "res://assets/stellar-c02/actor-commander-party.png",
+      "pixelDensity": 1,
+      "frames": 1,
+      "frameOrder": [
+        "idle"
+      ],
+      "physicalWidth": 42,
+      "physicalHeight": 92,
+      "presentationScale": 0.38,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "cdeda3e486a168fcb65e25497937c449a9ab79a6534110c31b7d82ea4bc69f4e",
+      "frameRegions": [
+        [
+          0,
+          0,
+          42,
+          92
+        ]
+      ],
+      "frameAnchors": [
+        [
+          22,
+          90
+        ]
+      ],
+      "assetId": "stellar-c02-commander-party",
+      "category": "combat-unit",
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "topicId": "C02-SCOUT-ACTOR",
+      "resourcePath": "res://assets/stellar-c02/actor-scout-party.png",
+      "pixelDensity": 1,
+      "frames": 1,
+      "frameOrder": [
+        "idle"
+      ],
+      "physicalWidth": 37,
+      "physicalHeight": 92,
+      "presentationScale": 0.38,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "e382adedf8f96db97e97a0c4a90c8ad8959651b8c8ec0d2f173a22cab3d511c6",
+      "frameRegions": [
+        [
+          0,
+          0,
+          37,
+          92
+        ]
+      ],
+      "frameAnchors": [
+        [
+          20,
+          90
+        ]
+      ],
+      "assetId": "stellar-c02-scout-party",
+      "category": "combat-unit",
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "topicId": "C02-SUPPORT-ACTOR",
+      "resourcePath": "res://assets/stellar-c02/actor-support-party.png",
+      "pixelDensity": 1,
+      "frames": 1,
+      "frameOrder": [
+        "idle"
+      ],
+      "physicalWidth": 49,
+      "physicalHeight": 92,
+      "presentationScale": 0.38,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "be011714fab4ae2d361bebc603d9d2440c0eaf318c6e6a9a6a5ae23f002f1da1",
+      "frameRegions": [
+        [
+          0,
+          0,
+          49,
+          92
+        ]
+      ],
+      "frameAnchors": [
+        [
+          26,
+          90
+        ]
+      ],
+      "assetId": "stellar-c02-support-party",
+      "category": "combat-unit",
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "topicId": "C02-COMMANDER-ACTOR",
+      "resourcePath": "res://assets/stellar-c02/actor-commander-rival.png",
+      "pixelDensity": 1,
+      "frames": 1,
+      "frameOrder": [
+        "idle"
+      ],
+      "physicalWidth": 40,
+      "physicalHeight": 92,
+      "presentationScale": 0.38,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "a8c0eb8da269bb612c27644e257047e537e12151474d0b415cc82f8a89004df4",
+      "frameRegions": [
+        [
+          0,
+          0,
+          40,
+          92
+        ]
+      ],
+      "frameAnchors": [
+        [
+          21,
+          90
+        ]
+      ],
+      "id": "stellar-c02-commander-rival"
+    },
+    {
+      "topicId": "C02-SCOUT-ACTOR",
+      "resourcePath": "res://assets/stellar-c02/actor-scout-rival.png",
+      "pixelDensity": 1,
+      "frames": 1,
+      "frameOrder": [
+        "idle"
+      ],
+      "physicalWidth": 35,
+      "physicalHeight": 92,
+      "presentationScale": 0.38,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "e45e815cf9ac1721105f242d1eb574864a2fd8afe7f674f9d4ee8d23aa21fc81",
+      "frameRegions": [
+        [
+          0,
+          0,
+          35,
+          92
+        ]
+      ],
+      "frameAnchors": [
+        [
+          19,
+          90
+        ]
+      ],
+      "id": "stellar-c02-scout-rival"
+    },
+    {
+      "topicId": "C02-SUPPORT-ACTOR",
+      "resourcePath": "res://assets/stellar-c02/actor-support-rival.png",
+      "pixelDensity": 1,
+      "frames": 1,
+      "frameOrder": [
+        "idle"
+      ],
+      "physicalWidth": 46,
+      "physicalHeight": 92,
+      "presentationScale": 0.38,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "eebb7bb8a44dad97a3808a551c0fbc78274146d4deb022881c228bd9808354d7",
+      "frameRegions": [
+        [
+          0,
+          0,
+          46,
+          92
+        ]
+      ],
+      "frameAnchors": [
+        [
+          24,
+          90
+        ]
+      ],
+      "id": "stellar-c02-support-rival"
+    }
+  ],
+  "units": {
+    "c02.commander": {
+      "topicId": "C02-COMMANDER-ACTOR",
+      "actionClips": {
+        "idle": "stellar-c02.standing"
+      }
+    },
+    "c02.scout": {
+      "topicId": "C02-SCOUT-ACTOR",
+      "actionClips": {
+        "idle": "stellar-c02.standing"
+      }
+    },
+    "c02.support": {
+      "topicId": "C02-SUPPORT-ACTOR",
+      "actionClips": {
+        "idle": "stellar-c02.standing"
+      }
+    }
+  },
+  "actors": {
+    "opponent-1": {
+      "expectedUnitType": "c02.commander",
+      "unitArt": {
+        "topicId": "C02-COMMANDER-ACTOR",
+        "appearanceId": "stellar-c02-commander-rival",
+        "actionClips": {
+          "idle": "stellar-c02.standing"
+        }
+      }
+    },
+    "opponent-2": {
+      "expectedUnitType": "c02.scout",
+      "unitArt": {
+        "topicId": "C02-SCOUT-ACTOR",
+        "appearanceId": "stellar-c02-scout-rival",
+        "actionClips": {
+          "idle": "stellar-c02.standing"
+        }
+      }
+    },
+    "opponent-3": {
+      "expectedUnitType": "c02.support",
+      "unitArt": {
+        "topicId": "C02-SUPPORT-ACTOR",
+        "appearanceId": "stellar-c02-support-rival",
+        "actionClips": {
+          "idle": "stellar-c02.standing"
+        }
+      }
+    },
+    "opponent-4": {
+      "expectedUnitType": "c02.scout",
+      "unitArt": {
+        "topicId": "C02-SCOUT-ACTOR",
+        "appearanceId": "stellar-c02-scout-rival",
+        "actionClips": {
+          "idle": "stellar-c02.standing"
+        }
+      }
+    },
+    "opponent-5": {
+      "expectedUnitType": "c02.support",
+      "unitArt": {
+        "topicId": "C02-SUPPORT-ACTOR",
+        "appearanceId": "stellar-c02-support-rival",
+        "actionClips": {
+          "idle": "stellar-c02.standing"
+        }
+      }
+    }
+  },
+  "actorClips": {
+    "stellar-c02.standing": {
+      "unit": "milliseconds",
+      "frames": [
+        {
+          "frame": "idle",
+          "span": 1000
+        }
+      ]
+    }
+  },
+  "portraits": {
+    "campaign-hero": "res://assets/stellar-c02/portrait-commander-party.png",
+    "crew-1": "res://assets/stellar-c02/portrait-scout-party.png",
+    "crew-2": "res://assets/stellar-c02/portrait-support-party.png",
+    "crew-3": "res://assets/stellar-c02/portrait-scout-party.png",
+    "crew-4": "res://assets/stellar-c02/portrait-support-party.png",
+    "opponent-1": "res://assets/stellar-c02/portrait-commander-rival.png",
+    "opponent-2": "res://assets/stellar-c02/portrait-scout-rival.png",
+    "opponent-3": "res://assets/stellar-c02/portrait-support-rival.png",
+    "opponent-4": "res://assets/stellar-c02/portrait-scout-rival.png",
+    "opponent-5": "res://assets/stellar-c02/portrait-support-rival.png"
+  }
+}

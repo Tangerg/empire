@@ -30,3 +30,6 @@ Original generated background sheet `exec-e5c04648-666f-486b-b30e-51beee82cbaf.p
 
 ## Stone crossings and riverbank (2026-12-10)
 Original generated raster sheet `exec-bb2f5c33-8b91-4765-989f-0994369614a3.png`: three-span stone bridge, wet stone shelf, golden reeds, red willows. Cropped, isolated, resampled into campaign-owned 2× assets; bridge front separated for actor layering. Both causeways now have canonical bridge terrain with unchanged movement costs, and the bridge renderer resolves explicitly authored horizontal span lengths (C01 two, C03 three). No third-party art shipped; rights clearance has not been independently determined.
+
+## Opening character studies (2026-12-10)
+Original generated character sheet `exec-5bffc671-1ad6-42b0-9386-0ee2fd3563dd.png`: three eastern historical party roles and rival counterparts. Authored cropped body sprites, foot contacts, distinct rival variants and portraits; registered in theme actor manifest. Only standing/idle artwork is present; complete action strips and native HUD remain outstanding. No third-party game art shipped; rights clearance is not independently determined.

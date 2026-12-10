@@ -19,7 +19,7 @@
       "x": 21.4,
       "y": 9.4,
       "layer": "under-units",
-      "scale": 0.86,
+      "scale": 1.07,
       "flip": false,
       "standingShadow": true
     },
@@ -28,7 +28,7 @@
       "x": 23.5,
       "y": 11.65,
       "layer": "under-units",
-      "scale": 0.64,
+      "scale": 0.77,
       "flip": true,
       "standingShadow": true
     },
@@ -37,7 +37,7 @@
       "x": 23.5,
       "y": 9.4,
       "layer": "under-units",
-      "scale": 0.64,
+      "scale": 0.77,
       "flip": true,
       "standingShadow": true
     },
@@ -46,7 +46,7 @@
       "x": 21.4,
       "y": 12.65,
       "layer": "under-units",
-      "scale": 0.64,
+      "scale": 0.77,
       "flip": false,
       "standingShadow": true
     },
@@ -251,5 +251,6 @@
   ],
   "framePlacements": [],
   "zones": [],
-  "backdropPath": "res://assets/founding-c03/backdrop.png"
+  "backdropPath": "res://assets/founding-c03/backdrop.png",
+  "actorArtPath": "res://data/campaigns/candidate-03/actors.json"
 }

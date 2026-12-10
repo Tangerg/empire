@@ -28,3 +28,6 @@ Original generated background sheet `exec-8ab1e944-66be-44af-82f9-164fe3330f1c.p
 
 ## Scenic colony continuation (2026-12-10)
 Original generated sheet `exec-4702bc19-281c-4b36-aeab-8967d4529831.png`: greenhouse, wastewater recycler, pedestrian transit corridor and solar battery housing. Cropped, background removed and resized into unique 2× environment assets. Their noninteractive scenic placement extends the canonical deck's existing roads through a 32×28 scene extent without changing its original playable footprint.
+
+## Opening character studies (2026-12-10)
+Original generated character sheet `exec-69c0fb07-b949-4e81-87ea-55177fc8ed24.png`: three expedition roles and three rival counterparts. Authored cropped body sprites, ground contacts, distinct rival variants and portraits; registered in the theme actor manifest. At this stage only the standing frame and idle clip are authored, not a finished gait or action animation. No third-party game art shipped; rights clearance is not independently determined.

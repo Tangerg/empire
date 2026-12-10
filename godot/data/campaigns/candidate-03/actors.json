@@ -1,0 +1,294 @@
+{
+  "assets": [
+    {
+      "topicId": "C03-SHEN-LI-ACTOR",
+      "resourcePath": "res://assets/founding-c03/actor-shen-li-party.png",
+      "pixelDensity": 1,
+      "frames": 1,
+      "frameOrder": [
+        "idle"
+      ],
+      "physicalWidth": 44,
+      "physicalHeight": 92,
+      "presentationScale": 0.38,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "7e91568a26389adcfa21e38937c99aa8ffa25a29e33eaa0c0af2dc5982e92875",
+      "frameRegions": [
+        [
+          0,
+          0,
+          44,
+          92
+        ]
+      ],
+      "frameAnchors": [
+        [
+          23,
+          90
+        ]
+      ],
+      "assetId": "founding-c03-shen-li-party",
+      "category": "combat-unit",
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "topicId": "C03-GUARD-ACTOR",
+      "resourcePath": "res://assets/founding-c03/actor-guard-party.png",
+      "pixelDensity": 1,
+      "frames": 1,
+      "frameOrder": [
+        "idle"
+      ],
+      "physicalWidth": 38,
+      "physicalHeight": 92,
+      "presentationScale": 0.38,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "d5afc56111632a5306b03b7daee698fbd439fa51c38f46c35b3c91e423c105be",
+      "frameRegions": [
+        [
+          0,
+          0,
+          38,
+          92
+        ]
+      ],
+      "frameAnchors": [
+        [
+          20,
+          90
+        ]
+      ],
+      "assetId": "founding-c03-guard-party",
+      "category": "combat-unit",
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "topicId": "C03-ARCHER-ACTOR",
+      "resourcePath": "res://assets/founding-c03/actor-archer-party.png",
+      "pixelDensity": 1,
+      "frames": 1,
+      "frameOrder": [
+        "idle"
+      ],
+      "physicalWidth": 39,
+      "physicalHeight": 92,
+      "presentationScale": 0.38,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "625fbe8d7d6f35b3a4da0bc7da7c4fb229dfbfaf567a6112fb05bc6d7eb7c848",
+      "frameRegions": [
+        [
+          0,
+          0,
+          39,
+          92
+        ]
+      ],
+      "frameAnchors": [
+        [
+          21,
+          90
+        ]
+      ],
+      "assetId": "founding-c03-archer-party",
+      "category": "combat-unit",
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "topicId": "C03-SHEN-LI-ACTOR",
+      "resourcePath": "res://assets/founding-c03/actor-shen-li-rival.png",
+      "pixelDensity": 1,
+      "frames": 1,
+      "frameOrder": [
+        "idle"
+      ],
+      "physicalWidth": 45,
+      "physicalHeight": 92,
+      "presentationScale": 0.38,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "bbe6e231b1754c3bfb0d4bb53f9220925eb3fa4b006be750ad53f4809af05a8f",
+      "frameRegions": [
+        [
+          0,
+          0,
+          45,
+          92
+        ]
+      ],
+      "frameAnchors": [
+        [
+          24,
+          90
+        ]
+      ],
+      "id": "founding-c03-shen-li-rival"
+    },
+    {
+      "topicId": "C03-GUARD-ACTOR",
+      "resourcePath": "res://assets/founding-c03/actor-guard-rival.png",
+      "pixelDensity": 1,
+      "frames": 1,
+      "frameOrder": [
+        "idle"
+      ],
+      "physicalWidth": 40,
+      "physicalHeight": 92,
+      "presentationScale": 0.38,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "b9ae17423d2d27ad5fe73f4c1739d9347d0dd028ff1a3df800cbc76c5420cd60",
+      "frameRegions": [
+        [
+          0,
+          0,
+          40,
+          92
+        ]
+      ],
+      "frameAnchors": [
+        [
+          21,
+          90
+        ]
+      ],
+      "id": "founding-c03-guard-rival"
+    },
+    {
+      "topicId": "C03-ARCHER-ACTOR",
+      "resourcePath": "res://assets/founding-c03/actor-archer-rival.png",
+      "pixelDensity": 1,
+      "frames": 1,
+      "frameOrder": [
+        "idle"
+      ],
+      "physicalWidth": 39,
+      "physicalHeight": 92,
+      "presentationScale": 0.38,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "a46c3cf53a2d58a1e4a492f43683317b94e1df9c681483811a42f9bb0293bd8e",
+      "frameRegions": [
+        [
+          0,
+          0,
+          39,
+          92
+        ]
+      ],
+      "frameAnchors": [
+        [
+          21,
+          90
+        ]
+      ],
+      "id": "founding-c03-archer-rival"
+    }
+  ],
+  "units": {
+    "c03.shen-li": {
+      "topicId": "C03-SHEN-LI-ACTOR",
+      "actionClips": {
+        "idle": "founding-c03.standing"
+      }
+    },
+    "c03.guard": {
+      "topicId": "C03-GUARD-ACTOR",
+      "actionClips": {
+        "idle": "founding-c03.standing"
+      }
+    },
+    "c03.archer": {
+      "topicId": "C03-ARCHER-ACTOR",
+      "actionClips": {
+        "idle": "founding-c03.standing"
+      }
+    }
+  },
+  "actors": {
+    "opponent-1": {
+      "expectedUnitType": "c03.shen-li",
+      "unitArt": {
+        "topicId": "C03-SHEN-LI-ACTOR",
+        "appearanceId": "founding-c03-shen-li-rival",
+        "actionClips": {
+          "idle": "founding-c03.standing"
+        }
+      }
+    },
+    "opponent-2": {
+      "expectedUnitType": "c03.guard",
+      "unitArt": {
+        "topicId": "C03-GUARD-ACTOR",
+        "appearanceId": "founding-c03-guard-rival",
+        "actionClips": {
+          "idle": "founding-c03.standing"
+        }
+      }
+    },
+    "opponent-3": {
+      "expectedUnitType": "c03.archer",
+      "unitArt": {
+        "topicId": "C03-ARCHER-ACTOR",
+        "appearanceId": "founding-c03-archer-rival",
+        "actionClips": {
+          "idle": "founding-c03.standing"
+        }
+      }
+    },
+    "opponent-4": {
+      "expectedUnitType": "c03.guard",
+      "unitArt": {
+        "topicId": "C03-GUARD-ACTOR",
+        "appearanceId": "founding-c03-guard-rival",
+        "actionClips": {
+          "idle": "founding-c03.standing"
+        }
+      }
+    },
+    "opponent-5": {
+      "expectedUnitType": "c03.archer",
+      "unitArt": {
+        "topicId": "C03-ARCHER-ACTOR",
+        "appearanceId": "founding-c03-archer-rival",
+        "actionClips": {
+          "idle": "founding-c03.standing"
+        }
+      }
+    }
+  },
+  "actorClips": {
+    "founding-c03.standing": {
+      "unit": "milliseconds",
+      "frames": [
+        {
+          "frame": "idle",
+          "span": 1000
+        }
+      ]
+    }
+  },
+  "portraits": {
+    "campaign-hero": "res://assets/founding-c03/portrait-shen-li-party.png",
+    "crew-1": "res://assets/founding-c03/portrait-guard-party.png",
+    "crew-2": "res://assets/founding-c03/portrait-archer-party.png",
+    "crew-3": "res://assets/founding-c03/portrait-guard-party.png",
+    "crew-4": "res://assets/founding-c03/portrait-archer-party.png",
+    "opponent-1": "res://assets/founding-c03/portrait-shen-li-rival.png",
+    "opponent-2": "res://assets/founding-c03/portrait-guard-rival.png",
+    "opponent-3": "res://assets/founding-c03/portrait-archer-rival.png",
+    "opponent-4": "res://assets/founding-c03/portrait-guard-rival.png",
+    "opponent-5": "res://assets/founding-c03/portrait-archer-rival.png"
+  }
+}
