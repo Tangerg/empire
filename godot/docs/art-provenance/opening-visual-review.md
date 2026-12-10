@@ -18,3 +18,5 @@ Review each actual 1920×1080 opening in idle, selected-unit, destination previe
 | Fluid authored animation | Verify real authored walk frames in a committed movement, then action and response clips, stable foot contact and return to idle. A still sprite does not satisfy this criterion. |
 
 The accepted Western fantasy visual direction is a comparative internal floor, not the final bar. Latest two new openings are still unaccepted; continue all three first levels and leave later levels unchanged.
+
+Additional direct artist references: Gabin Guédé's UI studies (https://gabin-g.artstation.com/projects/8B19Pm and https://gabin-g.artstation.com/projects/vb4aYd?album_id=14538806) emphasize small legible silhouettes, movement feedback and visibility behind scenery; Guillaume Breton's lead-art portfolio (https://gyhyom.artstation.com/projects/v2kLAD) includes actual game captures. Treat prototypes as explorations, not claims about released behavior. The stellar and historical opening command icons are independently authored vector glyphs in their own complementary palettes, bound by canonical command/weapon identity; no reference artwork is incorporated.
