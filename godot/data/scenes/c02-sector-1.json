@@ -3,12 +3,12 @@
   "levelId": "c02-sector-1",
   "runtimeReady": false,
   "mapSize": [
-    24,
-    20
+    32,
+    28
   ],
   "openingFocus": [
-    12,
-    9
+    16,
+    13
   ],
   "openingZoom": 2.5,
   "zoomLimit": 3,
@@ -16,8 +16,8 @@
   "placements": [
     {
       "id": "stellar-c02-workshop",
-      "x": 8,
-      "y": 3,
+      "x": 12,
+      "y": 7,
       "layer": "under-units",
       "scale": 1,
       "flip": false,
@@ -25,8 +25,8 @@
     },
     {
       "id": "stellar-c02-workshop",
-      "x": 15,
-      "y": 16,
+      "x": 19,
+      "y": 20,
       "layer": "under-units",
       "scale": 0.9,
       "flip": true,
@@ -34,8 +34,8 @@
     },
     {
       "id": "stellar-c02-cargo",
-      "x": 5.5,
-      "y": 5.5,
+      "x": 9.5,
+      "y": 9.5,
       "layer": "under-units",
       "scale": 0.84,
       "flip": false,
@@ -43,8 +43,8 @@
     },
     {
       "id": "stellar-c02-cargo",
-      "x": 16.5,
-      "y": 14.5,
+      "x": 20.5,
+      "y": 18.5,
       "layer": "under-units",
       "scale": 0.84,
       "flip": true,
@@ -52,8 +52,8 @@
     },
     {
       "id": "stellar-c02-cooling",
-      "x": 16.5,
-      "y": 5.5,
+      "x": 20.5,
+      "y": 9.5,
       "layer": "under-units",
       "scale": 0.9,
       "flip": false,
@@ -61,12 +61,132 @@
     },
     {
       "id": "stellar-c02-cooling",
-      "x": 5.5,
-      "y": 14.5,
+      "x": 9.5,
+      "y": 18.5,
       "layer": "under-units",
       "scale": 0.9,
       "flip": true,
       "standingShadow": true
+    },
+    {
+      "id": "stellar-c02-greenhouse",
+      "x": 10.5,
+      "y": 4.5,
+      "layer": "under-units",
+      "scale": 1.4,
+      "flip": false,
+      "standingShadow": true,
+      "opacity": 0.94
+    },
+    {
+      "id": "stellar-c02-greenhouse",
+      "x": 23.3,
+      "y": 5.5,
+      "layer": "under-units",
+      "scale": 1.25,
+      "flip": true,
+      "standingShadow": true,
+      "opacity": 0.94
+    },
+    {
+      "id": "stellar-c02-recycler",
+      "x": 5.2,
+      "y": 8.5,
+      "layer": "under-units",
+      "scale": 1.05,
+      "flip": false,
+      "standingShadow": true,
+      "opacity": 0.95
+    },
+    {
+      "id": "stellar-c02-recycler",
+      "x": 7.5,
+      "y": 22.5,
+      "layer": "under-units",
+      "scale": 1.1,
+      "flip": true,
+      "standingShadow": true,
+      "opacity": 0.95
+    },
+    {
+      "id": "stellar-c02-transit",
+      "x": 16,
+      "y": 4,
+      "layer": "under-units",
+      "scale": 1.1,
+      "flip": true,
+      "standingShadow": true,
+      "opacity": 0.94
+    },
+    {
+      "id": "stellar-c02-transit",
+      "x": 16,
+      "y": 23,
+      "layer": "under-units",
+      "scale": 1.06,
+      "flip": true,
+      "standingShadow": true,
+      "opacity": 0.93
+    },
+    {
+      "id": "stellar-c02-solar",
+      "x": 25.5,
+      "y": 9.3,
+      "layer": "under-units",
+      "scale": 1.1,
+      "flip": false,
+      "standingShadow": true,
+      "opacity": 0.95
+    },
+    {
+      "id": "stellar-c02-solar",
+      "x": 25.8,
+      "y": 20.5,
+      "layer": "under-units",
+      "scale": 1.15,
+      "flip": true,
+      "standingShadow": true,
+      "opacity": 0.94
+    },
+    {
+      "id": "stellar-c02-cargo",
+      "x": 4.7,
+      "y": 16.6,
+      "layer": "under-units",
+      "scale": 0.88,
+      "flip": false,
+      "standingShadow": true,
+      "opacity": 0.94
+    },
+    {
+      "id": "stellar-c02-cargo",
+      "x": 24.4,
+      "y": 23.7,
+      "layer": "under-units",
+      "scale": 0.88,
+      "flip": true,
+      "standingShadow": true,
+      "opacity": 0.94
+    },
+    {
+      "id": "stellar-c02-cooling",
+      "x": 6.2,
+      "y": 5.1,
+      "layer": "under-units",
+      "scale": 0.95,
+      "flip": true,
+      "standingShadow": true,
+      "opacity": 0.94
+    },
+    {
+      "id": "stellar-c02-cooling",
+      "x": 22.7,
+      "y": 22.8,
+      "layer": "under-units",
+      "scale": 0.95,
+      "flip": true,
+      "standingShadow": true,
+      "opacity": 0.94
     }
   ],
   "framePlacements": [],

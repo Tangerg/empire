@@ -10,7 +10,7 @@
     1,
     2
   ],
-  "componentCount": 1290,
+  "componentCount": 1294,
   "styleCompatibility": {
     "existingPack": "../manifest-final-fantasy-v1.json",
     "reference": "../../../art-assets/reference/art-direction-map.png",
@@ -6816,6 +6816,110 @@
           "groundFront": [
             29,
             33
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "stellar-c02-greenhouse",
+      "resourcePath": "res://assets/stellar-c02/greenhouse.png",
+      "png": "greenhouse.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 88,
+      "cellHeight": 41,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "stellar-c02-greenhouse",
+          "anchor": [
+            44,
+            39
+          ],
+          "groundFront": [
+            44,
+            39
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "stellar-c02-recycler",
+      "resourcePath": "res://assets/stellar-c02/recycler.png",
+      "png": "recycler.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 48,
+      "cellHeight": 38,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "stellar-c02-recycler",
+          "anchor": [
+            24,
+            36
+          ],
+          "groundFront": [
+            24,
+            36
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "stellar-c02-transit",
+      "resourcePath": "res://assets/stellar-c02/transit.png",
+      "png": "transit.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 80,
+      "cellHeight": 37,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "stellar-c02-transit",
+          "anchor": [
+            40,
+            35
+          ],
+          "groundFront": [
+            40,
+            35
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "stellar-c02-solar",
+      "resourcePath": "res://assets/stellar-c02/solar.png",
+      "png": "solar.png",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 55,
+      "cellHeight": 42,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "stellar-c02-solar",
+          "anchor": [
+            27,
+            40
+          ],
+          "groundFront": [
+            27,
+            40
           ],
           "presentationScale": 1
         }

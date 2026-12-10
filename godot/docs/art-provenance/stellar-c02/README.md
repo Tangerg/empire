@@ -25,3 +25,6 @@ Original generated raster sheet `exec-2d9c81e3-9ea3-41c7-8bdc-2e23576d8968.png`:
 
 ## Distant colony (2026-12-10)
 Original generated background sheet `exec-8ab1e944-66be-44af-82f9-164fe3330f1c.png` (civilian colony, light deck and connected facilities), registered as the C02 scene backdrop. Reference only in prompt, no third-party game imagery shipped. Rights clearance not independently determined.
+
+## Scenic colony continuation (2026-12-10)
+Original generated sheet `exec-4702bc19-281c-4b36-aeab-8967d4529831.png`: greenhouse, wastewater recycler, pedestrian transit corridor and solar battery housing. Cropped, background removed and resized into unique 2× environment assets. Their noninteractive scenic placement extends the canonical deck's existing roads through a 32×28 scene extent without changing its original playable footprint.
