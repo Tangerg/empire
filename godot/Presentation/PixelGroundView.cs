@@ -39,6 +39,16 @@ public sealed class PixelGroundDocument
             throw new InvalidOperationException($"Missing or invalid pixel material role for terrain '{terrainId}'.");
         return role;
     }
+
+    internal string MaterialRole(string role, int x, int y)
+    {
+        if (role != "outside" || ScenicTerrain.Length == 0)
+            return role;
+        return ScenicTerrain[y][x] switch
+        {
+            'f' => "forest", 'g' => "plain", 'p' => "road", 'w' => "water", _ => "outside"
+        };
+    }
 }
 
 public partial class PixelGroundView : BoardGroundView
@@ -120,12 +130,8 @@ public partial class PixelGroundView : BoardGroundView
             return;
         var roles = tiles.Select(_art.Role).ToArray();
         var field = new PixelField { Art = _art, Roles = roles, MapSize = size, Elevation = elevation.ToArray() };
-        bool NaturalTop(Coord cell)
-        {
-            var tile = roles[cell.Y * size.X + cell.X];
-            return tile is "plain" or "forest" || tile == "outside" && _art.ScenicTerrain.Length > 0
-                && _art.ScenicTerrain[cell.Y][cell.X] is 'f' or 'g';
-        }
+        string Material(Coord cell) => _art.MaterialRole(roles[cell.Y * size.X + cell.X], cell.X, cell.Y);
+        bool NaturalTop(Coord cell) => Material(cell) is "plain" or "forest";
         var cliff = new CliffSurfaceMaterial(GD.Load<Texture2D>(_art.Cliff), new Vector2(224, 48),
             projection.Faces.Select(face => face.HigherCell).Where(cell => _art.OrganicSeams && NaturalTop(cell)).ToHashSet());
         var next = new Node2D { Name = "PixelComposition" };
@@ -151,7 +157,9 @@ public partial class PixelGroundView : BoardGroundView
             var face = group.First();
             var h = face.HigherCell; var l = face.LowerCell;
             var higherTile = roles[h.Y * size.X + h.X];
-            var lowerTile = roles[l.Y * size.X + l.X];
+            // Real water and scenic continuations use the same material rule;
+            // the latter remains outside the playable map.
+            var lowerTile = Material(l);
             var natural = NaturalTop(h);
             var paved = higherTile is "road" or "wall" or "site";
             if (!natural && !paved) continue;
@@ -304,12 +312,7 @@ internal partial class PixelField : Node2D
         string Tile(int x, int y)
         {
             if (x < 0 || y < 0 || x >= MapSize.X || y >= MapSize.Y) return "outside";
-            var tile = Roles[y * MapSize.X + x];
-            if (tile != "outside" || Art.ScenicTerrain.Length == 0) return tile;
-            return Art.ScenicTerrain[y][x] switch
-            {
-                'f' => "forest", 'g' => "plain", 'p' => "road", 'w' => "water", _ => "outside"
-            };
+            return Art.MaterialRole(Roles[y * MapSize.X + x], x, y);
         }
         if (WaterMask)
         {
