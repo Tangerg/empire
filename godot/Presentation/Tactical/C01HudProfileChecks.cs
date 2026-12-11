@@ -55,9 +55,9 @@ public partial class C01HudProfileChecks : Node
             var c01 = new GrayFlagSession(new(engine, presentation, new JsonArray()), opening);
             var c01Profile = TacticalHudPresentation.Resolve(TerrainChecks.Scene(opening));
             var c01Scene = TerrainChecks.Scene(opening);
-            Require(c01Profile.PartyAlignedReceipts, "The western fantasy opening opts into the new receipt layout.");
+            Require(c01Profile.PartyAlignedReceipts && c01Profile.TerrainContext, "The western fantasy opening opts into the new contextual HUD.");
             foreach (var id in new[] { "c02-sector-1", "c03-northern-road" })
-                Require(!TacticalHudPresentation.Resolve(AuthoredScene.Load($"res://data/scenes/{id}.json")).PartyAlignedReceipts,
+                Require(TacticalHudPresentation.Resolve(AuthoredScene.Load($"res://data/scenes/{id}.json")) is { PartyAlignedReceipts: false, TerrainContext: false },
                     "The paused scripts retain their existing chrome.");
             var c01Art = TacticalHudArt.Load(AssetCatalog.Load(actorArtPath: c01Scene.ActorArtPath),
                 PortraitCatalogResources.Load(), c01Profile.IconOverridesPath);
@@ -130,6 +130,31 @@ public partial class C01HudProfileChecks : Node
                 await Frames();
                 Require(emitted is { Kind: TacticalHudIntentKind.FocusUnit } && emitted.Unit == first.Id && emitted.Stamp == rows.Stamp,
                     "Spent roster selection emits only revision-bound inspection focus");
+                Control? terrainContext = null;
+                foreach (var cell in new[] { new BoardCell(13, 9), new BoardCell(7, 13), new BoardCell(12, 6) })
+                {
+                    var hovered = c01.ProjectHud(rows.Stamp, new(), TacticalHit.Ground(cell), null, false);
+                    hud.Apply(hovered);
+                    await Frames();
+                    var panel = hud.GetNode<PanelContainer>("TerrainContext");
+                    var tile = hovered.Sections.Single(section => section.Key == "tile");
+                    string Fact(string key) => tile.Rows.Single(row => row.Key == key).Label;
+                    var name = hovered.Sections.FirstOrDefault(section => section.Key == "site")?.Title ?? tile.Title;
+                    Require(panel.GetNode<Label>("Content/Heading/TerrainName").Text == name
+                        && panel.GetNode<Label>("Content/Heading/Coordinate").Text == Fact("coordinate")
+                        && panel.GetNode<Label>("Content/Facts").Text == string.Join("  ·  ", Fact("elevation"), Fact("defense"), Fact("cover")),
+                        "Terrain context projects the current canonical facts, including named sites, without rebuilding rules.");
+                    Require((terrainContext is null || ReferenceEquals(terrainContext, panel))
+                        && !panel.GetGlobalRect().Intersects(hud.GetNode<Control>("crownPlate").GetGlobalRect())
+                        && !panel.GetGlobalRect().Intersects(hud.GetNode<Control>("PartyStrip").GetGlobalRect())
+                        && Walk(panel).OfType<Control>().All(control => control.MouseFilter == Control.MouseFilterEnum.Ignore),
+                        "The same contextual readout updates across ground hover without blocking player input or crowding persistent HUD.");
+                    terrainContext = panel;
+                    CheckBounds(hud, size);
+                }
+                hud.Apply(rows);
+                await Frames();
+                Require(hud.GetNodeOrNull<Control>("TerrainContext") is null, "No stale terrain context remains when the cursor leaves the board.");
                 hud.ConfigurePresentation(TacticalHudPresentation.Default);
                 hud.Apply(rows);
                 await Frames();

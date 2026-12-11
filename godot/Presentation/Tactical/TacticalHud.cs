@@ -136,6 +136,9 @@ public partial class TacticalHud : Control
             && current.Stamp.Binding == projection.Stamp.Binding && SamePartyIdentity(current.Party, projection.Party);
         if (retainParty)
             retained.Add(partyStrip!);
+        if (presentation.TerrainContext && nextTile is not null && retainedSections.Contains("crown")
+            && GetNodeOrNull<Control>("TerrainContext") is { } terrainContext)
+            retained.Add(terrainContext);
         if (hasDossier && current is not null && current.Stamp == projection.Stamp && current.Busy == projection.Busy
             && current.DossierSubject == projection.DossierSubject
             && GetNodeOrNull<Button>("DossierButton") is { } dossierEntry)
@@ -578,6 +581,8 @@ public partial class TacticalHud : Control
                     group.AddChild(notice);
                 }
         }
+        if (presentation.TerrainContext && nextTile is not null)
+            RefreshTerrainContext(projection, nextTile);
         var detailIndex = 0;
         foreach (var section in projection.Sections.OrderBy(section => Priority(section.Key)))
             if (details.GetNodeOrNull<Control>(section.Key) is { } group)
@@ -964,6 +969,57 @@ public partial class TacticalHud : Control
             hp.GetNode<Label>("Amount").Text = $"{member.Health.Value:0}/{member.Health.Maximum:0}";
             TacticalHudStyle.PixelHealthBar(hp, member.Health.Value, member.Health.Maximum);
         }
+    }
+
+    private void RefreshTerrainContext(TacticalHudProjection projection, TacticalHudSection tile)
+    {
+        var crown = GetNode<Control>("crownPlate");
+        var panel = GetNodeOrNull<PanelContainer>("TerrainContext");
+        if (panel is null)
+        {
+            panel = new PanelContainer { Name = "TerrainContext", MouseFilter = MouseFilterEnum.Ignore };
+            panel.AddThemeStyleboxOverride("panel", TacticalHudStyle.PixelPanel("#292820ed", 7, "#9a8462"));
+            AddChild(panel);
+            var content = new VBoxContainer { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
+            content.AddThemeConstantOverride("separation", 1);
+            panel.AddChild(content);
+            var heading = new HBoxContainer { Name = "Heading", MouseFilter = MouseFilterEnum.Ignore };
+            content.AddChild(heading);
+            var name = Label("", 15, Accent);
+            name.Name = "TerrainName";
+            name.MouseFilter = MouseFilterEnum.Ignore;
+            heading.AddChild(name);
+            var coordinate = Label("", 12, MutedInk);
+            coordinate.Name = "Coordinate";
+            coordinate.HorizontalAlignment = HorizontalAlignment.Right;
+            coordinate.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+            coordinate.MouseFilter = MouseFilterEnum.Ignore;
+            heading.AddChild(coordinate);
+            var facts = Label("", 13, TacticalHudStyle.Ink);
+            facts.Name = "Facts";
+            facts.MouseFilter = MouseFilterEnum.Ignore;
+            content.AddChild(facts);
+            void Fit()
+            {
+                if (!GodotObject.IsInstanceValid(panel) || !panel.IsInsideTree()) return;
+                var header = crown.GetRect();
+                var top = header.End.Y + 6;
+                Place(panel, 0, 0, 0, 0, header.Position.X, top, header.End.X, top + 52);
+            }
+            crown.Resized += Fit;
+            panel.TreeExiting += () => crown.Resized -= Fit;
+            Fit();
+        }
+        string Fact(string key) => tile.Rows.Single(row => row.Key == key).Label;
+        var nameLabel = panel.GetNode<Label>("Content/Heading/TerrainName");
+        var coordinateLabel = panel.GetNode<Label>("Content/Heading/Coordinate");
+        var factsLabel = panel.GetNode<Label>("Content/Facts");
+        var title = projection.Sections.FirstOrDefault(section => section.Key == "site")?.Title ?? tile.Title;
+        var coordinateText = Fact("coordinate");
+        var factsText = string.Join("  ·  ", Fact("elevation"), Fact("defense"), Fact("cover"));
+        if (nameLabel.Text != title) nameLabel.Text = title;
+        if (coordinateLabel.Text != coordinateText) coordinateLabel.Text = coordinateText;
+        if (factsLabel.Text != factsText) factsLabel.Text = factsText;
     }
 
     internal static int PartyStripBottom(float viewportWidth) => viewportWidth >= 1500 ? 124 : 104;
