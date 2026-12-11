@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using Godot;
 using Empire.Application;
+using Empire.Presentation.Tactical;
 
 namespace Empire.Presentation;
 
@@ -55,7 +56,8 @@ public partial class NativeCapture : Node
                 };
             Directory.CreateDirectory(_directory);
             var sceneArgument = OS.GetCmdlineUserArgs().SingleOrDefault(value => value.StartsWith("--capture-scene=", StringComparison.Ordinal));
-            var opening = OS.GetCmdlineUserArgs().Contains("--capture-c01-opening");
+            var review = OS.GetCmdlineUserArgs().Contains("--capture-c01-review");
+            var opening = review || OS.GetCmdlineUserArgs().Contains("--capture-c01-opening");
             var scenePath = sceneArgument is null ? "res://Scenes/GrayFlagGame.tscn" : sceneArgument["--capture-scene=".Length..];
             if (opening)
             {
@@ -95,7 +97,13 @@ public partial class NativeCapture : Node
                 if (scene is not GrayFlagGame game)
                     throw new InvalidOperationException("Expected the formal game scene.");
                 await EnterC01Opening(game);
-                Capture(quitAfter: true);
+                if (review)
+                {
+                    await CaptureC01Review(game);
+                    GetTree().Quit(0);
+                }
+                else
+                    Capture(quitAfter: true);
             }
             else
                 Capture();
@@ -134,6 +142,51 @@ public partial class NativeCapture : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         throw new InvalidOperationException("The genuine C01 battle never became ready for capture.");
+    }
+
+    private async Task CaptureC01Review(GrayFlagGame game)
+    {
+        var battle = FindBattleScreen(game) ?? throw new InvalidOperationException("The C01 battle screen is not mounted.");
+        await Record("opening", 0, TacticalSelectionKind.Idle);
+        await PressOpeningButton(game, "PartyUnit_2");
+        if (battle.SelectedUnitId != 2)
+            throw new InvalidOperationException("The real party card did not select Torren.");
+        await Record("unit-selected", 0, TacticalSelectionKind.Unit);
+        GetViewport().GuiReleaseFocus();
+        await PressReviewKey(Key.W);
+        await PressReviewKey(Key.W);
+        await PressReviewKey(Key.Enter);
+        if (battle.Selection?.Destination != new BoardCell(7, 11)
+            || battle.Selection.Path.Count < 3
+            || battle.FindChild("TerrainContext", true, false) is not Control { Visible: true })
+            throw new InvalidOperationException("Expected Torren's real highland movement preview and visible terrain context.");
+        await Record("move-preview", 0, TacticalSelectionKind.Destination);
+        await PressReviewKey(Key.W);
+        for (var frame = 0; battle.IsPresenting && frame < 600; frame++)
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await Record("move-committed", 1, TacticalSelectionKind.Idle);
+
+        async Task Record(string stage, long revision, TacticalSelectionKind kind)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (FindBattleScreen(game) != battle || battle.DisplayedRevision != revision
+                || battle.Selection?.Kind != kind || battle.IsPresenting
+                || battle.Board is not { ProjectionUnitCount: 12, RenderedUnitCount: 12, IsPresenting: false })
+                throw new InvalidOperationException($"C01 review stage '{stage}' is not the expected real battle state.");
+            SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-{stage}.png"), requireFullHd: true);
+            GD.Print($"C01_REVIEW_READY stage={stage} revision={revision} selection={kind}");
+        }
+    }
+
+    private async Task PressReviewKey(Key key)
+    {
+        foreach (var pressed in new[] { true, false })
+        {
+            using var input = new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = pressed };
+            GetViewport().PushInput(input, true);
+        }
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }
 
     private async Task PressOpeningButton(Node root, string name)
@@ -447,6 +500,17 @@ public partial class NativeCapture : Node
         };
     }
 
+    private void SaveViewportPng(string path, bool requireFullHd)
+    {
+        using var image = GetViewport().GetTexture().GetImage();
+        if (requireFullHd && (image.GetWidth() != 1920 || image.GetHeight() != 1080))
+            throw new InvalidOperationException("Expected the actual native 1920×1080 viewport.");
+        var error = image.SavePng(path);
+        if (error != Error.Ok)
+            throw new IOException($"Native capture failed: {path}, {error}");
+        GD.Print($"Native viewport captured: {path} ({image.GetWidth()}×{image.GetHeight()}).");
+    }
+
     private async void Capture(bool quitAfter = false)
     {
         if (_capturing || _directory.Length == 0)
@@ -459,16 +523,11 @@ public partial class NativeCapture : Node
             var processMilliseconds = Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000;
             var drawCalls = Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);
             var nodes = Performance.GetMonitor(Performance.Monitor.ObjectNodeCount);
-            using var image = GetViewport().GetTexture().GetImage();
-            if (quitAfter && (image.GetWidth() != 1920 || image.GetHeight() != 1080
-                || FindBattleScreen(this) is not { DisplayedRevision: 0 } battle
+            if (quitAfter && (FindBattleScreen(this) is not { DisplayedRevision: 0 } battle
                 || battle.Board is not { ProjectionUnitCount: > 0, IsPresenting: false }))
                 throw new InvalidOperationException("Expected a settled, untouched C01 opening at native 1920×1080.");
             var path = Path.Combine(_directory, $"native-{++_sequence:000}.png");
-            var error = image.SavePng(path);
-            if (error != Error.Ok)
-                throw new IOException($"Native capture failed: {path}, {error}");
-            GD.Print($"Native viewport captured: {path} ({image.GetWidth()}×{image.GetHeight()}).");
+            SaveViewportPng(path, requireFullHd: quitAfter);
             GD.Print($"Native frame observation before readback: {fps:F1} FPS, process {processMilliseconds:F2} ms, "
                 + $"draw calls {drawCalls}, scene nodes {nodes}.");
             if (quitAfter)
