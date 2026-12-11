@@ -90,3 +90,28 @@ The existing ranged clip fits the authored ready/windup/release/recover poses;
 generic appearances and other scenes are untouched. Source images and packing
 record archived privately. Rights review and native whole-scene acceptance
 remain pending.
+
+## Physically traversable architecture redesign (2026-12-11)
+
+Original generated sources (built-in OpenAI image tool, using the project's
+own earlier PNGs only as visual references, no third-party game artwork):
+
+- `exec-9aacd46d-daa0-4ed3-85f6-bfd559b4f006.png`, SHA-256
+  `8d4e1d7444220e00c1be0b9e6783f57e1da843eb22144937667b1e0102b61643`.
+  Brief: tall open medieval limestone arch with two grounded piers, authentic
+  arch masonry, no portcullis blocking the passage, transparent aperture,
+  matching original bright refined pixel treatment and isometric direction.
+  Derived `gatehouse.png` (152×152): high-confidence alpha crop, resample and
+  register passage origin. Its new actual pier support cells own movement
+  constraints through canonical map terrain, not a duplicated visual collision.
+- `exec-6f9fc0fa-e456-4dda-a8c6-01d747b5fa8f.png`, SHA-256
+  `d9b4f1f4b1d408dd117c42880faefd5def9bfc1c164e843465bb0e02ad72f33e`.
+  Brief: one-story caretaker shop/home with adult-facing full-height wooden
+  door, one window, warm timber/plaster, slate gable, stone footing and consistent
+  light. Derived `cottage.png` (148×136): alpha crop, resample and re-register
+  its physical foundation on the real terrace. Avoid miniature two-story
+  facade with a door smaller than a standing character.
+
+Rights review remains pending. Git tracks the exact derived PNGs. These are
+original project asset redesigns, not copies of Sword of Convallaria, Tactics
+Ogre or Metal Slug Tactics art.

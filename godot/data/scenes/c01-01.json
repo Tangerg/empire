@@ -29,7 +29,7 @@
       "x": 13.5,
       "y": 1.6,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 1.2,
       "flip": false,
       "standingShadow": true
     },
@@ -1187,10 +1187,10 @@
     },
     {
       "id": "ruins-c01-cottage",
-      "x": 15.5,
+      "x": 15.2,
       "y": 5.5,
       "layer": "under-units",
-      "scale": 1.05,
+      "scale": 1.2,
       "flip": true,
       "standingShadow": true
     },
@@ -1211,24 +1211,6 @@
       "scale": 0.82,
       "flip": true,
       "standingShadow": true
-    },
-    {
-      "id": "ruins-c01-ruin-wall",
-      "x": 12.55,
-      "y": 0.55,
-      "layer": "under-units",
-      "scale": 1.05,
-      "flip": false,
-      "standingShadow": false
-    },
-    {
-      "id": "ruins-c01-ruin-wall",
-      "x": 14.45,
-      "y": 0.55,
-      "layer": "under-units",
-      "scale": 1.05,
-      "flip": true,
-      "standingShadow": false
     }
   ],
   "framePlacements": [],

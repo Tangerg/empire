@@ -44,7 +44,8 @@ public partial class PixelSitePickingChecks : Node
         AddChild(board);
         try
         {
-            board.Configure(new(AssetCatalog.Load(actorArtPath: scene.ActorArtPath), EnvironmentCatalog.Load(),
+            var assets = AssetCatalog.Load(actorArtPath: scene.ActorArtPath);
+            board.Configure(new(assets, EnvironmentCatalog.Load(),
                 engine.Grids.Get(level["rules"]?["grid"]?.GetValue<string>() ?? "square4"), engine.Catalog, rendering.Plane), level, scene);
             board.ConfigureGround(rendering.Ground);
             board.ConfigureDynamicState();
@@ -57,7 +58,7 @@ public partial class PixelSitePickingChecks : Node
             {
                 CheckScenicWaterBanks(board.Projection, view, state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckShoreCorners(state["map"]!.AsObject(), scene.PixelGroundPath!);
-                CheckSceneryContacts(board, scene, new TacticalBattlefield(state, engine.Catalog));
+                CheckSceneryContacts(board, scene, new TacticalBattlefield(state, engine.Catalog), assets);
                 CheckBridgeApproaches(state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckPhysicalLayout(board.Projection, view, scene, state["map"]!.AsObject());
             }
@@ -238,7 +239,7 @@ public partial class PixelSitePickingChecks : Node
         GD.Print($"PIXEL_BRIDGE_APPROACH_OK {approaches} unpaved approaches have continuous visual paths");
     }
 
-    private static void CheckSceneryContacts(BoardView board, AuthoredScene scene, TacticalBattlefield battlefield)
+    private static void CheckSceneryContacts(BoardView board, AuthoredScene scene, TacticalBattlefield battlefield, AssetCatalog assets)
     {
         var map = battlefield.Map;
         var art = PresentationJson.Load<PixelGroundDocument>(scene.PixelGroundPath!);
@@ -297,11 +298,16 @@ public partial class PixelSitePickingChecks : Node
                 var rect = sprite.GetRect();
                 var level = board.Projection.SurfaceHeight(contact,sprite.Position)/board.Projection.ElevationStep;
                 var samples = new List<Vector2> { contact };
+                var openGate = id=="ruins-c01-gatehouse";
+                var gateSupports = new int[2];
                 for (var sx=(int)(image.GetWidth()*.15);sx<(int)(image.GetWidth()*.85);sx+=2)
                     for (var sy=image.GetHeight()-1;sy>=0;sy--)
                     {
                         var sampleX=sprite.FlipH?image.GetWidth()-1-sx:sx;
                         if (image.GetPixel(sampleX,sy).A<.6f) continue;
+                        // The bottom visible arch lintel over an open passage is
+                        // not a foundation. Both actual pier feet must be supported.
+                        if (openGate && sy<image.GetHeight()*.8f) break;
                         var projected=sprite.Position+(rect.Position+new Vector2(sx,sy))*sprite.Scale;
                         var logical=board.Projection.LogicalGroundPoint(projected+Vector2.Down*level*board.Projection.ElevationStep);
                         var bx=(int)MathF.Floor(logical.X/BoardProjection.TileSize);
@@ -310,14 +316,23 @@ public partial class PixelSitePickingChecks : Node
                             || art.MaterialRole(roles[by*width+bx],bx,by) is "water" or "outside" or "bridge"
                             || Math.Abs(elevation[by*width+bx]-level)>.3f))
                             throw new InvalidOperationException($"C01 structure '{id}' has a sampled unsupported ground contact at {bx},{by}.");
+                        if (openGate)
+                        {
+                            if (battlefield.Cell(new Coord(bx,by)).Admits("foot") || battlefield.Cell(new Coord(bx,by)).Admits("mounted"))
+                                throw new InvalidOperationException($"Gate pier occupies a legal ground-unit cell at {bx},{by}.");
+                            gateSupports[sx<image.GetWidth()/2?0:1]++;
+                        }
                         if (structures.Contains(id)) foundationSamples++;
                         samples.Add(logical);
                         break;
                     }
-                // Gatehouses intentionally straddle a road; the gate opening is
-                // the passage. Other solid props leave a standing envelope on all
-                // canonical ground-unit cells, not just the three witnessed routes.
-                if (id != "ruins-c01-gatehouse")
+                if (openGate)
+                {
+                    if (gateSupports.Any(count=>count==0))
+                        throw new InvalidOperationException("An open gate must have two supported pier feet.");
+                    CheckGatePassage(sprite, assets, battlefield, new Coord(x,y));
+                }
+                else
                 {
                     var conflicts = groundStops.Where(stop=>Math.Abs(stop.Height-level)<.3
                         && samples.Any(sample=>sample.DistanceTo(stop.Contact)<BoardProjection.TileSize*.23f))
@@ -329,6 +344,48 @@ public partial class PixelSitePickingChecks : Node
             contacts++;
         }
         GD.Print($"PIXEL_SCENERY_CONTACT_OK {contacts} actual scene contacts; {foundationSamples} sampled foundation pixels; {groundStops.Length} foot/mounted-admitting cell centers clear");
+    }
+
+    private static void CheckGatePassage(Sprite2D gate, AssetCatalog assets, TacticalBattlefield battlefield, Coord center)
+    {
+        foreach (var movement in new[] { "foot", "mounted" })
+        {
+            var entrance = new Coord(center.X,center.Y-1);
+            var courtyard = new Coord(center.X,center.Y+1);
+            if (!battlefield.Cell(entrance).Admits(movement) || !battlefield.Cell(center).Admits(movement)
+                || !battlefield.Cell(courtyard).Admits(movement)
+                || battlefield.TraversalCost(entrance,center,movement) is null
+                || battlefield.TraversalCost(center,courtyard,movement) is null)
+                throw new InvalidOperationException("The gate must connect an accessible entrance and courtyard.");
+        }
+        using var architecture = gate.Texture.GetImage();
+        // Use actual named runtime actor silhouettes at their registered scales:
+        // an aperture that is visually too small cannot be fixed by rule exceptions.
+        foreach (var (type,key) in new[] { ("c01.swordsman","campaign-torren"), ("c01.roderick","roderick-reserve") })
+        {
+            var unit = assets.CreateSprite(assets.ResolveUnit(type,key));
+            try
+            {
+                using var actor = unit.Texture.GetImage();
+                var actorRect = unit.GetRect();
+                var gateRect = gate.GetRect();
+                foreach (var direction in new[] { 1f,-1f })
+                    for (var y=0;y<actor.GetHeight();y++)
+                        for (var x=0;x<actor.GetWidth();x++)
+                        {
+                            if (actor.GetPixel(x,y).A<.6f) continue;
+                            var offset=(actorRect.Position+new Vector2(x,y))*unit.Scale;
+                            offset.X*=direction;
+                            var at=offset/gate.Scale-gateRect.Position;
+                            var gx=(int)Mathf.Round(at.X); var gy=(int)Mathf.Round(at.Y);
+                            if (gx<0 || gy<0 || gx>=architecture.GetWidth() || gy>=architecture.GetHeight()
+                                || architecture.GetPixel(gx,gy).A>=.6f)
+                                throw new InvalidOperationException($"Actual gate opening cannot accommodate {key} at native art scale.");
+                        }
+            }
+            finally { unit.Free(); }
+        }
+        GD.Print("PIXEL_GATE_PASSAGE_OK two canonical supports; true road connection; foot and mounted silhouettes");
     }
 
     private static void CheckShoreCorners(JsonObject map, string artPath)
