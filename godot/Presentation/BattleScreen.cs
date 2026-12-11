@@ -480,6 +480,8 @@ public partial class BattleScreen : Control
             }
         }
         _eventLog.Text = message;
+        if (_hudProfile.PixelChrome)
+            ConfigureFeedbackLayout();
         _eventLog.Visible = true;
         var toast = ++_toastGeneration;
         if (!IsInsideTree())
@@ -904,32 +906,58 @@ public partial class BattleScreen : Control
         _coverage.MouseFilter = MouseFilterEnum.Ignore;
         _coverage.Visible = false;
         AddChild(_coverage);
+        _eventLog.Resized += PositionPixelCoverage;
         ConfigureFeedbackLayout();
         ResizeHud();
     }
 
     private void ConfigureFeedbackLayout()
     {
-        // The compact forest HUD occupies the left column; keep transient journal
-        // and artwork notices in the open center lane, not on top of objective text.
+        if (_eventLog is null)
+            return;
+        // Keep the compact journal below the native party strip. Its backing is part
+        // of the label, so the transient receipt neither leaves a stale plate nor owns input.
         if (_hudProfile.PixelChrome)
         {
-            OverlayRect(_eventLog, .5f, 0, .5f, 0, -190, 112, 190, 144);
-            OverlayRect(_coverage, .5f, 0, .5f, 0, -190, 148, 190, 170);
+            var top = TacticalHud.PartyStripBottom(Size.X) + 8;
+            OverlayRect(_eventLog, .5f, 0, .5f, 0, -190, top, 190, top + 34);
+            if (!_eventLog.HasThemeStyleboxOverride("normal"))
+                _eventLog.AddThemeStyleboxOverride("normal", TacticalHudStyle.PixelPanel("#292820ed", 5, "#9a8462"));
+            _eventLog.AddThemeColorOverride("font_color", TacticalHudStyle.Ink);
+            _eventLog.VerticalAlignment = VerticalAlignment.Center;
             _eventLog.HorizontalAlignment = _coverage.HorizontalAlignment = HorizontalAlignment.Center;
+            PositionPixelCoverage();
         }
         else if (_hudProfile.PlainSurfaces)
         {
+            RestoreEventLogStyle();
             OverlayRect(_eventLog, .5f, 0, .5f, 0, -164, 8, 164, 50);
             OverlayRect(_coverage, .5f, 0, .5f, 0, -164, 52, 164, 88);
             _eventLog.HorizontalAlignment = _coverage.HorizontalAlignment = HorizontalAlignment.Center;
         }
         else
         {
+            RestoreEventLogStyle();
             OverlayRect(_eventLog, 0, 0, 0, 0, 28, 104, 324, 148);
             OverlayRect(_coverage, 0, 0, 0, 0, 28, 152, 324, 190);
             _eventLog.HorizontalAlignment = _coverage.HorizontalAlignment = HorizontalAlignment.Left;
         }
+    }
+
+    private void PositionPixelCoverage()
+    {
+        if (!_hudProfile.PixelChrome || _coverage is null)
+            return;
+        // The bundled font and wrapped line count own the final label height.
+        var top = _eventLog.GetRect().End.Y + 4;
+        OverlayRect(_coverage, .5f, 0, .5f, 0, -190, top, 190, top + 24);
+    }
+
+    private void RestoreEventLogStyle()
+    {
+        _eventLog.RemoveThemeStyleboxOverride("normal");
+        _eventLog.AddThemeColorOverride("font_color", TacticalHudStyle.Muted);
+        _eventLog.VerticalAlignment = VerticalAlignment.Top;
     }
 
     private static void OverlayRect(Control control, float left, float top, float right, float bottom, float x1, float y1, float x2, float y2)
@@ -948,6 +976,7 @@ public partial class BattleScreen : Control
     {
         if (_hud is not null)
             _hud.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        ConfigureFeedbackLayout();
     }
 
     private void ResizeCamera()

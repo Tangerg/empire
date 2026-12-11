@@ -22,6 +22,7 @@ public sealed class PixelGroundDocument
     public Dictionary<int, PixelBridgeArt> HorizontalBridges { get; init; } = [];
     public string? WaterShader { get; init; }
     public bool OrganicSeams { get; init; } = true;
+    public float? OrganicShoreWidth { get; init; }
     public Dictionary<string, string> TerrainRoles { get; init; } = new(StringComparer.Ordinal);
     public string[] ScenicTerrain { get; init; } = [];
     public string[] CliffLipArt { get; init; } = [];
@@ -76,10 +77,15 @@ public partial class PixelGroundView : BoardGroundView
                 + (Math.Max(0, maximumHeight) - Math.Min(0, minimumHeight)) * step), step);
     }
 
-    public static BoardGroundFactory Factory(PixelGroundDocument art) => (rules, _) => new PixelGroundView
+    public static BoardGroundFactory Factory(PixelGroundDocument art)
     {
-        Name = "PixelGround", _art = art, _environment = rules.Environment, _content = rules.Content, _shadows = rules.Shadows
-    };
+        if (art.OrganicShoreWidth is { } width && (!(width > 0) || width > BoardProjection.TileSize / 2))
+            throw new InvalidOperationException("Organic shore width must be positive and no more than half a tile.");
+        return (rules, _) => new PixelGroundView
+        {
+            Name = "PixelGround", _art = art, _environment = rules.Environment, _content = rules.Content, _shadows = rules.Shadows
+        };
+    }
 
     public override IReadOnlySet<Coord> ScenicCells(string[] tiles, Vector2I size)
     {
@@ -429,13 +435,8 @@ internal partial class PixelField : Node2D
                             for (var px = 0; px < cell; px += shoreStep)
                             {
                                 var point = new Vector2(px + 1, py + 1);
-                                var dist = Mathf.Min(Mathf.Min(banks[0] ? point.X : cell, banks[1] ? cell-point.X : cell),
-                                    Mathf.Min(banks[2] ? point.Y : cell, banks[3] ? cell-point.Y : cell));
-                                for (var corner = 0; corner < 4; corner++)
-                                    if (corners[corner])
-                                        dist = Math.Min(dist, point.DistanceTo(new Vector2(corner % 2 * cell, corner / 2 * cell)));
-                                var phase = (start.X + point.X) * .13f + (start.Y + point.Y) * .19f;
-                                var irregular = 2.3f * Mathf.Sin(phase) + 1.4f * Mathf.Sin(phase * 2.21f);
+                                var dist = ContactDistance(point, cell, banks, corners);
+                                var irregular = ShoreVariation(start + point);
                                 var margin = 1f - Mathf.SmoothStep(1, 11, dist + irregular);
                                 var contact = 1f - Mathf.SmoothStep(0, 3.8f, dist + irregular * .45f);
                                 var patch = new Rect2(start + new Vector2(px,py), Vector2.One * shoreStep);
@@ -451,16 +452,19 @@ internal partial class PixelField : Node2D
                 {
                     bool[] wet = [Tile(x-1,y) == "water", Tile(x+1,y) == "water",
                         Tile(x,y-1) == "water", Tile(x,y+1) == "water"];
-                    if (wet.Any(value => value))
+                    var organicWidth = Art.OrganicShoreWidth;
+                    bool[] corners = organicWidth is not null
+                        ? [Tile(x-1,y-1) == "water", Tile(x+1,y-1) == "water",
+                            Tile(x-1,y+1) == "water", Tile(x+1,y+1) == "water"]
+                        : [false, false, false, false];
+                    if (wet.Any(value => value) || corners.Any(value => value))
                     {
                         const int bankStep = 2;
                         for (var py = 0; py < cell; py += bankStep)
                             for (var px = 0; px < cell; px += bankStep)
                             {
-                                var dist = Math.Min(Math.Min(wet[0] ? px+1 : cell, wet[1] ? cell-px-1 : cell),
-                                    Math.Min(wet[2] ? py+1 : cell, wet[3] ? cell-py-1 : cell));
-                                var phase = (start.X+px)*.14f + (start.Y+py)*.18f;
-                                var opacity = (1-Mathf.SmoothStep(0, 6, dist + 2*Mathf.Sin(phase)))*.38f;
+                                var point = new Vector2(px+1, py+1);
+                                var opacity = LandShoreOpacity(organicWidth, start, point, cell, wet, corners);
                                 if (opacity > 0) Fill(earth, new Rect2(start + new Vector2(px,py),
                                     Vector2.One * bankStep), new Color(tint.R,tint.G,tint.B,opacity));
                             }
@@ -486,12 +490,7 @@ internal partial class PixelField : Node2D
                         for (var py = 0; py < cell; py += seamStep)
                             for (var px = 0; px < cell; px += seamStep)
                             {
-                                float dist = Mathf.Min(Mathf.Min(seam[0] ? px + 1 : cell, seam[1] ? cell - px - 1 : cell),
-                                    Mathf.Min(seam[2] ? py + 1 : cell, seam[3] ? cell - py - 1 : cell));
-                                for (var corner = 0; corner < 4; corner++)
-                                    if (corners[corner])
-                                        dist = Mathf.Min(dist, new Vector2(px + 1, py + 1).DistanceTo(
-                                            new Vector2(corner % 2 * cell, corner / 2 * cell)));
+                                var dist = ContactDistance(new Vector2(px+1, py+1), cell, seam, corners);
                                 var phase = (x * cell + px) * .21f + (y * cell + py) * .12f;
                                 var variation = 4.2f * Mathf.Sin(phase) + 1.8f * Mathf.Sin(phase * 2.3f);
                                 var alpha = forestTile
@@ -519,6 +518,31 @@ internal partial class PixelField : Node2D
                     }
             }
 
+    }
+
+    internal static float LandShoreOpacity(float? organicWidth, Vector2 start, Vector2 point,
+        int cell, bool[] sides, bool[] corners)
+    {
+        var distance = ContactDistance(point, cell, sides, organicWidth is null ? Array.Empty<bool>() : corners);
+        var irregular = organicWidth is not null ? ShoreVariation(start + point)
+            : 2 * Mathf.Sin((start.X+point.X-1)*.14f + (start.Y+point.Y-1)*.18f);
+        return (1 - Mathf.SmoothStep(0, organicWidth ?? 6, distance + irregular)) * .38f;
+    }
+
+    internal static float ContactDistance(Vector2 point, int cell, bool[] sides, bool[] corners)
+    {
+        var distance = Mathf.Min(Mathf.Min(sides[0] ? point.X : cell, sides[1] ? cell-point.X : cell),
+            Mathf.Min(sides[2] ? point.Y : cell, sides[3] ? cell-point.Y : cell));
+        for (var corner = 0; corner < corners.Length; corner++)
+            if (corners[corner])
+                distance = Math.Min(distance, point.DistanceTo(new Vector2(corner % 2 * cell, corner / 2 * cell)));
+        return distance;
+    }
+
+    private static float ShoreVariation(Vector2 point)
+    {
+        var phase = point.X * .13f + point.Y * .19f;
+        return 2.3f * Mathf.Sin(phase) + 1.4f * Mathf.Sin(phase * 2.21f);
     }
 
     private static float TrailOpacity(PixelTrail trail, Vector2 point)

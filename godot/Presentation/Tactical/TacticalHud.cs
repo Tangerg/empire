@@ -966,6 +966,8 @@ public partial class TacticalHud : Control
         }
     }
 
+    internal static int PartyStripBottom(float viewportWidth) => viewportWidth >= 1500 ? 124 : 104;
+
     private void MountPartyStrip(TacticalHudProjection projection, string? focusKey)
     {
         if (art is null || projection.Party is not { Count: > 0 } party)
@@ -977,7 +979,7 @@ public partial class TacticalHud : Control
         {
             if (!GodotObject.IsInstanceValid(strip) || !strip.IsInsideTree()) return;
             var width = Math.Clamp(Size.X - 580, party.Count * 60, party.Count * 94);
-            Place(strip, 0, 0, 0, 0, 260, 8, 260 + width, Size.X >= 1500 ? 124 : 104);
+            Place(strip, 0, 0, 0, 0, 260, 8, 260 + width, PartyStripBottom(Size.X));
         }
         Resized += Fit;
         strip.TreeExiting += () => Resized -= Fit;

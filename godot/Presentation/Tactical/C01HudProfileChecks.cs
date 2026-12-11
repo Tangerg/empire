@@ -135,6 +135,34 @@ public partial class C01HudProfileChecks : Node
                 RemoveChild(hud);
                 hud.Free();
             }
+            // Mount the real screen, not a detached label: receipts must respect both the
+            // party strip and the separate artwork notice while keeping the map interactive.
+            var screen = new BattleScreen();
+            AddChild(screen);
+            var rendering = BoardSceneRendering.Load(c01Scene, opening, c01.Snapshot()["map"]!.AsObject());
+            screen.BindSession(new(text, presentation.Battle, PortraitCatalogResources.Load(), c01,
+                new(AssetCatalog.Load(actorArtPath: c01Scene.ActorArtPath), EnvironmentCatalog.Load(),
+                    engine.Grids.Get("square4"), engine.Catalog, rendering.Plane)), opening, c01Scene);
+            screen.ConfigureGround(rendering.Ground);
+            screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopLeft);
+            var receipt = (Label)screen.FindChild("BattleEventLog", true, false);
+            var notice = (Label)screen.FindChild("ArtworkNotice", true, false);
+            var party = (Control)screen.FindChild("PartyStrip", true, false);
+            foreach (var size in new[] { new Vector2(960, 640), new Vector2(1499, 900), new Vector2(1500, 900), new Vector2(1920, 1080), new Vector2(960, 640) })
+            {
+                screen.Size = size;
+                screen.AppendMessage("莱娅的指挥官回合收入：指挥点加一，中央村落状态已经更新。");
+                await Frames();
+                var rect = receipt.GetGlobalRect();
+                Require(!rect.Intersects(party.GetGlobalRect()) && rect.End.Y <= notice.GetGlobalRect().Position.Y
+                    && screen.GetGlobalRect().Encloses(rect) && receipt.GetLineCount() == receipt.GetVisibleLineCount(),
+                    "The two-line C01 journal remains readable and outside party and notice bounds, even when resized across the large layout breakpoint.");
+                Require(receipt.GetThemeStylebox("normal") is StyleBoxFlat surface && surface.BgColor.A >= .9f
+                    && receipt.MouseFilter == Control.MouseFilterEnum.Ignore && receipt.FocusMode == Control.FocusModeEnum.None,
+                    "The event's own backing ensures contrast without intercepting battlefield input.");
+            }
+            RemoveChild(screen);
+            screen.Free();
             Require(stateBefore == EcmaJson.Stringify(c01.Snapshot()), "HUD interaction did not advance canonical battle state");
             GD.Print($"C01_HUD_PROFILE_CHECKS_OK {assertions} assertions");
             GetTree().Quit(0);

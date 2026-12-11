@@ -53,7 +53,13 @@ public partial class PixelSitePickingChecks : Node
             if (board.RenderingIssueCount != 0 || view.Sites.Count == 0)
                 throw new InvalidOperationException($"Missing authored site or rendering issue: {id}.");
             if (id == "c01-01")
+            {
                 CheckScenicWaterBanks(board.Projection, view, state["map"]!.AsObject(), scene.PixelGroundPath!);
+                CheckShoreCorners(state["map"]!.AsObject(), scene.PixelGroundPath!);
+                CheckSceneryContacts(board, scene, state["map"]!.AsObject());
+            }
+            else if (PresentationJson.Load<PixelGroundDocument>(scene.PixelGroundPath!).OrganicShoreWidth is not null)
+                throw new InvalidOperationException("Only the C01 artist profile opts into the rounded land contact.");
             foreach (var site in view.Sites)
             {
                 var entry = view.DepthEntries.Single(e => e.SelectionCell == site.Cell);
@@ -80,6 +86,61 @@ public partial class PixelSitePickingChecks : Node
             board.QueueFree();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
+    }
+
+    private static void CheckSceneryContacts(BoardView board, AuthoredScene scene, JsonObject map)
+    {
+        var art = PresentationJson.Load<PixelGroundDocument>(scene.PixelGroundPath!);
+        var width = map["width"]!.GetValue<int>();
+        var roles = map["tiles"]!.AsArray().Select(tile => art.Role(tile!.GetValue<string>())).ToArray();
+        var trees = new HashSet<string> { "ruins-c01-pines", "ruins-c01-oak", "ruins-c01-gold-maple",
+            "ruins-c01-red-maple", "ruins-c01-gold-aspen", "ruins-c01-spring-birch" };
+        var contacts = 0;
+        for (var index = 0; index < scene.Placements.Count; index++)
+        {
+            var placement = scene.Placements[index];
+            if (placement.Id is not { } id || !trees.Contains(id) && id != "ruins-c01-shelter") continue;
+            var contact = new Vector2((float)placement.X, (float)placement.Y + 1) * BoardProjection.TileSize;
+            var x = (int)(contact.X / BoardProjection.TileSize);
+            var y = (int)(contact.Y / BoardProjection.TileSize);
+            var role = art.MaterialRole(roles[y * width + x], x, y);
+            if (trees.Contains(id) && role is "water" or "outside" || id == "ruins-c01-shelter" && role != "wall")
+                throw new InvalidOperationException($"C01 scenery '{id}' has an incompatible material contact at {x},{y}: {role}.");
+            var sprite = board.GetNode<Sprite2D>($"AuthoredScene/AuthoredStanding/Placement_{index}");
+            if (!sprite.Position.IsEqualApprox(board.Projection.Project(contact)))
+                throw new InvalidOperationException($"C01 scenery '{id}' has detached from the projected terrain.");
+            contacts++;
+        }
+        GD.Print($"PIXEL_SCENERY_CONTACT_OK {contacts} actual trees and shelter contacts");
+    }
+
+    private static void CheckShoreCorners(JsonObject map, string artPath)
+    {
+        var art = PresentationJson.Load<PixelGroundDocument>(artPath);
+        var width = map["width"]!.GetValue<int>();
+        var height = map["height"]!.GetValue<int>();
+        var roles = map["tiles"]!.AsArray().Select(tile => art.Role(tile!.GetValue<string>())).ToArray();
+        string Tile(int x, int y) => x >= 0 && y >= 0 && x < width && y < height
+            ? art.MaterialRole(roles[y * width + x], x, y) : "outside";
+        var covered = 0;
+        for (var y = 0; y < height; y++)
+            for (var x = 0; x < width; x++)
+            {
+                if (roles[y * width + x] is not ("plain" or "forest")) continue;
+                bool[] sides = [Tile(x-1,y) == "water", Tile(x+1,y) == "water", Tile(x,y-1) == "water", Tile(x,y+1) == "water"];
+                bool[] corners = [Tile(x-1,y-1) == "water", Tile(x+1,y-1) == "water", Tile(x-1,y+1) == "water", Tile(x+1,y+1) == "water"];
+                if (sides.Any(value => value) || !corners.Any(value => value)) continue;
+                var start = new Vector2(x*32, y*32);
+                var corner = Array.IndexOf(corners, true);
+                var point = new Vector2(corner % 2 == 0 ? 1 : 31, corner / 2 == 0 ? 1 : 31);
+                if (PixelField.LandShoreOpacity(art.OrganicShoreWidth, start, point, 32, sides, corners) <= 0
+                    || PixelField.LandShoreOpacity(null, start, point, 32, sides, corners) != 0)
+                    throw new InvalidOperationException($"C01 diagonal water contact is missing at {x},{y}.");
+                covered++;
+            }
+        if (covered == 0)
+            throw new InvalidOperationException("The actual C01 map no longer exercises any diagonal-only river contacts.");
+        GD.Print($"PIXEL_SHORE_CORNER_OK {covered} playable dry corners");
     }
 
     private static void CheckScenicWaterBanks(BoardProjection projection, PixelGroundView view, JsonObject map, string artPath)
