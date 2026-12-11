@@ -480,7 +480,7 @@ public partial class BattleScreen : Control
             }
         }
         _eventLog.Text = message;
-        if (_hudProfile.PixelChrome)
+        if (_hudProfile.PartyAlignedReceipts)
             ConfigureFeedbackLayout();
         _eventLog.Visible = true;
         var toast = ++_toastGeneration;
@@ -917,7 +917,7 @@ public partial class BattleScreen : Control
             return;
         // Keep the compact journal below the native party strip. Its backing is part
         // of the label, so the transient receipt neither leaves a stale plate nor owns input.
-        if (_hudProfile.PixelChrome)
+        if (_hudProfile.PartyAlignedReceipts)
         {
             var top = TacticalHud.PartyStripBottom(Size.X) + 8;
             OverlayRect(_eventLog, .5f, 0, .5f, 0, -190, top, 190, top + 34);
@@ -927,6 +927,13 @@ public partial class BattleScreen : Control
             _eventLog.VerticalAlignment = VerticalAlignment.Center;
             _eventLog.HorizontalAlignment = _coverage.HorizontalAlignment = HorizontalAlignment.Center;
             PositionPixelCoverage();
+        }
+        else if (_hudProfile.PixelChrome)
+        {
+            RestoreEventLogStyle();
+            OverlayRect(_eventLog, .5f, 0, .5f, 0, -190, 112, 190, 144);
+            OverlayRect(_coverage, .5f, 0, .5f, 0, -190, 148, 190, 170);
+            _eventLog.HorizontalAlignment = _coverage.HorizontalAlignment = HorizontalAlignment.Center;
         }
         else if (_hudProfile.PlainSurfaces)
         {
@@ -946,7 +953,7 @@ public partial class BattleScreen : Control
 
     private void PositionPixelCoverage()
     {
-        if (!_hudProfile.PixelChrome || _coverage is null)
+        if (!_hudProfile.PartyAlignedReceipts || _coverage is null)
             return;
         // The bundled font and wrapped line count own the final label height.
         var top = _eventLog.GetRect().End.Y + 4;

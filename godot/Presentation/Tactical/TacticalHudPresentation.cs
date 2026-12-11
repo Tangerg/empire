@@ -18,6 +18,7 @@ public sealed record TacticalHudPresentation
         get; init;
     }
     public bool PixelChrome { get; init; }
+    public bool PartyAlignedReceipts { get; init; }
     public string? IconOverridesPath { get; init; }
     public static TacticalHudPresentation Default { get; } = new();
 
@@ -28,6 +29,8 @@ public sealed record TacticalHudPresentation
         var document = PresentationJson.Load<TacticalHudPresentation>(path);
         if (document.Schema != 1)
             throw new InvalidOperationException("Unsupported tactical HUD presentation schema.");
+        if (document.PartyAlignedReceipts && !document.PixelChrome)
+            throw new InvalidOperationException("Party-aligned receipts require the pixel party strip.");
         return document;
     }
 }

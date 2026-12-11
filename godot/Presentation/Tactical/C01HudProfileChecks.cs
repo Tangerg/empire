@@ -55,6 +55,10 @@ public partial class C01HudProfileChecks : Node
             var c01 = new GrayFlagSession(new(engine, presentation, new JsonArray()), opening);
             var c01Profile = TacticalHudPresentation.Resolve(TerrainChecks.Scene(opening));
             var c01Scene = TerrainChecks.Scene(opening);
+            Require(c01Profile.PartyAlignedReceipts, "The western fantasy opening opts into the new receipt layout.");
+            foreach (var id in new[] { "c02-sector-1", "c03-northern-road" })
+                Require(!TacticalHudPresentation.Resolve(AuthoredScene.Load($"res://data/scenes/{id}.json")).PartyAlignedReceipts,
+                    "The paused scripts retain their existing chrome.");
             var c01Art = TacticalHudArt.Load(AssetCatalog.Load(actorArtPath: c01Scene.ActorArtPath),
                 PortraitCatalogResources.Load(), c01Profile.IconOverridesPath);
             Require(c01Art.Icon("ability:wait") is not null, "The native C01 wait order has authored icon art");
