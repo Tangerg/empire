@@ -74,7 +74,7 @@ public static class DefaultBattlePlugins
     public static EnginePlugin AiPlanning
     {
         get;
-    } = new("engine.ai-planning", 2, context =>
+    } = new("engine.ai-planning", 3, context =>
     {
         context.Provide(Keys.AiObjectiveAdvisors, DefaultAiObjectiveAdvisors.Create());
         context.Provide(Keys.AbilityAiEvaluators, DefaultAbilityAiEvaluators.Create());

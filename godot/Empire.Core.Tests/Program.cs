@@ -101,6 +101,7 @@ Check("explicit main attack activation and completion", () => AttackActivationCh
 Check("structure lifecycle and redstone routes", () => StructureLifecycleChecks.Run(root));
 Check("escort mission and AI intent", () => EscortChecks.MissionAndIntent(root));
 Check("AI agenda readonly content and allocation", () => AiAgendaChecks.Run(root));
+Check("AI primary recipient scoring", () => AiAgendaChecks.CheckPrimaryRecipient(root));
 if (selectedCheck == "three bridges native replay/save")
     Check("three bridges native replay/save", () => ReplayChecks.ThreeBridges(root));
 Check("shipped native full-level replay/save", () => ReplayChecks.ShippedLevels(root));

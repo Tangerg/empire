@@ -52,6 +52,58 @@ internal static class AiAgendaChecks
         }
     }
 
+    public static void CheckPrimaryRecipient(string oracleRoot)
+    {
+        var packs = Read(Path.GetFullPath(Path.Combine(oracleRoot, "../../data/content-packs.json"))).AsArray();
+        var engine = new BattleEngine(packs);
+        JsonObject Player(int id) => new()
+        {
+            ["id"] = id, ["team"] = id, ["color"] = "#336699", ["controller"] = "human",
+            ["objectives"] = new JsonArray(new JsonObject { ["id"] = "route", ["type"] = "routEnemies" })
+        };
+        JsonObject Unit(string key, string type, int owner, int x, int y, int hp, string reaction) => new()
+        {
+            ["key"] = key, ["unit"] = type, ["owner"] = owner, ["x"] = x, ["y"] = y,
+            ["hp"] = hp, ["reaction"] = reaction
+        };
+        (double Utility, bool RecipientDies, double Strike) Evaluate(int aimedHp, int guardHp, bool intercept)
+        {
+            var state = engine.CreateState(new JsonObject
+            {
+                ["schema"] = 3, ["id"] = "test.intercept-score", ["width"] = 5, ["height"] = 3,
+                ["terrain"] = new JsonArray(".....", ".....", "....."),
+                ["players"] = new JsonArray(Player(1), Player(2)),
+                ["units"] = new JsonArray(Unit("actor", "c01.laiya", 1, 1, 1, 116, "counter"),
+                    Unit("aimed", "c01.archer", 2, 2, 1, aimedHp, "counter"),
+                    Unit("guard", "c01.banner-guard", 2, 2, 2, guardHp, intercept ? "support" : "counter")),
+                ["rules"] = new JsonObject { ["counterAttack"] = false }
+            });
+            var hash = StateDigest.Hash(state);
+            var actor = Empire.Core.Tactics.TacticalQueries.RequireUnit(state, 1);
+            var from = new Coord(1, 1);
+            var aimedAt = new Coord(2, 1);
+            var option = engine.CommandsAt(state, actor, from).Single(value => value.Ability == "attack" && value.Weapon == "c01.border-blade");
+            var forecast = engine.Combat.PreviewAttack(state, 1, from, aimedAt, option.Weapon!).PrimaryUnit!;
+            Require(forecast.DamageRecipient == (intercept ? 3 : 2) && (!intercept || forecast.DefenderHpAfter == aimedHp),
+                "The actual combat plan identifies the interceptor or unobstructed target.");
+            var turn = new AiTurnContext(engine.Ai.Planning, state, 1, .58);
+            var score = engine.Ai.Abilities.Get("attack").Score(new(turn, actor, from, option, aimedAt, 0));
+            Require(score is not null && StateDigest.Hash(state) == hash, "AI appraisal is a read-only legal utility query.");
+            return (score!.Value, forecast.RecipientDies, forecast.Strike.Damage);
+        }
+
+        var low = Evaluate(78, 10, true);
+        var lowAimed = Evaluate(1, 10, true);
+        var full = Evaluate(78, 112, true);
+        var fullAimed = Evaluate(1, 112, true);
+        Require(low.RecipientDies && !full.RecipientDies && low.Strike == lowAimed.Strike && full.Strike == fullAimed.Strike,
+            "The fixture holds the intercepted strike constant while varying the actual recipient's outcome.");
+        Require(low.Utility == lowAimed.Utility && full.Utility == fullAimed.Utility && low.Utility > full.Utility,
+            "Unharmed target HP cannot change primary AI utility; the actual guard's damage and defeat matter.");
+        Require(Evaluate(78, 10, false).Utility != Evaluate(1, 10, false).Utility,
+            "Unintercepted damage still values the actual aimed-at unit.");
+    }
+
     private static void BoundaryFixtures(AiPlanningDependencies planning)
     {
         JsonObject Terrain() => new()

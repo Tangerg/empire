@@ -58,12 +58,15 @@ public static class DefaultAbilityAiEvaluators
         }
         if (plan.PrimaryUnit is not { } forecast)
             return null;
-        var foeDefinition = content.Get("units", Text(foe, "type"));
+        // Interception may leave the aimed-at unit unharmed. Value the actual
+        // primary recipient recorded by the shared combat plan instead.
+        var recipient = RequireUnit(turn.State, forecast.DamageRecipient);
+        var recipientDefinition = content.Get("units", Text(recipient, "type"));
         var unitDefinition = content.Get("units", Text(context.Unit, "type"));
-        var dealt = Math.Min(forecast.Strike.Damage, Number(foe["hp"], "hp")) / Number(foeDefinition["maxHp"], "maxHp");
-        var score = dealt * Number(foeDefinition["value"], "value") * 1.15;
-        if (forecast.DefenderDies)
-            score += AiMeasures.UnitWorth(content, foe) * 0.65;
+        var dealt = (Number(recipient["hp"], "hp") - forecast.RecipientHpAfter) / Number(recipientDefinition["maxHp"], "maxHp");
+        var score = dealt * Number(recipientDefinition["value"], "value") * 1.15;
+        if (forecast.RecipientDies)
+            score += AiMeasures.UnitWorth(content, recipient) * 0.65;
         if (forecast.Counter is { } counter)
         {
             var taken = Math.Min(counter.Damage, Number(context.Unit["hp"], "hp")) / Number(unitDefinition["maxHp"], "maxHp");
@@ -71,13 +74,13 @@ public static class DefaultAbilityAiEvaluators
             if (forecast.AttackerDies)
                 score -= AiMeasures.UnitWorth(content, context.Unit) * 0.9;
         }
-        if (AiMeasures.Includes(foeDefinition["tags"], "support") ||
-            turn.Rules.Combat.Forecasts.UnitWeapons(foe).All(candidate => Number(candidate["minRange"], "minRange") > 1))
+        if (AiMeasures.Includes(recipientDefinition["tags"], "support") ||
+            turn.Rules.Combat.Forecasts.UnitWeapons(recipient).All(candidate => Number(candidate["minRange"], "minRange") > 1))
             score *= 1.1;
-        score += mission.PriorityUnits.GetValueOrDefault(Integer(foe, "id")) * 260;
+        score += mission.PriorityUnits.GetValueOrDefault(forecast.DamageRecipient) * 260;
         foreach (var (id, weight) in mission.ProtectedUnits)
             if (UnitById(turn.State, id) is { } protectedUnit)
-                score += weight * 80 / (1 + turn.Distance(Position(foe), Position(protectedUnit)));
+                score += weight * 80 / (1 + turn.Distance(Position(recipient), Position(protectedUnit)));
         return context.TacticalValue * 0.25 + score + CollateralValue(content, turn.State, plan);
     }
 

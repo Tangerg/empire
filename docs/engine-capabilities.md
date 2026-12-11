@@ -451,7 +451,10 @@ transaction commit/rollback; `UnitHealth` owns health invariants and
 `SupportOrders.PlanCapture` owns capture eligibility, contribution, threshold and
 result: the built-in capture ability, its AI evaluator and the command HUD use the
 same assessment. The native tactical-rules plugin version advances to 4, and
-AI planning to 2, so outdated saves/replays are not silently reinterpreted.
+AI planning to 3, so outdated saves/replays are not silently reinterpreted.
+AI attack utility borrows the actual primary damage recipient, remaining health
+and defeat from the shared combat forecast; interception no longer values the
+unharmed aimed-at unit as though it received the primary strike.
 `captureContribution` is an optional independent full-health
 contribution (default 100) and `captureThreshold` is the required site progress
 (default 100); existing authored thresholds remain unchanged. Only hostile or

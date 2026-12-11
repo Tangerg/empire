@@ -96,11 +96,11 @@ public partial class C01MissionChecks : Node
         var option = queries.MoveStops(healer.Id)
             .SelectMany(at => queries.CommandsAt(healer.Id, at).Where(command => command.Ability == "heal")
                 .SelectMany(command => command.TargetSubjects.Select(target => (At: at, Target: target))))
-            .First(candidate => candidate.Target.UnitId == 5);
+            .First(candidate => candidate.Target.UnitId == 7);
         var before = battle.Snapshot();
-        var recipient = TacticalQueries.RequireUnit(before, 5);
-        Check(recipient["key"]!.GetValue<string>() == "roderick-reserve" && recipient["hp"]!.GetValue<double>() == 87,
-            "Rush support branch must reach the real wounded reserve.");
+        var recipient = TacticalQueries.RequireUnit(before, 7);
+        Check(recipient["key"]!.GetValue<string>() == "ridge-guard" && recipient["hp"]!.GetValue<double>() == 52,
+            "Rush support branch must reach the real wounded guard.");
         selection.Hover(queries.Stamp, TacticalHit.Ground(option.At));
         Check(selection.Overlay().Helpful.Contains(option.Target.Cell), "Movement hover previews the real wounded ally.");
         selection.Click(queries.Stamp, TacticalHit.Ground(option.At));
@@ -110,12 +110,12 @@ public partial class C01MissionChecks : Node
         var order = selection.ChooseCommand(queries.Stamp, "heal").Request
             ?? throw new InvalidOperationException("The sole legal support recipient should dispatch only after explicit choice.");
         Check(battle.Dispatch(order.Action!.Value, battle.Revision).Accepted
-            && TacticalQueries.RequireUnit(battle.Snapshot(), 5)["hp"]!.GetValue<double>() == 117,
+            && TacticalQueries.RequireUnit(battle.Snapshot(), 7)["hp"]!.GetValue<double>() == 82,
             "The optional support action must actually restore 30 HP.");
         Check(battle.Dispatch(EcmaJson.ToElement(finalOrder), battle.Revision).Accepted
             && campaign.BattleSummary().Outcome == "victory",
             "One extra legal support action must still permit the original capture victory.");
-        GD.Print("C01_OPTIONAL_SUPPORT_OK: wounded reserve 87 -> 117 HP; original capture victory remains viable.");
+        GD.Print("C01_OPTIONAL_SUPPORT_OK: wounded guard 52 -> 82 HP; original capture victory remains viable.");
     }
 
     private static void ReachOpening(GrayFlagCampaign campaign, string choice, string levelId)
