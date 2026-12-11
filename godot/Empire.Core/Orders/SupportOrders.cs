@@ -12,8 +12,9 @@ public sealed record TacticOption(
     string Id, IReadOnlyList<Coord> Targets, IReadOnlyList<BattleResources.Cost> Costs,
     string TargetMode, double Range, double Radius, IReadOnlyList<JsonElement> Effects);
 
-/// <summary>Eligible allied recipients; planned effects need not change every recipient's status.</summary>
-public sealed record TacticPlan(TacticOption Tactic, Coord Target, IReadOnlyList<int> AlliedUnitIds);
+/// <summary>Eligible allies and recipients whose status duration, presence or stacks would change in the current state.</summary>
+public sealed record TacticPlan(TacticOption Tactic, Coord Target, IReadOnlyList<int> AlliedUnitIds,
+    IReadOnlyList<int> ChangedUnitIds);
 
 public sealed record CapturePlan(Coord Target, int Player, double Previous, double Contribution, double Required, double Progress)
 {
@@ -93,24 +94,74 @@ public sealed class SupportOrders
         var option = Tactics(state, commanderId).FirstOrDefault(candidate => candidate.Id == tacticId);
         if (option is null)
             return null;
-        return PlanTacticTarget(state, option, requested);
+        return PlanTacticTarget(state, option, requested, new());
     }
 
     public IEnumerable<TacticPlan> TacticPlans(JsonObject state, string commanderId)
     {
         foreach (var option in Tactics(state, commanderId))
+        {
+            var changes = new Dictionary<int, bool>();
             foreach (var target in option.Targets)
-                yield return PlanTacticTarget(state, option, target)
+                yield return PlanTacticTarget(state, option, target, changes)
                     ?? throw new DomainInvariantException("A listed tactic target must have a plan.");
+        }
     }
 
-    private TacticPlan? PlanTacticTarget(JsonObject state, TacticOption option, Coord? requested)
+    private static Coord? ResolveTacticTarget(TacticOption option, Coord? requested)
     {
         var target = option.TargetMode == "self" ? option.Targets[0] : requested;
-        if (target is not { } at || !option.Targets.Contains(at))
+        return target is { } at && option.Targets.Contains(at) ? at : null;
+    }
+
+    private TacticPlan? PlanTacticTarget(JsonObject state, TacticOption option, Coord? requested, Dictionary<int, bool> changes)
+    {
+        if (ResolveTacticTarget(option, requested) is not { } at)
             return null;
-        return new TacticPlan(option, at, Array.AsReadOnly(AffectedUnits(state, StateJson.Integer(state, "currentPlayer"), at, option.Radius)
-            .Select(unit => StateJson.Integer(unit, "id")).ToArray()));
+        var allies = AffectedUnits(state, StateJson.Integer(state, "currentPlayer"), at, option.Radius);
+        var eligible = new List<int>();
+        var changed = new List<int>();
+        foreach (var unit in allies)
+        {
+            var id = StateJson.Integer(unit, "id");
+            eligible.Add(id);
+            if (!changes.TryGetValue(id, out var willChange))
+                changes.Add(id, willChange = ChangesStatuses(unit, option));
+            if (willChange)
+                changed.Add(id);
+        }
+        return new TacticPlan(option, at, eligible.AsReadOnly(), changed.AsReadOnly());
+    }
+
+    private bool ChangesStatuses(JsonObject unit, TacticOption option)
+    {
+        var projected = (JsonObject)unit.DeepClone();
+        foreach (var effect in option.Effects)
+            ApplyTacticEffect(projected, effect, null, null);
+        // Attribution alone is not a newly active, extended, stacked or removed status.
+        return !StatusFacts(unit).SequenceEqual(StatusFacts(projected));
+    }
+
+    private static IEnumerable<(string Id, double Remaining, double Stacks)> StatusFacts(JsonObject unit) =>
+        StateJson.Objects(unit["statuses"], "statuses")
+            .Select(status => (Id: StateJson.Text(status, "id"), Remaining: StateJson.Number(status, "remaining", 0),
+                Stacks: StateJson.Number(status, "stacks", 1)))
+            .OrderBy(status => status.Id, StringComparer.Ordinal);
+
+    private void ApplyTacticEffect(JsonObject unit, JsonElement effect, int? sourceUnitId, Action<JsonObject>? emit)
+    {
+        var id = effect.GetProperty("status").GetString()!;
+        switch (effect.GetProperty("type").GetString())
+        {
+            case "addStatus":
+                effects.AddStatus(unit, id, effect.GetProperty("duration").GetDouble(), sourceUnitId, emit);
+                break;
+            case "removeStatus":
+                effects.RemoveStatus(unit, id, emit);
+                break;
+            default:
+                throw new DomainInvariantException("unsupported tactic effect");
+        }
     }
 
     private JsonObject[] AffectedUnits(JsonObject state, int ownerId, Coord at, double radius) =>
@@ -138,7 +189,7 @@ public sealed class SupportOrders
             }));
         var leader = Units(state).First(unit => StateJson.Integer(unit, "id") == StateJson.Integer(commander, "unitId"));
         var tactic = content.Get("tactics", tacticId);
-        var plan = PlanTacticTarget(state, option, requested) ?? throw new IllegalActionException(new ActionRefusal("support.target_invalid", new()
+        var target = ResolveTacticTarget(option, requested) ?? throw new IllegalActionException(new ActionRefusal("support.target_invalid", new()
         {
             ["tacticId"] = tacticId
         }));
@@ -153,20 +204,12 @@ public sealed class SupportOrders
             ["type"] = "tacticUsed",
             ["commander"] = commanderId,
             ["tactic"] = tacticId,
-            ["target"] = TacticalQueries.CoordinateJson(plan.Target)
+            ["target"] = TacticalQueries.CoordinateJson(target)
         });
-        var affected = AffectedUnits(state, ownerId, plan.Target, option.Radius);
-        foreach (var effect in StateJson.Objects(tactic["effects"], "effects"))
+        var affected = AffectedUnits(state, ownerId, target, option.Radius);
+        foreach (var effect in option.Effects)
             foreach (var unit in affected)
-            {
-                var id = StateJson.Text(effect, "status");
-                if (StateJson.Text(effect, "type") == "addStatus")
-                    effects.AddStatus(unit, id, StateJson.Integer(effect, "duration"), StateJson.Integer(leader, "id"), emit);
-                else if (StateJson.Text(effect, "type") == "removeStatus")
-                    effects.RemoveStatus(unit, id, emit);
-                else
-                    throw new DomainInvariantException("unsupported tactic effect");
-            }
+                ApplyTacticEffect(unit, effect, StateJson.Integer(leader, "id"), emit);
     }
 
     public CapturePlan? PlanCapture(JsonObject state, JsonObject unit, Coord at)

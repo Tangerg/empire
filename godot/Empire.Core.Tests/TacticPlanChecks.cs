@@ -11,6 +11,7 @@ internal static class TacticPlanChecks
         var engine = new BattleEngine(packs);
         foreach (var grid in new[] { "square4", "square8", "hex" })
             CheckPlan(engine, Fixture(grid));
+        CheckStatusChanges(engine);
         var selfPacks = packs.DeepClone().AsArray();
         selfPacks.OfType<JsonObject>().Where(pack => pack["tactics"] is JsonArray)
             .SelectMany(pack => pack["tactics"]!.AsArray().OfType<JsonObject>())
@@ -48,6 +49,9 @@ internal static class TacticPlanChecks
             && plan.Tactic.Effects[1].GetProperty("status").GetString() == "inspired"
             && plan.Tactic.Effects[1].GetProperty("duration").GetInt32() == 2,
             "Effects must retain authored order and duration without inventing a duration for removal.");
+        Require(plan.ChangedUnitIds.SequenceEqual(expectedRecipients),
+            "Every initially unaffected ally acquires inspired.");
+        ReadOnly(plan.ChangedUnitIds);
         ReadOnly(plan.AlliedUnitIds);
         ReadOnly(plan.Tactic.Targets);
         ReadOnly(plan.Tactic.Costs);
@@ -96,6 +100,41 @@ internal static class TacticPlanChecks
             "Used tactics must not remain available.");
         state["units"]![1]!["id"] = 99;
         Require(plan.AlliedUnitIds.SequenceEqual(expectedRecipients), "Plans must retain detached recipient identities.");
+    }
+
+    private static void CheckStatusChanges(BattleEngine engine)
+    {
+        var state = Fixture("square4");
+        var center = new Coord(3, 3);
+        engine.Combat.Effects.AddStatus(state["units"]![0]!.AsObject(), "inspired", 2, 2, null);
+        engine.Combat.Effects.AddStatus(state["units"]![1]!.AsObject(), "inspired", 1, 2, null);
+        engine.Combat.Effects.AddStatus(state["units"]![5]!.AsObject(), "inspired", 2, 2, null);
+        engine.Combat.Effects.AddStatus(state["units"]![5]!.AsObject(), "shaken", 1, 2, null);
+        var before = EcmaJson.Stringify(state);
+        var plan = engine.Support.PlanTactic(state, "commander", "c01.gray-rally", center)!;
+        Require(plan.AlliedUnitIds.SequenceEqual(new[] { 1, 2, 6 })
+            && plan.ChangedUnitIds.SequenceEqual(new[] { 2, 6 }),
+            "Full duration is not a benefit; shorter duration refreshes and shaken removal do change statuses.");
+        Require(engine.Support.TacticPlans(state, "commander").Single(item => item.Target == center)
+            .ChangedUnitIds.SequenceEqual(plan.ChangedUnitIds) && EcmaJson.Stringify(state) == before,
+            "Enumerated plans reuse exact detached effect projection without spending or committing statuses.");
+        var events = new List<JsonObject>();
+        engine.Support.ExecuteTactic(state, "commander", "c01.gray-rally", center, events.Add);
+        Require(events.Count(value => Text(value, "type") == "statusApplied") == 3,
+            "A status application event is not proof of new mechanical benefit.");
+        Require(EcmaJson.ToElement(state["units"]![1]!["statuses"]![0]!["remaining"]).GetDouble() == 2
+            && state["units"]![5]!["statuses"]!.AsArray().Count == 1,
+            "Real status refresh and removal match the prediction.");
+
+        var empty = Fixture("square4");
+        empty["commanders"]![0]!["tactics"] = new JsonArray("c01.hold-the-line");
+        var noOp = engine.Support.PlanTactic(empty, "commander", "c01.hold-the-line", center)!;
+        Require(noOp.AlliedUnitIds.Count > 0 && noOp.ChangedUnitIds.Count == 0,
+            "Legal status removal without a matching status is a no-op, not a benefit.");
+        events.Clear();
+        engine.Support.ExecuteTactic(empty, "commander", "c01.hold-the-line", center, events.Add);
+        Require(events.Select(value => Text(value, "type")).SequenceEqual(new[] { "resourceChanged", "tacticUsed" }),
+            "A deliberately chosen legal no-op retains the existing paid-order contract.");
     }
 
     private static void ReadOnly<T>(IReadOnlyList<T> values)

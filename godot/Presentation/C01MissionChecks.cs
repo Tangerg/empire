@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Empire.Application;
 using Empire.Core.Determinism;
 using Empire.Core.Engine;
+using Empire.Core.Geometry;
 using Empire.Core.Tactics;
 using Empire.Presentation.Tactical;
 using Empire.Presentation.Feedback;
@@ -45,6 +46,12 @@ public partial class C01MissionChecks : Node
                 var battle = campaign.Battle!;
                 var action = actions[index]!.AsObject();
                 Check(!battle.IsConcluded, $"{choice} cannot finish before recorded order {index}.");
+                if (file == "c01-steady-victory" && index == 44)
+                {
+                    var defenseRoute = new GrayFlagCampaign(rules, definition, levels);
+                    defenseRoute.Load(campaign.Save());
+                    CheckOptionalDefense(engine, text, defenseRoute, actions);
+                }
                 if (file == "c01-rush-victory" && index == actions.Count - 1)
                 {
                     var supportRoute = new GrayFlagCampaign(rules, definition, levels);
@@ -95,6 +102,82 @@ public partial class C01MissionChecks : Node
             campaign.BeginBattle();
             Check(campaign.Battle!.Snapshot()["levelId"]!.GetValue<string>() == "c01-02", $"{choice} must carry into C02.");
             GD.Print($"C01_CAMPAIGN_ROUTE_OK choice={choice} orders={actions.Count} turn={state["turn"]} hash={StateDigest.Hash(state)}");
+        }
+    }
+
+    private static void CheckOptionalDefense(BattleEngine engine, GameText text, GrayFlagCampaign campaign, JsonArray orders)
+    {
+        const string tactic = "c01.opening-hold-line";
+        const string commander = "laiya-command";
+        const string protection = "c01.opening-guarded";
+        var battle = campaign.Battle!;
+        var before = battle.Snapshot();
+        var plan = engine.Support.PlanTactic(before, commander, tactic, new Coord(9, 9))!;
+        Check(plan.AlliedUnitIds.SequenceEqual(new[] { 1, 3 }) && plan.ChangedUnitIds.SequenceEqual(plan.AlliedUnitIds),
+            "The actual steady-route defensive choice protects Laiya and Elin.");
+        var queries = battle.GetTacticalQueries(1);
+        var control = new TacticalSelectionController(queries);
+        Check(control.ChooseTactic(control.Stamp, commander + ":" + tactic).Status == TacticalInputStatus.Ready,
+            "The defensive tactic is affordable and available through the same player controls.");
+        var empty = engine.Support.TacticPlans(before, commander).First(candidate =>
+            candidate.Tactic.Id == tactic && candidate.ChangedUnitIds.Count == 0
+            && control.InteractiveCells.Contains(new(candidate.Target.X, candidate.Target.Y)));
+        control.Hover(control.Stamp, TacticalHit.Ground(new(empty.Target.X, empty.Target.Y)));
+        var emptyHud = battle.ProjectHud(control.Stamp, control.Selection, control.CursorHit, control.InspectId, control.Busy);
+        Check(emptyHud.Sections.Single(section => section.Key == "forecast").Rows.Single(row => row.Key == "tactic-changes").Label
+            == text.Format("ui.hud.tactic.no_change"), "An actual empty legal center warns before spending points.");
+        var center = TacticalHit.Ground(new(plan.Target.X, plan.Target.Y));
+        control.Hover(control.Stamp, center);
+        var hud = battle.ProjectHud(control.Stamp, control.Selection, control.CursorHit, control.InspectId, control.Busy);
+        var forecast = hud.Sections.Single(section => section.Key == "forecast");
+        Check(forecast.Rows.Single(row => row.Key == "tactic-changes").Label == text.Format("ui.hud.tactic.changed", 2, 2)
+            && forecast.Rows.Single(row => row.Key == "tactic-effects").Label.Contains(text.Format("ui.hud.tactic.defense_bonus", "+15"), StringComparison.Ordinal)
+            && EcmaJson.DeepEquals(before, battle.Snapshot()), "Selection discloses actual recipients and authored defense bonus without committing.");
+        var request = control.Click(control.Stamp, center).Request
+            ?? throw new InvalidOperationException("Legal defensive center did not generate a tactic order.");
+        Check(battle.Dispatch(request.Action!.Value, battle.Revision).Accepted, "Explicit defensive tactic dispatch failed.");
+        var guarded = battle.Snapshot();
+        double Points(JsonObject state) => EcmaJson.ToElement(TacticalQueries.Player(state, 1)["resources"]!["command_points"]!["current"]).GetDouble();
+        Check(Points(before) - Points(guarded) == 2 && plan.ChangedUnitIds.All(id =>
+            TacticalQueries.RequireUnit(guarded, id)["statuses"]!.AsArray().Any(status => status!["id"]!.GetValue<string>() == protection)),
+            "Committed order spends two points and grants the predicted protection.");
+
+        for (var index = 45; index < 52; index++)
+            CommitRecorded(orders[index]!.AsObject());
+        var enemy = orders[52]!.AsObject();
+        before = battle.Snapshot();
+        var destination = TacticalQueries.Position(enemy["path"]!.AsArray()[^1]!.AsObject());
+        var target = TacticalQueries.Position(enemy["command"]!["target"]!.AsObject());
+        var weapon = enemy["command"]!["weapon"]!.GetValue<string>();
+        var attacker = enemy["unit"]!.GetValue<int>();
+        var protectedForecast = engine.Combat.PreviewAttack(before, attacker, destination, target, weapon).PrimaryUnit!;
+        var unprotected = before.DeepClone().AsObject();
+        Check(engine.Combat.Effects.RemoveStatus(TacticalQueries.RequireUnit(unprotected, 1), protection, null),
+            "The actual later attack still finds Laiya under protection.");
+        var unprotectedForecast = engine.Combat.PreviewAttack(unprotected, attacker, destination, target, weapon).PrimaryUnit!;
+        Check(protectedForecast.DamageRecipient == 1 && unprotectedForecast.DamageRecipient == 1
+            && protectedForecast.Strike.Damage == 54 && unprotectedForecast.Strike.Damage == 65,
+            "Detached same-state comparison isolates the authored status's direct damage benefit.");
+        var eventOffset = battle.Events.Count;
+        CommitRecorded(enemy);
+        Check(battle.Events.Skip(eventOffset).Any(value => value["type"]!.GetValue<string>() == "attack"
+            && value["defender"]!.GetValue<int>() == 1 && EcmaJson.ToElement(value["damage"]).GetDouble() == protectedForecast.Strike.Damage),
+            "Actual live enemy attack consumes the same canonical forecast.");
+
+        for (var step = 0; !battle.IsConcluded && step < 400; step++)
+            CommitRecorded(engine.Ai.ChooseAction(battle.Snapshot()));
+        var final = battle.Snapshot();
+        Check(battle.IsConcluded && campaign.BattleSummary().Outcome == "victory"
+            && final["conclusion"]?["objective"]?.GetValue<string>() == "primary", "Defensive alternative must also permit a legal primary victory.");
+        GD.Print($"C01_OPTIONAL_DEFENSE_OK: same-state direct damage 65 -> 54; victory turn={final["turn"]}, hash={StateDigest.Hash(final)}");
+
+        void CommitRecorded(JsonObject order)
+        {
+            if (battle.IsComputerTurn)
+                Check(EcmaJson.DeepEquals(engine.Ai.ChooseAction(battle.Snapshot()), order)
+                    && battle.AdvanceComputerStep() is { Committed: true }, "Defensive branch must use the live opponent.");
+            else
+                Check(battle.Dispatch(EcmaJson.ToElement(order), battle.Revision).Accepted, "Defensive branch rejected a legal player order.");
         }
     }
 

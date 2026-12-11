@@ -3156,6 +3156,9 @@ msgstr "能把一座桥或炉心从崩溃边缘拉回来的普通工匠。"
 msgid "content.statuses.c01.oath-controlled.name"
 msgstr "誓文控制"
 
+msgid "content.statuses.c01.opening-guarded.name"
+msgstr "护阵"
+
 msgid "content.structures.c01.mother-root.name"
 msgstr "银林母根"
 
@@ -3163,6 +3166,9 @@ msgid "content.tactics.c01.gray-rally.name"
 msgstr "灰旗集结"
 
 msgid "content.tactics.c01.hold-the-line.name"
+msgstr "守住退路"
+
+msgid "content.tactics.c01.opening-hold-line.name"
 msgstr "守住退路"
 
 msgid "content.tactics.c01.name-the-dead.name"
@@ -3800,8 +3806,30 @@ msgstr "选择可用地格以查看范围内友军"
 msgid "ui.hud.tactic.allies"
 msgstr "中心 ({0}, {1}) · 范围内可见友军 {2}"
 
+#. {0}: signed defense correction in percentage points.
+msgid "ui.hud.tactic.defense_bonus"
+msgstr "减伤修正 {0} 个百分点"
+
+msgid "ui.hud.tactic.defense_bonus_detail"
+msgstr "减伤修正 {0} 个百分点，受总减伤上限限制。"
+
+#. {0}: allies with changes; {1}: eligible visible allies.
+msgid "ui.hud.tactic.changed"
+msgstr "预计状态变化 {0}/{1} 名可见友军"
+
+msgid "ui.hud.tactic.no_change"
+msgstr "可见友军状态无变化 · 仍消耗指挥点"
+
+#. {0}: unit name.
+msgid "ui.hud.tactic.ally_changed"
+msgstr "{0} · 状态变化"
+
+#. {0}: unit name.
+msgid "ui.hud.tactic.ally_unchanged"
+msgstr "{0} · 无变化"
+
 msgid "ui.hud.tactic.scope"
-msgstr "名单仅列出范围内可见友军，不保证每个单位的状态都会改变；无实际收益也会消耗指挥点。"
+msgstr "名单仅包含范围内可见友军；预计变化包括状态新增、移除、延长或叠加。即使无变化也会消耗指挥点。"
 
 msgid "ui.hud.tactic.details"
 msgstr "战术详情"

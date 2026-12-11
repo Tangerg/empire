@@ -467,6 +467,12 @@ viewer-only account tooltip (gross grants, before account capacity and rounding)
 exact healing amount. No UI-owned economy or capture transitions are introduced.
 `RecruitmentOrders.Refusal` is the source for available cards, legal options and
 commits; fee aggregation uses `BattleResources`, and AI enumerates the same options.
+`SupportOrders.PlanTactic` derives allied recipients and meaningful status changes
+from the same effect writer used to commit tactics. The detached projection
+compares status identity, duration and stacks, not event count or attribution.
+The HUD distinguishes visible recipients from actual predicted changes, still
+allowing an explicitly chosen no-op to spend points. C01 binds a local defensive
+tactic variant; the shared later-campaign definition is unchanged.
 `BattleLifecycle` owns phase and terminal battle transitions. `BattleStateFactory`
 uses explicitly composed `BattleStateRules` for initial and spawned unit admission.
 `CampaignRuntime` advances campaign state; application sessions own active-session

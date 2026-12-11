@@ -65,6 +65,12 @@ public partial class TacticalHudChecks
             Require(Row(hud, "forecast", "tactic-allies").Label == centerText
                 && Row(hud, "forecast-details", "tactic-center").Label == centerText,
                 "Compact and detailed recipient counts describe the same planned center.");
+            var changed = expected.ChangedUnitIds.Where(visibleAllies.Contains).ToHashSet();
+            var changeText = changed.Count == 0 ? text.Format("ui.hud.tactic.no_change")
+                : text.Format("ui.hud.tactic.changed", changed.Count, visibleAllies.Length);
+            Require(Row(hud, "forecast", "tactic-changes").Label == changeText
+                && Row(hud, "forecast-details", "tactic-changes").Label == changeText,
+                "Forecast distinguishes visible meaningful status changes from eligible recipients.");
             var enemies = state["units"]!.AsArray().OfType<JsonObject>()
                 .Where(unit => TacticalQueries.AreEnemies(state, unit["owner"]!.GetValue<int>(), state["currentPlayer"]!.GetValue<int>()))
                 .Select(unit => $"tactic-ally:{unit["id"]!.GetValue<int>()}").ToArray();

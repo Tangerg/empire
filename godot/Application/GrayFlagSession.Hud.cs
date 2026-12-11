@@ -94,10 +94,24 @@ public sealed partial class GrayFlagSession
             .Select(cost => new BattleResources.Cost(S(cost, "resource"), D(cost, "amount"))));
         string TacticRange(TacticOption option) => option.TargetMode == "self"
             ? text.Format("ui.hud.tactic.self") : text.Format("ui.hud.tactic.range", F(option.Range));
+        PlannedEffectDescription TacticEffect(System.Text.Json.JsonElement effect)
+        {
+            var description = tacticEffectText.Describe(effect);
+            if (!effect.GetProperty("type").ValueEquals("addStatus")
+                || Definition("statuses", effect.GetProperty("status").GetString()!)["modifiers"]?["defenseDelta"] is not { } defense
+                || Number(defense) == 0)
+                return description;
+            var bonus = Signed(Math.Round(Number(defense) * 100, 2));
+            return description with
+            {
+                Compact = description.Compact + " · " + text.Format("ui.hud.tactic.defense_bonus", bonus),
+                Detail = description.Detail + "\n" + text.Format("ui.hud.tactic.defense_bonus_detail", bonus)
+            };
+        }
         string TacticHint(TacticOption option) => string.Join("\n", new[]
         {
             Costs(option.Costs), TacticRange(option), text.Format("ui.hud.tactic.radius", F(option.Radius))
-        }.Concat(option.Effects.Select(effect => tacticEffectText.Describe(effect).Detail)));
+        }.Concat(option.Effects.Select(effect => TacticEffect(effect).Detail)));
 
         string IncomeHint()
         {
@@ -291,17 +305,24 @@ public sealed partial class GrayFlagSession
         {
             var plan = engine.Support.PlanTactic(state, commanderId, tacticId,
                 forecastHit is { } center ? new Coord(center.Cell.X, center.Cell.Y) : null);
-            var effects = tactic.Effects.Select(tacticEffectText.Describe).ToArray();
+            var effects = tactic.Effects.Select(TacticEffect).ToArray();
             var allies = plan?.AlliedUnitIds.Where(visible.Contains).Select(id => TacticalQueries.RequireUnit(state, id)).ToArray() ?? [];
             var names = string.Join(" · ", allies.Select(Name));
-            Section("forecast", contentText.Name(ContentTextKind.Tactic, tactic.Id), new[]
+            var changed = plan?.ChangedUnitIds.Where(visible.Contains).ToHashSet() ?? [];
+            var forecast = new List<TacticalHudRow>
             {
                 new TacticalHudRow("tactic-area", text.Format("ui.hud.tactic.area_cost", F(tactic.Radius), Costs(tactic.Costs)), Hint: TacticHint(tactic)),
                 new TacticalHudRow("tactic-effects", string.Join(" · ", effects.Select(effect => effect.Compact)),
                     Hint: string.Join("\n", effects.Select(effect => effect.Detail))),
                 new TacticalHudRow("tactic-allies", plan is null ? text.Format("ui.hud.tactic.choose_center")
                     : text.Format("ui.hud.tactic.allies", plan.Target.X, plan.Target.Y, allies.Length), Hint: names)
-            });
+            };
+            var changeLabel = changed.Count == 0 ? text.Format("ui.hud.tactic.no_change")
+                : text.Format("ui.hud.tactic.changed", changed.Count, allies.Length);
+            if (plan is not null)
+                forecast.Add(new("tactic-changes", changeLabel,
+                    Hint: string.Join(" · ", allies.Where(ally => changed.Contains(N(ally, "id"))).Select(Name))));
+            Section("forecast", contentText.Name(ContentTextKind.Tactic, tactic.Id), forecast);
             var details = new List<TacticalHudRow>
             {
                 new("tactic-range", TacticRange(tactic)),
@@ -312,7 +333,10 @@ public sealed partial class GrayFlagSession
             if (plan is not null)
             {
                 details.Add(new("tactic-center", text.Format("ui.hud.tactic.allies", plan.Target.X, plan.Target.Y, allies.Length)));
-                details.AddRange(allies.Select(ally => new TacticalHudRow($"tactic-ally:{N(ally, "id")}", Name(ally), UnitIcon: UnitIcon(ally))));
+                details.Add(new("tactic-changes", changeLabel));
+                details.AddRange(allies.Select(ally => new TacticalHudRow($"tactic-ally:{N(ally, "id")}",
+                    text.Format(changed.Contains(N(ally, "id")) ? "ui.hud.tactic.ally_changed" : "ui.hud.tactic.ally_unchanged", Name(ally)),
+                    UnitIcon: UnitIcon(ally))));
             }
             details.Add(new("tactic-scope", text.Format("ui.hud.tactic.scope")));
             Section("forecast-details", text.Format("ui.hud.tactic.details"), details);

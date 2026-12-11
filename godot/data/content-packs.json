@@ -3691,6 +3691,19 @@
           "oathbound"
         ],
         "id": "c01.oath-controlled"
+      },
+      {
+        "stackMode": "refresh",
+        "maxStacks": 1,
+        "modifiers": {
+          "defenseDelta": 0.15
+        },
+        "blockedAbilityTags": [],
+        "tags": [
+          "buff",
+          "defensive"
+        ],
+        "id": "c01.opening-guarded"
       }
     ],
     "tactics": [
@@ -3741,6 +3754,29 @@
         ],
         "tags": [
           "morale",
+          "defensive"
+        ]
+      },
+      {
+        "id": "c01.opening-hold-line",
+        "costs": [
+          {
+            "resource": "command_points",
+            "amount": 2
+          }
+        ],
+        "range": 2,
+        "radius": 1,
+        "target": "tile",
+        "effects": [
+          {
+            "type": "addStatus",
+            "status": "c01.opening-guarded",
+            "duration": 2
+          }
+        ],
+        "tags": [
+          "command",
           "defensive"
         ]
       },
