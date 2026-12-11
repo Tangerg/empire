@@ -579,6 +579,35 @@ var miss = controller.Click(stamp, TacticalHit.Ground(new(5, 1)));
 Check(miss.Status == TacticalInputStatus.InvalidDestination && miss.Request is null && controller.Selection == beforeMiss,
     "an unreachable destination returns actionable feedback and retains selection");
 
+// A support-capable actor should reveal reachable recipients before choosing
+// the ability, without dispatching or inventing targets.
+controller.Bind(fixture);
+fixture.CommandsOverride = [
+    new("heal", "heal", null, false, false, [TacticalTarget.Unit(new(1, 1), 3)]),
+    new("attack", "attack", "soldier_sword", false, true, [TacticalTarget.Unit(new(3, 0), 2)]),
+    new("capture", "capture", null, true, false, [])
+];
+controller.Click(stamp, TacticalHit.Unit(new(0, 0), 1));
+var supportHover = controller.Hover(stamp, TacticalHit.Ground(new(2, 0)));
+Equal(controller.Overlay().Helpful, new[] { new BoardCell(1, 1) }, "movement hover previews only canonical non-hostile recipients");
+Check(supportHover.Request is null && controller.Selection.Kind == TacticalSelectionKind.Unit, "support hover never commits or arms a command");
+controller.Hover(stamp, TacticalHit.Ground(new(5, 1)));
+Check(controller.Overlay().Helpful.Count == 0, "unreachable cell cannot preview support");
+var supportDestination = controller.Click(stamp, TacticalHit.Ground(new(2, 0)));
+Equal(controller.Overlay().Helpful, new[] { new BoardCell(1, 1) }, "pinned destination retains useful recipients");
+Check(supportDestination.Request is null && controller.Selection.Kind == TacticalSelectionKind.Destination, "preview stays reversible");
+controller.Hover(stamp, TacticalHit.Ground(new(5, 1)));
+Equal(controller.Overlay().Helpful, new[] { new BoardCell(1, 1) }, "pinned support preview does not follow unrelated hover");
+var supportArm = controller.ChooseCommand(stamp, "heal");
+var supportCommand = supportArm.Request?.Action?.GetProperty("command");
+Check(supportCommand?.GetProperty("ability").GetString() == "heal", "an explicit support command is still required");
+Equal(Fixture.Cell(supportCommand!.Value.GetProperty("target")), new BoardCell(1, 1), "dispatched singleton support target matches its earlier preview");
+controller.SetBusy(true);
+Check(controller.Overlay().Helpful.Count == 0, "busy receipt clears support preview");
+controller.SetBusy(false);
+fixture.CommandsOverride = null;
+controller.Bind(fixture);
+
 fixture.Phase = "deployment";
 fixture.HumanTurn = false;
 fixture.UnitsOverride = new[] { new TacticalUnit(1, new(0, 0), false, true), new TacticalUnit(2, new(1, 0), false, true) };

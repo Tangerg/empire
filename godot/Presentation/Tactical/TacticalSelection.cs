@@ -601,6 +601,10 @@ public sealed class TacticalSelectionController
         return Result(TacticalInputStatus.Ignored);
     }
 
+    private IEnumerable<BoardCell> HelpfulTargetsAt(int unit, BoardCell at) =>
+        queries.CommandsAt(unit, at).Where(option => !option.Hostile && !option.SelfTargeted)
+            .SelectMany(option => option.Targets);
+
     public TacticalSelectionOverlay Overlay()
     {
         var move = new List<BoardCell>();
@@ -624,12 +628,17 @@ public sealed class TacticalSelectionController
                         attack.AddRange(queries.Threat(unit.Id).Where(at => !move.Contains(at)));
                         controlled.AddRange(queries.ControlZone(unit.Id));
                         if (Cursor is { } cursor && move.Contains(cursor))
+                        {
                             path = queries.PathTo(unit.Id, cursor) ?? path;
+                            helpful.AddRange(HelpfulTargetsAt(unit.Id, cursor));
+                        }
                         break;
                     case TacticalSelectionKind.Destination:
                     case TacticalSelectionKind.Target:
                         selected = selection.Destination;
                         path = selection.Path;
+                        if (selection.Kind == TacticalSelectionKind.Destination && unit is not null && selection.Destination is { } destination)
+                            helpful.AddRange(HelpfulTargetsAt(unit.Id, destination));
                         if (selection.Kind == TacticalSelectionKind.Target)
                         {
                             (selection.Hostile ? attack : helpful).AddRange(selection.Targets);

@@ -2,6 +2,8 @@ using System.Text.Json.Nodes;
 using Empire.Application;
 using Empire.Core.Determinism;
 using Empire.Core.Engine;
+using Empire.Core.Tactics;
+using Empire.Presentation.Tactical;
 using Empire.Localization;
 using Godot;
 
@@ -42,6 +44,12 @@ public partial class C01MissionChecks : Node
                 var battle = campaign.Battle!;
                 var action = actions[index]!.AsObject();
                 Check(!battle.IsConcluded, $"{choice} cannot finish before recorded order {index}.");
+                if (file == "c01-rush-victory" && index == actions.Count - 1)
+                {
+                    var supportRoute = new GrayFlagCampaign(rules, definition, levels);
+                    supportRoute.Load(campaign.Save());
+                    CheckOptionalSupport(supportRoute, action);
+                }
                 if (battle.IsComputerTurn)
                 {
                     Check(EcmaJson.DeepEquals(engine.Ai.ChooseAction(battle.Snapshot()), action),
@@ -75,6 +83,39 @@ public partial class C01MissionChecks : Node
             Check(campaign.Battle!.Snapshot()["levelId"]!.GetValue<string>() == "c01-02", $"{choice} must carry into C02.");
             GD.Print($"C01_CAMPAIGN_ROUTE_OK choice={choice} orders={actions.Count} turn={state["turn"]} hash={StateDigest.Hash(state)}");
         }
+    }
+
+    private static void CheckOptionalSupport(GrayFlagCampaign campaign, JsonObject finalOrder)
+    {
+        var battle = campaign.Battle!;
+        var queries = battle.GetTacticalQueries(1);
+        var selection = new TacticalSelectionController(queries);
+        var healer = queries.Unit(4)!;
+        selection.Click(queries.Stamp, TacticalHit.Unit(healer.At, healer.Id));
+
+        var option = queries.MoveStops(healer.Id)
+            .SelectMany(at => queries.CommandsAt(healer.Id, at).Where(command => command.Ability == "heal")
+                .SelectMany(command => command.TargetSubjects.Select(target => (At: at, Target: target))))
+            .First(candidate => candidate.Target.UnitId == 5);
+        var before = battle.Snapshot();
+        var recipient = TacticalQueries.RequireUnit(before, 5);
+        Check(recipient["key"]!.GetValue<string>() == "roderick-reserve" && recipient["hp"]!.GetValue<double>() == 87,
+            "Rush support branch must reach the real wounded reserve.");
+        selection.Hover(queries.Stamp, TacticalHit.Ground(option.At));
+        Check(selection.Overlay().Helpful.Contains(option.Target.Cell), "Movement hover previews the real wounded ally.");
+        selection.Click(queries.Stamp, TacticalHit.Ground(option.At));
+        Check(selection.Overlay().Helpful.Contains(option.Target.Cell) && EcmaJson.DeepEquals(before, battle.Snapshot()),
+            "Pinned support preview must remain accurate without spending the actor's turn.");
+
+        var order = selection.ChooseCommand(queries.Stamp, "heal").Request
+            ?? throw new InvalidOperationException("The sole legal support recipient should dispatch only after explicit choice.");
+        Check(battle.Dispatch(order.Action!.Value, battle.Revision).Accepted
+            && TacticalQueries.RequireUnit(battle.Snapshot(), 5)["hp"]!.GetValue<double>() == 117,
+            "The optional support action must actually restore 30 HP.");
+        Check(battle.Dispatch(EcmaJson.ToElement(finalOrder), battle.Revision).Accepted
+            && campaign.BattleSummary().Outcome == "victory",
+            "One extra legal support action must still permit the original capture victory.");
+        GD.Print("C01_OPTIONAL_SUPPORT_OK: wounded reserve 87 -> 117 HP; original capture victory remains viable.");
     }
 
     private static void ReachOpening(GrayFlagCampaign campaign, string choice, string levelId)
