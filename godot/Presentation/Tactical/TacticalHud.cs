@@ -1132,6 +1132,8 @@ public partial class TacticalHud : Control
             line.AddChild(new TextureRect { Texture = texture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, CustomMinimumSize = new Vector2(24, 24) });
         var label = Label(row.Label, size, row.Key is "recipient-dies" or "attacker-dies" ? new Color("#e5a08b") : TacticalHudStyle.Ink);
         label.TooltipText = row.Hint;
+        if (row.Hint.Length > 0)
+            label.MouseFilter = MouseFilterEnum.Pass;
         line.AddChild(label);
         destination.AddChild(line);
         if (row.Selected)

@@ -4023,3 +4023,12 @@ msgstr "预计本次推进 {0}；占领进度 {1}/{2}。"
 
 msgid "ui.hud.site_recovery_preview"
 msgstr "若继续驻守且据点保持归属，下个本方回合预计恢复 {0} 生命。"
+
+msgid "ui.hud.round_income_expected"
+msgstr "按当前归属与指挥官状态，下次本方资源发放预计 {0}（名义发放量，未计账户容量与取整）。"
+
+msgid "ui.hud.round_income_base"
+msgstr "基础发放：{0}"
+
+msgid "ui.hud.round_income_source"
+msgstr "{0}：{1}"

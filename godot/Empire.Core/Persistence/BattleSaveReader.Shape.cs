@@ -79,7 +79,16 @@ internal sealed partial class BattleSaveInspection
     private void CheckNativeState(JsonObject save)
     {
         var state = State(save);
-        try { CaptureSettings.Read(state["rules"]!.AsObject()); }
+        try
+        {
+            var capture = CaptureSettings.Read(state["rules"]!.AsObject());
+            foreach (var value in StateJson.Array(state["map"]!["captureProgress"], "captureProgress"))
+            {
+                var progress = StateJson.Number(value, "captureProgress");
+                if (progress < 0 || progress >= capture.Required)
+                    StoredSchema.Reject("未完成占领进度超出合法范围");
+            }
+        }
         catch (DomainInvariantException error) { StoredSchema.Reject(error.Message); }
         RequireGrants(state["rules"]!["baseResourceGrants"], "关卡资源发放");
         _ = StateJson.Object(state["rules"]!["siteResourceOverrides"], "siteResourceOverrides");

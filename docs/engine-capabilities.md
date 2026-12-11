@@ -458,7 +458,9 @@ contribution (default 100) and `captureThreshold` is the required site progress
 neutral sites are capturable, and unfinished progress remains owned by the map.
 `TacticalCell.OwnerTurnGrants` and `RecoveryRate` derive site benefits from the
 real terrain, ownership and rule configuration; `BattleLifecycle` uses them for
-settlement and the HUD reads them for prospective feedback. `UnitHealth` owns the
+settlement and the HUD reads them for prospective feedback. `RoundIncome` derives
+base, active commander and owned site grant sources for both settlement and the
+viewer-only account tooltip (gross grants, before account capacity and rounding). `UnitHealth` owns the
 exact healing amount. No UI-owned economy or capture transitions are introduced.
 `RecruitmentOrders.Refusal` is the source for available cards, legal options and
 commits; fee aggregation uses `BattleResources`, and AI enumerates the same options.

@@ -60,10 +60,16 @@ public partial class C01HudProfileChecks : Node
             Require(c01Art.Icon("ability:wait") is not null, "The native C01 wait order has authored icon art");
             var stateBefore = EcmaJson.Stringify(c01.Snapshot());
             var rows = c01.ProjectHud(new(4, 0), new(), null, null, false);
+            var incomeHint = rows.Sections.Single(section => section.Key == "crown").Rows.Single(row => row.Key == "accounts").Hint;
+            Require(incomeHint.Contains("莱娅", StringComparison.Ordinal) && incomeHint.Contains("指挥点", StringComparison.Ordinal),
+                "The opening accounts hint names the actual active commander's round grant.");
             foreach (var size in new[] { new Vector2I(960, 640), new Vector2I(968, 640), new Vector2I(1180, 760), new Vector2I(1920, 1080) })
             {
                 GetWindow().Size = size;
                 var hud = await Mount(rows, c01Art, c01Profile);
+                Require(hud.FindChildren("*", "Label", true, false).OfType<Label>().Any(label =>
+                    label.TooltipText == incomeHint && label.MouseFilter != Control.MouseFilterEnum.Ignore),
+                    "Round income is reachable from the real accounts label without adding HUD chrome.");
                 var objectives = (VBoxContainer)hud.FindChild("objectives", true, false);
                 var toggle = objectives.GetChildren().OfType<Button>().Single();
                 Require(toggle.ButtonPressed && objectives.GetNode<Control>("Content").Visible, "C01 starts with visible actionable objectives");

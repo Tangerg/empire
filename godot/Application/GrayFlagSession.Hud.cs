@@ -3,6 +3,7 @@ using Empire.Core;
 using Empire.Core.Combat;
 using Empire.Core.Determinism;
 using Empire.Core.Geometry;
+using Empire.Core.Lifecycle;
 using Empire.Core.Orders;
 using Empire.Core.Resources;
 using Empire.Core.State;
@@ -98,6 +99,37 @@ public sealed partial class GrayFlagSession
             Costs(option.Costs), TacticRange(option), text.Format("ui.hud.tactic.radius", F(option.Radius))
         }.Concat(option.Effects.Select(effect => tacticEffectText.Describe(effect).Detail)));
 
+        string IncomeHint()
+        {
+            if (N(current, "id") != Viewer(state))
+                return "";
+            var income = RoundIncome.Plan(engine.Catalog, state, N(current, "id"));
+            var subject = new BattleResources.Subject("player", current);
+            string GrantAmounts(IEnumerable<BattleResources.Amount> grants) => Costs(engine.Resources.Totals(grants)
+                .Where(amount => amount.Value > 0 && engine.Resources.HasAccount(subject, amount.Resource))
+                .Select(amount => new BattleResources.Cost(amount.Resource, amount.Value)));
+            var grantSources = new List<string>();
+            var allGrants = income.Base.Concat(income.Commanders.SelectMany(commander => commander.Grants))
+                .Concat(income.Sites.SelectMany(site => site.Grants));
+            if (income.Base.Count > 0)
+                grantSources.Add(text.Format("ui.hud.round_income_base", GrantAmounts(income.Base)));
+            foreach (var commander in income.Commanders.Where(commander => commander.Grants.Count > 0))
+            {
+                var leader = state["commanders"]!.AsArray().OfType<JsonObject>().Single(value => S(value, "id") == commander.CommanderId);
+                var unit = TacticalQueries.RequireUnit(state, N(leader, "unitId"));
+                grantSources.Add(text.Format("ui.hud.round_income_source", Name(unit), GrantAmounts(commander.Grants)));
+            }
+            foreach (var site in income.Sites)
+            {
+                var cell = new TacticalBattlefield(state, engine.Catalog).Cell(site.At);
+                var title = contentText.Name(ContentTextKind.Terrain, cell.Terrain.GetProperty("id").GetString()!);
+                grantSources.Add(text.Format("ui.hud.round_income_source", $"{title} ({site.At.X},{site.At.Y})", GrantAmounts(site.Grants)));
+            }
+            var hint = text.Format("ui.hud.round_income_expected", GrantAmounts(allGrants));
+            if (grantSources.Count > 0)
+                hint += "\n" + string.Join("\n", grantSources);
+            return hint;
+        }
         Section("crown",
             battleText.LevelTitle(S(state, "levelId")),
             new[] { new TacticalHudRow("turn",
@@ -107,7 +139,7 @@ public sealed partial class GrayFlagSession
                         Number(limit)) : F(D(state, "turn")),
                     battleText.PlayerName(S(state, "levelId"), N(current, "id")),
                     text.Format(human ? "ui.hud.human_turn" : "ui.hud.computer_turn"))),
-                new("accounts", Accounts("player", current)) });
+                new("accounts", Accounts("player", current), Hint: IncomeHint()) });
         if (state["turnOrder"]?["activeUnit"] is not null)
             Section("initiative",
                 text.Format("ui.hud.initiative"),

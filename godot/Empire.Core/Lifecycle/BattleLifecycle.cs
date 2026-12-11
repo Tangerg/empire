@@ -146,26 +146,15 @@ public sealed class BattleLifecycle
     private void OpenRoundFor(int owner)
     {
         var subject = new BattleResources.Subject("player", Player(state, owner));
-        var commanders = Objects(state["commanders"], "commanders").Where(commander => Integer(commander, "owner") == owner &&
-            Units(state).Any(unit => Integer(unit, "id") == Integer(commander, "unitId"))).ToArray();
-        var commanderGrants = new JsonArray();
+        var commanders = RoundIncome.ActiveCommanders(state, owner).ToArray();
         foreach (var commander in commanders)
-        {
             commander["usedTactics"] = new JsonArray();
-            foreach (var grant in Array(commander["turnGrants"], "commander turn grants"))
-                commanderGrants.Add(grant?.DeepClone());
-        }
-        Grant(subject, commanderGrants);
-        var rules = Object(state["rules"], "rules");
-        var income = (JsonArray)Array(rules["baseResourceGrants"], "base resource grants").DeepClone();
-        var battlefield = new TacticalBattlefield(state, content);
-        foreach (var cell in battlefield.OwnedCells(owner))
-            foreach (var grant in cell.OwnerTurnGrants)
-                income.Add(new JsonObject { ["resource"] = grant.Resource, ["amount"] = grant.Value });
-        Grant(subject, income);
+        Grant(subject, commanders.SelectMany(commander => RoundIncome.ReadGrants(commander["turnGrants"])));
+        Grant(subject, RoundIncome.BaseGrants(state).Concat(RoundIncome.SiteGrants(catalog, state, owner)
+            .SelectMany(site => site.Grants)));
     }
 
-    private void Grant(BattleResources.Subject subject, JsonArray grants)
+    private void Grant(BattleResources.Subject subject, IEnumerable<BattleResources.Amount> grants)
     {
         foreach (var grant in resources.Totals(grants))
         {

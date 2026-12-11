@@ -88,15 +88,15 @@ public sealed class BattleResources
         return current is null || current >= amount;
     }
 
-    public IReadOnlyList<Amount> Totals(JsonArray costs)
+    public IReadOnlyList<Amount> Totals(JsonArray costs) => Totals(StateJson.Objects(costs, "costs")
+        .Select(cost => new Amount(StateJson.Text(cost, "resource"), StateJson.Number(cost["amount"], "amount"))));
+
+    public IReadOnlyList<Amount> Totals(IEnumerable<Amount> entries)
     {
         var amounts = new Dictionary<string, double>(StringComparer.Ordinal);
-        foreach (var cost in StateJson.Objects(costs, "costs"))
-        {
-            var id = StateJson.Text(cost, "resource");
-            amounts[id] = amounts.GetValueOrDefault(id) + StateJson.Number(cost["amount"], "amount");
-        }
-        return amounts.Select(pair => new Amount(pair.Key, pair.Value)).ToArray();
+        foreach (var entry in entries)
+            amounts[entry.Resource] = amounts.GetValueOrDefault(entry.Resource) + entry.Value;
+        return System.Array.AsReadOnly(amounts.Select(pair => new Amount(pair.Key, pair.Value)).ToArray());
     }
 
     public double PlanningValue(JsonArray amounts) => StateJson.Objects(amounts, "amounts").Sum(amount =>

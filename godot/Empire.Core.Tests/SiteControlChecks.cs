@@ -3,6 +3,7 @@ using Empire.Core;
 using Empire.Core.Determinism;
 using Empire.Core.Engine;
 using Empire.Core.Geometry;
+using Empire.Core.Lifecycle;
 using Empire.Core.Tactics;
 
 internal static class SiteControlChecks
@@ -28,6 +29,14 @@ internal static class SiteControlChecks
         Require(EcmaJson.ToElement(after["map"]!["captureProgress"]![6]).GetDouble() == 40 && after["map"]!["owners"]![6]!.GetValue<int>() == 0, "Partial progress is owned by the site.");
         var reloaded = engine.LoadSavedBattle(engine.SaveBattle(after));
         Require(EcmaJson.DeepEquals(after, reloaded.Snapshot()), "Partial site control saves and restores exactly.");
+        var invalidProgress = after.DeepClone().AsObject();
+        invalidProgress["map"]!["captureProgress"]![6] = 80;
+        try { _ = engine.SaveBattle(invalidProgress); throw new Exception("Completed progress without ownership reset was saved."); }
+        catch (DomainInvariantException) { }
+        var invalidDocument = engine.SaveBattle(after);
+        invalidDocument["state"]!["map"]!["captureProgress"]![6] = 80;
+        try { _ = engine.LoadSavedBattle(invalidDocument); throw new Exception("Completed progress without ownership reset was loaded."); }
+        catch (StoredDocumentException) { }
         var oldRules = engine.SaveBattle(after);
         oldRules["ruleset"]!["plugins"]!["engine.tactical-rules"] = 3;
         try { _ = engine.LoadSavedBattle(oldRules); throw new Exception("Obsolete ruleset was accepted."); }
@@ -50,6 +59,10 @@ internal static class SiteControlChecks
         TacticalQueries.RequireUnit(wounded, 1)["hp"] = 60;
         var cell = new TacticalBattlefield(wounded, engine.Catalog).Cell(site);
         Require(cell.Owner == 1 && cell.OwnerTurnGrants.Single().Value == 37, "Site grants expose the authored override rather than the base terrain amount.");
+        var forecast = RoundIncome.Plan(engine.Catalog, wounded, 1);
+        Require(forecast.Sites.Count == 1 && forecast.Sites[0].At == site && forecast.Sites[0].Grants.Single().Value == 37,
+            "The round income plan identifies the actual granting site.");
+        Require(RoundIncome.Plan(engine.Catalog, wounded, 2).Sites.Count == 0, "The other player does not receive site income.");
         var health = new Empire.Core.State.UnitHealth(engine.Catalog, TacticalQueries.RequireUnit(wounded, 1));
         var expectedRecovery = health.HealingAmount(cell.RecoveryRate(1));
         Require(expectedRecovery == 20 && cell.RecoveryRate(2) == 0, "Only an owner's wounded unit receives site recovery.");
