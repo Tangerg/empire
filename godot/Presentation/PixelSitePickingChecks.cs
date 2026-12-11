@@ -58,7 +58,7 @@ public partial class PixelSitePickingChecks : Node
             {
                 CheckScenicWaterBanks(board.Projection, view, state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckShoreCorners(state["map"]!.AsObject(), scene.PixelGroundPath!);
-                CheckSceneryContacts(board, scene, new TacticalBattlefield(state, engine.Catalog), assets);
+                CheckSceneryContacts(board, scene, new TacticalBattlefield(state, engine.Catalog), assets, level);
                 CheckBridgeApproaches(state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckPhysicalLayout(board.Projection, view, scene, state["map"]!.AsObject());
             }
@@ -191,16 +191,31 @@ public partial class PixelSitePickingChecks : Node
             if (roles[source.Y*width+source.X]!="outside" || Neighbors(source).Any(next=>Height(next)<Height(source)
                 && (!Water(next) || !spills.Contains((source,next)))))
                 throw new InvalidOperationException($"C01 headwater at {source} drains across a dry or unregistered edge.");
+        }
+        var underpasses = projection.BridgeSpans.SelectMany(span=>Enumerable.Range(span.Start.X,span.Length)
+            .Select(x=>(Cell:new Coord(x,span.Start.Y),span.WaterElevation))).ToDictionary(item=>item.Cell,item=>item.WaterElevation);
+        int? WaterLevel(Coord cell) => Water(cell) ? Height(cell)
+            : underpasses.TryGetValue(cell,out var level) ? level : null;
+        // The two valley channels must actually drain beyond the map, rather
+        // than become improbable flooded strips trapped behind scenic grass.
+        bool DrainsBeyondBoard(Coord source)
+        {
             var visited = new HashSet<Coord> { source };
             var pending = new Queue<Coord>();
             pending.Enqueue(source);
             while (pending.TryDequeue(out var current))
+            {
+                if (current.Y==height-1 && WaterLevel(current)==0) return true;
                 foreach (var next in Neighbors(current))
-                    if (Water(next) && (Height(next)==Height(current) || spills.Contains((current,next))) && visited.Add(next))
+                    if (WaterLevel(next) is { } level && (level==WaterLevel(current) || spills.Contains((current,next)))
+                        && visited.Add(next))
                         pending.Enqueue(next);
-            if (!visited.Any(cell=>Height(cell)==0))
-                throw new InvalidOperationException($"C01 headwater at {source} has no continuous downstream river.");
+            }
+            return false;
         }
+        foreach (var source in headwaters.Concat(underpasses.Keys))
+            if (!DrainsBeyondBoard(source))
+                throw new InvalidOperationException($"C01 watercourse at {source} has no continuous downhill outlet.");
         foreach (var link in art.Waterfalls)
         {
             var lower=new Coord(link.Lower[0],link.Lower[1]); var upper=new Coord(link.Upper[0],link.Upper[1]);
@@ -211,7 +226,7 @@ public partial class PixelSitePickingChecks : Node
             if (!sprite.Position.IsEqualApprox(foot) || !Mathf.IsEqualApprox(sprite.GetRect().Size.Y*sprite.Scale.Y,foot.Y-top.Y))
                 throw new InvalidOperationException("A waterfall must connect the actual cliff top and foot.");
         }
-        GD.Print($"PIXEL_PHYSICAL_LAYOUT_OK bridges={projection.BridgeSpans.Count}; stairs={art.Stairs.Length}; waterfalls={art.Waterfalls.Length}; connected headwaters={headwaters.Length}");
+        GD.Print($"PIXEL_PHYSICAL_LAYOUT_OK bridges={projection.BridgeSpans.Count}; stairs={art.Stairs.Length}; waterfalls={art.Waterfalls.Length}; connected headwaters={headwaters.Length}; draining bridge cells={underpasses.Count}");
     }
 
     private static void CheckBridgeApproaches(JsonObject map, string artPath)
@@ -239,7 +254,7 @@ public partial class PixelSitePickingChecks : Node
         GD.Print($"PIXEL_BRIDGE_APPROACH_OK {approaches} unpaved approaches have continuous visual paths");
     }
 
-    private static void CheckSceneryContacts(BoardView board, AuthoredScene scene, TacticalBattlefield battlefield, AssetCatalog assets)
+    private static void CheckSceneryContacts(BoardView board, AuthoredScene scene, TacticalBattlefield battlefield, AssetCatalog assets, JsonObject authoredLevel)
     {
         var map = battlefield.Map;
         var art = PresentationJson.Load<PixelGroundDocument>(scene.PixelGroundPath!);
@@ -330,7 +345,7 @@ public partial class PixelSitePickingChecks : Node
                 {
                     if (gateSupports.Any(count=>count==0))
                         throw new InvalidOperationException("An open gate must have two supported pier feet.");
-                    CheckGatePassage(sprite, assets, battlefield, new Coord(x,y));
+                    CheckGatePassage(sprite, assets, battlefield, new Coord(x,y), authoredLevel);
                 }
                 else
                 {
@@ -346,17 +361,22 @@ public partial class PixelSitePickingChecks : Node
         GD.Print($"PIXEL_SCENERY_CONTACT_OK {contacts} actual scene contacts; {foundationSamples} sampled foundation pixels; {groundStops.Length} foot/mounted-admitting cell centers clear");
     }
 
-    private static void CheckGatePassage(Sprite2D gate, AssetCatalog assets, TacticalBattlefield battlefield, Coord center)
+    private static void CheckGatePassage(Sprite2D gate, AssetCatalog assets, TacticalBattlefield battlefield, Coord center, JsonObject authoredLevel)
     {
+        // This opening is a hilltop checkpoint, not a residential cul-de-sac.
+        // Its gate, open court and objective belong to one continuous road axis
+        // in the actual tactical map, including the descent to the public square.
+        var objective = authoredLevel["scenario"]!["zones"]!.AsArray().OfType<JsonObject>()
+            .Single(zone=>zone["id"]!.GetValue<string>()=="central-village")["cells"]!.AsArray().OfType<JsonObject>()
+            .Select(TacticalQueries.Position).Single();
+        if (objective.X != center.X || objective.Y <= center.Y)
+            throw new InvalidOperationException("The gate must face the central court.");
+        var axis = Enumerable.Range(center.Y-1,objective.Y-center.Y+2).Select(y=>new Coord(center.X,y)).ToArray();
         foreach (var movement in new[] { "foot", "mounted" })
         {
-            var entrance = new Coord(center.X,center.Y-1);
-            var courtyard = new Coord(center.X,center.Y+1);
-            if (!battlefield.Cell(entrance).Admits(movement) || !battlefield.Cell(center).Admits(movement)
-                || !battlefield.Cell(courtyard).Admits(movement)
-                || battlefield.TraversalCost(entrance,center,movement) is null
-                || battlefield.TraversalCost(center,courtyard,movement) is null)
-                throw new InvalidOperationException("The gate must connect an accessible entrance and courtyard.");
+            if (axis.Any(cell=>!battlefield.Cell(cell).Admits(movement))
+                || axis.Zip(axis.Skip(1)).Any(edge=>battlefield.TraversalCost(edge.First,edge.Second,movement) is null))
+                throw new InvalidOperationException("The gate must connect to the entire accessible courtyard and central objective.");
         }
         using var architecture = gate.Texture.GetImage();
         // Use actual named runtime actor silhouettes at their registered scales:
@@ -385,7 +405,7 @@ public partial class PixelSitePickingChecks : Node
             }
             finally { unit.Free(); }
         }
-        GD.Print("PIXEL_GATE_PASSAGE_OK two canonical supports; true road connection; foot and mounted silhouettes");
+        GD.Print("PIXEL_GATE_PASSAGE_OK two canonical supports; continuous gate-to-court axis; foot and mounted silhouettes");
     }
 
     private static void CheckShoreCorners(JsonObject map, string artPath)
