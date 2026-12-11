@@ -1060,7 +1060,7 @@
     {
       "id": "ruins-c01-c01-unit-swordsman-scout",
       "topicId": "C01-UNIT-SWORDSMAN",
-      "resourcePath": "res://assets/ruins-c01/knight.png",
+      "resourcePath": "res://assets/ruins-c01/torren-foot.png",
       "pixelDensity": 1,
       "frames": 12,
       "frameOrder": [
@@ -1069,8 +1069,8 @@
         "walk-a",
         "walk-b",
         "attack-ready",
+        "attack-windup",
         "attack-release",
-        "attack-follow-through",
         "attack-recover",
         "hit",
         "stagger",
@@ -1082,7 +1082,7 @@
       "presentationScale": 0.5,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "304f6283e23c588012f7f8f5008b1d13c941b859556491e3605f22b1ac3a81f3",
+      "sha256": "9137e3ad7d836199ca0fcc122fb3dfacd03f0776901ac6d89362ef7ebc7d5034",
       "frameRegions": [
         [
           0,
@@ -1660,6 +1660,157 @@
           102
         ]
       ]
+    },
+    {
+      "id": "ruins-c01-roderick-mounted-reserve",
+      "topicId": "C01-UNIT-HEAVY-KNIGHT",
+      "resourcePath": "res://assets/ruins-c01/roderick-mounted.png",
+      "pixelDensity": 1,
+      "frames": 12,
+      "frameOrder": [
+        "idle",
+        "idle-breath",
+        "walk-a",
+        "walk-b",
+        "attack-ready",
+        "attack-release",
+        "attack-follow-through",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
+      ],
+      "physicalWidth": 1536,
+      "physicalHeight": 112,
+      "presentationScale": 0.5,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "81ad63aaa8829e405729c67616ab27c5a0ffe618b508a088e93a3cc76779aeab",
+      "frameRegions": [
+        [
+          0,
+          0,
+          128,
+          112
+        ],
+        [
+          128,
+          0,
+          128,
+          112
+        ],
+        [
+          256,
+          0,
+          128,
+          112
+        ],
+        [
+          384,
+          0,
+          128,
+          112
+        ],
+        [
+          512,
+          0,
+          128,
+          112
+        ],
+        [
+          640,
+          0,
+          128,
+          112
+        ],
+        [
+          768,
+          0,
+          128,
+          112
+        ],
+        [
+          896,
+          0,
+          128,
+          112
+        ],
+        [
+          1024,
+          0,
+          128,
+          112
+        ],
+        [
+          1152,
+          0,
+          128,
+          112
+        ],
+        [
+          1280,
+          0,
+          128,
+          112
+        ],
+        [
+          1408,
+          0,
+          128,
+          112
+        ]
+      ],
+      "frameAnchors": [
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ]
+      ]
     }
   ],
   "units": {
@@ -1794,7 +1945,7 @@
         "topicId": "C01-UNIT-SWORDSMAN",
         "appearanceId": "ruins-c01-c01-unit-swordsman-scout",
         "actionClips": {
-          "attack": "ruins-c01.melee",
+          "attack": "ruins-c01.torren-melee",
           "idle": "ruins-c01.breathe",
           "move": "ruins-c01.walk",
           "hit": "ruins-c01.hit",
@@ -1837,7 +1988,7 @@
       "expectedUnitType": "c01.roderick",
       "unitArt": {
         "topicId": "C01-UNIT-HEAVY-KNIGHT",
-        "appearanceId": "ruins-c01-c01-unit-heavy-knight-knight",
+        "appearanceId": "ruins-c01-roderick-mounted-reserve",
         "actionClips": {
           "attack": "ruins-c01.melee",
           "idle": "ruins-c01.breathe",
@@ -2113,6 +2264,29 @@
         }
       ],
       "releaseMs": 140,
+      "showAccent": false
+    },
+    "ruins-c01.torren-melee": {
+      "unit": "milliseconds",
+      "frames": [
+        {
+          "frame": "attack-ready",
+          "span": 110
+        },
+        {
+          "frame": "attack-windup",
+          "span": 100
+        },
+        {
+          "frame": "attack-release",
+          "span": 90
+        },
+        {
+          "frame": "attack-recover",
+          "span": 140
+        }
+      ],
+      "releaseMs": 210,
       "showAccent": false
     }
   },

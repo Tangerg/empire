@@ -44,3 +44,29 @@ two-pixel density as `cottage.png`; alpha cleanup. Rights review remains pending
 For street-facing homes and adjacent working yards, the spatial reference was
 [English Heritage's Wharram Percy village description](https://www.english-heritage.org.uk/visit/places/wharram-percy-deserted-medieval-village/history/description),
 not artwork or a map copied into the game.
+
+## Named first-level actor sheets (2026-12-11)
+
+Two original game sprite sheets were generated with the built-in OpenAI image
+tool, using the existing project's knight sprite only as visual style/scale
+reference and each established character portrait for identity. No external
+game art was supplied for asset generation. Existing portrait and base-sheet
+origin/usage-rights review is not resolved by this addition.
+
+- `torren-foot.png` — young named foot swordsman: chestnut hair, blue scarf,
+  lightweight armor. Original generated source SHA-256:
+  `e054fc7894f850855fad6346093b93d85198067d1a4104ccf30822745eb04ab4`.
+  The explicit wind-up and release frames are timed to their actual pose.
+- `roderick-mounted.png` — veteran gray-haired reserve commander on a brown
+  horse, blue/gold saddlecloth and cloak. Original generated source SHA-256:
+  `a642cfa8cd1986a59a472e024e2c0bd138026aec9b1d001c9afcf806d4991f1e`.
+
+Each brief requested twelve isolated transparent three-quarter-view poses:
+idle, breath, two walk poses, four attack poses, hit, stagger, defeated and
+celebrate. Twelve opaque connected components were isolated, resampled at a
+single scale per actor and packed into 128×112 frames on a common (64,102)
+contact. The resulting file checksums and frame geometry are owned by
+`ruins-c01-actors.json`; this record does not duplicate runtime bindings.
+The new PNGs were imported with Godot 4.6.3. Existing generic actor sheets and
+all campaign rules are unchanged. Commercial-use rights review and actual
+1920×1080 scene/animation acceptance remain pending.

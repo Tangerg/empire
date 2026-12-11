@@ -38,6 +38,7 @@ public partial class AnimationChecks : Node
             initialBytes = initial.ToJsonString();
             await CheckFacingPlayback();
             CheckActorClipDefinitions();
+            CheckC01SceneActorArt();
             CheckReleaseDefinitions();
             await CheckTorrenThrustPlayback();
             await CheckGravekeeperCastPlayback();
@@ -90,6 +91,31 @@ public partial class AnimationChecks : Node
             GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
+    }
+
+    private void CheckC01SceneActorArt()
+    {
+        var scene = AuthoredScene.Load("res://data/scenes/c01-01.json");
+        var catalog = AssetCatalog.Load(actorArtPath: scene.ActorArtPath);
+        var torren = catalog.ResolveUnit("c01.swordsman", "campaign-torren");
+        var roderick = catalog.ResolveUnit("c01.roderick", "roderick-reserve");
+        Require(torren.ResourcePath != roderick.ResourcePath
+            && torren.ResourcePath != catalog.ResolveUnit("c01.swordsman").ResourcePath
+            && roderick.ResourcePath != catalog.ResolveUnit("c01.roderick").ResourcePath,
+            "Named foot and mounted roles resolve independent scene art without replacing generic appearances.");
+        foreach (var asset in new[] { torren, roderick })
+        {
+            var idle = catalog.CreateFrameTexture(asset, AssetCatalog.FrameIndex(asset, "idle"));
+            Require(idle.Region.Size == new Vector2(128, 112)
+                && Enumerable.Range(0, asset.FrameCount).All(index => asset.AnchorAt(index) == new Vector2(64, 102)),
+                "Scene actor frames keep transparent board contact at the authored anchor.");
+        }
+        var slash = catalog.ResolveUnitClip("c01.swordsman", "attack", ActorClipUnit.Milliseconds, "campaign-torren");
+        var mounted = catalog.ResolveUnitClip("c01.roderick", "attack", ActorClipUnit.Milliseconds, "roderick-reserve");
+        Require(torren.FrameOrder[slash.FrameAt(slash.RequireRelease())] == "attack-release"
+            && torren.FrameOrder[slash.FrameAt(slash.RequireRelease() - 1)] == "attack-windup"
+            && roderick.FrameOrder[mounted.FrameAt(mounted.RequireRelease())] == "attack-release",
+            "Both scene actors release at their actual authored action poses, not the legacy generic clip.");
     }
 
     private BoardView NewBoard()
