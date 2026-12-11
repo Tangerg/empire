@@ -377,6 +377,21 @@
     "c01.field-post": "site"
   },
   "organicSeams": true,
+  "openBridgeSpans": true,
+  "stairs": [
+    {"lower": [6,12], "upper": [6,11]},
+    {"lower": [12,8], "upper": [12,7]},
+    {"lower": [12,15], "upper": [12,14]},
+    {"lower": [18,10], "upper": [19,10]},
+    {"lower": [22,11], "upper": [22,10]},
+    {"lower": [24,16], "upper": [24,15]},
+    {"lower": [28,11], "upper": [28,10]}
+  ],
+  "waterfallArt": "ruins-c01-waterfall",
+  "waterfalls": [
+    {"lower": [5,5], "upper": [5,4]},
+    {"lower": [19,12], "upper": [19,11]}
+  ],
   "organicShoreWidth": 10,
   "horizontalBridges": {
     "2": {

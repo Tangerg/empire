@@ -24,6 +24,8 @@ public sealed record BoardSurfaceFace(Coord HigherCell, Coord LowerCell,
 
 public sealed record BoardSurfaceHit(Coord? Cell, float Depth, int DrawDepth);
 
+internal sealed record BoardBridgeSpan(Coord Start, int Length, int WaterElevation);
+
 public sealed record BoardFacePatch(int Depth, IReadOnlyList<BoardSurfaceVertex> Vertices);
 
 public readonly record struct BoardSurfaceVertex(Vector2 Logical, Vector2 Projected, Vector3 SourceWeights);
@@ -82,6 +84,8 @@ public sealed class BoardProjection
     private readonly int _surfaceHeight;
     private readonly int[] _surfaceHeights;
     private readonly HashSet<string> _surfaceCliffs;
+    private readonly Dictionary<Coord, BoardBridgeSpan> _bridgeCells = new();
+    internal IReadOnlyList<BoardBridgeSpan> BridgeSpans { get; }
     private readonly Vector2 _logicalSize;
     private readonly HashSet<int> _fixedDepthCuts = new();
     private int[] _partitionCuts = [];
@@ -103,6 +107,10 @@ public sealed class BoardProjection
     public IReadOnlyList<BoardDepthPartition> DepthPartitions { get; private set; } = Array.Empty<BoardDepthPartition>();
 
     public BoardProjection(ITacticalGrid grid, BoardPlaneFactory createPlane, JsonObject map, IReadOnlySet<Coord> playable, IReadOnlySet<Coord>? scenic = null)
+        : this(grid, createPlane, map, playable, scenic, Array.Empty<BoardBridgeSpan>()) { }
+
+    internal BoardProjection(ITacticalGrid grid, BoardPlaneFactory createPlane, JsonObject map, IReadOnlySet<Coord> playable,
+        IReadOnlySet<Coord>? scenic, IReadOnlyList<BoardBridgeSpan> bridgeSpans)
     {
         ArgumentNullException.ThrowIfNull(grid);
         ArgumentNullException.ThrowIfNull(map);
@@ -128,6 +136,20 @@ public sealed class BoardProjection
         _surfaceWidth = width;
         _surfaceHeight = height;
         _surfaceHeights = heights;
+        BridgeSpans = bridgeSpans.ToArray();
+        foreach (var span in BridgeSpans)
+        {
+            if (span.Length <= 0 || span.Start.X < 0 || span.Start.Y < 0 || span.Start.Y >= height
+                || span.Start.X + span.Length > width)
+                throw new ArgumentException("Bridge span lies outside the map.");
+            for (var x = span.Start.X; x < span.Start.X + span.Length; x++)
+            {
+                var cell = new Coord(x, span.Start.Y);
+                if (!_playable.Contains(cell) || heights[cell.Y*width+cell.X] <= span.WaterElevation
+                    || !_bridgeCells.TryAdd(cell, span))
+                    throw new ArgumentException("A bridge span requires unique raised playable deck cells.");
+            }
+        }
         if (tiles.Any(node => node is not JsonValue scalar || scalar.GetValueKind() != JsonValueKind.String))
             throw new ArgumentException("Canonical tiles must contain terrain identifiers.", nameof(map));
         foreach (var cell in _playable.Concat(_scenic))
@@ -261,10 +283,36 @@ public sealed class BoardProjection
                     return;
                 if (topA.Y > bottomA.Y + Epsilon || topB.Y > bottomB.Y + Epsilon)
                     throw new NotSupportedException($"Cliff face {cell} -> {lower} crosses its neighboring surface.");
-                var area = Math.Abs(Cross(topB - topA, bottomB - topA))
-                    + Math.Abs(Cross(bottomB - topA, bottomA - topA));
-                if (area > Epsilon)
-                    faces.Add(new BoardSurfaceFace(cell, lower, a, b, topA, topB, bottomB, bottomA, Depth((a + b) * 0.5f)));
+                if (_bridgeCells.TryGetValue(cell, out var span) && cell.X == lower.X
+                    && Height(lower) == span.WaterElevation)
+                {
+                    // Decorate only the actual visible water-side cliff with an open
+                    // masonry arch. Its cutout also removes the invisible picking wall.
+                    const int segments = 4;
+                    for (var i = 0; i < segments; i++)
+                    {
+                        var t0 = i / (float)segments;
+                        var t1 = (i + 1) / (float)segments;
+                        var start = a.Lerp(b, t0);
+                        var end = a.Lerp(b, t1);
+                        var roofA = topA.Lerp(topB, t0);
+                        var roofB = topA.Lerp(topB, t1);
+                        var baseA = bottomA.Lerp(bottomB, t0).Lerp(roofA, ArchOpening(span, start));
+                        var baseB = bottomA.Lerp(bottomB, t1).Lerp(roofB, ArchOpening(span, end));
+                        AppendFace(start, end, roofA, roofB, baseA, baseB);
+                    }
+                    return;
+                }
+                AppendFace(a, b, topA, topB, bottomA, bottomB);
+
+                void AppendFace(Vector2 start, Vector2 end, Vector2 roofA, Vector2 roofB,
+                    Vector2 baseA, Vector2 baseB)
+                {
+                    var area = Math.Abs(Cross(roofB - roofA, baseB - roofA))
+                        + Math.Abs(Cross(baseB - roofA, baseA - roofA));
+                    if (area > Epsilon)
+                        faces.Add(new BoardSurfaceFace(cell, lower, start, end, roofA, roofB, baseB, baseA, Depth((start + end) * 0.5f)));
+                }
             }
         }
         Faces = faces.AsReadOnly();
@@ -304,6 +352,16 @@ public sealed class BoardProjection
                 return Blend(triangle.ProjectedA, triangle.ProjectedB, triangle.ProjectedC, weights);
         throw new InvalidOperationException($"Grid cell {cell} does not contain its logical point {logicalPixel} in the supplied outline.");
     }
+
+    internal static float ArchOpening(BoardBridgeSpan span, Vector2 logical)
+    {
+        var t = (logical.X / TileSize - span.Start.X) / span.Length;
+        var curve = (t - .5f) / .34f;
+        return Math.Abs(curve) >= 1 ? 0 : .78f * MathF.Sqrt(1 - curve * curve);
+    }
+
+    internal Vector2 ProjectElevation(Vector2 logical, float elevation) => Raise(logical, elevation);
+    internal bool IsCliffEdge(Coord a, Coord b) => _surfaceCliffs.Contains(GridStorage.EdgeKey(a, b));
 
     public Vector2 CellCenter(Coord cell) => CellContact(cell);
 
@@ -397,7 +455,7 @@ public sealed class BoardProjection
         return float.IsNegativeInfinity(nearestDepth) ? null : new BoardSurfaceHit(nearest, nearestDepth, SurfaceDrawDepth(nearestDepth));
     }
 
-    private int SurfaceDrawDepth(float depth)
+    internal int SurfaceDrawDepth(float depth)
     {
         var index = Array.BinarySearch(_partitionCuts, (int)Math.Floor(depth));
         if (index < 0)
@@ -411,7 +469,12 @@ public sealed class BoardProjection
         && _plane.Origin.IsEqualApprox(plane.Origin) && _plane.CanvasSize.IsEqualApprox(plane.CanvasSize);
 
     public bool MatchesSurface(JsonObject map, IReadOnlySet<Coord> playable, IReadOnlySet<Coord>? scenic = null) =>
-        _playable.SetEquals(playable) && (scenic is null ? _scenic.Count == 0 : _scenic.SetEquals(scenic)) && MatchesTerrainGeometry(map);
+        MatchesSurface(map, playable, scenic, Array.Empty<BoardBridgeSpan>());
+
+    internal bool MatchesSurface(JsonObject map, IReadOnlySet<Coord> playable, IReadOnlySet<Coord>? scenic,
+        IReadOnlyList<BoardBridgeSpan> bridgeSpans) =>
+        _playable.SetEquals(playable) && (scenic is null ? _scenic.Count == 0 : _scenic.SetEquals(scenic))
+        && BridgeSpans.SequenceEqual(bridgeSpans) && MatchesTerrainGeometry(map);
 
     public bool MatchesTerrainGeometry(JsonObject map)
     {

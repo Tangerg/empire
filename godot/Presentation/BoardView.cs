@@ -295,8 +295,9 @@ public partial class BoardView : Node2D
         }).Select(index => new Coord(index % _mapSize.X, index / _mapSize.X)).ToHashSet();
         var map = canonicalState["map"]!.AsObject();
         var scenic = _terrain?.ScenicCells(snapshot.Tiles, _mapSize);
-        if (_surface is null || !_surface.MatchesSurface(map, playable, scenic))
-            _surface = new BoardProjection(_grid!, _createPlane, map, playable, scenic);
+        var spans = _terrain?.BridgeSpans(snapshot.Tiles, snapshot.Elevation, _mapSize) ?? Array.Empty<BoardBridgeSpan>();
+        if (_surface is null || !_surface.MatchesSurface(map, playable, scenic, spans))
+            _surface = new BoardProjection(_grid!, _createPlane, map, playable, scenic, spans);
         foreach (var entry in _authoredStanding)
             entry.Node.Position = Projection.Project(entry.Contact);
         foreach (var node in new[] { "AuthoredFrame", "DistantFrame" }

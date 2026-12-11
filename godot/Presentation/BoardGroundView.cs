@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Empire.Core.Geometry;
@@ -30,6 +31,7 @@ public abstract partial class BoardGroundView : Node2D
     }
     public bool OwnsMapStructureBody(Coord cell) => Sites.Any(site => site.Cell == cell && site.OwnsMapStructureBody);
     public virtual IReadOnlySet<Coord> ScenicCells(string[] tiles, Vector2I size) => new HashSet<Coord>();
+    internal virtual IReadOnlyList<BoardBridgeSpan> BridgeSpans(string[] tiles, int[] elevation, Vector2I size) => Array.Empty<BoardBridgeSpan>();
     public abstract void ConfigureAuthoredGround(Node2D authoredGround);
     public abstract Node2D DetachAuthoredGround();
     /// <summary>Complete draw-only projections after Render and the board's final depth assignment.</summary>

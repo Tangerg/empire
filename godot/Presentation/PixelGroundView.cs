@@ -10,6 +10,7 @@ namespace Empire.Presentation;
 
 public sealed record PixelTrail(float Width, float[][] Points);
 public sealed record PixelBridgeArt(string Structure, string Front);
+public sealed record PixelElevationLink(int[] Lower, int[] Upper);
 public sealed class PixelGroundDocument
 {
     public string Grass { get; init; } = "";
@@ -22,6 +23,10 @@ public sealed class PixelGroundDocument
     public Dictionary<int, PixelBridgeArt> HorizontalBridges { get; init; } = [];
     public string? WaterShader { get; init; }
     public bool OrganicSeams { get; init; } = true;
+    public bool OpenBridgeSpans { get; init; }
+    public PixelElevationLink[] Stairs { get; init; } = [];
+    public PixelElevationLink[] Waterfalls { get; init; } = [];
+    public string? WaterfallArt { get; init; }
     public float? OrganicShoreWidth { get; init; }
     public Dictionary<string, string> TerrainRoles { get; init; } = new(StringComparer.Ordinal);
     public string[] ScenicTerrain { get; init; } = [];
@@ -64,6 +69,7 @@ public partial class PixelGroundView : BoardGroundView
     private ShadowCache _shadows = null!;
     private readonly List<TerrainDepthEntry> _depth = [];
     private readonly List<GroundSite> _sites = [];
+    private readonly List<(Polygon2D Surface, float Depth)> _stairs = [];
     public override IReadOnlyList<string> Diagnostics => Array.Empty<string>();
     public override IReadOnlyList<TerrainDepthEntry> DepthEntries => _depth;
     public override IReadOnlyList<GroundSite> Sites => _sites;
@@ -113,6 +119,33 @@ public partial class PixelGroundView : BoardGroundView
         return cells;
     }
 
+    internal override IReadOnlyList<BoardBridgeSpan> BridgeSpans(string[] tiles, int[] elevation, Vector2I size)
+    {
+        if (!_art.OpenBridgeSpans) return Array.Empty<BoardBridgeSpan>();
+        string Role(int x, int y) => x >= 0 && x < size.X && y >= 0 && y < size.Y
+            ? _art.MaterialRole(_art.Role(tiles[y*size.X+x]), x, y) : "outside";
+        int Height(int x, int y) => elevation[y*size.X+x];
+        var spans = new List<BoardBridgeSpan>();
+        foreach (var run in CrossingRenderer.Topology(size.X, size.Y,
+            (x,y) => Role(x,y) == "bridge", (x,y) => Role(x,y) == "plain").SelectMany(c => c.Runs))
+        {
+            if (!run.Horizontal || run.Start.Y <= 0 || run.Start.Y >= size.Y-1)
+                throw new InvalidOperationException("An open bridge requires water on both sides of a horizontal run.");
+            var waterHeight = Height(run.Start.X, run.Start.Y-1);
+            var deckHeight = Height(run.Start.X, run.Start.Y);
+            for (var x = run.Start.X; x < run.Start.X+run.Length; x++)
+                if (Role(x,run.Start.Y-1) != "water" || Role(x,run.Start.Y+1) != "water"
+                    || Height(x,run.Start.Y-1) != waterHeight || Height(x,run.Start.Y+1) != waterHeight
+                    || Height(x,run.Start.Y) != deckHeight || deckHeight <= waterHeight)
+                    throw new InvalidOperationException($"Bridge at {run.Start} must cross a continuous lower water surface.");
+            foreach (var x in new[] { run.Start.X-1, run.Start.X+run.Length })
+                if (Role(x,run.Start.Y) is "outside" or "water" or "bridge" || Height(x,run.Start.Y) != deckHeight)
+                    throw new InvalidOperationException($"Bridge at {run.Start} must connect two level landings.");
+            spans.Add(new(new Coord(run.Start.X,run.Start.Y), run.Length, waterHeight));
+        }
+        return spans.AsReadOnly();
+    }
+
     public override void ConfigureAuthoredGround(Node2D ground)
     {
         if (_authoredGround is not null || ground.GetParent() is not null)
@@ -141,6 +174,25 @@ public partial class PixelGroundView : BoardGroundView
         var cliff = new CliffSurfaceMaterial(GD.Load<Texture2D>(_art.Cliff), new Vector2(224, 48),
             projection.Faces.Select(face => face.HigherCell).Where(cell => _art.OrganicSeams && NaturalTop(cell)).ToHashSet());
         var next = new Node2D { Name = "PixelComposition" };
+        foreach (var span in projection.BridgeSpans)
+        {
+            var start = new Vector2(span.Start.X, span.Start.Y) * BoardProjection.TileSize;
+            var end = start + new Vector2(span.Length, 1) * BoardProjection.TileSize;
+            Vector2[] corners = [start, new(end.X,start.Y), end, new(start.X,end.Y)];
+            // The water under the spanning deck is scenery, never a second selectable
+            // surface. It must sit behind the main terrain and the real arch faces.
+            var underpass = new Polygon2D
+            {
+                Name = $"BridgeWater_{span.Start.X}_{span.Start.Y}",
+                Polygon = corners.Select(point => projection.ProjectElevation(point, span.WaterElevation)).ToArray(),
+                UV = corners.Select(point => point*2).ToArray(),
+                Texture = GD.Load<Texture2D>(_art.Water),
+                TextureRepeat = TextureRepeatEnum.Enabled, TextureFilter = TextureFilterEnum.Nearest,
+                Color = new Color(.70f,.80f,.76f),
+                ZAsRelative = false, ZIndex = -4094
+            };
+            next.AddChild(underpass);
+        }
         (Node2D Mask, Shader Shader)? waterSurface = null;
         if (_art.WaterShader is { } shader && roles.Contains("water"))
             waterSurface = (new PixelField
@@ -156,6 +208,9 @@ public partial class PixelGroundView : BoardGroundView
         }
         _sites.Clear();
         _depth.Clear();
+        _stairs.Clear();
+        AddStairs(next, projection, roles, elevation, size);
+        AddWaterfalls(next, projection, roles, size);
         // Dressing is registered against real visible faces, not a second terrain
         // model. It changes the silhouette without changing traversal or picking.
         foreach (var group in projection.Faces.GroupBy(face => (face.HigherCell, face.LowerCell)))
@@ -298,6 +353,113 @@ public partial class PixelGroundView : BoardGroundView
         _composition = next;
         _projection = projection;
         _tiles = tiles.ToArray();
+    }
+
+    public override void ApplyDrawOrder()
+    {
+        if (_projection is null) return;
+        foreach (var (surface, depth) in _stairs)
+            surface.ZIndex = _projection.SurfaceDrawDepth(depth);
+    }
+
+    private static Coord FeatureCell(int[] point, Vector2I size)
+    {
+        if (point.Length != 2 || point[0] < 0 || point[1] < 0 || point[0] >= size.X || point[1] >= size.Y)
+            throw new InvalidOperationException("Elevation feature endpoints must be in-bounds map cells.");
+        return new(point[0], point[1]);
+    }
+
+    private void AddWaterfalls(Node2D parent, BoardProjection projection, string[] roles, Vector2I size)
+    {
+        if (_art.Waterfalls.Length == 0) return;
+        var art = _art.WaterfallArt ?? throw new InvalidOperationException("Waterfall edges need a registered waterfall material.");
+        var known = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var link in _art.Waterfalls)
+        {
+            var lower = FeatureCell(link.Lower,size);
+            var upper = FeatureCell(link.Upper,size);
+            string Role(Coord cell) => _art.MaterialRole(roles[cell.Y*size.X+cell.X],cell.X,cell.Y);
+            var faces = projection.Faces.Where(face => face.HigherCell == upper && face.LowerCell == lower).ToArray();
+            if (faces.Length == 0 || Role(lower) != "water" || Role(upper) is "water" or "bridge" or "outside"
+                || !known.Add(GridStorage.EdgeKey(lower,upper)))
+                throw new InvalidOperationException($"Waterfall {upper} -> {lower} needs a real visible water-side cliff.");
+            Vector2 Average(IEnumerable<Vector2> values) => values.Aggregate(Vector2.Zero,(a,b)=>a+b)/faces.Length;
+            var top = Average(faces.Select(face=>(face.ProjectedA+face.ProjectedB)*.5f));
+            var foot = Average(faces.Select(face=>(face.ProjectedC+face.ProjectedD)*.5f));
+            var logical = Average(faces.Select(face=>(face.LogicalA+face.LogicalB)*.5f));
+            var drop = foot.Y-top.Y;
+            var direction = faces[0].ProjectedB-faces[0].ProjectedA;
+            var sprite = _environment.CreateSprite(art, flip: direction.X*direction.Y < 0);
+            var sourceHeight = sprite.GetRect().Size.Y*sprite.Scale.Y;
+            sprite.Scale *= drop/sourceHeight;
+            sprite.Position = foot;
+            sprite.Name = $"Waterfall_{upper.X}_{upper.Y}_{lower.X}_{lower.Y}";
+            parent.AddChild(sprite);
+            _depth.Add(new(sprite,logical+Vector2.One,0));
+        }
+    }
+
+    private void AddStairs(Node2D parent, BoardProjection projection, string[] roles, int[] elevation, Vector2I size)
+    {
+        if (_art.Stairs.Length == 0) return;
+        var stone = GD.Load<Texture2D>(_art.Stone);
+        var known = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var stair in _art.Stairs)
+        {
+            var lower = FeatureCell(stair.Lower,size);
+            var upper = FeatureCell(stair.Upper,size);
+            int Index(Coord cell) => cell.Y*size.X+cell.X;
+            if (Math.Abs(lower.X-upper.X)+Math.Abs(lower.Y-upper.Y) != 1
+                || elevation[Index(upper)] != elevation[Index(lower)]+1 || projection.IsCliffEdge(lower,upper)
+                || roles[Index(lower)] is not ("plain" or "road" or "forest")
+                || roles[Index(upper)] is not ("plain" or "road" or "forest")
+                || !known.Add(GridStorage.EdgeKey(lower,upper)))
+                throw new InvalidOperationException($"Stair {lower} -> {upper} must connect a real one-level walkable slope, never a bridge deck.");
+            var root = new Node2D { Name = $"Stair_{lower.X}_{lower.Y}_{upper.X}_{upper.Y}" };
+            parent.AddChild(root);
+            var fromCenter = projection.LogicalCellContact(lower);
+            var toCenter = projection.LogicalCellContact(upper);
+            var direction = (toCenter-fromCenter).Normalized();
+            var side = new Vector2(-direction.Y,direction.X)*BoardProjection.TileSize*.28f;
+            // The center of both cells remains an unobstructed standing/landing
+            // point. Fit every tread between the true projected slope endpoints.
+            var from = fromCenter.Lerp(toCenter,.12f);
+            var to = fromCenter.Lerp(toCenter,.88f);
+            float Height(Vector2 at) => projection.SurfaceHeight(at, projection.Project(at))/projection.ElevationStep;
+            var low = Height(from);
+            var high = Height(to);
+            if (high<=low) throw new InvalidOperationException($"Stair {lower} -> {upper} needs a rising projected slope.");
+            const int steps = 4;
+            for (var step = 0; step < steps; step++)
+            {
+                var front = from.Lerp(to,step/(float)steps);
+                var back = from.Lerp(to,(step+1)/(float)steps);
+                var bottom = Mathf.Lerp(low,high,step/(float)steps);
+                var top = Mathf.Lerp(low,high,(step+1)/(float)steps);
+                var frontA = front-side; var frontB = front+side;
+                var backA = back-side; var backB = back+side;
+                var riser = new[] { projection.ProjectElevation(frontA,bottom), projection.ProjectElevation(frontB,bottom),
+                    projection.ProjectElevation(frontB,top), projection.ProjectElevation(frontA,top) };
+                var tread = new[] { projection.ProjectElevation(frontA,top), projection.ProjectElevation(frontB,top),
+                    projection.ProjectElevation(backB,top), projection.ProjectElevation(backA,top) };
+                AddSurface($"Riser_{step}",riser,
+                    [frontA*3,frontB*3,frontB*3+new Vector2(0,12),frontA*3+new Vector2(0,12)],
+                    new Color(.69f,.66f,.60f),front);
+                AddSurface($"Tread_{step}",tread,[frontA*3,frontB*3,backB*3,backA*3],
+                    step%2==0 ? new Color(1.04f,1.01f,.94f) : new Color(.98f,.96f,.90f),(front+back)*.5f);
+            }
+
+            void AddSurface(string name, Vector2[] polygon, Vector2[] uv, Color tint, Vector2 contact)
+            {
+                var surface = new Polygon2D { Name = name, Polygon = polygon, UV = uv,
+                    Texture = stone, TextureRepeat = TextureRepeatEnum.Enabled,
+                    TextureFilter = TextureFilterEnum.Nearest, Color = tint, ZAsRelative = false };
+                var depth = projection.Depth(contact);
+                surface.ZIndex = projection.SurfaceDrawDepth(depth);
+                root.AddChild(surface);
+                _stairs.Add((surface,depth));
+            }
+        }
     }
 }
 

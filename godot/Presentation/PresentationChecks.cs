@@ -71,12 +71,17 @@ public partial class PresentationChecks : Node
         }
         var knight = catalog.ResolveUnit("c01.knight", "field-knight");
         var guard = catalog.ResolveUnit("c01.legion-shield", "camp-guard");
+        var genericRoderick = catalog.ResolveUnit("c01.roderick");
         var roderick = catalog.ResolveUnit("c01.roderick", "roderick-reserve");
-        Require(knight.ResourcePath == guard.ResourcePath && guard.ResourcePath == roderick.ResourcePath
-            && knight.TopicId != guard.TopicId && guard.TopicId != roderick.TopicId
+        Require(knight.ResourcePath == guard.ResourcePath && guard.ResourcePath == genericRoderick.ResourcePath
+            && knight.TopicId != guard.TopicId && guard.TopicId != genericRoderick.TopicId
             && ReferenceEquals(knight.FrameAnchors, guard.FrameAnchors)
-            && ReferenceEquals(guard.FrameAnchors, roderick.FrameAnchors),
-            "Shared knight artwork must keep distinct unit topics while sourcing pose geometry once.");
+            && ReferenceEquals(guard.FrameAnchors, genericRoderick.FrameAnchors),
+            "Shared generic knight artwork must retain distinct unit topics and one pose geometry.");
+        Require(roderick.ResourcePath != genericRoderick.ResourcePath && roderick.TopicId == genericRoderick.TopicId
+            && roderick.FrameCount == 12 && roderick.FrameAnchors?.Count == 12
+            && !ReferenceEquals(roderick.FrameAnchors,genericRoderick.FrameAnchors),
+            "The named mounted reserve uses its own authored body without changing its unit topic.");
         GD.Print($"C01 illustrated action release and pose contracts passed: {roster.Length} deployed actors, {sheets.Count} distinct sheets.");
     }
 

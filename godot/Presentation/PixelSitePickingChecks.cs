@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Empire.Application;
 using Empire.Core.Engine;
 using Empire.Core.Geometry;
+using Empire.Core.Tactics;
 using Empire.Core.Determinism;
 using Empire.Presentation.Tactical;
 using Godot;
@@ -58,9 +59,11 @@ public partial class PixelSitePickingChecks : Node
                 CheckShoreCorners(state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckSceneryContacts(board, scene, state["map"]!.AsObject());
                 CheckBridgeApproaches(state["map"]!.AsObject(), scene.PixelGroundPath!);
+                CheckPhysicalLayout(board.Projection, view, scene, state["map"]!.AsObject());
             }
-            else if (PresentationJson.Load<PixelGroundDocument>(scene.PixelGroundPath!).OrganicShoreWidth is not null)
-                throw new InvalidOperationException("Only the C01 artist profile opts into the rounded land contact.");
+            else if (PresentationJson.Load<PixelGroundDocument>(scene.PixelGroundPath!) is { } paused
+                && (paused.OrganicShoreWidth is not null || paused.OpenBridgeSpans || paused.Stairs.Length != 0 || paused.Waterfalls.Length != 0))
+                throw new InvalidOperationException("Only the C01 artist profile opts into the revised physical layout.");
             foreach (var site in view.Sites)
             {
                 var entry = view.DepthEntries.Single(e => e.SelectionCell == site.Cell);
@@ -87,6 +90,99 @@ public partial class PixelSitePickingChecks : Node
             board.QueueFree();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
+    }
+
+    private static void CheckPhysicalLayout(BoardProjection projection, PixelGroundView view, AuthoredScene scene, JsonObject map)
+    {
+        var art = PresentationJson.Load<PixelGroundDocument>(scene.PixelGroundPath!);
+        var width = map["width"]!.GetValue<int>();
+        var elevation = map["elevation"]!.AsArray().Select(n=>n!.GetValue<int>()).ToArray();
+        var composition = view.GetNode<Node2D>("PixelComposition");
+        if (projection.BridgeSpans.Count != 4)
+            throw new InvalidOperationException("Every actual C01 bridge needs an open span.");
+        foreach (var span in projection.BridgeSpans)
+        {
+            var frontFaces = projection.Faces.Where(f=>f.HigherCell.Y==span.Start.Y
+                && f.HigherCell.X>=span.Start.X && f.HigherCell.X<span.Start.X+span.Length
+                && f.LowerCell.Y==span.Start.Y+1).ToArray();
+            var deck = elevation[span.Start.Y*width+span.Start.X];
+            Vector2 At(float fraction, float height)
+            {
+                var logical = new Vector2(span.Start.X+span.Length*fraction,span.Start.Y+1)*BoardProjection.TileSize;
+                return projection.ProjectElevation(logical,height);
+            }
+            var aperture = At(.5f,Mathf.Lerp(span.WaterElevation,deck,.35f));
+            var pier = At(.06f,Mathf.Lerp(span.WaterElevation,deck,.35f));
+            bool Covered(Vector2 point) => frontFaces.Any(face=>Geometry2D.IsPointInPolygon(point,
+                [face.ProjectedA,face.ProjectedB,face.ProjectedC,face.ProjectedD]));
+            if (frontFaces.Length==0 || Covered(aperture) || !Covered(pier))
+                throw new InvalidOperationException($"Bridge {span.Start} needs a real opening and solid bank pier, not a painted wall.");
+            var water = composition.GetNode<Polygon2D>($"BridgeWater_{span.Start.X}_{span.Start.Y}");
+            if (water.Polygon.Length!=4 || !water.Polygon.Contains(At(0,span.WaterElevation))
+                || !water.Polygon.Contains(At(1,span.WaterElevation)))
+                throw new InvalidOperationException($"Bridge {span.Start} lacks continuous water beneath its deck.");
+            var deckCell = span.Start;
+            if (projection.Pick(projection.CellContact(deckCell))?.Cell != deckCell)
+                throw new InvalidOperationException($"Bridge {span.Start} deck must remain a selectable real tile.");
+            if (projection.Pick(aperture)?.Cell is { } picked && picked.Y==span.Start.Y
+                && picked.X>=span.Start.X && picked.X<span.Start.X+span.Length)
+                throw new InvalidOperationException("An open bridge aperture cannot select an elevated deck.");
+            var bridge = composition.GetNode<Sprite2D>($"PixelBridge_{span.Start.X}_{span.Start.Y}");
+            var railing = composition.GetNode<Sprite2D>($"PixelBridgeFront_{span.Start.X}_{span.Start.Y}");
+            using var bridgeImage=bridge.Texture.GetImage(); using var railImage=railing.Texture.GetImage();
+            bool Opaque(Sprite2D sprite,Image image,Vector2 point)
+            {
+                var local=sprite.ToLocal(composition.ToGlobal(point));
+                var rect=sprite.GetRect();
+                if (!rect.HasPoint(local)) return false;
+                var pixel=(local-rect.Position)/rect.Size*image.GetSize();
+                return image.GetPixel(Mathf.Clamp((int)pixel.X,0,image.GetWidth()-1),Mathf.Clamp((int)pixel.Y,0,image.GetHeight()-1)).A>.6f;
+            }
+            var visibleColumns=0;
+            for(var col=3;col<=7;col++)
+            {
+                var visible=false;
+                for(var row=1;row<=5;row++)
+                {
+                    var point=At(col/10f,Mathf.Lerp(span.WaterElevation,deck,row/10f));
+                    if (!Covered(point) && !Opaque(bridge,bridgeImage,point) && !Opaque(railing,railImage,point))
+                        visible=true;
+                }
+                if(visible)visibleColumns++;
+            }
+            if(visibleColumns<3)
+                throw new InvalidOperationException($"The real bridge artwork obscures the arch opening at {span.Start}.");
+        }
+        if (scene.Placements.Any(item=>item.Id is "ruins-c01-stairs" or "ruins-c01-waterfall"))
+            throw new InvalidOperationException("A terrain elevation feature must not also have a free-floating sprite.");
+        foreach (var link in art.Stairs)
+        {
+            var root=composition.GetNode<Node2D>($"Stair_{link.Lower[0]}_{link.Lower[1]}_{link.Upper[0]}_{link.Upper[1]}");
+            if (root.GetChildren().OfType<Polygon2D>().Count()!=8)
+                throw new InvalidOperationException("Each physical staircase needs four treads and four risers.");
+            var lower=new Coord(link.Lower[0],link.Lower[1]); var upper=new Coord(link.Upper[0],link.Upper[1]);
+            if (projection.IsCliffEdge(lower,upper) || elevation[upper.Y*width+upper.X]!=elevation[lower.Y*width+lower.X]+1
+                || projection.BridgeSpans.Any(span=>new[]{lower,upper}.Any(cell=>cell.Y==span.Start.Y
+                    && cell.X>=span.Start.X && cell.X<span.Start.X+span.Length)))
+                throw new InvalidOperationException("Stairs must align to their real climb without occupying a bridge deck.");
+            foreach (var tread in root.GetChildren().OfType<Polygon2D>().Where(surface=>surface.Name.ToString().StartsWith("Tread_",StringComparison.Ordinal)))
+            {
+                var center=tread.Polygon.Aggregate(Vector2.Zero,(a,b)=>a+b)/tread.Polygon.Length;
+                if (projection.Pick(center)?.Cell is not { } picked || picked!=lower && picked!=upper)
+                    throw new InvalidOperationException($"Stair tread at {lower} -> {upper} has no corresponding real slope contact.");
+            }
+        }
+        foreach (var link in art.Waterfalls)
+        {
+            var lower=new Coord(link.Lower[0],link.Lower[1]); var upper=new Coord(link.Upper[0],link.Upper[1]);
+            var faces=projection.Faces.Where(face=>face.HigherCell==upper && face.LowerCell==lower).ToArray();
+            var foot=faces.Select(face=>(face.ProjectedC+face.ProjectedD)*.5f).Aggregate(Vector2.Zero,(a,b)=>a+b)/faces.Length;
+            var top=faces.Select(face=>(face.ProjectedA+face.ProjectedB)*.5f).Aggregate(Vector2.Zero,(a,b)=>a+b)/faces.Length;
+            var sprite=composition.GetNode<Sprite2D>($"Waterfall_{upper.X}_{upper.Y}_{lower.X}_{lower.Y}");
+            if (!sprite.Position.IsEqualApprox(foot) || !Mathf.IsEqualApprox(sprite.GetRect().Size.Y*sprite.Scale.Y,foot.Y-top.Y))
+                throw new InvalidOperationException("A waterfall must connect the actual cliff top and foot.");
+        }
+        GD.Print($"PIXEL_PHYSICAL_LAYOUT_OK bridges={projection.BridgeSpans.Count}; stairs={art.Stairs.Length}; waterfalls={art.Waterfalls.Length}");
     }
 
     private static void CheckBridgeApproaches(JsonObject map, string artPath)
@@ -121,23 +217,73 @@ public partial class PixelSitePickingChecks : Node
         var roles = map["tiles"]!.AsArray().Select(tile => art.Role(tile!.GetValue<string>())).ToArray();
         var trees = new HashSet<string> { "ruins-c01-pines", "ruins-c01-oak", "ruins-c01-gold-maple",
             "ruins-c01-red-maple", "ruins-c01-gold-aspen", "ruins-c01-spring-birch" };
+        var structures = new HashSet<string> { "ruins-c01-gatehouse", "ruins-c01-guardhouse", "ruins-c01-cottage",
+            "ruins-c01-shelter", "ruins-c01-watchpost", "ruins-c01-ruin-wall", "ruins-c01-pillar",
+            "ruins-c01-supply-cache", "ruins-c01-ruin-workbench", "ruins-c01-roadside-altar", "ruins-c01-crates", "ruins-c01-vine-wall" };
+        var occupied = new HashSet<Coord>();
+        var elevation = map["elevation"]!.AsArray().Select(n=>n!.GetValue<int>()).ToArray();
+        var height = map["height"]!.GetValue<int>();
+        string Material(int x,int y) => x<0 || y<0 || x>=width || y>=height ? "outside"
+            : art.MaterialRole(roles[y*width+x],x,y);
+        var traversed = new[] { "c01-steady-victory", "c01-rush-victory", "c01-lower-victory" }
+            .SelectMany(file=>PresentationJson.Load<JsonObject>($"res://tests/native/{file}.json")["actions"]!.AsArray().OfType<JsonObject>())
+            .Where(order=>order["path"] is JsonArray).SelectMany(order=>order["path"]!.AsArray().OfType<JsonObject>())
+            .Select(TacticalQueries.Position).ToHashSet();
+        var foundationSamples = 0;
         var contacts = 0;
         for (var index = 0; index < scene.Placements.Count; index++)
         {
             var placement = scene.Placements[index];
-            if (placement.Id is not { } id || !trees.Contains(id) && id != "ruins-c01-shelter") continue;
+            var id = placement.Id ?? throw new InvalidOperationException("C01 scenery must have an authored asset.");
             var contact = new Vector2((float)placement.X, (float)placement.Y + 1) * BoardProjection.TileSize;
             var x = (int)(contact.X / BoardProjection.TileSize);
             var y = (int)(contact.Y / BoardProjection.TileSize);
-            var role = art.MaterialRole(roles[y * width + x], x, y);
-            if (trees.Contains(id) && role is "water" or "outside" || id == "ruins-c01-shelter" && role != "wall")
+            var role = Material(x,y);
+            var waterOnly=id is "ruins-c01-lilies" or "ruins-c01-water-rock";
+            var wetEdge=id is "ruins-c01-reeds" or "ruins-c01-cattails";
+            var stone=id is "ruins-c01-boulders" or "ruins-c01-cliff-rock" or "ruins-c01-spires";
+            var wetBank=role is "plain" or "forest" && new[]{Material(x-1,y),Material(x+1,y),Material(x,y-1),Material(x,y+1)}.Contains("water");
+            var compatible=waterOnly ? role=="water" : wetEdge ? role=="water" || wetBank
+                : stone ? role is not ("outside" or "bridge") : role is not ("outside" or "water" or "bridge");
+            if (!compatible || id=="ruins-c01-shelter" && role!="wall"
+                || role=="road" && id!="ruins-c01-gatehouse")
                 throw new InvalidOperationException($"C01 scenery '{id}' has an incompatible material contact at {x},{y}: {role}.");
+            if ((trees.Contains(id) || stone || structures.Contains(id) && id!="ruins-c01-gatehouse")
+                && traversed.Contains(new Coord(x,y)))
+                throw new InvalidOperationException($"C01 solid scenery '{id}' occupies a recorded travel cell at {x},{y}.");
+            if (structures.Contains(id) && !occupied.Add(new Coord(x,y)))
+                throw new InvalidOperationException($"C01 fixed scenery '{id}' shares a foundation cell at {x},{y}.");
             var sprite = board.GetNode<Sprite2D>($"AuthoredScene/AuthoredStanding/Placement_{index}");
             if (!sprite.Position.IsEqualApprox(board.Projection.Project(contact)))
                 throw new InvalidOperationException($"C01 scenery '{id}' has detached from the projected terrain.");
+            if (structures.Contains(id))
+            {
+                // The standing anchor alone cannot detect a foundation overhanging
+                // the river. Sample the central lower opaque silhouette of the
+                // actual sprite at its registered elevation, not its roof bounds.
+                using var image = sprite.Texture.GetImage();
+                var rect = sprite.GetRect();
+                var level = board.Projection.SurfaceHeight(contact,sprite.Position)/board.Projection.ElevationStep;
+                for (var sx=(int)(image.GetWidth()*.15);sx<(int)(image.GetWidth()*.85);sx+=2)
+                    for (var sy=image.GetHeight()-1;sy>=0;sy--)
+                    {
+                        var sampleX=sprite.FlipH?image.GetWidth()-1-sx:sx;
+                        if (image.GetPixel(sampleX,sy).A<.6f) continue;
+                        var projected=sprite.Position+(rect.Position+new Vector2(sx,sy))*sprite.Scale;
+                        var logical=board.Projection.LogicalGroundPoint(projected+Vector2.Down*level*board.Projection.ElevationStep);
+                        var bx=(int)MathF.Floor(logical.X/BoardProjection.TileSize);
+                        var by=(int)MathF.Floor(logical.Y/BoardProjection.TileSize);
+                        if (bx<0||by<0||bx>=width||by>=height
+                            || art.MaterialRole(roles[by*width+bx],bx,by) is "water" or "outside" or "bridge"
+                            || Math.Abs(elevation[by*width+bx]-level)>.3f)
+                            throw new InvalidOperationException($"C01 structure '{id}' has a sampled unsupported ground contact at {bx},{by}.");
+                        foundationSamples++;
+                        break;
+                    }
+            }
             contacts++;
         }
-        GD.Print($"PIXEL_SCENERY_CONTACT_OK {contacts} actual trees and shelter contacts");
+        GD.Print($"PIXEL_SCENERY_CONTACT_OK {contacts} actual scene contacts; {foundationSamples} sampled foundation pixels");
     }
 
     private static void CheckShoreCorners(JsonObject map, string artPath)
