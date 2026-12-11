@@ -99,11 +99,14 @@ public partial class AnimationChecks : Node
         var catalog = AssetCatalog.Load(actorArtPath: scene.ActorArtPath);
         var torren = catalog.ResolveUnit("c01.swordsman", "campaign-torren");
         var roderick = catalog.ResolveUnit("c01.roderick", "roderick-reserve");
+        var elin = catalog.ResolveUnit("c01.archer", "campaign-elin");
         Require(torren.ResourcePath != roderick.ResourcePath
             && torren.ResourcePath != catalog.ResolveUnit("c01.swordsman").ResourcePath
-            && roderick.ResourcePath != catalog.ResolveUnit("c01.roderick").ResourcePath,
-            "Named foot and mounted roles resolve independent scene art without replacing generic appearances.");
-        foreach (var asset in new[] { torren, roderick })
+            && roderick.ResourcePath != catalog.ResolveUnit("c01.roderick").ResourcePath
+            && elin.ResourcePath != catalog.ResolveUnit("c01.archer").ResourcePath
+            && elin.ResourcePath != torren.ResourcePath && elin.ResourcePath != roderick.ResourcePath,
+            "Named foot, mounted and archer roles resolve independent scene art without replacing generic appearances.");
+        foreach (var asset in new[] { torren, roderick, elin })
         {
             var idle = catalog.CreateFrameTexture(asset, AssetCatalog.FrameIndex(asset, "idle"));
             Require(idle.Region.Size == new Vector2(128, 112)
@@ -112,10 +115,13 @@ public partial class AnimationChecks : Node
         }
         var slash = catalog.ResolveUnitClip("c01.swordsman", "attack", ActorClipUnit.Milliseconds, "campaign-torren");
         var mounted = catalog.ResolveUnitClip("c01.roderick", "attack", ActorClipUnit.Milliseconds, "roderick-reserve");
+        var ranged = catalog.ResolveUnitClip("c01.archer", "attack", ActorClipUnit.Milliseconds, "campaign-elin");
         Require(torren.FrameOrder[slash.FrameAt(slash.RequireRelease())] == "attack-release"
             && torren.FrameOrder[slash.FrameAt(slash.RequireRelease() - 1)] == "attack-windup"
-            && roderick.FrameOrder[mounted.FrameAt(mounted.RequireRelease())] == "attack-release",
-            "Both scene actors release at their actual authored action poses, not the legacy generic clip.");
+            && roderick.FrameOrder[mounted.FrameAt(mounted.RequireRelease())] == "attack-release"
+            && elin.FrameOrder[ranged.FrameAt(ranged.RequireRelease())] == "attack-release"
+            && elin.FrameOrder[ranged.FrameAt(ranged.RequireRelease() - 1)] == "attack-windup",
+            "All three named scene actors release at their actual authored action poses.");
     }
 
     private BoardView NewBoard()

@@ -907,6 +907,157 @@
       ]
     },
     {
+      "id": "ruins-c01-c01-unit-archer-elin",
+      "topicId": "C01-UNIT-ARCHER",
+      "resourcePath": "res://assets/ruins-c01/elin-archer.png",
+      "pixelDensity": 1,
+      "frames": 12,
+      "frameOrder": [
+        "idle",
+        "idle-breath",
+        "walk-a",
+        "walk-b",
+        "attack-ready",
+        "attack-windup",
+        "attack-release",
+        "attack-recover",
+        "hit",
+        "stagger",
+        "fallen",
+        "cheer"
+      ],
+      "physicalWidth": 1536,
+      "physicalHeight": 112,
+      "presentationScale": 0.5,
+      "textureFilter": "nearest",
+      "preserveAuthoredPalette": true,
+      "sha256": "a45ec4098e6b26767b77c9ebc8b5e5cc5143adb159291644e50bb7a5d3375c9f",
+      "frameRegions": [
+        [
+          0,
+          0,
+          128,
+          112
+        ],
+        [
+          128,
+          0,
+          128,
+          112
+        ],
+        [
+          256,
+          0,
+          128,
+          112
+        ],
+        [
+          384,
+          0,
+          128,
+          112
+        ],
+        [
+          512,
+          0,
+          128,
+          112
+        ],
+        [
+          640,
+          0,
+          128,
+          112
+        ],
+        [
+          768,
+          0,
+          128,
+          112
+        ],
+        [
+          896,
+          0,
+          128,
+          112
+        ],
+        [
+          1024,
+          0,
+          128,
+          112
+        ],
+        [
+          1152,
+          0,
+          128,
+          112
+        ],
+        [
+          1280,
+          0,
+          128,
+          112
+        ],
+        [
+          1408,
+          0,
+          128,
+          112
+        ]
+      ],
+      "frameAnchors": [
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ],
+        [
+          64,
+          102
+        ]
+      ]
+    },
+    {
       "id": "ruins-c01-c01-unit-gravekeeper-healer",
       "topicId": "C01-UNIT-GRAVEKEEPER",
       "resourcePath": "res://assets/ruins-c01/healer.png",
@@ -1958,7 +2109,7 @@
       "expectedUnitType": "c01.archer",
       "unitArt": {
         "topicId": "C01-UNIT-ARCHER",
-        "appearanceId": "ruins-c01-c01-unit-archer-archer",
+        "appearanceId": "ruins-c01-c01-unit-archer-elin",
         "actionClips": {
           "attack": "ruins-c01.ranged",
           "idle": "ruins-c01.breathe",

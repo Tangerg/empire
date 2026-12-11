@@ -70,3 +70,23 @@ contact. The resulting file checksums and frame geometry are owned by
 The new PNGs were imported with Godot 4.6.3. Existing generic actor sheets and
 all campaign rules are unchanged. Commercial-use rights review and actual
 1920×1080 scene/animation acceptance remain pending.
+
+Elin (2026-12-11): `elin-archer.png`, scene-only named archer appearance
+following the existing chestnut-haired, freckled portrait, olive hood and golden
+leaf ornament, with the original generic archer and Torren sheets as style and
+scale references. Built-in OpenAI image generation, original 12-pose sheet
+`exec-2a7e906d-0798-45c3-aa62-bc37ed43fb6c.png` (SHA-256
+`9ac3e6c1ea236466b3e71bc631fa13301bbbd00d61f1e0d7b23dcf464b9ae3aa`).
+The first walk frame was repaired to retain the held bow
+(`exec-c3cf88db-90c1-4519-b2ea-2f80b1624369.png`, SHA-256
+`f916a16c667e12b517a5d05804f77ec4eff8da49ddb2d09800c01c45ac579f39`);
+a differentiated alternate walk pose was generated separately
+(`exec-075b8697-d5be-4f39-b5ed-04219fb01532.png`, SHA-256
+`fb3abb3f12f8a2b5b89eb0b11f25442dc1135631eebda9a678c60378b295dc44`).
+Isolated alpha components, normalized standing height to 60 pixels, preserved
+uniform sheet scale except the separately generated alternate walk pose, and
+registered all twelve 128×112 frames at the common (64,102) ground contact.
+The existing ranged clip fits the authored ready/windup/release/recover poses;
+generic appearances and other scenes are untouched. Source images and packing
+record archived privately. Rights review and native whole-scene acceptance
+remain pending.
