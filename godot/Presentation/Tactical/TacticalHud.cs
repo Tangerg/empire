@@ -992,6 +992,9 @@ public partial class TacticalHud : Control
             var coordinate = Label("", 12, MutedInk);
             coordinate.Name = "Coordinate";
             coordinate.HorizontalAlignment = HorizontalAlignment.Right;
+            // A coordinate is a single compact fact; wrapping leaves its minimum width
+            // at zero and the heading container collapses it into a vertical column.
+            coordinate.AutowrapMode = TextServer.AutowrapMode.Off;
             coordinate.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
             coordinate.MouseFilter = MouseFilterEnum.Ignore;
             heading.AddChild(coordinate);

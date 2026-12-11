@@ -140,6 +140,10 @@ public partial class C01HudProfileChecks : Node
                     var tile = hovered.Sections.Single(section => section.Key == "tile");
                     string Fact(string key) => tile.Rows.Single(row => row.Key == key).Label;
                     var name = hovered.Sections.FirstOrDefault(section => section.Key == "site")?.Title ?? tile.Title;
+                    var coordinate = panel.GetNode<Label>("Content/Heading/Coordinate");
+                    Require(coordinate.GetLineCount() == 1 && coordinate.GetVisibleLineCount() == 1
+                        && coordinate.Size.X + .01f >= coordinate.GetCombinedMinimumSize().X,
+                        "A coordinate must remain one complete horizontal label, not a narrow wrapped column.");
                     Require(panel.GetNode<Label>("Content/Heading/TerrainName").Text == name
                         && panel.GetNode<Label>("Content/Heading/Coordinate").Text == Fact("coordinate")
                         && panel.GetNode<Label>("Content/Facts").Text == string.Join("  ·  ", Fact("elevation"), Fact("defense"), Fact("cover")),
