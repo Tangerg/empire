@@ -58,12 +58,14 @@ public partial class PixelSitePickingChecks : Node
             {
                 CheckScenicWaterBanks(board.Projection, view, state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckShoreCorners(state["map"]!.AsObject(), scene.PixelGroundPath!);
+                CheckShoreContour(board.Projection, view, state["map"]!.AsObject());
                 CheckSceneryContacts(board, scene, new TacticalBattlefield(state, engine.Catalog), assets, level);
                 CheckBridgeApproaches(state["map"]!.AsObject(), scene.PixelGroundPath!);
+                CheckMountainRoadLinks(board.Projection, state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckPhysicalLayout(board.Projection, view, scene, state["map"]!.AsObject());
             }
             else if (PresentationJson.Load<PixelGroundDocument>(scene.PixelGroundPath!) is { } paused
-                && (paused.OrganicShoreWidth is not null || paused.OpenBridgeSpans || paused.Stairs.Length != 0 || paused.Waterfalls.Length != 0))
+                && (paused.OrganicShoreWidth is not null || paused.ShoreContourAmplitude is not null || paused.OpenBridgeSpans || paused.Stairs.Length != 0 || paused.Waterfalls.Length != 0))
                 throw new InvalidOperationException("Only the C01 artist profile opts into the revised physical layout.");
             foreach (var site in view.Sites)
             {
@@ -91,6 +93,52 @@ public partial class PixelSitePickingChecks : Node
             board.QueueFree();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
+    }
+
+    private static void CheckShoreContour(BoardProjection projection, PixelGroundView view, JsonObject map)
+    {
+        var size = new Vector2I(map["width"]!.GetValue<int>(), map["height"]!.GetValue<int>());
+        var tiles = map["tiles"]!.AsArray().Select(tile => tile!.GetValue<string>()).ToArray();
+        var elevations = map["elevation"]!.AsArray().Select(node => node!.GetValue<int>()).ToArray();
+        var contour = view.ShoreContour(tiles, elevations, size) ?? throw new InvalidOperationException("Missing C01 natural shore contour.");
+        var contoured = 0;
+        var terrainFaceHits = 0;
+        foreach (var group in projection.Faces.GroupBy(face => (face.HigherCell, face.LowerCell)))
+        {
+            if (!contour.Edges.Contains(GridStorage.EdgeKey(group.Key.HigherCell, group.Key.LowerCell))) continue;
+            foreach (var face in group)
+            {
+                if (!Mathf.IsEqualApprox(face.ProjectedA.X, face.ProjectedD.X)
+                    || !Mathf.IsEqualApprox(face.ProjectedB.X, face.ProjectedC.X))
+                    throw new InvalidOperationException("A contoured shore cliff must join the same world coordinate above and below.");
+                var midpoint = (face.ProjectedA + face.ProjectedB + face.ProjectedC + face.ProjectedD) / 4;
+                var hit = projection.Pick(midpoint);
+                if (hit is null || Math.Abs(hit.Depth - face.Depth) > 1f) continue;
+                if (hit.Cell is not null)
+                    throw new InvalidOperationException("A visible contoured cliff face must not select a ground tile behind it.");
+                terrainFaceHits++;
+            }
+            var vertices = group.SelectMany(face => new[] { (Logical: face.LogicalA, Top: face.ProjectedA, Bottom: face.ProjectedD),
+                (Logical: face.LogicalB, Top: face.ProjectedB, Bottom: face.ProjectedC) }).Distinct();
+            var high = elevations[group.Key.HigherCell.Y * size.X + group.Key.HigherCell.X];
+            var low = elevations[group.Key.LowerCell.Y * size.X + group.Key.LowerCell.X];
+            foreach (var vertex in vertices)
+            {
+                var offset = Math.Abs(vertex.Top.X - projection.ProjectElevation(vertex.Logical, 0).X);
+                if (offset <= .1f) continue;
+                var lip = projection.SurfaceHeight(vertex.Logical, vertex.Top) / projection.ElevationStep;
+                var foot = projection.SurfaceHeight(vertex.Logical, vertex.Bottom) / projection.ElevationStep;
+                if (offset > contour.Amplitude + .01f || !(lip < high && lip > low) || Math.Abs(foot - low) > .01f
+                    || !projection.Triangles.Any(triangle => triangle.Cell == group.Key.HigherCell
+                        && (triangle.LogicalB == vertex.Logical && triangle.ProjectedB == vertex.Top
+                            || triangle.LogicalC == vertex.Logical && triangle.ProjectedC == vertex.Top)))
+                    throw new InvalidOperationException("River-bank geometry must be bounded and share the actual rendered surface fan.");
+                contoured++;
+            }
+        }
+        if (contoured < 10 || terrainFaceHits == 0)
+            throw new InvalidOperationException("C01 needs actual river-bank contour and cliff face picking, not just a material overlay.");
+        GD.Print($"PIXEL_SHORE_CONTOUR_OK {contoured} contoured visible edge vertices; {terrainFaceHits} directly picked cliff faces are not ground.");
     }
 
     private static void CheckPhysicalLayout(BoardProjection projection, PixelGroundView view, AuthoredScene scene, JsonObject map)
@@ -229,6 +277,29 @@ public partial class PixelSitePickingChecks : Node
                 throw new InvalidOperationException("A waterfall must connect the actual cliff top and foot.");
         }
         GD.Print($"PIXEL_PHYSICAL_LAYOUT_OK bridges={projection.BridgeSpans.Count}; stairs={art.Stairs.Length}; waterfalls={art.Waterfalls.Length}; connected headwaters={headwaters.Length}; draining water cells={wetCells.Length}; draining bridge cells={underpasses.Count}");
+    }
+
+    private static void CheckMountainRoadLinks(BoardProjection projection, JsonObject map, string artPath)
+    {
+        var art = PresentationJson.Load<PixelGroundDocument>(artPath);
+        var width = map["width"]!.GetValue<int>();
+        var tiles = map["tiles"]!.AsArray().Select(tile => art.Role(tile!.GetValue<string>())).ToArray();
+        bool IsVisibleRoad(Coord cell)
+        {
+            var role = tiles[cell.Y * width + cell.X];
+            return role is "road" or "bridge" || role == "plain"
+                && art.Trails.Any(trail => PixelField.TrailOpacity(trail, projection.LogicalCellContact(cell)) > .5f);
+        }
+        foreach (var (from, to) in new[] { (new Coord(22, 7), new Coord(22, 9)),
+            (new Coord(23, 13), new Coord(28, 13)), (new Coord(3, 12), new Coord(3, 14)) })
+        {
+            var cells = Enumerable.Range(0, Math.Abs(to.X - from.X) + Math.Abs(to.Y - from.Y) + 1)
+                .Select(step => new Coord(from.X + step * Math.Sign(to.X - from.X),
+                    from.Y + step * Math.Sign(to.Y - from.Y))).ToArray();
+            if (!cells.All(IsVisibleRoad) || cells.Zip(cells.Skip(1)).Any(pair => projection.IsCliffEdge(pair.First, pair.Second)))
+                throw new InvalidOperationException($"C01 mountain road {from} -> {to} must be a continuous path on the actual terrain.");
+        }
+        GD.Print("PIXEL_MOUNTAIN_ROADS_OK three formerly disconnected paving groups have continuous paths.");
     }
 
     private static void CheckBridgeApproaches(JsonObject map, string artPath)

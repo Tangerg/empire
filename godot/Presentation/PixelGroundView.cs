@@ -28,6 +28,7 @@ public sealed class PixelGroundDocument
     public PixelElevationLink[] Waterfalls { get; init; } = [];
     public string? WaterfallArt { get; init; }
     public float? OrganicShoreWidth { get; init; }
+    public float? ShoreContourAmplitude { get; init; }
     public Dictionary<string, string> TerrainRoles { get; init; } = new(StringComparer.Ordinal);
     public string[] ScenicTerrain { get; init; } = [];
     public string[] CliffLipArt { get; init; } = [];
@@ -87,6 +88,8 @@ public partial class PixelGroundView : BoardGroundView
     {
         if (art.OrganicShoreWidth is { } width && (!(width > 0) || width > BoardProjection.TileSize / 2))
             throw new InvalidOperationException("Organic shore width must be positive and no more than half a tile.");
+        if (art.ShoreContourAmplitude is { } amplitude && (!(amplitude > 0) || amplitude > BoardProjection.TileSize / 8))
+            throw new InvalidOperationException("Shore contour amplitude must be positive and at most one eighth of a tile.");
         return (rules, _) => new PixelGroundView
         {
             Name = "PixelGround", _art = art, _environment = rules.Environment, _content = rules.Content, _shadows = rules.Shadows
@@ -117,6 +120,30 @@ public partial class PixelGroundView : BoardGroundView
                 cells.Add(new Coord(x, y));
             }
         return cells;
+    }
+
+    internal override BoardShoreContour? ShoreContour(string[] tiles, int[] elevation, Vector2I size)
+    {
+        if (_art.ShoreContourAmplitude is not { } amplitude) return null;
+        string Material(Coord cell) => _art.MaterialRole(_art.Role(tiles[cell.Y * size.X + cell.X]), cell.X, cell.Y);
+        bool Natural(Coord cell) => Material(cell) is "plain" or "forest";
+        bool Wet(Coord cell) => Material(cell) == "water";
+        bool InBounds(Coord cell) => cell.X >= 0 && cell.Y >= 0 && cell.X < size.X && cell.Y < size.Y;
+        IEnumerable<Coord> Adjacent(Coord cell) => new[] { new Coord(cell.X - 1, cell.Y), new Coord(cell.X + 1, cell.Y),
+            new Coord(cell.X, cell.Y - 1), new Coord(cell.X, cell.Y + 1) }.Where(InBounds);
+        bool BridgeLanding(Coord cell) => Adjacent(cell).Any(next => Material(next) == "bridge");
+        var edges = new HashSet<string>(StringComparer.Ordinal);
+        for (var y = 0; y < size.Y; y++)
+            for (var x = 0; x < size.X; x++)
+            {
+                var bank = new Coord(x, y);
+                if (!Natural(bank) || BridgeLanding(bank)) continue;
+                foreach (var water in Adjacent(bank).Where(Wet))
+                    if (!BridgeLanding(water)
+                        && elevation[bank.Y * size.X + bank.X] > elevation[water.Y * size.X + water.X])
+                        edges.Add(GridStorage.EdgeKey(bank, water));
+            }
+        return new(amplitude, edges);
     }
 
     internal override IReadOnlyList<BoardBridgeSpan> BridgeSpans(string[] tiles, int[] elevation, Vector2I size)

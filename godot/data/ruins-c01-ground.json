@@ -301,6 +301,18 @@
         [11.45, 15.42],
         [12.5, 15.5]
       ]
+    },
+    {
+      "width": 18,
+      "points": [[22.5, 7.5], [22.45, 8.5], [22.5, 9.5]]
+    },
+    {
+      "width": 19,
+      "points": [[23.5, 13.5], [24.4, 13.45], [25.5, 13.3], [26.5, 13.55], [27.5, 13.6], [28.5, 13.5]]
+    },
+    {
+      "width": 18,
+      "points": [[3.5, 12.5], [3.55, 13.5], [3.5, 14.5]]
     }
   ],
   "scenicTerrain": [
@@ -395,6 +407,7 @@
     {"lower": [17, 3], "upper": [17, 2]}
   ],
   "organicShoreWidth": 10,
+  "shoreContourAmplitude": 4,
   "horizontalBridges": {
     "2": {
       "structure": "res://assets/ruins-c01/bridge-structure.png",

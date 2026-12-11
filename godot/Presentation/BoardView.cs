@@ -296,8 +296,9 @@ public partial class BoardView : Node2D
         var map = canonicalState["map"]!.AsObject();
         var scenic = _terrain?.ScenicCells(snapshot.Tiles, _mapSize);
         var spans = _terrain?.BridgeSpans(snapshot.Tiles, snapshot.Elevation, _mapSize) ?? Array.Empty<BoardBridgeSpan>();
-        if (_surface is null || !_surface.MatchesSurface(map, playable, scenic, spans))
-            _surface = new BoardProjection(_grid!, _createPlane, map, playable, scenic, spans);
+        var shore = _terrain?.ShoreContour(snapshot.Tiles, snapshot.Elevation, _mapSize);
+        if (_surface is null || !_surface.MatchesSurface(map, playable, scenic, spans, shore))
+            _surface = new BoardProjection(_grid!, _createPlane, map, playable, scenic, spans, shore);
         foreach (var entry in _authoredStanding)
             entry.Node.Position = Projection.Project(entry.Contact);
         foreach (var node in new[] { "AuthoredFrame", "DistantFrame" }

@@ -286,7 +286,7 @@ internal partial class ProjectedGround : Node2D
     }
 
     private Vector3 SurfacePoint(Vector2 logical, Vector2 projected) =>
-        new(logical.X, logical.Y, _projection!.SurfaceHeight(logical, projected));
+        _projection!.SurfacePoint(logical, projected);
 
     public override void _Notification(int what)
     {

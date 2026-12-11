@@ -25,6 +25,7 @@ public sealed record BoardSurfaceFace(Coord HigherCell, Coord LowerCell,
 public sealed record BoardSurfaceHit(Coord? Cell, float Depth, int DrawDepth);
 
 internal sealed record BoardBridgeSpan(Coord Start, int Length, int WaterElevation);
+internal sealed record BoardShoreContour(float Amplitude, IReadOnlySet<string> Edges);
 
 public sealed record BoardFacePatch(int Depth, IReadOnlyList<BoardSurfaceVertex> Vertices);
 
@@ -85,6 +86,7 @@ public sealed class BoardProjection
     private readonly int[] _surfaceHeights;
     private readonly HashSet<string> _surfaceCliffs;
     private readonly Dictionary<Coord, BoardBridgeSpan> _bridgeCells = new();
+    private readonly BoardShoreContour? _shoreContour;
     internal IReadOnlyList<BoardBridgeSpan> BridgeSpans { get; }
     private readonly Vector2 _logicalSize;
     private readonly HashSet<int> _fixedDepthCuts = new();
@@ -110,7 +112,7 @@ public sealed class BoardProjection
         : this(grid, createPlane, map, playable, scenic, Array.Empty<BoardBridgeSpan>()) { }
 
     internal BoardProjection(ITacticalGrid grid, BoardPlaneFactory createPlane, JsonObject map, IReadOnlySet<Coord> playable,
-        IReadOnlySet<Coord>? scenic, IReadOnlyList<BoardBridgeSpan> bridgeSpans)
+        IReadOnlySet<Coord>? scenic, IReadOnlyList<BoardBridgeSpan> bridgeSpans, BoardShoreContour? shoreContour = null)
     {
         ArgumentNullException.ThrowIfNull(grid);
         ArgumentNullException.ThrowIfNull(map);
@@ -118,6 +120,8 @@ public sealed class BoardProjection
         _grid = grid;
         _playable = new HashSet<Coord>(playable);
         _scenic = scenic is null ? new() : new(scenic);
+        if (shoreContour is not null)
+            _shoreContour = new(shoreContour.Amplitude, shoreContour.Edges.ToHashSet(StringComparer.Ordinal));
         if (_scenic.Overlaps(_playable)) throw new ArgumentException("Scenic and interactive surface cells must be disjoint.", nameof(scenic));
         var width = Integer(map["width"], "map width");
         var height = Integer(map["height"], "map height");
@@ -245,15 +249,29 @@ public sealed class BoardProjection
                 if (splitEdges.TryGetValue((cell, index), out var other))
                 {
                     var midpoint = (a + b) * 0.5f;
-                    var projectedMidpoint = Raise(midpoint, Height(cell));
+                    var relief = Vector2.Zero;
+                    var erosion = 0f;
+                    if (_shoreContour is { } shore && shore.Edges.Contains(GridStorage.EdgeKey(cell, other)))
+                    {
+                        // Both banks share the same camera-depth-preserving contour. Only the
+                        // dry upper lip is eroded; the lower water level and cell centers stay fixed.
+                        var phase = midpoint.X * .081f + midpoint.Y * .137f;
+                        relief.X = shore.Amplitude * (.67f * Mathf.Sin(phase) + .33f * Mathf.Sin(phase * 2.17f));
+                        erosion = Math.Min(Math.Abs(Height(cell) - Height(other)) * .20f, .30f)
+                            * (.65f + .35f * Math.Abs(Mathf.Sin(phase))) * shore.Amplitude / (TileSize / 8);
+                    }
+                    float MidpointHeight(Coord side, Coord adjacent) => Height(side)
+                        - (Height(side) > Height(adjacent) ? erosion : 0);
+                    var projectedMidpoint = Raise(midpoint, MidpointHeight(cell, other)) + relief;
                     AddTriangle(a, midpoint, projectedA, projectedMidpoint);
                     AddTriangle(midpoint, b, projectedMidpoint, projectedB);
                     if (Depth(center) < Depth(Pixel(grid.Center(other))))
                     {
+                        var otherMidpoint = Raise(midpoint, MidpointHeight(other, cell)) + relief;
                         AddFace(a, midpoint, projectedA, projectedMidpoint,
-                            Raise(a, CornerHeight(other, a)), Raise(midpoint, Height(other)), other);
+                            Raise(a, CornerHeight(other, a)), otherMidpoint, other);
                         AddFace(midpoint, b, projectedMidpoint, projectedB,
-                            Raise(midpoint, Height(other)), Raise(b, CornerHeight(other, b)), other);
+                            otherMidpoint, Raise(b, CornerHeight(other, b)), other);
                     }
                 }
                 else
@@ -413,6 +431,14 @@ public sealed class BoardProjection
 
     public float SurfaceHeight(Vector2 logical, Vector2 projected) => Depth(logical) + _plane.Origin.Y - projected.Y;
 
+    internal Vector3 SurfacePoint(Vector2 logical, Vector2 projected)
+    {
+        var height = SurfaceHeight(logical, projected);
+        // A contoured edge changes horizontal world position without changing its depth or elevation.
+        var ground = _shoreContour is null ? logical : LogicalGroundPoint(projected + Vector2.Down * height);
+        return new(ground.X, ground.Y, height);
+    }
+
     public BoardSurfaceHit? Pick(Vector2 projectedPixel)
     {
         RequireFinite(projectedPixel);
@@ -472,9 +498,12 @@ public sealed class BoardProjection
         MatchesSurface(map, playable, scenic, Array.Empty<BoardBridgeSpan>());
 
     internal bool MatchesSurface(JsonObject map, IReadOnlySet<Coord> playable, IReadOnlySet<Coord>? scenic,
-        IReadOnlyList<BoardBridgeSpan> bridgeSpans) =>
+        IReadOnlyList<BoardBridgeSpan> bridgeSpans, BoardShoreContour? shoreContour = null) =>
         _playable.SetEquals(playable) && (scenic is null ? _scenic.Count == 0 : _scenic.SetEquals(scenic))
-        && BridgeSpans.SequenceEqual(bridgeSpans) && MatchesTerrainGeometry(map);
+        && BridgeSpans.SequenceEqual(bridgeSpans)
+        && (_shoreContour is null ? shoreContour is null : shoreContour is not null
+            && _shoreContour.Amplitude == shoreContour.Amplitude && _shoreContour.Edges.SetEquals(shoreContour.Edges))
+        && MatchesTerrainGeometry(map);
 
     public bool MatchesTerrainGeometry(JsonObject map)
     {
