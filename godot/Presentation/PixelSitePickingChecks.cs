@@ -57,6 +57,7 @@ public partial class PixelSitePickingChecks : Node
                 CheckScenicWaterBanks(board.Projection, view, state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckShoreCorners(state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckSceneryContacts(board, scene, state["map"]!.AsObject());
+                CheckBridgeApproaches(state["map"]!.AsObject(), scene.PixelGroundPath!);
             }
             else if (PresentationJson.Load<PixelGroundDocument>(scene.PixelGroundPath!).OrganicShoreWidth is not null)
                 throw new InvalidOperationException("Only the C01 artist profile opts into the rounded land contact.");
@@ -86,6 +87,31 @@ public partial class PixelSitePickingChecks : Node
             board.QueueFree();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
+    }
+
+    private static void CheckBridgeApproaches(JsonObject map, string artPath)
+    {
+        var art = PresentationJson.Load<PixelGroundDocument>(artPath);
+        var width = map["width"]!.GetValue<int>();
+        var height = map["height"]!.GetValue<int>();
+        var roles = map["tiles"]!.AsArray().Select(tile => art.Role(tile!.GetValue<string>())).ToArray();
+        string Tile(int x, int y) => x >= 0 && y >= 0 && x < width && y < height ? roles[y*width+x] : "outside";
+        var paths = CrossingRenderer.Topology(width, height, (x,y) => Tile(x,y) == "bridge",
+            (x,y) => Tile(x,y) == "plain").SelectMany(crossing => crossing.Runs);
+        var approaches = 0;
+        foreach (var run in paths)
+        {
+            foreach (var cell in new[] { new BoardCell(run.Start.X - 1, run.Start.Y),
+                new BoardCell(run.Start.X + run.Length, run.Start.Y) })
+            {
+                if (Tile(cell.X, cell.Y) != "plain") continue;
+                var center = new Vector2(cell.X+.5f, cell.Y+.5f) * BoardProjection.TileSize;
+                if (art.Trails.Max(trail => PixelField.TrailOpacity(trail, center)) < .5f)
+                    throw new InvalidOperationException($"The C01 bridge at {run.Start} has an unmarked approach at {cell}.");
+                approaches++;
+            }
+        }
+        GD.Print($"PIXEL_BRIDGE_APPROACH_OK {approaches} unpaved approaches have continuous visual paths");
     }
 
     private static void CheckSceneryContacts(BoardView board, AuthoredScene scene, JsonObject map)

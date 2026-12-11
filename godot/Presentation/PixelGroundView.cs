@@ -545,7 +545,7 @@ internal partial class PixelField : Node2D
         return 2.3f * Mathf.Sin(phase) + 1.4f * Mathf.Sin(phase * 2.21f);
     }
 
-    private static float TrailOpacity(PixelTrail trail, Vector2 point)
+    internal static float TrailOpacity(PixelTrail trail, Vector2 point)
     {
         var distance = float.PositiveInfinity;
         for (var i = 1; i < trail.Points.Length; i++)

@@ -31,7 +31,7 @@ public partial class C01MissionChecks : Node
         var levels = PresentationJson.Load<JsonArray>("res://data/grayflag-campaign-levels.json");
         var definition = PresentationJson.Load<JsonObject>("res://data/grayflag-campaign.json");
         var rules = new CampaignApplicationRules(engine, presentation);
-        foreach (var file in new[] { "c01-steady-victory", "c01-rush-victory" })
+        foreach (var file in new[] { "c01-steady-victory", "c01-rush-victory", "c01-lower-victory" })
         {
             var route = PresentationJson.Load<JsonObject>($"res://tests/native/{file}.json");
             var choice = route["choice"]!.GetValue<string>();
@@ -80,6 +80,15 @@ public partial class C01MissionChecks : Node
                 }
             }
 
+            if (file == "c01-lower-victory")
+            {
+                Check(actions.OfType<JsonObject>().Where(order => order["kind"]!.GetValue<string>() == "command"
+                    && order["unit"]!.GetValue<int>() == 3)
+                    .Select(order => order["path"]!.AsArray().OfType<JsonObject>().Select(TacticalQueries.Position).ToArray())
+                    .Any(path => path.Zip(path.Skip(1)).Any(edge => edge.First == new Coord(9, 15)
+                        && edge.Second == new Coord(10, 15))),
+                    "The optional lower approach includes Elin's actual river crossing.");
+            }
             var state = campaign.Battle!.Snapshot();
             Check(StateDigest.Hash(state) == route["finalStateHash"]!.GetValue<string>()
                 && state["conclusion"]?["objective"]?.GetValue<string>() == "primary"
@@ -91,7 +100,7 @@ public partial class C01MissionChecks : Node
                 "Battle result includes only the three deployed persistent characters, never the story guest or reserve.");
             var survivor = roster.Rows.Single(row => row.Id == (file == "c01-rush-victory" ? "torren" : "laiya"));
             var expectedOpening = file == "c01-rush-victory" ? 73 : 100;
-            var expectedSettled = 51;
+            var expectedSettled = file == "c01-lower-victory" ? 100 : 51;
             var unit = campaign.Snapshot()["roster"]![survivor.Id]!;
             Check(survivor.Opening == text.Format("ui.result.roster_opening", expectedOpening)
                 && survivor.Settled == text.Format("ui.staging.available_status", expectedSettled, EcmaJson.ToElement(unit).GetProperty("rank").GetDouble()),

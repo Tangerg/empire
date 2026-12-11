@@ -8,6 +8,7 @@ route is unchanged by the primary-recipient AI correction in December 2026.
 |---|---|---:|---|
 | `steady-advance` | `8c0a68af` | 66 | Primary victory on turn 6, `9fd4f02b` |
 | `rush-north-hill` | `d6728785` | 57 | Primary victory on turn 5, `8b381e50` |
+| `steady-advance` lower crossing | `8c0a68af` | 54 | Primary victory on turn 5, `6d8f1b3d` |
 
 The rush witness keeps the first 41 original orders exactly. At order index
 41, the newly corrected AI evaluates the actual recipient of an intercepted
@@ -34,3 +35,6 @@ The application mission harness checks midpoint save/reload and actual
 second-battle entry separately from visual input and presentation. A
 deterministic win is evidence of playability, not a claim about human
 difficulty balance.
+
+
+The third recorded route is an independently explored optional river approach, not a human telemetry sample. Elin makes two real move-and-wait orders, from the lower west road to (9,15), then across to (10,15) on round 2. All remaining player-side moves use the existing planner at aggression .58 and every enemy order is produced live. The replay checks the true crossing, all three persistent roster characters finish at full HP, the primary objective, midpoint save/reload, and normal continuation. The two earlier records are unchanged. This demonstrates legal route variety, not the superiority of a lower route.
