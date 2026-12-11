@@ -46,7 +46,7 @@ internal static class PackageChecks
         return true;
     }
 
-    internal static void RequireFreshTemporaryData()
+    internal static void RequireFreshTemporaryData(bool allowShaderCache = false)
     {
         var configured = System.Environment.GetEnvironmentVariable("XDG_DATA_HOME");
         if (string.IsNullOrWhiteSpace(configured) || !Path.IsPathFullyQualified(configured))
@@ -64,7 +64,9 @@ internal static class PackageChecks
         for (var directory = new System.IO.DirectoryInfo(userData); directory is not null && directory.FullName != temporary; directory = directory.Parent)
             if (directory.Exists && (directory.Attributes & System.IO.FileAttributes.ReparsePoint) != 0)
                 throw new InvalidOperationException("Symlinked user-data ancestors are not allowed.");
-        if (Directory.Exists(userData) && Directory.EnumerateFileSystemEntries(userData).Any(entry => Path.GetFileName(entry) != "logs"))
+        if (Directory.Exists(userData) && Directory.EnumerateFileSystemEntries(userData).Any(entry =>
+            (Path.GetFileName(entry) != "logs" && !(allowShaderCache && Path.GetFileName(entry) == "shader_cache"))
+            || !Directory.Exists(entry) || (System.IO.File.GetAttributes(entry) & System.IO.FileAttributes.ReparsePoint) != 0))
             throw new InvalidOperationException("Diagnostics will not open pre-existing user data.");
     }
 }

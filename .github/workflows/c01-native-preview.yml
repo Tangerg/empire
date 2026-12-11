@@ -1,0 +1,102 @@
+name: One-time C01 native preview
+
+# Only adding this exact file to the approved feature branch schedules a run.
+# Subsequent gameplay commits do not trigger another capture.
+on:
+  push:
+    branches:
+      - feat/godot-grayflag-recovery-20261020
+    paths:
+      - .github/workflows/c01-native-preview.yml
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - name: Check out native game only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /godot/
+            !/godot/docs/
+            !/godot/tests/oracle/
+
+      - name: Install .NET 8
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: '8.0.428'
+
+      - name: Prepare Godot and software display
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v Xvfb >/dev/null || ! command -v xvfb-run >/dev/null || ! command -v xauth >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0
+          fi
+          archive="$RUNNER_TEMP/godot-mono.zip"
+          curl --fail --location --silent --show-error --retry 2 --max-time 180 \
+            https://github.com/godotengine/godot-builds/releases/download/4.6.3-stable/Godot_v4.6.3-stable_mono_linux_x86_64.zip \
+            --output "$archive"
+          echo "702a8a6785060203fd46373adf864586ecf0c377ac685d7107dde66b1eba0a9e  $archive" | sha256sum --check
+          unzip -q "$archive" -d "$RUNNER_TEMP/godot-mono"
+          godot="$RUNNER_TEMP/godot-mono/Godot_v4.6.3-stable_mono_linux_x86_64/Godot_v4.6.3-stable_mono_linux.x86_64"
+          "$godot" --version
+          echo "GODOT_NET=$godot" >> "$GITHUB_ENV"
+
+      - name: Build and import native game
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet build godot/Empire.csproj --nologo --configuration Debug
+          "$GODOT_NET" --headless --editor --path godot --import
+
+      - name: Capture actual fresh C01 opening
+        shell: bash
+        run: |
+          set -euo pipefail
+          export TMPDIR=/tmp
+          fresh="$(mktemp -d /tmp/empire-package-smoke.XXXXXX)"
+          mkdir "$fresh/data" "$fresh/config" "$fresh/cache" "$fresh/runtime"
+          chmod 700 "$fresh/runtime"
+          export XDG_DATA_HOME="$fresh/data"
+          export XDG_CONFIG_HOME="$fresh/config"
+          export XDG_CACHE_HOME="$fresh/cache"
+          export XDG_RUNTIME_DIR="$fresh/runtime"
+          capture="$RUNNER_TEMP/c01-preview"
+          mkdir "$capture"
+          timeout --signal=TERM --kill-after=15s 180s xvfb-run -a -s '-screen 0 2048x1152x24' \
+            "$GODOT_NET" --path "$GITHUB_WORKSPACE/godot" --resolution 1920x1080 \
+            res://Scenes/NativeCapture.tscn -- \
+            "--capture-dir=$capture" --capture-size=1920x1080 --capture-c01-opening 2>&1 | tee "$RUNNER_TEMP/c01-capture.log"
+          grep -Fq 'C01_OPENING_READY ' "$RUNNER_TEMP/c01-capture.log"
+          grep -Fq 'Native viewport captured:' "$RUNNER_TEMP/c01-capture.log"
+          python3 - "$capture/native-001.png" <<'PY'
+          import struct
+          import sys
+          from pathlib import Path
+          image = Path(sys.argv[1]).read_bytes()
+          if image[:8] != b'\x89PNG\r\n\x1a\n' or image[12:16] != b'IHDR':
+              raise SystemExit("Missing or invalid native PNG")
+          if struct.unpack(">II", image[16:24]) != (1920, 1080) or len(image) < 50000:
+              raise SystemExit("Unexpected size or blank-looking native PNG")
+          print(f"Native PNG verified: 1920x1080, {len(image)} bytes")
+          PY
+
+      - name: Keep only the requested screenshot for one day
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: c01-native-1920x1080
+          path: ${{ runner.temp }}/c01-preview/native-001.png
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0

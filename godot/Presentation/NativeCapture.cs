@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using Godot;
+using Empire.Application;
 
 namespace Empire.Presentation;
 
@@ -54,10 +55,18 @@ public partial class NativeCapture : Node
                 };
             Directory.CreateDirectory(_directory);
             var sceneArgument = OS.GetCmdlineUserArgs().SingleOrDefault(value => value.StartsWith("--capture-scene=", StringComparison.Ordinal));
+            var opening = OS.GetCmdlineUserArgs().Contains("--capture-c01-opening");
             var scenePath = sceneArgument is null ? "res://Scenes/GrayFlagGame.tscn" : sceneArgument["--capture-scene=".Length..];
+            if (opening)
+            {
+                if (sceneArgument is not null || OS.GetCmdlineUserArgs().Contains("--level-entry-fixture"))
+                    throw new InvalidOperationException("C01 opening capture requires the normal game entry and no entry fixture.");
+                PackageChecks.RequireFreshTemporaryData(allowShaderCache: true);
+            }
             if (!scenePath.StartsWith("res://Scenes/", StringComparison.Ordinal) || !scenePath.EndsWith(".tscn", StringComparison.Ordinal))
                 throw new InvalidOperationException("Capture target must be an explicit project scene.");
-            AddChild(ResourceLoader.Load<PackedScene>(scenePath).Instantiate());
+            var scene = ResourceLoader.Load<PackedScene>(scenePath).Instantiate();
+            AddChild(scene);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             var sizeArgument = OS.GetCmdlineUserArgs().SingleOrDefault(value => value.StartsWith("--capture-size=", StringComparison.Ordinal));
@@ -81,13 +90,72 @@ public partial class NativeCapture : Node
                 AddChild(marker);
                 GetWindow().Title = "Empire LEVEL ENTRY FIXTURE — canonical battle, controlled prior outcome";
             }
-            Capture();
+            if (opening)
+            {
+                if (scene is not GrayFlagGame game)
+                    throw new InvalidOperationException("Expected the formal game scene.");
+                await EnterC01Opening(game);
+                Capture(quitAfter: true);
+            }
+            else
+                Capture();
         }
         catch (Exception error)
         {
             GD.PushError(error.ToString());
             GetTree().Quit(1);
         }
+    }
+
+    private async Task EnterC01Opening(GrayFlagGame game)
+    {
+        await PressOpeningButton(game, "NewCampaign");
+        for (var beat = 0; game.FindChild("Choice_steady-advance", true, false) is not Button; beat++)
+        {
+            if (beat == 40)
+                throw new InvalidOperationException("The opening did not reach its authored choice.");
+            await PressOpeningButton(game, "StoryPrimary");
+        }
+        await PressOpeningButton(game, "Choice_steady-advance");
+        var staging = game.GetChildren().OfType<CampaignStagingScreen>().SingleOrDefault();
+        if (staging?.Presented?.LevelId != "c01-01")
+            throw new InvalidOperationException("Expected the actual C01 first-level staging screen.");
+        await PressOpeningButton(game, "StartBattle");
+        for (var frame = 0; frame < 120; frame++)
+        {
+            if (FindBattleScreen(game) is { DisplayedRevision: 0 } battle
+                && battle.Board is { ProjectionUnitCount: > 0, IsPresenting: false } board && board.IsVisibleInTree())
+            {
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                GD.Print($"C01_OPENING_READY renderedUnits={board.RenderedUnitCount} projectedUnits={board.ProjectionUnitCount}");
+                return;
+            }
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        throw new InvalidOperationException("The genuine C01 battle never became ready for capture.");
+    }
+
+    private async Task PressOpeningButton(Node root, string name)
+    {
+        if (root.FindChild(name, true, false) is not Button { Disabled: false } button || !button.IsVisibleInTree())
+            throw new InvalidOperationException("Opening button is not available: " + name);
+        button.GrabFocus();
+        if (!button.HasFocus())
+            throw new InvalidOperationException("Opening button did not receive focus: " + name);
+        var activations = 0;
+        void Pressed() => activations++;
+        button.Pressed += Pressed;
+        foreach (var pressed in new[] { true, false })
+        {
+            using var input = new InputEventKey { Keycode = Key.Enter, PhysicalKeycode = Key.Enter, Pressed = pressed };
+            GetViewport().PushInput(input, true);
+        }
+        button.Pressed -= Pressed;
+        if (activations != 1)
+            throw new InvalidOperationException("Opening button must activate exactly once: " + name);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }
 
     private static int? PositiveCaptureArgument(string name)
@@ -379,7 +447,7 @@ public partial class NativeCapture : Node
         };
     }
 
-    private async void Capture()
+    private async void Capture(bool quitAfter = false)
     {
         if (_capturing || _directory.Length == 0)
             return;
@@ -392,6 +460,10 @@ public partial class NativeCapture : Node
             var drawCalls = Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame);
             var nodes = Performance.GetMonitor(Performance.Monitor.ObjectNodeCount);
             using var image = GetViewport().GetTexture().GetImage();
+            if (quitAfter && (image.GetWidth() != 1920 || image.GetHeight() != 1080
+                || FindBattleScreen(this) is not { DisplayedRevision: 0 } battle
+                || battle.Board is not { ProjectionUnitCount: > 0, IsPresenting: false }))
+                throw new InvalidOperationException("Expected a settled, untouched C01 opening at native 1920×1080.");
             var path = Path.Combine(_directory, $"native-{++_sequence:000}.png");
             var error = image.SavePng(path);
             if (error != Error.Ok)
@@ -399,6 +471,11 @@ public partial class NativeCapture : Node
             GD.Print($"Native viewport captured: {path} ({image.GetWidth()}×{image.GetHeight()}).");
             GD.Print($"Native frame observation before readback: {fps:F1} FPS, process {processMilliseconds:F2} ms, "
                 + $"draw calls {drawCalls}, scene nodes {nodes}.");
+            if (quitAfter)
+            {
+                GetTree().Quit(0);
+                return;
+            }
             if (FindBoard(this) is { ProjectionUnitCount: > 0 } board)
             {
                 GD.Print($"Native surface geometry: {board.Projection.Triangles.Count} source triangles, "
@@ -419,7 +496,12 @@ public partial class NativeCapture : Node
                     System.Text.Json.JsonSerializer.Serialize(figures, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
             }
         }
-        catch (Exception error) { GD.PushError(error.ToString()); }
+        catch (Exception error)
+        {
+            GD.PushError(error.ToString());
+            if (quitAfter)
+                GetTree().Quit(1);
+        }
         finally { _capturing = false; }
     }
 }
