@@ -306,9 +306,9 @@
   "scenicTerrain": [
     "ffffffffffggpppggfffffffffffffffffffff",
     "ffffffffff_______fffffffffffffffffffff",
-    "fffffffff__________fffffffffffffffffff",
-    "ffffffff____________ffffffffwwffffffff",
-    "fffffff___________________wwwfffffffff",
+    "ffffwwfff__________fffffffffffffffffff",
+    "fffffwff____________ffffffffwwffffffff",
+    "fffffwf___________________wwwfffffffff",
     "fffff______________________wwwffffffff",
     "fffw__________________________ffffffff",
     "fff___________________________ffffffff",
@@ -389,8 +389,8 @@
   ],
   "waterfallArt": "ruins-c01-waterfall",
   "waterfalls": [
-    {"lower": [5,5], "upper": [5,4]},
-    {"lower": [19,12], "upper": [19,11]}
+    {"lower": [5,4], "upper": [5,3]},
+    {"lower": [5,5], "upper": [5,4]}
   ],
   "organicShoreWidth": 10,
   "horizontalBridges": {

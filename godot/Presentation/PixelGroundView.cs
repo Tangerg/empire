@@ -210,7 +210,7 @@ public partial class PixelGroundView : BoardGroundView
         _depth.Clear();
         _stairs.Clear();
         AddStairs(next, projection, roles, elevation, size);
-        AddWaterfalls(next, projection, roles, size);
+        AddWaterfalls(next, projection, roles, elevation, size);
         // Dressing is registered against real visible faces, not a second terrain
         // model. It changes the silhouette without changing traversal or picking.
         foreach (var group in projection.Faces.GroupBy(face => (face.HigherCell, face.LowerCell)))
@@ -369,7 +369,7 @@ public partial class PixelGroundView : BoardGroundView
         return new(point[0], point[1]);
     }
 
-    private void AddWaterfalls(Node2D parent, BoardProjection projection, string[] roles, Vector2I size)
+    private void AddWaterfalls(Node2D parent, BoardProjection projection, string[] roles, int[] elevation, Vector2I size)
     {
         if (_art.Waterfalls.Length == 0) return;
         var art = _art.WaterfallArt ?? throw new InvalidOperationException("Waterfall edges need a registered waterfall material.");
@@ -380,9 +380,14 @@ public partial class PixelGroundView : BoardGroundView
             var upper = FeatureCell(link.Upper,size);
             string Role(Coord cell) => _art.MaterialRole(roles[cell.Y*size.X+cell.X],cell.X,cell.Y);
             var faces = projection.Faces.Where(face => face.HigherCell == upper && face.LowerCell == lower).ToArray();
-            if (faces.Length == 0 || Role(lower) != "water" || Role(upper) is "water" or "bridge" or "outside"
-                || !known.Add(GridStorage.EdgeKey(lower,upper)))
-                throw new InvalidOperationException($"Waterfall {upper} -> {lower} needs a real visible water-side cliff.");
+            int Height(Coord cell) => elevation[cell.Y*size.X+cell.X];
+            var feeder = new[] { new Coord(upper.X-1,upper.Y), new Coord(upper.X+1,upper.Y),
+                new Coord(upper.X,upper.Y-1), new Coord(upper.X,upper.Y+1) }
+                .Any(cell=>cell!=lower && cell.X>=0 && cell.X<size.X && cell.Y>=0 && cell.Y<size.Y
+                    && Role(cell)=="water" && Height(cell)>=Height(upper));
+            if (faces.Length == 0 || Role(lower) != "water" || Role(upper) != "water"
+                || Height(upper)<=Height(lower) || !feeder || !known.Add(GridStorage.EdgeKey(lower,upper)))
+                throw new InvalidOperationException($"Waterfall {upper} -> {lower} needs a real descending water-side cliff and an upper water feeder.");
             Vector2 Average(IEnumerable<Vector2> values) => values.Aggregate(Vector2.Zero,(a,b)=>a+b)/faces.Length;
             var top = Average(faces.Select(face=>(face.ProjectedA+face.ProjectedB)*.5f));
             var foot = Average(faces.Select(face=>(face.ProjectedC+face.ProjectedD)*.5f));

@@ -57,7 +57,7 @@ public partial class PixelSitePickingChecks : Node
             {
                 CheckScenicWaterBanks(board.Projection, view, state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckShoreCorners(state["map"]!.AsObject(), scene.PixelGroundPath!);
-                CheckSceneryContacts(board, scene, state["map"]!.AsObject());
+                CheckSceneryContacts(board, scene, new TacticalBattlefield(state, engine.Catalog));
                 CheckBridgeApproaches(state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckPhysicalLayout(board.Projection, view, scene, state["map"]!.AsObject());
             }
@@ -172,6 +172,34 @@ public partial class PixelSitePickingChecks : Node
                     throw new InvalidOperationException($"Stair tread at {lower} -> {upper} has no corresponding real slope contact.");
             }
         }
+        var roles = map["tiles"]!.AsArray().Select(tile=>art.Role(tile!.GetValue<string>())).ToArray();
+        var height = map["height"]!.GetValue<int>();
+        int Height(Coord cell) => elevation[cell.Y*width+cell.X];
+        bool Water(Coord cell) => art.MaterialRole(roles[cell.Y*width+cell.X],cell.X,cell.Y)=="water";
+        IEnumerable<Coord> Neighbors(Coord cell) => new[] { new Coord(cell.X-1,cell.Y), new Coord(cell.X+1,cell.Y),
+            new Coord(cell.X,cell.Y-1), new Coord(cell.X,cell.Y+1) }
+            .Where(next=>next.X>=0 && next.X<width && next.Y>=0 && next.Y<height);
+        var spills = art.Waterfalls.Select(link=>(Upper:new Coord(link.Upper[0],link.Upper[1]),
+            Lower:new Coord(link.Lower[0],link.Lower[1]))).ToHashSet();
+        var headwaters = Enumerable.Range(0,height).SelectMany(y=>Enumerable.Range(0,width).Select(x=>new Coord(x,y)))
+            .Where(cell=>Water(cell) && Height(cell)>0).ToArray();
+        if (headwaters.Length==0)
+            throw new InvalidOperationException("C01 needs a real elevated upstream water body.");
+        foreach (var source in headwaters)
+        {
+            if (roles[source.Y*width+source.X]!="outside" || Neighbors(source).Any(next=>Height(next)<Height(source)
+                && (!Water(next) || !spills.Contains((source,next)))))
+                throw new InvalidOperationException($"C01 headwater at {source} drains across a dry or unregistered edge.");
+            var visited = new HashSet<Coord> { source };
+            var pending = new Queue<Coord>();
+            pending.Enqueue(source);
+            while (pending.TryDequeue(out var current))
+                foreach (var next in Neighbors(current))
+                    if (Water(next) && (Height(next)==Height(current) || spills.Contains((current,next))) && visited.Add(next))
+                        pending.Enqueue(next);
+            if (!visited.Any(cell=>Height(cell)==0))
+                throw new InvalidOperationException($"C01 headwater at {source} has no continuous downstream river.");
+        }
         foreach (var link in art.Waterfalls)
         {
             var lower=new Coord(link.Lower[0],link.Lower[1]); var upper=new Coord(link.Upper[0],link.Upper[1]);
@@ -182,7 +210,7 @@ public partial class PixelSitePickingChecks : Node
             if (!sprite.Position.IsEqualApprox(foot) || !Mathf.IsEqualApprox(sprite.GetRect().Size.Y*sprite.Scale.Y,foot.Y-top.Y))
                 throw new InvalidOperationException("A waterfall must connect the actual cliff top and foot.");
         }
-        GD.Print($"PIXEL_PHYSICAL_LAYOUT_OK bridges={projection.BridgeSpans.Count}; stairs={art.Stairs.Length}; waterfalls={art.Waterfalls.Length}");
+        GD.Print($"PIXEL_PHYSICAL_LAYOUT_OK bridges={projection.BridgeSpans.Count}; stairs={art.Stairs.Length}; waterfalls={art.Waterfalls.Length}; connected headwaters={headwaters.Length}");
     }
 
     private static void CheckBridgeApproaches(JsonObject map, string artPath)
@@ -210,8 +238,9 @@ public partial class PixelSitePickingChecks : Node
         GD.Print($"PIXEL_BRIDGE_APPROACH_OK {approaches} unpaved approaches have continuous visual paths");
     }
 
-    private static void CheckSceneryContacts(BoardView board, AuthoredScene scene, JsonObject map)
+    private static void CheckSceneryContacts(BoardView board, AuthoredScene scene, TacticalBattlefield battlefield)
     {
+        var map = battlefield.Map;
         var art = PresentationJson.Load<PixelGroundDocument>(scene.PixelGroundPath!);
         var width = map["width"]!.GetValue<int>();
         var roles = map["tiles"]!.AsArray().Select(tile => art.Role(tile!.GetValue<string>())).ToArray();
@@ -229,6 +258,9 @@ public partial class PixelSitePickingChecks : Node
             .SelectMany(file=>PresentationJson.Load<JsonObject>($"res://tests/native/{file}.json")["actions"]!.AsArray().OfType<JsonObject>())
             .Where(order=>order["path"] is JsonArray).SelectMany(order=>order["path"]!.AsArray().OfType<JsonObject>())
             .Select(TacticalQueries.Position).ToHashSet();
+        var groundStops = Enumerable.Range(0,height).SelectMany(y=>Enumerable.Range(0,width).Select(x=>new Coord(x,y)))
+            .Where(cell=>battlefield.Cell(cell).Admits("foot") || battlefield.Cell(cell).Admits("mounted")).Select(cell=> (Cell:cell,
+                Contact:board.Projection.LogicalCellContact(cell),Height:battlefield.Cell(cell).Elevation)).ToArray();
         var foundationSamples = 0;
         var contacts = 0;
         for (var index = 0; index < scene.Placements.Count; index++)
@@ -256,7 +288,7 @@ public partial class PixelSitePickingChecks : Node
             var sprite = board.GetNode<Sprite2D>($"AuthoredScene/AuthoredStanding/Placement_{index}");
             if (!sprite.Position.IsEqualApprox(board.Projection.Project(contact)))
                 throw new InvalidOperationException($"C01 scenery '{id}' has detached from the projected terrain.");
-            if (structures.Contains(id))
+            if (structures.Contains(id) || trees.Contains(id) || stone || id == "ruins-c01-fallen-log")
             {
                 // The standing anchor alone cannot detect a foundation overhanging
                 // the river. Sample the central lower opaque silhouette of the
@@ -264,6 +296,7 @@ public partial class PixelSitePickingChecks : Node
                 using var image = sprite.Texture.GetImage();
                 var rect = sprite.GetRect();
                 var level = board.Projection.SurfaceHeight(contact,sprite.Position)/board.Projection.ElevationStep;
+                var samples = new List<Vector2> { contact };
                 for (var sx=(int)(image.GetWidth()*.15);sx<(int)(image.GetWidth()*.85);sx+=2)
                     for (var sy=image.GetHeight()-1;sy>=0;sy--)
                     {
@@ -273,17 +306,29 @@ public partial class PixelSitePickingChecks : Node
                         var logical=board.Projection.LogicalGroundPoint(projected+Vector2.Down*level*board.Projection.ElevationStep);
                         var bx=(int)MathF.Floor(logical.X/BoardProjection.TileSize);
                         var by=(int)MathF.Floor(logical.Y/BoardProjection.TileSize);
-                        if (bx<0||by<0||bx>=width||by>=height
+                        if (structures.Contains(id) && (bx<0||by<0||bx>=width||by>=height
                             || art.MaterialRole(roles[by*width+bx],bx,by) is "water" or "outside" or "bridge"
-                            || Math.Abs(elevation[by*width+bx]-level)>.3f)
+                            || Math.Abs(elevation[by*width+bx]-level)>.3f))
                             throw new InvalidOperationException($"C01 structure '{id}' has a sampled unsupported ground contact at {bx},{by}.");
-                        foundationSamples++;
+                        if (structures.Contains(id)) foundationSamples++;
+                        samples.Add(logical);
                         break;
                     }
+                // Gatehouses intentionally straddle a road; the gate opening is
+                // the passage. Other solid props leave a standing envelope on all
+                // canonical ground-unit cells, not just the three witnessed routes.
+                if (id != "ruins-c01-gatehouse")
+                {
+                    var conflicts = groundStops.Where(stop=>Math.Abs(stop.Height-level)<.3
+                        && samples.Any(sample=>sample.DistanceTo(stop.Contact)<BoardProjection.TileSize*.23f))
+                        .Select(stop=>stop.Cell).ToArray();
+                    if (conflicts.Length > 0)
+                        throw new InvalidOperationException($"C01 solid scenery '{id}' intrudes into a legal ground-unit standing envelope at {string.Join(", ",conflicts)}.");
+                }
             }
             contacts++;
         }
-        GD.Print($"PIXEL_SCENERY_CONTACT_OK {contacts} actual scene contacts; {foundationSamples} sampled foundation pixels");
+        GD.Print($"PIXEL_SCENERY_CONTACT_OK {contacts} actual scene contacts; {foundationSamples} sampled foundation pixels; {groundStops.Length} foot/mounted-admitting cell centers clear");
     }
 
     private static void CheckShoreCorners(JsonObject map, string artPath)
