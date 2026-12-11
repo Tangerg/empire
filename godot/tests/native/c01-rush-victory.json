@@ -1,8 +1,8 @@
 {
   "levelId": "c01-01",
   "choice": "rush-north-hill",
-  "initialStateHash": "9036cd68",
-  "finalStateHash": "da698ff3",
+  "initialStateHash": "1a398bd3",
+  "finalStateHash": "89d4567a",
   "actions": [
     {"kind":"command","unit":7,"path":[{"x":8,"y":11},{"x":8,"y":10},{"x":9,"y":10},{"x":10,"y":10}],"command":{"ability":"wait"}},
     {"kind":"command","unit":2,"path":[{"x":8,"y":9},{"x":8,"y":10},{"x":9,"y":10}],"command":{"ability":"wait"}},

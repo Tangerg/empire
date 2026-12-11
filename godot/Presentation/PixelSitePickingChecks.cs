@@ -213,7 +213,9 @@ public partial class PixelSitePickingChecks : Node
             }
             return false;
         }
-        foreach (var source in headwaters.Concat(underpasses.Keys))
+        var wetCells = Enumerable.Range(0, height).SelectMany(y => Enumerable.Range(0, width).Select(x => new Coord(x, y)))
+            .Where(cell => WaterLevel(cell) is not null).ToArray();
+        foreach (var source in wetCells)
             if (!DrainsBeyondBoard(source))
                 throw new InvalidOperationException($"C01 watercourse at {source} has no continuous downhill outlet.");
         foreach (var link in art.Waterfalls)
@@ -226,7 +228,7 @@ public partial class PixelSitePickingChecks : Node
             if (!sprite.Position.IsEqualApprox(foot) || !Mathf.IsEqualApprox(sprite.GetRect().Size.Y*sprite.Scale.Y,foot.Y-top.Y))
                 throw new InvalidOperationException("A waterfall must connect the actual cliff top and foot.");
         }
-        GD.Print($"PIXEL_PHYSICAL_LAYOUT_OK bridges={projection.BridgeSpans.Count}; stairs={art.Stairs.Length}; waterfalls={art.Waterfalls.Length}; connected headwaters={headwaters.Length}; draining bridge cells={underpasses.Count}");
+        GD.Print($"PIXEL_PHYSICAL_LAYOUT_OK bridges={projection.BridgeSpans.Count}; stairs={art.Stairs.Length}; waterfalls={art.Waterfalls.Length}; connected headwaters={headwaters.Length}; draining water cells={wetCells.Length}; draining bridge cells={underpasses.Count}");
     }
 
     private static void CheckBridgeApproaches(JsonObject map, string artPath)

@@ -1,8 +1,8 @@
 {
   "levelId": "c01-01",
   "choice": "steady-advance",
-  "initialStateHash": "fc39fddc",
-  "finalStateHash": "ebd7b6fc",
+  "initialStateHash": "3def5589",
+  "finalStateHash": "1f4984d7",
   "actions": [
     {"kind":"command","unit":7,"path":[{"x":8,"y":11},{"x":8,"y":10},{"x":9,"y":10},{"x":10,"y":10}],"command":{"ability":"wait"}},
     {"kind":"command","unit":6,"path":[{"x":5,"y":10},{"x":6,"y":10},{"x":7,"y":10},{"x":8,"y":10}],"command":{"ability":"wait"}},
