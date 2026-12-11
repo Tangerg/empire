@@ -522,6 +522,18 @@ public partial class BattleResultFlowChecks : Node
             Require(campaign.Battle is null && !campaign.HasPendingBattle, "Explicit settlement did not commit and close the pending battle.");
             var summary = Field<Control>(game, "view") as BattleResultScreen ?? throw new Exception("Settlement did not show the summary screen.");
             Require(!ReferenceEquals(summary, completion) && Descendants(summary).OfType<GridContainer>().Any(), "Settlement did not create a distinct metric summary.");
+            var committedRoster = campaign.Snapshot()["roster"]!.AsObject();
+            var rosterRows = Descendants(summary).OfType<VBoxContainer>().Single(panel => panel.Name == "SettledRoster");
+            foreach (var row in rosterRows.GetChildren().OfType<VBoxContainer>())
+            {
+                var id = row.Name.ToString()["Settled_".Length..];
+                var unit = EcmaJson.ToElement(committedRoster[id]);
+                var status = CampaignRosterText.Status(messages, unit, unit.GetProperty("hpRatio").GetDouble());
+                Require(Labels(row).Any(label => label.EndsWith(status, StringComparison.Ordinal)),
+                    "Committed roster row reflects actual campaign status.");
+            }
+            Require(rosterRows.GetChildren().OfType<VBoxContainer>().Count() == 3,
+                "Settlement displays the three bound characters without non-persistent participants.");
             var committed = StateDigest.Hash(campaign.Snapshot());
             await Layout();
             Require(StateDigest.Hash(campaign.Snapshot()) == committed && ReferenceEquals(Field<Control>(game, "view"), summary), "Queued completion navigated or settled twice.");

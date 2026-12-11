@@ -214,7 +214,8 @@ public partial class BattleResultScreen : Control
         return button;
     }
 
-    public void ShowResult(string outcome, CampaignBattleSummary summary, Action proceed, CampaignShellView? shellView = null, Action? onExit = null)
+    public void ShowResult(string outcome, CampaignBattleSummary summary, Action proceed, CampaignShellView? shellView = null, Action? onExit = null,
+        CampaignRosterResult? roster = null)
     {
         if (outcome != "victory")
             throw new ArgumentException("Only committed victories have a campaign result summary.", nameof(outcome));
@@ -236,6 +237,25 @@ public partial class BattleResultScreen : Control
         }
         Line(summary.FallenLabel + "\n" + summary.FallenText);
         Line(summary.SignalsLabel + "\n" + summary.SignalsText);
+        if (roster is { Rows.Count: > 0 })
+            AddRoster(column, roster);
         ActionButton(actions, "Proceed", summary.ContinueLabel, proceed);
+    }
+
+    private static void AddRoster(VBoxContainer column, CampaignRosterResult roster)
+    {
+        var panel = new VBoxContainer { Name = "SettledRoster", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        panel.AddThemeConstantOverride("separation", 12);
+        column.AddChild(panel);
+        panel.AddChild(new HSeparator());
+        Line(panel, roster.Heading, 24);
+        foreach (var unit in roster.Rows)
+        {
+            var row = new VBoxContainer { Name = "Settled_" + unit.Id };
+            row.AddThemeConstantOverride("separation", 4);
+            panel.AddChild(row);
+            Line(row, unit.Name, 20);
+            Line(row, unit.Opening + "  →  " + unit.Settled, 17);
+        }
     }
 }

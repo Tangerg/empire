@@ -152,12 +152,15 @@ public partial class GrayFlagGame : Node
                     {
                         if (!ReferenceEquals(session, expectedSession) || !ReferenceEquals(view, result))
                             return;
+                        var openingHealth = campaign.OpeningRosterHealth();
                         campaign.FinishBattle();
                         session = null;
                         var saved = TryPersistCampaign();
                         var summary = new BattleResultScreen();
                         SetView(summary);
                         var stateAfter = campaign.Snapshot();
+                        var rosterResult = CampaignRosterResult.Create(text, presentationText.IdentityNameKeys,
+                            openingHealth, Empire.Core.Determinism.EcmaJson.ToElement(stateAfter));
                         var summaryShell = CampaignShellView.Create(new NarrativeContext(text, portraits, narrative,
                             stateAfter["battleHistory"]!.AsArray().Count, stateAfter["status"]!.GetValue<string>() == "active"), report.Summary.Chapter);
                         summary.ShowResult("victory", report.Summary,
@@ -171,7 +174,8 @@ public partial class GrayFlagGame : Node
                             {
                                 if (ReferenceEquals(view, summary))
                                     ShowMenu();
-                            });
+                            },
+                            rosterResult);
                         if (!saved)
                             Notify(text.Format("error.campaign.settlement_save_failed"));
                     },

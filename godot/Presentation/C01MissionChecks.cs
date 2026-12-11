@@ -4,6 +4,7 @@ using Empire.Core.Determinism;
 using Empire.Core.Engine;
 using Empire.Core.Tactics;
 using Empire.Presentation.Tactical;
+using Empire.Presentation.Feedback;
 using Empire.Localization;
 using Godot;
 
@@ -76,7 +77,19 @@ public partial class C01MissionChecks : Node
             Check(StateDigest.Hash(state) == route["finalStateHash"]!.GetValue<string>()
                 && state["conclusion"]?["objective"]?.GetValue<string>() == "primary"
                 && campaign.BattleSummary().Outcome == "victory", $"{choice} must win by the authored primary objective.");
+            var openingHealth = campaign.OpeningRosterHealth();
             campaign.FinishBattle();
+            var roster = CampaignRosterResult.Create(text, presentation.IdentityNameKeys, openingHealth, EcmaJson.ToElement(campaign.Snapshot()));
+            Check(roster.Rows.Select(row => row.Id).SequenceEqual(new[] { "laiya", "torren", "elin" }),
+                "Battle result includes only the three deployed persistent characters, never the story guest or reserve.");
+            var survivor = roster.Rows.Single(row => row.Id == (file == "c01-rush-victory" ? "torren" : "laiya"));
+            var expectedOpening = file == "c01-rush-victory" ? 73 : 100;
+            var expectedSettled = 51;
+            var unit = campaign.Snapshot()["roster"]![survivor.Id]!;
+            Check(survivor.Opening == text.Format("ui.result.roster_opening", expectedOpening)
+                && survivor.Settled == text.Format("ui.staging.available_status", expectedSettled, EcmaJson.ToElement(unit).GetProperty("rank").GetDouble()),
+                $"{choice} result must expose actual carried health and rank, not the raw marker list.");
+            GD.Print($"C01_ROSTER_RESULT {choice}: {string.Join("; ", roster.Rows.Select(row => $"{row.Name}: {row.Opening} -> {row.Settled}"))}");
             Check(campaign.Node()["id"]!.GetValue<string>() == "aftermath-01", $"{choice} must reach the matching-orders aftermath.");
             ReachOpening(campaign, "accept-truce", "c01-02");
             campaign.BeginBattle();
