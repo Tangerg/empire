@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json.Nodes;
 using Empire.Core.Determinism;
 using Empire.Core.Engine;
@@ -87,6 +88,31 @@ public partial class ReleaseDiagnostics : Node
         Require(StoryDocument.Load(Empire.Localization.GodotTextCatalog.LoadSimplifiedChinese()).Stories.Count > 0, "Authored story data is absent.");
         _ = AssetCatalog.Load();
         _ = WorldMaterialsManifest.Load();
+        CheckBundledFont();
+    }
+
+    private void CheckBundledFont()
+    {
+        var path = ProjectSettings.GetSetting("gui/theme/custom_font").AsString();
+        Require(path.StartsWith("res://assets/fonts/", StringComparison.Ordinal), "The game must own its GUI font resource.");
+        var font = GD.Load<FontFile>(path) ?? throw new InvalidOperationException("Missing bundled GUI font: " + path);
+        Require(!font.AllowSystemFallback && ThemeDB.FallbackFont.ResourcePath == path
+            && ThemeDB.GetDefaultTheme().DefaultFont.ResourcePath == path,
+            "Default text and canvas metrics must resolve to the same packaged font without system fallback.");
+        var source = GD.Load<Translation>(Empire.Localization.GodotTextCatalog.ResourcePath)
+            ?? throw new InvalidOperationException("Missing packaged translation for glyph coverage.");
+        var glyphs = new HashSet<int>();
+        foreach (var key in source.GetMessageList())
+            foreach (var rune in source.GetMessage(key).ToString().EnumerateRunes())
+                if (!Rune.IsWhiteSpace(rune))
+                    glyphs.Add(rune.Value);
+        // Symbols emitted by the numeric HUD and unit readiness marks are not catalog messages.
+        foreach (var rune in "×∞←→−↑↓◆✓".EnumerateRunes())
+            glyphs.Add(rune.Value);
+        var missing = glyphs.Where(code => !font.HasChar(code)).Select(code => $"U+{code:X4}").ToArray();
+        Require(glyphs.Count > 0 && missing.Length == 0, "Missing bundled glyphs: " + string.Join(", ", missing));
+        Require(Godot.FileAccess.FileExists("res://assets/fonts/OFL.txt")
+            && Godot.FileAccess.FileExists("res://assets/fonts/NOTICE.txt"), "Bundled font license and attribution are absent.");
     }
 
     private async Task CheckApplication()

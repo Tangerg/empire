@@ -6,6 +6,8 @@ config/features=PackedStringArray("4.6", "C#", "GL Compatibility")
 [display]
 window/size/viewport_width=1920
 window/size/viewport_height=1080
+[gui]
+theme/custom_font="res://assets/fonts/NotoSansCJKsc-Regular.otf"
 [rendering]
 textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="gl_compatibility"

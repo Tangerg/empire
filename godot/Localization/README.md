@@ -2,6 +2,15 @@
 
 This directory owns localization infrastructure and the initial Simplified Chinese wording. Native narrative, title-menu and staging controls consume it, as do structured command/session refusal messages. Objective descriptions/progress, player names, battle-event wording, and conclusions now use the same explicit service. Built-in level/unit/catalog names and some result-summary labels remain separate unfinished consumers; this is not a claim that the whole game is localized. The committed result roster uses the same identity names and health/rank/status wording as staging. Its opening percentages come from the actual prepared battle and its settled statuses from the committed campaign snapshot, not from battlefield departure markers. Domain refusals, outcomes and progress must remain semantic facts. Never put localized text or localization keys in battle state, commands, events, saves or digests.
 
+The project theme owns the default GUI and canvas font through
+`project.godot`'s `gui/theme/custom_font`: the unmodified Noto Sans CJK SC
+Regular resource in `assets/fonts/`. Its import disables system fallback so a
+clean Linux, macOS or Windows installation cannot silently substitute missing
+Chinese glyphs. The font's SIL OFL 1.1 text and upstream attribution are included
+through the native export filters. Packaged release diagnostics validate the
+actual default and fallback font identity and every shipped translation glyph
+plus the directly rendered HUD marks, rather than assuming the host has CJK fonts.
+
 ## Consumer API
 
 The application composition root creates one text service and explicitly passes it to the presentation/projection objects that need it:
