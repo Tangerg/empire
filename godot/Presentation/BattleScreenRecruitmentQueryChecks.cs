@@ -77,7 +77,7 @@ internal static class BattleScreenRecruitmentQueryChecks
         player["resources"]!["funds"]!["current"] = 0;
         var unfunded = Restore(rules, state);
         var cards = rules.Engine.Recruitment.Cards(unfunded.Snapshot(), new(0, 0));
-        Require(cards.Count > 0 && cards.All(card => !card.Affordable), "The zero-funds fixture must offer only unaffordable cards.");
+        Require(cards.Count > 0 && cards.All(card => !card.Available), "The zero-funds fixture must offer only unaffordable cards.");
         CheckIdle(rules, unfunded, "Unaffordable cards still open their panel", 12, true);
 
         player["resources"]!["funds"]!["current"] = 1000;
@@ -85,9 +85,9 @@ internal static class BattleScreenRecruitmentQueryChecks
             .Count(unit => unit["owner"]!.GetValue<int>() == state["currentPlayer"]!.GetValue<int>());
         var capped = Restore(rules, state);
         cards = rules.Engine.Recruitment.Cards(capped.Snapshot(), new(0, 0));
-        Require(cards.Count > 0 && cards.All(card => card.Affordable)
+        Require(cards.Count > 0 && cards.All(card => !card.Available && card.Refusal?.Code == "recruitment.unit_limit")
             && cards.All(card => rules.Engine.Recruitment.Refusal(capped.Snapshot(), card.Unit, new(0, 0))?.Code == "recruitment.unit_limit"),
-            "The funded cap fixture must have cards but no legal purchase.");
+            "The funded cap fixture must expose disabled cards with the canonical admission reason and no legal purchase.");
         CheckIdle(rules, capped, "Unit cap does not hide recruitment cards", 12, true);
         var before = Capture(capped);
         var request = RecruitRequest(capped, new(0, 0), cards[0].Unit);
@@ -120,7 +120,7 @@ internal static class BattleScreenRecruitmentQueryChecks
         var original = Capture(session);
         var old = session.GetTacticalQueries(21);
         CheckIdle(rules, session, "Before recruit", 21, true);
-        var card = rules.Engine.Recruitment.Cards(session.Snapshot(), new(0, 0)).First(card => card.Affordable);
+        var card = rules.Engine.Recruitment.Cards(session.Snapshot(), new(0, 0)).First(card => card.Available);
         var request = RecruitRequest(session, new(0, 0), card.Unit);
         Require(session.Dispatch(request.Action!.Value, request.Stamp.Revision).Accepted && session.Revision == 1,
             "The controller's real recruit request must commit in the funded detached fixture.");

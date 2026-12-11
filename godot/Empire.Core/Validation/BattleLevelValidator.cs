@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Empire.Core.Determinism;
 using Empire.Core.Geometry;
+using Empire.Core.Orders;
 using Empire.Core.Persistence;
 using Empire.Core.References;
 using Empire.Core.State;
@@ -87,6 +88,11 @@ public sealed class BattleLevelValidator
             CheckTriggers();
             CheckTileOwners();
             CheckOpeningPosition();
+            try
+            {
+                CaptureSettings.Read(level["rules"] is { } authoredRules ? O(authoredRules) : new JsonObject());
+            }
+            catch (DomainInvariantException error) { Error(error.Message); }
             CheckRuleReferences();
             return found.ToArray();
         }

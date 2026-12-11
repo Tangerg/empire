@@ -206,7 +206,7 @@ public sealed partial class BattleEngine
                 StateJson.Integer(source, "owner"), TacticalQueries.Position(source), done: done, source: source)));
         var scenarios = Scenarios = new ScenarioSystem(new ScenarioRules(Catalog, ScenarioConditions, ScenarioEffects, ScenarioCommands));
         var victory = Victory = new VictorySystem(new ObjectiveRules(Catalog, ScenarioConditions), Objectives);
-        Ai = new AiPlanner(new AiPlannerRules(new AiPlanningDependencies(new AiRules(Catalog, grids, Space, AbilityCommands, combat, Support, resources, Directives, Turns, Objectives), dependencies.AbilityAiEvaluators, dependencies.AiObjectiveAdvisors), dependencies.AiIntents));
+        Ai = new AiPlanner(new AiPlannerRules(new AiPlanningDependencies(new AiRules(Catalog, grids, Space, AbilityCommands, combat, Support, Recruitment, resources, Directives, Turns, Objectives), dependencies.AbilityAiEvaluators, dependencies.AiObjectiveAdvisors), dependencies.AiIntents));
         var lifecycleRules = new BattleLifecycleRules(Catalog, Turns, scenarios, victory, combat, resources,
             new StatusLifecycle(Catalog, StatusBehaviors, combat));
         createLifecycle = (state, emit) => new BattleLifecycle(lifecycleRules, state, emit);

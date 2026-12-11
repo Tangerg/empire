@@ -170,7 +170,7 @@ public partial class TacticalHudChecks : Node
         var cards = engine.Recruitment.Cards(initial.Snapshot(), new(site.X, site.Y));
         var choices = recruit.Sections.Single(section => section.Key == "recruit").Rows.Where(row => row.Intent?.Kind == TacticalHudIntentKind.Recruit).ToArray();
         Require(choices.Select(row => row.Intent!.Key).SequenceEqual(cards.Select(card => card.Unit))
-            && choices.Select(row => row.Enabled).SequenceEqual(cards.Select(card => card.Affordable)), "Reordering preserves the authoritative recruitment cards and affordability.");
+            && choices.Select(row => row.Enabled).SequenceEqual(cards.Select(card => card.Available)), "Reordering preserves the authoritative recruitment cards and affordability.");
         state["map"]!["owners"]![0] = 0;
         var neutral = GrayFlagSession.FromSave(new(engine, presentation, new JsonArray()), engine.SaveBattle(state));
         var unavailable = neutral.ProjectHud(new(0, 0), new()
@@ -1105,7 +1105,7 @@ public partial class TacticalHudChecks : Node
             var actions = (Control)hud.FindChild("recruit", false, false);
             var buttons = orders.GetChildren().OfType<Button>().ToArray();
             Require(buttons.Select(button => button.GetMeta("hud_key", "").AsString()).SequenceEqual(cards.Select(card => "recruit/" + card.Unit))
-                && buttons.Select(button => !button.Disabled).SequenceEqual(cards.Select(card => card.Affordable)),
+                && buttons.Select(button => !button.Disabled).SequenceEqual(cards.Select(card => card.Available)),
                 "Recruitment preserves every canonical card, its order and its affordability.");
             Require(buttons.Zip(cards).All(pair => pair.First.Icon is AtlasTexture icon
                 && icon.Atlas.ResourcePath == assets.ResolveUnit(pair.Second.Unit).ResourcePath

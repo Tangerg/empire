@@ -15,6 +15,9 @@ public static class DefaultAbilityAiEvaluators
         registry.Register(new("wait", context => context.TacticalValue));
         registry.Register(new("capture", context =>
         {
+            var plan = context.Turn.Rules.Support.PlanCapture(context.Turn.State, context.Unit, context.At);
+            if (plan is null)
+                return null;
             var terrain = context.Turn.Battlefield.Cell(context.At).Terrain;
             var prize = IsTrue(terrain.GetProperty("hq")) ? 4000 : terrain.GetProperty("produces").GetArrayLength() > 0 ? 900 : 600;
             return context.TacticalValue * 0.3 + prize;

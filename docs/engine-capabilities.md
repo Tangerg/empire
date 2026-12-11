@@ -448,6 +448,20 @@ parting-shot resolver explicitly before its subjects, with the event channel las
 Capabilities do not replace aggregate ownership. `Transactions.Battle` owns
 transaction commit/rollback; `UnitHealth` owns health invariants and
 `BattleRelocation` owns placement/capture invalidation, as detailed below.
+`SupportOrders.PlanCapture` owns capture eligibility, contribution, threshold and
+result: the built-in capture ability, its AI evaluator and the command HUD use the
+same assessment. The native tactical-rules plugin version advances to 4, and
+AI planning to 2, so outdated saves/replays are not silently reinterpreted.
+`captureContribution` is an optional independent full-health
+contribution (default 100) and `captureThreshold` is the required site progress
+(default 100); existing authored thresholds remain unchanged. Only hostile or
+neutral sites are capturable, and unfinished progress remains owned by the map.
+`TacticalCell.OwnerTurnGrants` and `RecoveryRate` derive site benefits from the
+real terrain, ownership and rule configuration; `BattleLifecycle` uses them for
+settlement and the HUD reads them for prospective feedback. `UnitHealth` owns the
+exact healing amount. No UI-owned economy or capture transitions are introduced.
+`RecruitmentOrders.Refusal` is the source for available cards, legal options and
+commits; fee aggregation uses `BattleResources`, and AI enumerates the same options.
 `BattleLifecycle` owns phase and terminal battle transitions. `BattleStateFactory`
 uses explicitly composed `BattleStateRules` for initial and spawned unit admission.
 `CampaignRuntime` advances campaign state; application sessions own active-session
@@ -767,8 +781,8 @@ operation on a subsequent press.
 `Empire.Core.Orders.SupportOrders` owns commander availability, legal centers,
 resource costs, range, radius, ordered effects and eligible allied recipients.
 `PlanTactic` is a read-only projection of those facts. Query and commit share the
-same recipient selector and grid strategy; execution still selects recipients
-after its existing resource and tactic-use announcements. An eligible recipient
+same recipient selector and grid strategy. Execution selects recipients after the
+existing resource and tactic-use announcements; AI enumerates read-only plans. An eligible recipient
 is not a promise of a state change, and an ineffective tactic still costs its
 ordinary resources.
 

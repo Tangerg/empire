@@ -6,7 +6,10 @@ using Empire.Core.Tactics;
 
 namespace Empire.Core.Orders;
 
-public sealed record RecruitCard(string Unit, IReadOnlyList<BattleResources.Cost> Costs, bool Affordable);
+public sealed record RecruitCard(string Unit, IReadOnlyList<BattleResources.Cost> Costs, ActionRefusal? Refusal)
+{
+    public bool Available => Refusal is null;
+}
 
 /// <summary>Recruitment cards and authoritative command validation.</summary>
 public sealed record RecruitmentRules(
@@ -85,13 +88,12 @@ public sealed class RecruitmentOrders
         var owner = StateJson.Integer(state, "currentPlayer");
         if (state["map"]!["owners"]![index] is not { } tileOwner || StateJson.Integer(tileOwner, "owner") != owner)
             return [];
-        var subject = new BattleResources.Subject("player", TacticalQueries.Player(state, owner));
         return StateJson.Array(terrain["produces"], "produces").Select(value =>
         {
             var type = StateJson.Text(value, "unit");
-            var costs = BattleResources.CopyCosts(StateJson.Array(content.Get("units", type)["recruitCosts"], "recruitCosts"));
-            // Source cards check each authored cost, while dispatch aggregates duplicate resources.
-            return new RecruitCard(type, costs, costs.All(cost => resources.CanSpend(subject, cost.Resource, cost.Amount)));
+            var costs = resources.Totals(StateJson.Array(content.Get("units", type)["recruitCosts"], "recruitCosts"))
+                .Select(cost => new BattleResources.Cost(cost.Resource, cost.Value)).ToArray();
+            return new RecruitCard(type, Array.AsReadOnly(costs), Refusal(state, type, at));
         }).ToArray();
     }
 

@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
 using Empire.Core.Geometry;
-using Empire.Core.Resources;
 using static Empire.Core.State.StateJson;
 using static Empire.Core.Tactics.TacticalQueries;
 
@@ -85,32 +84,28 @@ public static class DefaultAiIntents
     {
         ScoredAction? best = null;
         foreach (var commander in Objects(context.State["commanders"], "commanders").Where(entry => Integer(entry, "owner") == context.Player))
-            foreach (var option in context.Rules.Support.Tactics(context.State, Text(commander, "id")))
+            foreach (var plan in context.Rules.Support.TacticPlans(context.State, Text(commander, "id")))
             {
-                var tactic = context.Content.Get("tactics", option.Id);
-                foreach (var target in option.Targets)
+                var tactic = context.Content.Get("tactics", plan.Tactic.Id);
+                var affected = plan.AlliedUnitIds.Select(id => RequireUnit(context.State, id)).ToArray();
+                var score = 0.0;
+                foreach (var effect in Objects(tactic["effects"], "effects"))
                 {
-                    var affected = UnitsOf(context.State, context.Player)
-                        .Where(unit => context.Distance(Position(unit), target) <= Number(tactic["radius"], "radius")).ToArray();
-                    var score = 0.0;
-                    foreach (var effect in Objects(tactic["effects"], "effects"))
-                    {
-                        var status = Text(effect, "status");
-                        score += Text(effect, "type") == "addStatus"
-                            ? affected.Count(unit => !AiMeasures.HasStatus(unit, status)) * 30
-                            : affected.Count(unit => AiMeasures.HasStatus(unit, status)) * 35;
-                    }
-                    score -= context.Rules.Resources.PlanningValue(Array(tactic["costs"], "costs"));
-                    if (score <= 0 || best is not null && score <= best.Score)
-                        continue;
-                    best = new(new JsonObject
-                    {
-                        ["kind"] = "tactic",
-                        ["commander"] = Text(commander, "id"),
-                        ["tactic"] = option.Id,
-                        ["target"] = CoordinateJson(target)
-                    }, score);
+                    var status = Text(effect, "status");
+                    score += Text(effect, "type") == "addStatus"
+                        ? affected.Count(unit => !AiMeasures.HasStatus(unit, status)) * 30
+                        : affected.Count(unit => AiMeasures.HasStatus(unit, status)) * 35;
                 }
+                score -= context.Rules.Resources.PlanningValue(Array(tactic["costs"], "costs"));
+                if (score <= 0 || best is not null && score <= best.Score)
+                    continue;
+                best = new(new JsonObject
+                {
+                    ["kind"] = "tactic",
+                    ["commander"] = Text(commander, "id"),
+                    ["tactic"] = plan.Tactic.Id,
+                    ["target"] = CoordinateJson(plan.Target)
+                }, score);
             }
         return best?.Action;
     }
@@ -181,23 +176,10 @@ public static class DefaultAiIntents
 
     private static JsonObject? ProposeRecruit(AiTurnContext context)
     {
-        var account = new BattleResources.Subject("player", Player(context.State, context.Player));
-        var cap = context.State["rules"]!["maxUnitsPerPlayer"];
-        if (cap is not null && UnitsOf(context.State, context.Player).Count >= Integer(cap, "maxUnitsPerPlayer"))
-            return null;
-        var map = context.Board.Map;
-        var owners = Array(map["owners"], "owners");
-        for (var tile = 0; tile < owners.Count; tile++)
+        foreach (var cell in context.Battlefield.OwnedCells(context.Player))
         {
-            if (Integer(owners[tile], "owner") != context.Player)
-                continue;
-            var at = context.Board.CoordOf(tile);
-            var terrain = context.Battlefield.Cell(at).Terrain;
-            var produces = terrain.GetProperty("produces").EnumerateArray().ToArray();
-            if (produces.Length == 0 || UnitAt(context.State, at) is not null)
-                continue;
-            var affordable = produces.Select(id => Text(id))
-                .Where(id => context.Rules.Resources.CanAfford(account, Array(context.Content.Get("units", id)["recruitCosts"], "recruitCosts")))
+            var at = cell.At;
+            var affordable = context.Rules.Recruitment.Options(context.State, at)
                 .Select(id => (Id: id, Score: ScoreRecruit(context, id))).ToArray();
             if (affordable.Length == 0)
                 continue;

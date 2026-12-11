@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Empire.Core.Orders;
 
 namespace Empire.Core.State;
 
@@ -8,8 +9,8 @@ internal static class StateDefaults
     {
         var result = new JsonObject
         {
-            ["captureMode"] = "instant",
-            ["captureThreshold"] = 100,
+            ["captureMode"] = CaptureSettings.DefaultMode,
+            ["captureThreshold"] = CaptureSettings.DefaultRequired,
             ["healOnOwnedBuilding"] = true,
             ["counterAttack"] = true,
             ["fog"] = false,

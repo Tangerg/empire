@@ -26,11 +26,18 @@ public sealed class UnitHealth(ReadOnlyContent catalog, JsonObject unit)
         return amount;
     }
 
-    public double Heal(double requested)
+    public double HealingAmount(double requested) => HealingAmount(requested, Missing);
+
+    private static double HealingAmount(double requested, double missing)
     {
         RequireAmount(requested, "healing");
+        return Math.Min(StateJson.Round(requested), missing);
+    }
+
+    public double Heal(double requested)
+    {
         var health = Read();
-        var amount = Math.Min(StateJson.Round(requested), health.Maximum - health.Current);
+        var amount = HealingAmount(requested, health.Maximum - health.Current);
         unit["hp"] = health.Current + amount;
         return amount;
     }

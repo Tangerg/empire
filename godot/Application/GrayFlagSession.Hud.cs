@@ -5,6 +5,7 @@ using Empire.Core.Determinism;
 using Empire.Core.Geometry;
 using Empire.Core.Orders;
 using Empire.Core.Resources;
+using Empire.Core.State;
 using Empire.Core.Tactics;
 using Empire.Presentation;
 using Empire.Presentation.Feedback;
@@ -213,31 +214,34 @@ public sealed partial class GrayFlagSession
                 text.Format("ui.hud.choose_target"),
                 new[] { Pick("cancel", text.Format("ui.hud.cancel_shortcut"), TacticalHudIntentKind.Back) });
         else if (!busy && selection.Kind == TacticalSelectionKind.Destination && selected is not null && selection.Destination is { } destination)
-            Section("commands",
-                text.Format("ui.hud.commands"),
-                engine.CommandsAt(state,
-                    selected,
-                    new(destination.X,
-                        destination.Y)).Select(command => Pick(command.Key,
-                        contentText.CommandName(command),
-                        TacticalHudIntentKind.Command,
-                        command.Key,
-                        hint: contentText.CommandHint(command)) with
-                        {
-                            Icon = command.Weapon is { } id ? "weapon:" + id : "ability:" + command.Ability
-                        }).Append(Pick("cancel",
-                        text.Format("ui.hud.cancel_shortcut"),
-                        TacticalHudIntentKind.Back)));
+            Section("commands", text.Format("ui.hud.commands"), Commands(selected, new(destination.X, destination.Y)));
         else if (!busy && selection.Kind == TacticalSelectionKind.Unit && commandable is not null)
-            Section("commands",
-                text.Format("ui.hud.origin_commands"),
-                engine.CommandsAt(state, commandable, TacticalQueries.Position(commandable))
-                    .Select(command => Pick(command.Key,
-                        contentText.CommandName(command), TacticalHudIntentKind.Command, command.Key,
-                        hint: contentText.CommandHint(command)) with
-                    {
-                        Icon = command.Weapon is { } id ? "weapon:" + id : "ability:" + command.Ability
-                    }).Append(Pick("cancel", text.Format("ui.hud.cancel_shortcut"), TacticalHudIntentKind.Back)));
+            Section("commands", text.Format("ui.hud.origin_commands"), Commands(commandable, TacticalQueries.Position(commandable)));
+
+        IEnumerable<TacticalHudRow> Commands(JsonObject actor, Coord at)
+        {
+            var cell = new TacticalBattlefield(state, engine.Catalog).Cell(at);
+            var recovery = new UnitHealth(engine.Catalog, actor).HealingAmount(cell.RecoveryRate(N(actor, "owner")));
+            foreach (var command in engine.CommandsAt(state, actor, at))
+            {
+                var label = contentText.CommandName(command);
+                var hint = contentText.CommandHint(command);
+                if (command.Ability == "capture" && engine.Support.PlanCapture(state, actor, at) is { } capture)
+                {
+                    label = capture.Captured
+                        ? text.Format("ui.hud.capture_complete_label", label)
+                        : text.Format("ui.hud.capture_progress_label", label, F(capture.Progress), F(capture.Required));
+                    hint += "\n" + text.Format("ui.hud.capture_plan_hint", F(capture.Contribution), F(capture.Progress), F(capture.Required));
+                }
+                if (command.Ability == "wait" && recovery > 0)
+                    hint += "\n" + text.Format("ui.hud.site_recovery_preview", F(recovery));
+                yield return Pick(command.Key, label, TacticalHudIntentKind.Command, command.Key, hint: hint) with
+                {
+                    Icon = command.Weapon is { } id ? "weapon:" + id : "ability:" + command.Ability
+                };
+            }
+            yield return Pick("cancel", text.Format("ui.hud.cancel_shortcut"), TacticalHudIntentKind.Back);
+        }
         if (!busy && human && selection.Kind == TacticalSelectionKind.Idle && inspect is null && S(state, "phase") == "playing")
             Section("tactics",
                 text.Format("ui.hud.tactics"),
@@ -638,13 +642,13 @@ public sealed partial class GrayFlagSession
                     $"{contentText.UnitName(card.Unit)} · {Costs(card.Costs)}",
                     TacticalHudIntentKind.Recruit,
                     card.Unit,
-                    hint: text.Format("ui.hud.recruit_hint",
+                    hint: (card.Refusal is { } refusal ? refusals.Describe(refusal) + "\n" : "") + text.Format("ui.hud.recruit_hint",
                         Power(weapons),
                         D(def, "maxHp"),
                         D(def, "movement"),
                         Range(weapons),
                         contentText.UnitBlurb(card.Unit)),
-                    enabled: card.Affordable) with
+                    enabled: card.Available) with
                 {
                     UnitIcon = new(card.Unit, null, S(current, "color"))
                 };
@@ -707,7 +711,7 @@ public sealed partial class GrayFlagSession
                             ? "ui.hud.site.heal_timing_side" : "ui.hud.site.heal_timing_unit"))
                         : text.Format("ui.hud.site.heal_disabled")));
                 }
-                if (siteOwner != Viewer(state))
+                if (siteOwner == 0 || TacticalQueries.AreEnemies(state, Viewer(state), siteOwner))
                     facts.Add(new("capture-use", text.Format("ui.hud.site.capture_use")));
                 var progress = Number(state["map"]!["captureProgress"]![index]);
                 if (progress > 0)
@@ -723,8 +727,9 @@ public sealed partial class GrayFlagSession
             }
             else if (D(terrain, "heal") != 0)
                 rows.Add(new("heal", text.Format("ui.hud.terrain_heal", D(terrain, "heal"))));
-            if (terrain["ownerTurnGrants"]!.AsArray().Count > 0)
-                rows.Add(new("grants", text.Format("ui.hud.production", Amounts(terrain["ownerTurnGrants"]))));
+            var grants = new TacticalBattlefield(state, engine.Catalog).Cell(new(tile.X, tile.Y)).OwnerTurnGrants;
+            if (grants.Count > 0)
+                rows.Add(new("grants", text.Format("ui.hud.production", Costs(grants.Select(grant => new BattleResources.Cost(grant.Resource, grant.Value))))));
             var movementCosts = engine.Catalog.Definitions("movementProfiles")
                 .Select(value => EcmaJson.Parse(value.GetRawText())!.AsObject())
                 .Select(profile =>

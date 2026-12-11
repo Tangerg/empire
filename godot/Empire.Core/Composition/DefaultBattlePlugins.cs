@@ -26,7 +26,7 @@ public static class DefaultBattlePlugins
     public static EnginePlugin TacticalRules
     {
         get;
-    } = new("engine.tactical-rules", 3, context =>
+    } = new("engine.tactical-rules", 4, context =>
     {
         context.Provide(Keys.Grids, GridRegistry.Core());
         context.Provide(Keys.Abilities, DefaultAbilities.Create());
@@ -74,7 +74,7 @@ public static class DefaultBattlePlugins
     public static EnginePlugin AiPlanning
     {
         get;
-    } = new("engine.ai-planning", 1, context =>
+    } = new("engine.ai-planning", 2, context =>
     {
         context.Provide(Keys.AiObjectiveAdvisors, DefaultAiObjectiveAdvisors.Create());
         context.Provide(Keys.AbilityAiEvaluators, DefaultAbilityAiEvaluators.Create());

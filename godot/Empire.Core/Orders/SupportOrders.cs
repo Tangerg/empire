@@ -15,6 +15,11 @@ public sealed record TacticOption(
 /// <summary>Eligible allied recipients; planned effects need not change every recipient's status.</summary>
 public sealed record TacticPlan(TacticOption Tactic, Coord Target, IReadOnlyList<int> AlliedUnitIds);
 
+public sealed record CapturePlan(Coord Target, int Player, double Previous, double Contribution, double Required, double Progress)
+{
+    public bool Captured => Progress >= Required;
+}
+
 /// <summary>Commander orders and site capture, using shared account and effect writers.</summary>
 public sealed record SupportOrderRules(
     ReadOnlyContent Content,
@@ -88,6 +93,19 @@ public sealed class SupportOrders
         var option = Tactics(state, commanderId).FirstOrDefault(candidate => candidate.Id == tacticId);
         if (option is null)
             return null;
+        return PlanTacticTarget(state, option, requested);
+    }
+
+    public IEnumerable<TacticPlan> TacticPlans(JsonObject state, string commanderId)
+    {
+        foreach (var option in Tactics(state, commanderId))
+            foreach (var target in option.Targets)
+                yield return PlanTacticTarget(state, option, target)
+                    ?? throw new DomainInvariantException("A listed tactic target must have a plan.");
+    }
+
+    private TacticPlan? PlanTacticTarget(JsonObject state, TacticOption option, Coord? requested)
+    {
         var target = option.TargetMode == "self" ? option.Targets[0] : requested;
         if (target is not { } at || !option.Targets.Contains(at))
             return null;
@@ -120,12 +138,10 @@ public sealed class SupportOrders
             }));
         var leader = Units(state).First(unit => StateJson.Integer(unit, "id") == StateJson.Integer(commander, "unitId"));
         var tactic = content.Get("tactics", tacticId);
-        var target = StateJson.Text(tactic, "target") == "self" ? Position(leader) : requested;
-        if (target is not { } at || !option.Targets.Contains(at))
-            throw new IllegalActionException(new ActionRefusal("support.target_invalid", new()
-            {
-                ["tacticId"] = tacticId
-            }));
+        var plan = PlanTacticTarget(state, option, requested) ?? throw new IllegalActionException(new ActionRefusal("support.target_invalid", new()
+        {
+            ["tacticId"] = tacticId
+        }));
         var owner = Player(state, ownerId);
         var subject = new BattleResources.Subject("player", owner);
         var spent = resources.SpendAll(subject, StateJson.Array(tactic["costs"], "costs"));
@@ -137,9 +153,9 @@ public sealed class SupportOrders
             ["type"] = "tacticUsed",
             ["commander"] = commanderId,
             ["tactic"] = tacticId,
-            ["target"] = new JsonObject { ["x"] = at.X, ["y"] = at.Y }
+            ["target"] = TacticalQueries.CoordinateJson(plan.Target)
         });
-        var affected = AffectedUnits(state, ownerId, at, StateJson.Number(tactic["radius"], "radius"));
+        var affected = AffectedUnits(state, ownerId, plan.Target, option.Radius);
         foreach (var effect in StateJson.Objects(tactic["effects"], "effects"))
             foreach (var unit in affected)
             {
@@ -153,42 +169,48 @@ public sealed class SupportOrders
             }
     }
 
-    public bool CanCapture(JsonObject state, JsonObject unit, Coord at)
+    public CapturePlan? PlanCapture(JsonObject state, JsonObject unit, Coord at)
     {
         var map = StateJson.Object(state["map"], "map");
-        var index = at.Y * StateJson.Integer(map, "width") + at.X;
-        return !effects.CannotCapture(unit)
-            && StateJson.IsTrue(content.Get("terrains", StateJson.Text(map["tiles"]![index], "terrain"))["capturable"])
-            && (map["owners"]![index] is not { } owner || StateJson.Integer(owner, "owner") != StateJson.Integer(unit, "owner"));
+        var board = new TacticalBoard(Grid(state), map);
+        if (!board.Contains(at) || effects.CannotCapture(unit))
+            return null;
+        var index = board.IndexOf(at);
+        var player = StateJson.Integer(unit, "owner");
+        var owner = StateJson.Integer(map["owners"]![index], "owner");
+        if ((owner != 0 && !TacticalQueries.AreEnemies(state, player, owner))
+            || !StateJson.IsTrue(content.Get("terrains", StateJson.Text(map["tiles"]![index], "terrain"))["capturable"]))
+            return null;
+        var settings = CaptureSettings.Read(StateJson.Object(state["rules"], "rules"));
+        var maximum = StateJson.Number(content.Get("units", StateJson.Text(unit, "type"))["maxHp"], "maxHp");
+        var ratio = Math.Clamp(StateJson.Number(unit["hp"], "hp") / maximum, 0, 1);
+        var previous = StateJson.Number(map["captureProgress"]![index], "captureProgress");
+        var contribution = settings.Instant ? settings.Required : Math.Max(1, Math.Floor(settings.BaseContribution * ratio + 0.5));
+        var progress = Math.Min(settings.Required, previous + contribution);
+        return new(at, player, previous, progress - previous, settings.Required, progress);
     }
+
+    public bool CanCapture(JsonObject state, JsonObject unit, Coord at) => PlanCapture(state, unit, at) is not null;
 
     public void Capture(JsonObject state, JsonObject unit, Coord at, Action<JsonObject> emit)
     {
-        if (!CanCapture(state, unit, at))
-            throw new IllegalActionException(new ActionRefusal("ability.unusable", new()
-            {
-                ["abilityId"] = "capture"
-            }));
+        var plan = PlanCapture(state, unit, at) ?? throw new IllegalActionException(new ActionRefusal("ability.unusable", new()
+        {
+            ["abilityId"] = "capture"
+        }));
         var map = StateJson.Object(state["map"], "map");
-        var rules = StateJson.Object(state["rules"], "rules");
-        var index = at.Y * StateJson.Integer(map, "width") + at.X;
-        var threshold = StateJson.Number(rules["captureThreshold"], "captureThreshold");
-        var maximum = StateJson.Number(content.Get("units", StateJson.Text(unit, "type"))["maxHp"], "maxHp");
-        var ratio = Math.Clamp(StateJson.Number(unit["hp"], "hp") / maximum, 0, 1);
-        var contribution = Math.Max(1, Math.Floor(threshold * ratio + 0.5));
-        var progress = StateJson.Number(map["captureProgress"]![index], "captureProgress") + contribution;
-        var captured = StateJson.Text(rules, "captureMode") == "instant" || progress >= threshold;
-        if (captured)
-            map["owners"]![index] = unit["owner"]!.DeepClone();
-        map["captureProgress"]![index] = captured ? 0 : progress;
+        var index = new TacticalBoard(Grid(state), map).IndexOf(plan.Target);
+        if (plan.Captured)
+            map["owners"]![index] = plan.Player;
+        map["captureProgress"]![index] = plan.Captured ? 0 : plan.Progress;
         emit(new JsonObject
         {
             ["type"] = "capture",
-            ["at"] = new JsonObject { ["x"] = at.X, ["y"] = at.Y },
-            ["player"] = unit["owner"]!.DeepClone(),
-            ["progress"] = captured ? 1 : progress / threshold,
-            ["captured"] = captured
+            ["at"] = TacticalQueries.CoordinateJson(plan.Target),
+            ["player"] = plan.Player,
+            ["progress"] = plan.Progress / plan.Required,
+            ["captured"] = plan.Captured
         });
-        effects.AwardRankProgress(unit, captured ? 60 : 20, emit);
+        effects.AwardRankProgress(unit, plan.Captured ? 60 : 20, emit);
     }
 }

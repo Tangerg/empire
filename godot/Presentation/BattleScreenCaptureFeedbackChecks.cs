@@ -133,6 +133,16 @@ public partial class BattleScreenChecks
             var hud = (TacticalHud)screen.FindChild("TacticalHud", true, false);
             var button = Descendants(hud).OfType<Button>().Single(value => value.GetMeta("hud_key", "").AsString() == "commands/capture");
             Require(button.IsVisibleInTree() && !button.Disabled, "The real capture order is available on the native HUD.");
+            var plan = engine.Support.PlanCapture(before, actor, new(at.X, at.Y));
+            Require(plan is not null && plan.Captured == captured && plan.Progress / plan.Required == progress,
+                "The command preview must match the capture receipt of the same action.");
+            var preview = plan!;
+            string F(double value) => EcmaJson.Stringify(JsonValue.Create(value));
+            var hint = text.Format("ui.hud.capture_plan_hint", F(preview.Contribution), F(preview.Progress), F(preview.Required));
+            Require(button.TooltipText.Contains(hint, StringComparison.Ordinal)
+                && (captured ? button.Text.Contains("完成", StringComparison.Ordinal)
+                    : button.Text.Contains($"{F(preview.Progress)}/{F(preview.Required)}", StringComparison.Ordinal)),
+                "The real command button exposes the core's capture progress and contribution before commit.");
             button.EmitSignal(BaseButton.SignalName.Pressed);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             var after = session.Snapshot();

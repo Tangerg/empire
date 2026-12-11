@@ -4011,3 +4011,15 @@ msgstr "占据北道市集。"
 
 msgid "opening.c03.enemy"
 msgstr "地方守军"
+
+msgid "ui.hud.capture_complete_label"
+msgstr "{0} · 完成"
+
+msgid "ui.hud.capture_progress_label"
+msgstr "{0} · {1}/{2}"
+
+msgid "ui.hud.capture_plan_hint"
+msgstr "预计本次推进 {0}；占领进度 {1}/{2}。"
+
+msgid "ui.hud.site_recovery_preview"
+msgstr "若继续驻守且据点保持归属，下个本方回合预计恢复 {0} 生命。"

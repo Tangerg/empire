@@ -94,7 +94,8 @@ foreach (var item in input["cases"]!.AsArray().OfType<JsonObject>())
     var evaluators = DefaultAbilityAiEvaluators.Create().Clone()
         .Register(new("pulse", context => Number(config, "evaluatorScore", 1000) + context.At.X - context.At.Y * 0.01))
         .Register(new("charge", context => context.Option.Weapon == "soldier_javelin" ? 2000 : 1000));
-    var rules = new AiRules(content, grids, space, abilityCommands, combat, support, resources, directives, turns, Empire.Core.Objectives.DefaultObjectives.Create());
+    var recruitment = new RecruitmentOrders(new RecruitmentRules(content, grids, resources, (_, _, _, _, _) => throw new InvalidOperationException("AI planning must not spawn units")));
+    var rules = new AiRules(content, grids, space, abilityCommands, combat, support, recruitment, resources, directives, turns, Empire.Core.Objectives.DefaultObjectives.Create());
     var planning = new AiPlanningDependencies(rules, evaluators, DefaultAiObjectiveAdvisors.Create());
     var planner = new AiPlanner(new AiPlannerRules(planning, DefaultAiIntents.Create()));
     var context = new AiTurnContext(planning, state, 1, 0.58);

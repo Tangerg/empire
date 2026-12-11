@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Empire.Core.Geometry;
+using Empire.Core.Resources;
 using Empire.Core.State;
 
 namespace Empire.Core.Tactics;
@@ -39,6 +40,14 @@ public sealed class TacticalBattlefield
         if (!Contains(at))
             throw new DomainInvariantException($"battlefield cell out of bounds: {at.X},{at.Y}");
         return new TacticalCell(this, at);
+    }
+
+    public IEnumerable<TacticalCell> OwnedCells(int owner)
+    {
+        var owners = StateJson.Array(Map["owners"], "owners");
+        for (var index = 0; index < owners.Count; index++)
+            if (StateJson.Integer(owners[index], "owner") == owner)
+                yield return Cell(new(index % extent.Width, index / extent.Width));
     }
 
     public bool IsCliff(Coord from, Coord to)
@@ -144,6 +153,24 @@ public sealed class TacticalCell
     public double Defense => Math.Max(0, StateJson.Number(Terrain, "defense", 0) + OverlayDefense);
     public double Vision => StateJson.Number(Terrain, "vision", 0) + OverlayVision;
     public double Heal => Math.Max(0, StateJson.Number(Terrain, "heal", 0) + OverlayHeal);
+    public int Owner => StateJson.Integer(StateJson.Array(battlefield.Map["owners"], "owners")[Index], "owner");
+    public double RecoveryRate(int owner) => owner != 0 && Owner == owner
+        && StateJson.IsTrue(battlefield.State["rules"]?["healOnOwnedBuilding"]) ? Heal : 0;
+
+    public IReadOnlyList<BattleResources.Amount> OwnerTurnGrants
+    {
+        get
+        {
+            var overrides = StateJson.Object(battlefield.State["rules"]!["siteResourceOverrides"], "siteResourceOverrides");
+            return Array.AsReadOnly(Terrain.GetProperty("ownerTurnGrants").EnumerateArray().Select(grant =>
+            {
+                var resource = StateJson.Text(grant.GetProperty("resource"));
+                return new BattleResources.Amount(resource, overrides[resource] is { } amount
+                    ? StateJson.Number(amount, "site resource override") : StateJson.Number(grant.GetProperty("amount"), "site resource grant"));
+            }).ToArray());
+        }
+    }
+
     public double OverlayDefense => OverlaySum("defenseDelta");
     public double OverlayVision => OverlaySum("visionDelta");
     public double OverlayHeal => OverlaySum("healDelta");

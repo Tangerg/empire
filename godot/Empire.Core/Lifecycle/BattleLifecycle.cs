@@ -158,21 +158,10 @@ public sealed class BattleLifecycle
         Grant(subject, commanderGrants);
         var rules = Object(state["rules"], "rules");
         var income = (JsonArray)Array(rules["baseResourceGrants"], "base resource grants").DeepClone();
-        var map = Object(state["map"], "map");
-        var owners = Array(map["owners"], "owners");
-        var tiles = Array(map["tiles"], "tiles");
-        var overrides = Object(rules["siteResourceOverrides"], "siteResourceOverrides");
-        for (var index = 0; index < owners.Count; index++)
-        {
-            if (Integer(owners[index], "owner") != owner)
-                continue;
-            var terrain = content.Get("terrains", Text(tiles[index], "terrain"));
-            foreach (var grant in Objects(terrain["ownerTurnGrants"], "owner turn grants"))
-            {
-                var resource = Text(grant, "resource");
-                income.Add(new JsonObject { ["resource"] = resource, ["amount"] = (overrides[resource] ?? grant["amount"])!.DeepClone() });
-            }
-        }
+        var battlefield = new TacticalBattlefield(state, content);
+        foreach (var cell in battlefield.OwnedCells(owner))
+            foreach (var grant in cell.OwnerTurnGrants)
+                income.Add(new JsonObject { ["resource"] = grant.Resource, ["amount"] = grant.Value });
         Grant(subject, income);
     }
 
@@ -196,14 +185,9 @@ public sealed class BattleLifecycle
         }
         if (!Objects(state["pendingCasts"], "pendingCasts").Any(cast => Integer(cast, "caster") == Integer(unit, "id")))
             unit["done"] = false;
-        var rules = Object(state["rules"], "rules");
-        if (!IsTrue(rules["healOnOwnedBuilding"]))
-            return;
         var battlefield = new TacticalBattlefield(state, content);
         var cell = battlefield.Cell(TacticalQueries.Position(unit));
-        if (Integer(Array(battlefield.Map["owners"], "owners")[cell.Index], "owner") != owner)
-            return;
-        var rate = cell.Heal;
+        var rate = cell.RecoveryRate(owner);
         if (rate <= 0)
             return;
         var healed = new UnitHealth(catalog, unit).Heal(rate);

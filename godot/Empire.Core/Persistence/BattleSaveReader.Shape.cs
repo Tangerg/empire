@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Empire.Core.Orders;
 using Empire.Core.Lifecycle;
 using Empire.Core.State;
 
@@ -78,6 +79,8 @@ internal sealed partial class BattleSaveInspection
     private void CheckNativeState(JsonObject save)
     {
         var state = State(save);
+        try { CaptureSettings.Read(state["rules"]!.AsObject()); }
+        catch (DomainInvariantException error) { StoredSchema.Reject(error.Message); }
         RequireGrants(state["rules"]!["baseResourceGrants"], "关卡资源发放");
         _ = StateJson.Object(state["rules"]!["siteResourceOverrides"], "siteResourceOverrides");
         foreach (var commander in StateJson.Objects(state["commanders"], "commanders"))

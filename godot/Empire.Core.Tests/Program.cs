@@ -92,6 +92,7 @@ Check("detached committed state and events", () =>
 });
 Check("resource clamping and atomic costs", SupportChecks.Resources);
 Check("tactic planning and committed recipients", () => TacticPlanChecks.Run(root));
+Check("site control and recruitment plans", () => SiteControlChecks.Run(root));
 Check("shared unit content admission", () => UnitContentChecks.Run(root));
 Check("live ownership admission and commander projection", () => ReplayChecks.OwnershipAdmission(root));
 Check("attack preview placement and committed outcomes", () => CombatPreviewChecks.Run(root));
