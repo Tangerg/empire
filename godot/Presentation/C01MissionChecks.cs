@@ -119,7 +119,7 @@ public partial class C01MissionChecks : Node
                     "The optional lower approach includes Elin's actual river crossing.");
             }
             var state = campaign.Battle!.Snapshot();
-            Check(StateDigest.Hash(state) == (answer ? "e8776f39" : route["finalStateHash"]!.GetValue<string>())
+            Check(StateDigest.Hash(state) == (answer ? "ed231d7f" : route["finalStateHash"]!.GetValue<string>())
                 && state["conclusion"]?["objective"]?.GetValue<string>() == "primary"
                 && campaign.BattleSummary().Outcome == "victory", $"{choice} must win by the authored primary objective.");
             var openingHealth = campaign.OpeningRosterHealth();

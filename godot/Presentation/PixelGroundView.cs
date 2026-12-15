@@ -9,7 +9,8 @@ using Godot;
 namespace Empire.Presentation;
 
 public sealed record PixelTrail(float Width, float[][] Points);
-public sealed record PixelBridgeArt(string Structure, string Front);
+public sealed record PixelBridgeArt(string Structure, string Front, string? Deck = null);
+public sealed record PixelBridgeVariant(int[][] Starts, PixelBridgeArt Art);
 public sealed record PixelElevationLink(int[] Lower, int[] Upper);
 public sealed class PixelGroundDocument
 {
@@ -21,6 +22,7 @@ public sealed class PixelGroundDocument
     public string Water { get; init; } = "";
     public string Bridge { get; init; } = "";
     public Dictionary<int, PixelBridgeArt> HorizontalBridges { get; init; } = [];
+    public PixelBridgeVariant[] BridgeVariants { get; init; } = [];
     public string? WaterShader { get; init; }
     public string? StandingShader { get; init; }
     public bool OrganicSeams { get; init; } = true;
@@ -207,7 +209,16 @@ public partial class PixelGroundView : BoardGroundView
         if (ReferenceEquals(_projection, projection) && _tiles is not null && _tiles.SequenceEqual(tiles))
             return;
         var roles = tiles.Select(_art.Role).ToArray();
-        var field = new PixelField { Art = _art, Roles = roles, MapSize = size, Elevation = elevation.ToArray() };
+        var crossings = ResolveCrossingArt(roles,size);
+        var decks = new Dictionary<Coord,Texture2D>();
+        foreach (var (run, appearance) in crossings)
+        {
+            if (appearance.Deck is not { } deckPath) continue;
+            var deck = GD.Load<Texture2D>(deckPath) ?? throw new InvalidOperationException($"Missing crossing deck '{deckPath}'.");
+            for (var x = run.Start.X; x < run.Start.X + run.Length; x++)
+                decks.Add(new(x,run.Start.Y),deck);
+        }
+        var field = new PixelField { Art = _art, Roles = roles, MapSize = size, Elevation = elevation.ToArray(), CrossingDecks = decks };
         string Material(Coord cell) => _art.MaterialRole(roles[cell.Y * size.X + cell.X], cell.X, cell.Y);
         bool NaturalTop(Coord cell) => Material(cell) is "plain" or "forest";
         var cliff = new CliffSurfaceMaterial(GD.Load<Texture2D>(_art.Cliff), new Vector2(224, 48),
@@ -377,12 +388,8 @@ public partial class PixelGroundView : BoardGroundView
                 _depth.Add(new(sprite, logical + new Vector2(1,1), 0));
             }
         }
-        bool TileIs(int x, int y, string type) => x >= 0 && y >= 0 && x < size.X && y < size.Y && roles[y * size.X + x] == type;
-        var crossings = CrossingRenderer.Topology(size.X, size.Y, (x,y) => TileIs(x,y,"bridge"), (x,y) => TileIs(x,y,"plain"));
-        foreach (var run in crossings.SelectMany(component => component.Runs))
+        foreach (var (run, art) in crossings)
         {
-            if (!run.Horizontal || !_art.HorizontalBridges.TryGetValue(run.Length, out var art))
-                throw new InvalidOperationException($"No authored pixel crossing for horizontal={run.Horizontal}, length={run.Length}.");
             var bridgeTexture = GD.Load<Texture2D>(art.Structure);
             var bridgeFront = GD.Load<Texture2D>(art.Front);
             var sprite = new Sprite2D
@@ -433,6 +440,27 @@ public partial class PixelGroundView : BoardGroundView
         _composition = next;
         _projection = projection;
         _tiles = tiles.ToArray();
+    }
+
+    private (CrossingRun Run, PixelBridgeArt Art)[] ResolveCrossingArt(string[] roles, Vector2I size)
+    {
+        bool Is(int x, int y, string role) => x >= 0 && y >= 0 && x < size.X && y < size.Y && roles[y*size.X+x] == role;
+        var runs = CrossingRenderer.Topology(size.X, size.Y, (x,y) => Is(x,y,"bridge"), (x,y) => Is(x,y,"plain"))
+            .SelectMany(component => component.Runs).ToArray();
+        var variants = _art.BridgeVariants.SelectMany(variant => variant.Starts.Select(point =>
+        {
+            var cell = FeatureCell(point,size);
+            return (Start: new BoardCell(cell.X,cell.Y), variant.Art);
+        })).ToDictionary(pair => pair.Start, pair => pair.Art);
+        if (variants.Keys.Any(start => !runs.Any(run => run.Horizontal && run.Start == start)))
+            throw new InvalidOperationException("A bridge appearance must identify the start of an existing horizontal crossing.");
+        return runs.Select(run =>
+        {
+            if (!run.Horizontal || (!variants.TryGetValue(run.Start, out var art)
+                && !_art.HorizontalBridges.TryGetValue(run.Length, out art)))
+                throw new InvalidOperationException($"No authored pixel crossing for horizontal={run.Horizontal}, length={run.Length}.");
+            return (run,art);
+        }).ToArray();
     }
 
     public override void ApplyDrawOrder()
@@ -555,6 +583,7 @@ internal partial class PixelField : Node2D
     public Vector2I MapSize { get; init; }
     public int[] Elevation { get; init; } = [];
     public bool WaterMask { get; init; }
+    public IReadOnlyDictionary<Coord,Texture2D> CrossingDecks { get; init; } = new Dictionary<Coord,Texture2D>();
     private Texture2D? _grass, _forest, _earth, _stone, _water, _bridge;
 
     public override void _Draw()
@@ -656,7 +685,7 @@ internal partial class PixelField : Node2D
                     "water" => water!,
                     "forest" => Art.OrganicSeams ? grass : forest,
                     "wall" or "road" => stone,
-                    "bridge" => bridge!,
+                    "bridge" => CrossingDecks.TryGetValue(new(x,y),out var authored) ? authored : bridge!,
                     "site" => earth,
                     _ => grass
                 };

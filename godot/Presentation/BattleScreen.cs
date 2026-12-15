@@ -725,6 +725,11 @@ public partial class BattleScreen : Control
                 _miniature?.PresentEvent(transition.Events[index]);
             }
         };
+        _board.SceneRevealPresented += () =>
+        {
+            if (_presenting && _bound && IsInsideTree())
+                UpdateTactical();
+        };
         _board.PresentationRepaintRequested += () =>
         {
             if (!_presenting || !_bound || _session is null || !IsInsideTree())

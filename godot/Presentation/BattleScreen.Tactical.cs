@@ -49,6 +49,19 @@ public partial class BattleScreen
         _tactical.SetBusy(IsInputBlocked);
         var applyGeneration = ++_hudApplyGeneration;
         var projection = _session.ProjectHud(stamp, _tactical.Selection, _tactical.CursorHit, _tactical.InspectId, IsInputBlocked);
+        if (_presenting)
+        {
+            // The full receipt is already authoritative for rules. A visual
+            // reveal announces its success only when the painted cue happens.
+            bool Waiting(TacticalHudRow row) => row.SceneReveal is { } reveal && _board.IsSceneRevealPending(reveal.Trigger);
+            projection = projection with
+            {
+                Sections = projection.Sections.Select(section => section.Rows.Any(Waiting)
+                    ? section with { Rows = section.Rows.Select(row => Waiting(row)
+                        ? row with { Label = row.SceneReveal!.PendingLabel, Selected = false }
+                        : row).ToArray() } : section).ToArray()
+            };
+        }
         _hud.Apply(projection);
         if (_feedbackSeconds > 0 && _hudProfile.InlaidChrome) PlaceAcknowledgement();
         var objectiveCells = !IsInputBlocked && _focusedObjective is not null

@@ -227,7 +227,8 @@ public sealed partial class GrayFlagSession
                     Hint: hint.IsCompleted ? "" : hint.Instruction,
                     Selected: hint.IsCompleted,
                     Intent: cells is null ? null : new(stamp, TacticalHudIntentKind.FocusObjective, key),
-                    TargetCells: cells);
+                    TargetCells: cells,
+                    SceneReveal: hint.IsCompleted ? new(hint.Trigger, hint.Title) : null);
                 if (!hint.IsCompleted)
                     yield return new($"{key}:instruction", hint.Instruction);
             }

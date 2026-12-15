@@ -30,43 +30,6 @@
       ]
     },
     {
-      "width": 19,
-      "points": [
-        [
-          19.5,
-          6.5
-        ],
-        [
-          19.2,
-          7.5
-        ],
-        [
-          19.25,
-          8.5
-        ],
-        [
-          19.5,
-          9.5
-        ],
-        [
-          19.5,
-          10.5
-        ],
-        [
-          20.4,
-          10.5
-        ],
-        [
-          21.5,
-          10.5
-        ],
-        [
-          22.5,
-          10.5
-        ]
-      ]
-    },
-    {
       "width": 20,
       "points": [
         [
@@ -290,38 +253,218 @@
     {
       "width": 19,
       "points": [
-        [7.5, 15.5],
-        [8.35, 15.58],
-        [9.5, 15.5]
+        [
+          7.5,
+          15.5
+        ],
+        [
+          8.35,
+          15.58
+        ],
+        [
+          9.5,
+          15.5
+        ]
+      ]
+    },
+    {
+      "width": 18,
+      "points": [
+        [
+          22.5,
+          7.5
+        ],
+        [
+          22.45,
+          8.5
+        ],
+        [
+          22.5,
+          9.5
+        ]
       ]
     },
     {
       "width": 19,
       "points": [
-        [10.5, 15.5],
-        [11.45, 15.42],
-        [12.5, 15.5]
+        [
+          23.5,
+          13.5
+        ],
+        [
+          24.4,
+          13.45
+        ],
+        [
+          25.5,
+          13.3
+        ],
+        [
+          26.5,
+          13.55
+        ],
+        [
+          27.5,
+          13.6
+        ],
+        [
+          28.5,
+          13.5
+        ]
       ]
     },
     {
       "width": 18,
-      "points": [[22.5, 7.5], [22.45, 8.5], [22.5, 9.5]]
+      "points": [
+        [
+          3.5,
+          12.5
+        ],
+        [
+          3.55,
+          13.5
+        ],
+        [
+          3.5,
+          14.5
+        ]
+      ]
     },
     {
-      "width": 19,
-      "points": [[23.5, 13.5], [24.4, 13.45], [25.5, 13.3], [26.5, 13.55], [27.5, 13.6], [28.5, 13.5]]
+      "width": 17,
+      "points": [
+        [
+          10.5,
+          15.5
+        ],
+        [
+          11.5,
+          15.5
+        ],
+        [
+          12.18,
+          15.54
+        ],
+        [
+          12.45,
+          16.04
+        ],
+        [
+          12.6,
+          16.65
+        ],
+        [
+          12.52,
+          17.55
+        ]
+      ]
     },
     {
-      "width": 18,
-      "points": [[3.5, 12.5], [3.55, 13.5], [3.5, 14.5]]
+      "width": 21,
+      "points": [
+        [
+          13.45,
+          0.4
+        ],
+        [
+          13.45,
+          2.42
+        ],
+        [
+          13.35,
+          3.6
+        ],
+        [
+          13.9,
+          4.65
+        ],
+        [
+          14.4,
+          5.5
+        ],
+        [
+          14.5,
+          6.5
+        ],
+        [
+          14.45,
+          7.38
+        ],
+        [
+          14.5,
+          8.5
+        ],
+        [
+          14.5,
+          9.5
+        ],
+        [
+          14.4,
+          10.5
+        ]
+      ]
+    },
+    {
+      "width": 17,
+      "points": [
+        [
+          19.5,
+          6.5
+        ],
+        [
+          19.2,
+          7.5
+        ],
+        [
+          19.25,
+          8.5
+        ],
+        [
+          19.5,
+          9.5
+        ],
+        [
+          19.5,
+          10.5
+        ],
+        [
+          20.4,
+          10.5
+        ],
+        [
+          21.5,
+          10.5
+        ],
+        [
+          22.5,
+          10.5
+        ]
+      ]
+    },
+    {
+      "width": 12,
+      "points": [
+        [
+          23.5,
+          8.5
+        ],
+        [
+          24.55,
+          8.96
+        ],
+        [
+          25.21,
+          9.26
+        ]
+      ]
     }
   ],
   "scenicTerrain": [
-    "ffffffffffggpppggfffffffffffffffffffff",
-    "fffffffffffg___gfwwfffffffffffffffffff",
-    "ffffwwffffg_____fwgfffffffffffffffffff",
-    "fffffwfffg________fffffffffffgffffffff",
-    "fffffwffgff____fg_ffgfffgfffgfffffffff",
+    "ffffffffffgppppggfffffffffffffffffffff",
+    "ffffffffffgp___ffwwfffffffffffffffffff",
+    "ffffwwffffg_____gwgfffffffffffffffffff",
+    "fffffwffff________fffffffffffgffffffff",
+    "fffffwffffg____fg_ffgfffgfffgfffffffff",
     "fffff__gff__________ff___ffgffffffffff",
     "fffff___ff____________________ffffffff",
     "fffffg________________________ffffffff",
@@ -393,20 +536,129 @@
   "organicSeams": true,
   "openBridgeSpans": true,
   "stairs": [
-    {"lower": [6,12], "upper": [6,11]},
-    {"lower": [12,8], "upper": [12,7]},
-    {"lower": [12,15], "upper": [12,14]},
-    {"lower": [18,10], "upper": [19,10]},
-    {"lower": [22,11], "upper": [22,10]},
-    {"lower": [24,16], "upper": [24,15]},
-    {"lower": [28,11], "upper": [28,10]}
+    {
+      "lower": [
+        6,
+        12
+      ],
+      "upper": [
+        6,
+        11
+      ]
+    },
+    {
+      "lower": [
+        12,
+        8
+      ],
+      "upper": [
+        12,
+        7
+      ]
+    },
+    {
+      "lower": [
+        12,
+        15
+      ],
+      "upper": [
+        12,
+        14
+      ]
+    },
+    {
+      "lower": [
+        18,
+        10
+      ],
+      "upper": [
+        19,
+        10
+      ]
+    },
+    {
+      "lower": [
+        22,
+        11
+      ],
+      "upper": [
+        22,
+        10
+      ]
+    },
+    {
+      "lower": [
+        24,
+        16
+      ],
+      "upper": [
+        24,
+        15
+      ]
+    },
+    {
+      "lower": [
+        28,
+        11
+      ],
+      "upper": [
+        28,
+        10
+      ]
+    },
+    {
+      "lower": [
+        14,
+        8
+      ],
+      "upper": [
+        14,
+        7
+      ]
+    }
   ],
   "waterfallArt": "ruins-c01-waterfall",
   "waterfalls": [
-    {"lower": [5, 4], "upper": [5, 3]},
-    {"lower": [5, 5], "upper": [5, 4]},
-    {"lower": [17, 2], "upper": [17, 1]},
-    {"lower": [17, 3], "upper": [17, 2]}
+    {
+      "lower": [
+        5,
+        4
+      ],
+      "upper": [
+        5,
+        3
+      ]
+    },
+    {
+      "lower": [
+        5,
+        5
+      ],
+      "upper": [
+        5,
+        4
+      ]
+    },
+    {
+      "lower": [
+        17,
+        2
+      ],
+      "upper": [
+        17,
+        1
+      ]
+    },
+    {
+      "lower": [
+        17,
+        3
+      ],
+      "upper": [
+        17,
+        2
+      ]
+    }
   ],
   "organicShoreWidth": 10,
   "shoreContourAmplitude": 4,
@@ -415,5 +667,24 @@
       "structure": "res://assets/ruins-c01/bridge-structure.png",
       "front": "res://assets/ruins-c01/bridge-front.png"
     }
-  }
+  },
+  "bridgeVariants": [
+    {
+      "starts": [
+        [
+          9,
+          10
+        ],
+        [
+          16,
+          10
+        ]
+      ],
+      "art": {
+        "structure": "res://assets/ruins-c01/c01-cartway-arch.svg",
+        "front": "res://assets/ruins-c01/c01-cartway-front.svg",
+        "deck": "res://assets/ruins-c01/stone.png"
+      }
+    }
+  ]
 }

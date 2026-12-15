@@ -316,6 +316,18 @@ public partial class NativeCapture : Node
             var automatic = board.AdvanceAnimationsAutomatically;
             var litFrame = false;
             var answerFrame = false;
+            var crossingFrame = false;
+            Vector2? elinContact = null;
+            void Contact(int id, Vector2 at) { if (id == 3) elinContact = at; }
+            var litLabel = GodotTextCatalog.LoadSimplifiedChinese().Format("battle.signal.ferry_lit");
+            bool HudAnnouncesFire() => battle.FindChildren("*", "Control", true, false).OfType<Control>()
+                .Any(control => control.IsVisibleInTree() && (control switch
+                {
+                    Label label => label.Text == litLabel,
+                    RichTextLabel rich => rich.Text.Contains(litLabel, StringComparison.Ordinal),
+                    _ => false
+                }));
+            board.ActorContactPresented += Contact;
             board.AdvanceAnimationsAutomatically = false;
             try
             {
@@ -323,8 +335,18 @@ public partial class NativeCapture : Node
                 for (var frame = 0; frame < 160 && board.IsPresenting; frame++)
                 {
                     board.AdvancePresentation(.025);
+                    if (!crossingFrame && !Beacon().Lit && elinContact is { } contact
+                        && contact.X / BoardProjection.TileSize is > 10.05f and < 10.86f)
+                    {
+                        if (HudAnnouncesFire())
+                            throw new InvalidOperationException("The objective plate revealed the lit beacon while Elin was still on the bridge.");
+                        await Record("ferry-crossing");
+                        crossingFrame = true;
+                    }
                     if (!litFrame && Beacon().Lit && board.RenderedUnitCount == actors)
                     {
+                        if (!HudAnnouncesFire())
+                            throw new InvalidOperationException("The objective plate did not acknowledge the visible lamp reveal.");
                         await Record("ferry-kindled");
                         litFrame = true;
                     }
@@ -337,9 +359,14 @@ public partial class NativeCapture : Node
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 }
             }
-            finally { board.AdvanceAnimationsAutomatically = automatic; }
-            if (!litFrame || !answerFrame)
-                throw new InvalidOperationException("Capture must see the lamp ignite and the living archer answer before settlement.");
+            finally
+            {
+                board.ActorContactPresented -= Contact;
+                board.AdvanceAnimationsAutomatically = automatic;
+            }
+            if (!crossingFrame || !litFrame || !answerFrame)
+                throw new InvalidOperationException("Capture must see Elin cross, the HUD and lamp reveal together, and the living archer answer.");
+            GD.Print("C01_FERRY_REVEAL_OK own-state authoritative; visible objective waits for the visible lantern");
         }
         else await PressReviewKey(Key.W);
         await Settle(revision + 1);

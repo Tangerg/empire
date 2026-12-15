@@ -33,6 +33,9 @@ public partial class BoardView
     internal bool IsExiting => _exiting;
     internal object? PresentationIdentity => _playback;
     public event Action? PresentationRepaintRequested;
+    public event Action? SceneRevealPresented;
+    internal bool IsSceneRevealPending(string trigger) => _scene?.LanternTrigger == trigger
+        && CurrentStanding().Any(entry => entry.Node is FerryLantern { Lit: false });
     public event Action<BattlePresentationTransition, int>? EventPresented;
     public event Action<int, Vector2>? ActorContactPresented;
     public event Action<ActorPoseSample>? ActorPosePresented;
@@ -280,7 +283,8 @@ public partial class BoardView
         if (lantern is null || !lantern.PresentSignal(signal)) return true;
         playback.FerryCalled = true;
         _terrain?.LightSource(lantern.Foot);
-        return await playback.Clock.TweenAsync(360, t => lantern.Ignite((float)Math.Sin(t * Math.PI)));
+        SceneRevealPresented?.Invoke();
+        return await playback.Clock.TweenAsync(440, t => lantern.Ignite((float)(Math.Sin(t * Math.PI) * (1 - .25 * t))));
     }
 
     private async Task<bool> AnimateFerryAnswer(Playback playback, int id)

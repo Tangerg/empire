@@ -10,8 +10,10 @@ public enum TacticalHudIntentKind
 }
 public sealed record TacticalHudIntent(TacticalStamp Stamp, TacticalHudIntentKind Kind, string? Key = null,
     int? Unit = null, JsonElement? Action = null, TacticalSelectionContext? Context = null, TacticalHit? Target = null);
+public sealed record TacticalHudSceneReveal(string Trigger, string PendingLabel);
 public sealed record TacticalHudRow(string Key, string Label, string Hint = "", bool Enabled = true,
-    bool Selected = false, TacticalHudIntent? Intent = null, string? Icon = null, TacticalHudPortrait? UnitIcon = null, TacticalHudGauge? Gauge = null, IReadOnlyList<BoardCell>? TargetCells = null);
+    bool Selected = false, TacticalHudIntent? Intent = null, string? Icon = null, TacticalHudPortrait? UnitIcon = null, TacticalHudGauge? Gauge = null, IReadOnlyList<BoardCell>? TargetCells = null,
+    TacticalHudSceneReveal? SceneReveal = null);
 public sealed record TacticalHudSection(string Key, string Title, IReadOnlyList<TacticalHudRow> Rows);
 /// <summary>Detached immutable presentation facts. No widget may originate a battle transition.</summary>
 public sealed record TacticalHudGauge(double Value, double Maximum, double? Before = null);
