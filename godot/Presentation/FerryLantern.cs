@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using System.Text.Json.Nodes;
 using Godot;
 using Empire.Presentation.Feedback;
@@ -11,7 +12,23 @@ namespace Empire.Presentation;
 /// Project the same fired latch for the flame, pennant and the light in the river.</summary>
 internal partial class FerryLantern : Node2D
 {
-    internal bool Lit { get; private init; }
+    internal bool Lit { get; private set; }
+    private IReadOnlyList<string> Signals { get; init; } = [];
+    private float catchLight;
+
+    internal bool PresentSignal(string signal)
+    {
+        if (Lit || !Signals.Contains(signal, StringComparer.Ordinal)) return false;
+        Lit = true;
+        QueueRedraw();
+        return true;
+    }
+
+    internal void Ignite(float strength)
+    {
+        catchLight = strength;
+        QueueRedraw();
+    }
     internal Vector2 Foot { get; private init; }
     private int _wind = -1;
 
@@ -27,7 +44,8 @@ internal partial class FerryLantern : Node2D
             Foot = foot,
             Scale = Vector2.One * .83f,
             Position = projection.Project(foot),
-            Lit = stop.Fired
+            Lit = stop.Fired,
+            Signals = stop.Signals
         };
     }
 
@@ -63,6 +81,14 @@ internal partial class FerryLantern : Node2D
         Ink(-2,-22,5,6,Lit ? new Color("ffac23") : new Color("52607a"));
         if (Lit)
         {
+            if (catchLight > 0)
+            {
+                var halo = new Color("#ffd485") with { A = catchLight * .64f };
+                Ink(-13,-20,26,1,halo);
+                Ink(0,-30,1,20,halo);
+                Ink(-8,-25,3,1,halo);
+                Ink(7,-16,2,2,halo);
+            }
             var pulse = wave % 3;
             for (var i = 10; i > 3; --i)
                 DrawCircle(new Vector2(0,-19), i + pulse * .33f, new Color(1f,.65f,.18f,.055f));

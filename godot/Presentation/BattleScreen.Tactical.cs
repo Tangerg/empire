@@ -102,8 +102,11 @@ public partial class BattleScreen
             button.CustomMinimumSize = name == "NextUnit" ? new Vector2(158, 40) : new Vector2(name == "EndTurn" ? 100 : 48, 50);
             button.TooltipText = tooltip;
             button.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-            if (name == "EndTurn")
-                TacticalHudStyle.OrderBadge(button, _hudProfile, prominent: true);
+            if (_hudProfile.InlaidChrome && name == "NextUnit" && enabled)
+                TacticalHudStyle.ReadyBadge(button, _hudProfile);
+            else if (name == "EndTurn")
+                TacticalHudStyle.OrderBadge(button, _hudProfile,
+                    prominent: !_hudProfile.InlaidChrome || _tactical.ReadyUnitCount == 0);
             button.Disabled = !enabled || IsInputBlocked;
             parent.AddChild(button);
             if (globalFocusName == name && !button.Disabled)
@@ -184,6 +187,8 @@ public partial class BattleScreen
             TacticalHudIntentKind.DeployPick when intent.Unit is { } id => _tactical.PickDeploymentUnit(intent.Stamp, id),
             TacticalHudIntentKind.Disembark when intent.Unit is { } id => _tactical.ChooseDisembark(intent.Stamp, id),
             TacticalHudIntentKind.Back => _tactical.Back(intent.Stamp),
+            TacticalHudIntentKind.ConfirmPreview when _hudProfile.InlaidChrome && intent.Target is { } target
+                => _tactical.ConfirmPreview(intent.Stamp, target),
             _ => new TacticalInputResult(TacticalInputStatus.Ignored),
         };
         HandleTactical(result);

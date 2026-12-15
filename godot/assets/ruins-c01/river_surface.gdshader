@@ -4,6 +4,8 @@ render_mode blend_premul_alpha;
 #include "res://assets/ruins-c01/valley_light.gdshaderinc"
 
 uniform sampler2D water_mask : filter_nearest, repeat_disable;
+uniform sampler2D river_course : filter_linear, repeat_disable;
+uniform bool has_course = false;
 uniform vec2 mirror_axis;
 uniform float plane_y;
 uniform vec2 lantern = vec2(-500.,-500.);
@@ -39,11 +41,14 @@ vec3 pasture(vec3 base, vec2 p, float altitude, float sun, float occlusion) {
     return mix(sky, gold, sun) * (1.0 - occlusion * 0.42);
 }
 
-vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float contact, float sun) {
+vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float contact, float sun, vec2 course) {
     float t = floor(TIME * 9.0) / 9.0;
     vec2 screen = vec2((p.x - p.y) * .5, (p.x + p.y) * .25);
-    float ripple = sin(screen.y * 0.53 - t * 2.1 + sin(screen.x * 0.17)) +
-                   sin(screen.y * 0.82 + t * 1.7 + screen.x * 0.097);
+    // The scalar is distance to the river mouth, so +time moves each crest
+    // toward the mouth. A same-direction fine ripple rides on larger waves.
+    float march = has_course ? course.r * 255.0 : -screen.y / 8.0;
+    float ripple = sin(march * 2.7 + t * 2.8 + sin(screen.x * 0.17)) +
+                   sin(march * 4.3 + t * 3.2 + screen.x * 0.097);
     float islands = sin(screen.x * 0.23 + screen.y * 0.04 + t * 0.64) + sin(p.x * 0.43 + p.y * 0.27);
     float light = dot(painted, vec3(0.17,0.67,0.16));
     vec3 current = mix(vec3(0.038,0.17,0.265),vec3(0.19,0.59,0.61),smoothstep(0.10,0.6,light));
@@ -51,14 +56,18 @@ vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float co
     vec2 warp = ripple * vec2(1.9,2.7) + vec2(islands, -islands);
     float bank = smoothstep(1.7, 8.0, texture(relief, mirror + warp / (logical_size + light_border * 2.0)).g * 255.0 - h);
     vec3 sky = vec3(0.42,0.73,0.84) + vec3(.31,.15,.05) * smoothstep(-0.3,0.9, sin(p.x * 0.017 - p.y * 0.016));
-    vec3 reflected = mix(sky,vec3(.018,.115,.16),bank);
+    vec3 reflected = mix(sky,vec3(.028,.126,.202),bank);
     vec3 water = mix(current,reflected,0.41);
     water = mix(water,vec3(0.26,0.80,0.72),shallows * (0.39 + 0.19 * sun));
     water *= mix(vec3(.61,.74,.82),vec3(1.04,1.02,.96),sun);
     float fleck = smoothstep(1.06,1.78,ripple) * smoothstep(-0.35,0.96,islands);
-    float silver = smoothstep(1.54,1.93,ripple) * smoothstep(0.5,1.23,islands);
+    float riffle = sin(p.x * .49 + p.y * .67 + t * .81);
+    float silver = smoothstep(1.43,1.90,ripple) * smoothstep(.27,1.18,islands + riffle * .25);
     float edge = smoothstep(0.53,0.93,shallows) * (1.0-contact);
     water += vec3(.78,.91,.87) * (edge * (.18 + .064 * ripple) + (0.23 * fleck + .68 * silver) * (.13 + .87 * sun));
+    // Oxygenated water only spreads at a real cascade's receiving surface.
+    float churn = smoothstep(.60, 1.23, islands + ripple * .45);
+    water += vec3(.36,.53,.55) * course.g * churn * (1.0-contact) * (.24 + sun * .66);
     return mix(water,vec3(.035,.124,.161),contact * .76);
 }
 
@@ -66,7 +75,7 @@ void fragment() {
     if (COLOR.a > 0.0) {
         vec3 base = COLOR.rgb / COLOR.a;
         if (under_bridge) {
-            COLOR.rgb = stream(base, UV / TEXTURE_PIXEL_SIZE * .5, vec2(0.0),0.,0.,0.,0.) * COLOR.a;
+            COLOR.rgb = stream(base, UV / TEXTURE_PIXEL_SIZE * .5, vec2(0.0),0.,0.,0.,0.,vec2(0.0)) * COLOR.a;
         } else {
             vec3 mask = texture(water_mask, UV).rgb;
             vec2 texel = 1.0 / (logical_size + 2.0 * light_border);
@@ -80,7 +89,8 @@ void fragment() {
             float sun = sunshine(point, cast);
             if (mask.r > 0.5) {
                 vec2 mirror = centre + mirror_axis * height * texel;
-                COLOR.rgb = stream(base, floor(point), mirror, encoded, mask.g, mask.b, sun) * COLOR.a;
+                vec2 course = has_course ? texture(river_course, floor(point) / logical_size).rg : vec2(0.0);
+                COLOR.rgb = stream(base, floor(point), mirror, encoded, mask.g, mask.b, sun, course) * COLOR.a;
             } else if (mask.b < 0.5) {
                 COLOR.rgb = pasture(base,point,mask.g,sun,alcove * .25) * COLOR.a;
             } else {

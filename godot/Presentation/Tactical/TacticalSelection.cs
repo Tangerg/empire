@@ -274,6 +274,11 @@ public sealed class TacticalSelectionController
             ? Pick(TacticalSelectionKind.DeploymentUnit, unit.Id) : Pick(TacticalSelectionKind.Deploying);
     }
 
+    public TacticalInputResult ConfirmPreview(TacticalStamp expected, TacticalHit hit) =>
+        Selection.Kind == TacticalSelectionKind.Target && Selection.PreviewTarget == hit
+            ? Click(expected, hit)
+            : Result(TacticalInputStatus.InvalidTarget);
+
     public TacticalInputResult Click(TacticalStamp expected, TacticalHit hit)
     {
         var guard = Guard(expected);

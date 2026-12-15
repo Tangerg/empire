@@ -236,6 +236,13 @@ public static class TacticalHudStyle
         bar.AddThemeStyleboxOverride("fill", fill);
     }
 
+    internal static void ReadyBadge(Button button, TacticalHudPresentation profile)
+    {
+        PlainButton(button, profile, 8);
+        button.AddThemeStyleboxOverride("normal", PixelFrame("#1e414d", 8, "#7dbaa9", inlaid: true));
+        button.AddThemeStyleboxOverride("hover", PixelFrame("#2a5660", 8, "#b8ead7", inlaid: true));
+    }
+
     public static StyleBoxFlat ReceiptPlate(TacticalHudPresentation profile, int padding) =>
         profile.InlaidChrome ? PixelPanel("#182838ee", padding, "#bda477") : PixelPanel("#292820ed", padding, "#9a8462");
 
@@ -245,7 +252,7 @@ public static class TacticalHudStyle
         if (profile.PixelChrome)
         {
             panel.AddThemeStyleboxOverride("panel", profile.InlaidChrome
-                ? PixelFrame("#15273cf6", 0, "#cca363", inlaid: true) : PixelFrame("#39342bee", 0, "#b9a286"));
+                ? PixelFrame("#14293bf7", 0, "#a88c5f", inlaid: true) : PixelFrame("#39342bee", 0, "#b9a286"));
             return panel;
         }
         var surface = CartoonPanel("#263b35e6", 0, "#34483b");
@@ -300,13 +307,13 @@ public static class TacticalHudStyle
 
     internal static void MapOrder(Button button, bool secondary)
     {
-        var ink = secondary ? "#b1f0e4" : "#fff0c6";
-        var accent = secondary ? "#459980" : "#c49355";
+        var ink = secondary ? "#bcdad2" : "#fff0c6";
+        var accent = secondary ? "#48877d" : "#c49355";
         button.CustomMinimumSize = new Vector2(0,25);
         button.AddThemeFontSizeOverride("font_size", 13);
         button.AddThemeColorOverride("font_color", new Color(ink));
         foreach (var (state, face) in new[] {
-            ("normal", secondary ? "#193e45" : "#323f4c"), ("hover","#485e68"),
+            ("normal", secondary ? "#1d343e" : "#323f4c"), ("hover","#485e68"),
             ("pressed","#142535"), ("disabled","#1b283b") })
         {
             var surface = PixelPanel(face, 2, accent);

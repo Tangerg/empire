@@ -214,6 +214,9 @@ public partial class PixelGroundView : BoardGroundView
             projection.Faces.Select(face => face.HigherCell).Where(cell => _art.OrganicSeams && NaturalTop(cell)).ToHashSet());
         var next = new Node2D { Name = "PixelComposition" };
         var river = _art.WaterShader is { } shader && roles.Contains("water") ? GD.Load<Shader>(shader) : null;
+        var course = river is not null && _art.Waterfalls.Length > 0
+            ? new RiverCourse(size, cell => Material(cell) == "water", elevation, projection.BridgeSpans, _art.Waterfalls).MaterialPhase()
+            : null;
         ShaderMaterial? underBridge = null;
         if (river is not null && projection.BridgeSpans.Count > 0)
         {
@@ -275,7 +278,7 @@ public partial class PixelGroundView : BoardGroundView
             ? new ShaderMaterial { Shader = GD.Load<Shader>(path) ?? throw new InvalidOperationException($"Missing relief shader: {path}") }
             : null;
         var surface = ProjectedGround.Create(new(projection, cliff), field, size, waterSurface,
-            pixelArt: true, sunCasters: river is null ? null : _casters, standing: _standing);
+            pixelArt: true, sunCasters: river is null ? null : _casters, standing: _standing, course: course);
         _surface = surface;
         next.AddChild(surface);
         if (_authoredGround is { } ground)

@@ -96,6 +96,14 @@ public partial class TacticalHud : Control
         var oldMainActions = current?.Sections.FirstOrDefault(section => section.Key is "commands" or "target" or "deployment" or "recruit" or "tactics");
         var mainActions = projection.Sections.FirstOrDefault(section => section.Key is "commands" or "target" or "deployment" or "recruit" or "tactics");
         var forecast = projection.Sections.FirstOrDefault(section => section.Key == "forecast");
+        var target = projection.Sections.FirstOrDefault(section => section.Key == "target");
+        var inlineConfirm = presentation.InlaidChrome && forecast is not null
+            && target?.Rows.Any(row => row.Key == "confirm-preview") == true;
+        var showInstruction = ShowHint && projection.Hint.Length > 0 && !inlineConfirm;
+        var keepForecast = presentation.InlaidChrome && forecast is not null && current is not null
+            && current.Stamp == projection.Stamp && current.Busy == projection.Busy
+            && current.Sections.Any(section => SameSection(section, forecast))
+            && (target is null || current.Sections.Any(section => SameSection(section, target)));
         var preserveActions = current is not null && current.Stamp == projection.Stamp && current.Busy == projection.Busy
             && oldActions is not null && nextActions is not null && SameSection(oldActions, nextActions);
         // Compound forecasts still rebuild; bottom instructions also require their layout composition to match.
@@ -105,6 +113,8 @@ public partial class TacticalHud : Control
                 && (section.Key != "unit" || current.Portrait == projection.Portrait)
                 && current.Sections.Any(old => SameSection(old, section))).Select(section => section.Key).ToHashSet()
             : new HashSet<string>();
+        if (keepForecast)
+            retainedSections.Add("forecast");
         var nextTile = projection.Sections.FirstOrDefault(section => section.Key == "tile");
         var tileGroup = details?.GetNodeOrNull<VBoxContainer>("tile");
         var refreshTile = tileGroup is not null && current is not null && current.Stamp == projection.Stamp && current.Busy == projection.Busy
@@ -146,7 +156,7 @@ public partial class TacticalHud : Control
         var mountedHint = GetNodeOrNull<Label>("SelectionHint");
         var preserveInstruction = current is not null && current.Stamp == projection.Stamp && current.Busy == projection.Busy
             && current.Hint == projection.Hint && forecast is null && current.Sections.All(section => section.Key != "forecast")
-            && mountedHint is not null && mountedHint.Visible == (ShowHint && projection.Hint.Length > 0)
+            && mountedHint is not null && mountedHint.Visible == showInstruction
             && (oldMainActions is null && mainActions is null
                 || preserveActions && ReferenceEquals(oldMainActions, oldActions) && ReferenceEquals(mainActions, nextActions));
         if (preserveInstruction)
@@ -311,7 +321,6 @@ public partial class TacticalHud : Control
             AddChild(actionTray);
             Place(actionTray, 0, 1, 0, 1, orderLeft, -126, orderLeft + actionSlots * 106 + 28, -8);
         }
-        var target = projection.Sections.FirstOrDefault(section => section.Key == "target");
         foreach (var section in projection.Sections.OrderBy(section => Priority(section.Key)))
         {
             if (retainedSections.Contains(section.Key))
@@ -336,7 +345,7 @@ public partial class TacticalHud : Control
                 Place(group, 0, 1, 0, 1, unitTextLeft, presentation.PixelChrome ? -142 : -118, portraitRight - 10, -35);
             }
             else if (section.Key == "forecast")
-                MountPlate(group, false, 0, 1, 0, 1, orderLeft, -126, orderLeft + 388, -8);
+                MountPlate(group, false, 0, 1, 0, 1, orderLeft, -126, orderLeft + (presentation.InlaidChrome ? 472 : 388), -8);
             else if (section == mainActions)
             {
                 AddChild(group);
@@ -431,13 +440,13 @@ public partial class TacticalHud : Control
                     header.AddChild(detail);
                     WireDossier(detail, "forecast-details");
                 }
-                if (target is not null)
-                    foreach (var row in target.Rows)
+                if (!presentation.InlaidChrome && target is not null)
+                    foreach (var row in target.Rows.Where(row => row.Key != "confirm-preview"))
                         header.AddChild(Order(row, target.Key, compact: true));
             }
             if (section.Key == "target")
             {
-                foreach (var row in section.Rows)
+                foreach (var row in section.Rows.Where(row => row.Key != "confirm-preview"))
                     header.AddChild(Order(row, section.Key, compact: true));
                 continue;
             }
@@ -483,7 +492,9 @@ public partial class TacticalHud : Control
             var pairedForecast = section.Key == "forecast" && section.Rows.Any(row => row.Key == "attacker");
             if (pairedForecast)
                 group.TooltipText = string.Join("\n", section.Rows.Select(row => row.Label)) + "\n" + projection.Hint;
-            if (pairedForecast)
+            if (pairedForecast && presentation.InlaidChrome)
+                MountExchange(group, section);
+            else if (pairedForecast)
             {
                 var pair = new HBoxContainer { Name = "Exchange", SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 pair.AddThemeConstantOverride("separation", 12);
@@ -524,8 +535,8 @@ public partial class TacticalHud : Control
             }
             foreach (var row in section.Rows)
             {
-                if (pairedForecast || section.Key == "forecast"
-                    && (row.Key == "forecast-scope" || row.Key.StartsWith("hit-effect-", StringComparison.Ordinal)))
+                if (pairedForecast || row.Key == "confirm-preview"
+                    || section.Key == "forecast" && (row.Key == "forecast-scope" || row.Key.StartsWith("hit-effect-", StringComparison.Ordinal)))
                     continue;
                 if (section.Key == "unit" && row.Key is "selection" or "owner")
                     continue;
@@ -575,7 +586,9 @@ public partial class TacticalHud : Control
                 }
                 else
                 {
-                    AddReadOnly(rowParent, row, section.Key == "crown" && presentation.CompactHeaders ? 12 : section.Key == "crown" ? 13 : section.Key == "objectives" ? 13 : row.Key == "hp" ? 16 : 14);
+                    var textSize = section.Key == "crown" && presentation.CompactHeaders ? 12 : section.Key == "crown" ? 13
+                        : section.Key == "objectives" ? 13 : row.Key == "hp" ? 16 : 14;
+                    AddReadOnly(rowParent, row, textSize);
                     if (section.Key == "objectives" && !presentation.CompactHeaders)
                         foreach (var label in rows.GetChildren().OfType<HBoxContainer>().SelectMany(line => line.GetChildren().OfType<Label>()))
                             label.AddThemeColorOverride("font_color", new Color("#453921"));
@@ -591,6 +604,20 @@ public partial class TacticalHud : Control
                     notice.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
                     group.AddChild(notice);
                 }
+            if (section.Key == "forecast" && presentation.InlaidChrome && !projection.Busy && target is not null)
+            {
+                var decisions = new HBoxContainer { Name = "ForecastOrders", Alignment = BoxContainer.AlignmentMode.End };
+                decisions.AddThemeConstantOverride("separation", 8);
+                foreach (var row in target.Rows.OrderBy(row => row.Key == "confirm-preview"))
+                {
+                    var button = Order(row, target.Key, compact: true);
+                    button.CustomMinimumSize = new Vector2(row.Key == "confirm-preview" ? 116 : 78, 32);
+                    if (row.Key == "confirm-preview")
+                        TacticalHudStyle.OrderBadge(button, presentation, prominent: true);
+                    decisions.AddChild(button);
+                }
+                group.AddChild(decisions);
+            }
         }
         if (presentation.TerrainContext && nextTile is not null)
             RefreshTerrainContext(projection, nextTile);
@@ -617,13 +644,19 @@ public partial class TacticalHud : Control
             var dossierTop = presentation.InlaidChrome ? -42 : -34;
             Place(dossier, 0, 1, 0, 1, 28, dossierTop, projection.Portrait is null ? 148 : portraitRight - 10, -9);
         }
-        if (!preserveInstruction)
+        if (keepForecast && FindChild("SelectionHint", true, false) is Label forecastHint)
+        {
+            forecastHint.Text = projection.Hint;
+            forecastHint.TooltipText = projection.Hint;
+            forecastHint.Visible = showInstruction;
+        }
+        else if (!preserveInstruction)
         {
             var hint = Label(projection.Hint, 13, Accent);
             hint.Name = "SelectionHint";
-            hint.Visible = ShowHint && projection.Hint.Length > 0;
+            hint.Visible = showInstruction;
             hint.TooltipText = projection.Hint;
-            hint.MouseFilter = MouseFilterEnum.Pass;
+            hint.MouseFilter = presentation.InlaidChrome ? MouseFilterEnum.Ignore : MouseFilterEnum.Pass;
             hint.MaxLinesVisible = forecast is null ? -1 : 2;
             hint.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             hint.AddThemeColorOverride("font_shadow_color", new Color("#17120c"));
@@ -1036,6 +1069,9 @@ public partial class TacticalHud : Control
 
     private static float ObjectiveWidth(float width) => Math.Clamp(width - 720, 240, 288);
 
+    internal Control? ActiveOrderSurface =>
+        GetNodeOrNull<Control>("forecastPlate") ?? GetNodeOrNull<Control>("OrderTray");
+
     // Use the gap between the real party and objective columns if it fits.
     // Never let a transient report cover a portrait or push a command target.
     internal Rect2 ReceiptBounds(float width)
@@ -1268,10 +1304,18 @@ public partial class TacticalHud : Control
             label.MouseFilter = MouseFilterEnum.Pass;
         line.AddChild(label);
         destination.AddChild(line);
-        if (row.Selected)
+        if (presentation.InlaidChrome && row.Key == "turn")
+        {
+            label.AutowrapMode = TextServer.AutowrapMode.Off;
+            label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            label.AddThemeColorOverride("font_color", new Color("#95dace"));
+        }
+        else if (row.Selected)
             label.AddThemeColorOverride("font_color", Accent);
         else if (presentation.InlaidChrome && row.Key.StartsWith("failure:", StringComparison.Ordinal))
             label.AddThemeColorOverride("font_color", new Color("#ffb9a2"));
+        else if (presentation.InlaidChrome && row.Key.StartsWith("scenario-hint:", StringComparison.Ordinal))
+            label.AddThemeColorOverride("font_color", new Color("#b9cccb"));
         if (row.Gauge is { } gauge)
         {
             var bar = new ProgressBar

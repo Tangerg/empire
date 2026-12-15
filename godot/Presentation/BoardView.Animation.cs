@@ -23,6 +23,7 @@ public partial class BoardView
         {
             get; set;
         }
+        internal bool FerryCalled { get; set; }
         internal Dictionary<Node2D, float[]> ActorDepths { get; } = new();
     }
     private Playback? _playback;
@@ -244,6 +245,10 @@ public partial class BoardView
                 PresentRecruit(playback, item);
                 PresentationRepaintRequested?.Invoke();
                 return await AnimateSpawn(playback, Integer(item, "unit"));
+            case "scenarioSignal":
+                return await AnimateFerryCall(playback, Text(item, "signal"));
+            case "unitSurrendered":
+                return await AnimateFerryAnswer(playback, Integer(item, "unit"));
             case "capture":
                 // Source capture refreshes map ownership, not the entire actor set.
                 // The settled snapshot remains the sole owner of every captured cell.
@@ -265,6 +270,45 @@ public partial class BoardView
                 // animation, including casts and non-death departures.
                 return true;
         }
+    }
+
+    private async Task<bool> AnimateFerryCall(Playback playback, string signal)
+    {
+        var lantern = _standing.Select(entry => entry.Node).OfType<FerryLantern>().SingleOrDefault();
+        if (lantern is null || !lantern.PresentSignal(signal)) return true;
+        playback.FerryCalled = true;
+        _terrain?.LightSource(lantern.Foot);
+        return await playback.Clock.TweenAsync(360, t => lantern.Ignite((float)Math.Sin(t * Math.PI)));
+    }
+
+    private async Task<bool> AnimateFerryAnswer(Playback playback, int id)
+    {
+        if (!playback.FerryCalled || !WasVisible(playback, id) || DrawnUnit(id) is not { } actor)
+            return true;
+        SuspendIdle(actor);
+        var painted = actor.GetNode<Sprite2D>("AuthoredSprite");
+        var direction = painted.FlipH ? -1 : 1;
+        var angle = painted.Rotation;
+        var truce = new Polygon2D
+        {
+            Name = "FerryAnswerCloth",
+            Color = new Color("#e9ddbd"),
+            Position = actor.Position + new Vector2(direction * 8, -25),
+            Polygon = [new(0,-4), new(6,-3), new(9,-5), new(8,1), new(4,2), new(0,1)]
+        };
+        // Keep the living unit at his real contact. A brief lowered posture and
+        // the cloth precede the settled departure marker, never a death pose.
+        playback.Effects.AddChild(truce);
+        if (!await playback.Clock.TweenAsync(460, t =>
+        {
+            var lowered = Mathf.SmoothStep(0, .45f, (float)t);
+            painted.Rotation = angle + direction * lowered * .16f;
+            truce.Scale = new Vector2(Mathf.Lerp(.25f, 1, lowered), 1);
+            truce.Modulate = new Color(1, 1, 1, 1 - Mathf.SmoothStep(.59f, 1, (float)t));
+            actor.Modulate = new Color(1, 1, 1, 1 - Mathf.SmoothStep(.56f, 1, (float)t));
+        })) return false;
+        RemoveEffect(truce);
+        return true;
     }
 
     private async Task<bool> BeginAttack(Playback playback, JsonObject item)

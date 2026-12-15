@@ -116,3 +116,13 @@
 - **故事有回音。** 破靴子引出托伦的出发抉择，灰白绳结引出下桥渡约。先遣和整队改变托伦的位置与伤势；是否点灯仍由后续走位决定。点灯与有人回应是两个不同事实：前者决定灯火，后者改变温恩的命运。战后读已结算战斗信号，不按玩家选择预设回应。
 - **画面来源。** `assets/ruins-c01/camp-awakens.png` 和 `ferry-oath.png` 为本项目用 OpenAI ImageGen 新生成的原创叙事背景，保留生成原图。前者用于破晓营地，后者用于古关军令、部署与日暮点名；昼夜与灯光由 Godot 着色器表现。铜灯图标和战场渡灯为项目内绘制。参考站点与他作截图未入库。正式发行前仍需复核全部素材来源和平台披露要求。
 - **验收入口。** `NativeCapture` 分别传 `--capture-c01-opening --capture-ferry-story`（营地、简报、军令、选择、部署、开局），`--capture-c01-review --capture-ferry`（抵达预览、点灯、撤销），`--capture-c01-epilogue`（以已走完的举灯记录继续）及再加 `--unlit-landing`（桥面停步对照）。默认 1920×1080，也用 `--capture-size=960x640`。实际场景必须从干净临时数据出发，不能把直接绘制对话框当作实机验证。截图不等于所有硬件帧率、完整发行版或玩家体验过关。
+
+## 2026-12-15 · 首接战与白灯回应
+
+- [《皇家骑士团 2 / Tactics Ogre: Reborn》官方介绍](https://www.square-enix-games.com/en_US/news/tactics-ogre-reborn)：学习把行动状态、地形和战斗快读放在手边，而不是把每项资料都摊在屏幕上。左上读回合与地形，右侧读关口目标；详细修正仍进档案。有效单位仍有手时，先引导「待行」，结束回合保留独立位置。
+- [《圣兽之王》官方玩法说明](https://unicornoverlord.atlus.com/index.html?lang=en)及[官方 Tips](https://unicornoverlord.atlus.com/media/pdf/unicorn_overlord_tips_v2.pdf#page=2)：借鉴接触前先看双方结果、可换目标再确认。Empire 不模拟自动编队：双方头像、主击、反击与余血直接投影现有 CombatPlan，援护、位移、碰撞等不冒充基础伤害。按卡上确认和点战场合法目标都走同一套指令验证；被动部分不执行命令。可读范围是授权可见的对手，不揭露雾区。
+- [《合金弹头：战略版》Dotemu 官方资料与截图](https://www.dotemu.com/games/metal-slug-tactics/)：借动作与地表接触的反馈。点灯时先有火光和水面反光，温恩仍站在原地、放弓、亮出布结，最后才显示归降标记；不是把投降当死亡消失。播放只消耗视觉时间，不改回合、事件顺序、结果、撤销或存档。
+- [《铃兰之剑》官方商店截图](https://store.steampowered.com/app/2526380/Sword_of_Convallaria/)、[《三角战略》官方商店介绍](https://store.steampowered.com/app/1850510/TRIANGLE_STRATEGY/)与[像素与三维融合](https://gameartstyle.loopyhop.com/styles/pixel-3d-hybrid/)、[微缩模型](https://gameartstyle.loopyhop.com/styles/miniature-diorama/)：以明亮细像素保留主体，对局靠石路、水色、岸草分层，不做整图暖黄罩。水纹相位取自桥下连续水面及实际落差的下游距离；白沫主要出现在真瀑布接水处。近岸反光仍量材，不漂到路面。没有改关卡高程、通行或占领公式；方向图属于画面，不是额外的战斗流体规则。
+- 书写军令时不藏前路代价：上桥短、桥头无遮；分兵点灯会少一个正面战力。训练的是「选人、看位置、比预测、确认」和渡约的实际后果，不要求玩家为开启过场另做任务。
+
+验收：`NativeCapture --capture-c01-review --capture-c01-contact` 从正式剧情入场，再由真实按键完成首回合，等敌方实走，悬停并按下 HUD 确认，核对仅执行一次与撤销。`--capture-c01-review --check-c01-contact` 是同路径的无显示模式。`--capture-c01-review --capture-ferry --capture-ferry-animation` 复查点火、亮布结、归降及撤销。两者须使用独立临时存档命名空间；截图与自动操作证明的是首关切片，不代表盲玩满意度、硬件帧率或发行准入。引用作品只作方法参考，美术源没有新增外部贴图、界面素材或第三方音效。

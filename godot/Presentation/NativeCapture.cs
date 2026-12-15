@@ -38,7 +38,8 @@ public partial class NativeCapture : Node
         try
         {
             var argument = OS.GetCmdlineUserArgs().SingleOrDefault(value => value.StartsWith("--capture-dir=", StringComparison.Ordinal));
-            if (argument is null || DisplayServer.GetName() == "headless")
+            var contactCheck = OS.GetCmdlineUserArgs().Contains("--check-c01-contact");
+            if (argument is null || DisplayServer.GetName() == "headless" && !contactCheck)
                 throw new InvalidOperationException("NativeCapture requires a real display and explicit --capture-dir=<absolute path>.");
             _directory = argument["--capture-dir=".Length..];
             if (!Path.IsPathFullyQualified(_directory))
@@ -119,7 +120,9 @@ public partial class NativeCapture : Node
                 await EnterC01Opening(game);
                 if (review)
                 {
-                    if (OS.GetCmdlineUserArgs().Contains("--capture-ferry"))
+                    if (contactCheck || OS.GetCmdlineUserArgs().Contains("--capture-c01-contact"))
+                        await CaptureC01Contact(game, !contactCheck);
+                    else if (OS.GetCmdlineUserArgs().Contains("--capture-ferry"))
                         await CaptureFerry(game);
                     else
                         await CaptureC01Review(game);
@@ -185,8 +188,11 @@ public partial class NativeCapture : Node
             if (FindBattleScreen(game) is { DisplayedRevision: 0 } battle
                 && battle.Board is { ProjectionUnitCount: > 0, IsPresenting: false } board && board.IsVisibleInTree())
             {
-                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                if (DisplayServer.GetName() != "headless")
+                {
+                    await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                    await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                }
                 GD.Print($"C01_OPENING_READY renderedUnits={board.RenderedUnitCount} projectedUnits={board.ProjectionUnitCount}");
                 return;
             }
@@ -305,7 +311,37 @@ public partial class NativeCapture : Node
                 && b.Icon?.ResourcePath == "res://assets/ruins-c01/hud-ferry.svg"))
             throw new InvalidOperationException("The signal must be readable before committing the stop.");
         await Record("ferry-preview");
-        await PressReviewKey(Key.W);
+        if (OS.GetCmdlineUserArgs().Contains("--capture-ferry-animation"))
+        {
+            var automatic = board.AdvanceAnimationsAutomatically;
+            var litFrame = false;
+            var answerFrame = false;
+            board.AdvanceAnimationsAutomatically = false;
+            try
+            {
+                await PressReviewKey(Key.W);
+                for (var frame = 0; frame < 160 && board.IsPresenting; frame++)
+                {
+                    board.AdvancePresentation(.025);
+                    if (!litFrame && Beacon().Lit && board.RenderedUnitCount == actors)
+                    {
+                        await Record("ferry-kindled");
+                        litFrame = true;
+                    }
+                    if (!answerFrame && board.FindChild("FerryAnswerCloth", true, false) is Polygon2D cloth
+                        && cloth.Scale.X > .58f && cloth.Modulate.A > .6f)
+                    {
+                        await Record("ferry-lowers-bow");
+                        answerFrame = true;
+                    }
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
+            }
+            finally { board.AdvanceAnimationsAutomatically = automatic; }
+            if (!litFrame || !answerFrame)
+                throw new InvalidOperationException("Capture must see the lamp ignite and the living archer answer before settlement.");
+        }
+        else await PressReviewKey(Key.W);
         await Settle(revision + 1);
         if (!Beacon().Lit || board.ProjectionUnitCount != actors - 1 || board.RenderedUnitCount != board.ProjectionUnitCount)
             throw new InvalidOperationException("The lantern should be lit and the sentry should lay down his bow.");

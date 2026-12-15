@@ -546,7 +546,7 @@ public partial class BattleScreen : Control
     {
         // A committed action can immediately unlock a command tray. Keep the
         // receipt in the real gap beside it, never over the next legal command.
-        if (_hudProfile.InlaidChrome && _hud.GetNodeOrNull<Control>("OrderTray") is { Visible: true } orders)
+        if (_hudProfile.InlaidChrome && _hud.ActiveOrderSurface is { Visible: true } orders)
         {
             var left = orders.GetRect().End.X + 8;
             var right = _globalOrders.GetRect().Position.X - 8;

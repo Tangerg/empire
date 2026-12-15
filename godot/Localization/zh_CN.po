@@ -163,13 +163,13 @@ msgid "story.c01.brief-01.mission.objective"
 msgstr "保住莱娅，夺回中央关口，击退三名前锋。"
 
 msgid "story.c01.brief-01.mission.danger"
-msgstr "上桥离关口近。绕去下桥点灯，正面会少一个人。"
+msgstr "上桥直通关口，桥头没有掩护。分人去下桥点灯，正面就少一人。"
 
 msgid "story.c01.brief-01.mission.treaty"
 msgstr "旧渡约"
 
 msgid "story.c01.brief-01.mission.lesson"
-msgstr "在下桥东岸停步点灯。若弓手还在，他会归降，也算击退。"
+msgstr "在下桥东岸停步点灯。弓手会认旧渡约；若他放下弓，也算击退。"
 
 msgid "story.c01.aftermath-01.kicker"
 msgstr "战后"
@@ -4100,3 +4100,9 @@ msgstr "基础发放：{0}"
 
 msgid "ui.hud.round_income_source"
 msgstr "{0}：{1}"
+
+msgid "ui.hud.confirm_preview"
+msgstr "确认指令"
+
+msgid "ui.hud.confirm_preview_hint"
+msgstr "只提交当前预览的目标。确认前，可移到另一个合法目标比较，或按 Esc 返回。"

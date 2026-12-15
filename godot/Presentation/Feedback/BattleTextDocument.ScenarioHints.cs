@@ -73,7 +73,7 @@ public sealed partial class BattleTextDocument
 /// <summary>One view of a real, one-shot stop. A level identifier alone says nothing
 /// about which triggers are on the current board. A missing zone on a present trigger
 /// is invalid data, not permission to point at an invented destination.</summary>
-internal sealed record ZoneStop(int Owner, IReadOnlyList<Coord> Cells, bool Fired)
+internal sealed record ZoneStop(int Owner, IReadOnlyList<Coord> Cells, bool Fired, IReadOnlyList<string> Signals)
 {
     internal static ZoneStop? Read(JsonObject scenario, string triggerId)
     {
@@ -89,7 +89,10 @@ internal sealed record ZoneStop(int Owner, IReadOnlyList<Coord> Cells, bool Fire
             throw new InvalidOperationException($"Trigger '{triggerId}' has no cells for '{zone}'.");
         var positions = cells.Select(cell => new Coord(cell!["x"]!.GetValue<int>(), cell["y"]!.GetValue<int>()))
             .Distinct().ToArray();
+        var signals = trigger["effects"]!.AsArray().OfType<JsonObject>()
+            .Where(effect => effect["type"]!.GetValue<string>() == "emitSignal")
+            .Select(effect => effect["signal"]!.GetValue<string>()).ToArray();
         return new(condition["owner"]!.GetValue<int>(), Array.AsReadOnly(positions),
-            scenario["firedTriggerIds"]!.AsArray().Any(id => id!.GetValue<string>() == triggerId));
+            scenario["firedTriggerIds"]!.AsArray().Any(id => id!.GetValue<string>() == triggerId), Array.AsReadOnly(signals));
     }
 }

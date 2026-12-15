@@ -264,11 +264,25 @@ public sealed partial class GrayFlagSession
         else if (selection.Kind is TacticalSelectionKind.Target or TacticalSelectionKind.Tactic or TacticalSelectionKind.Disembark)
             Section("target",
                 text.Format("ui.hud.choose_target"),
-                new[] { Pick("cancel", text.Format("ui.hud.cancel_shortcut"), TacticalHudIntentKind.Back) });
+                TargetOrders());
         else if (!busy && selection.Kind == TacticalSelectionKind.Destination && selected is not null && selection.Destination is { } destination)
             Section("commands", text.Format("ui.hud.commands"), Commands(selected, new(destination.X, destination.Y)));
         else if (!busy && selection.Kind == TacticalSelectionKind.Unit && commandable is not null)
             Section("commands", text.Format("ui.hud.origin_commands"), Commands(commandable, TacticalQueries.Position(commandable)));
+
+        IEnumerable<TacticalHudRow> TargetOrders()
+        {
+            if (!busy && human && selection.Kind == TacticalSelectionKind.Target
+                && selection.PreviewTarget is { } subject
+                && selection.TargetSubjects.Any(candidate => candidate.Accepts(subject))
+                && (subject.Kind != TacticalHitKind.Unit || forecastUnit is not null))
+            {
+                var confirm = Pick("confirm-preview", text.Format("ui.hud.confirm_preview"), TacticalHudIntentKind.ConfirmPreview,
+                    hint: text.Format("ui.hud.confirm_preview_hint"));
+                yield return confirm with { Intent = confirm.Intent! with { Target = subject } };
+            }
+            yield return Pick("cancel", text.Format("ui.hud.cancel_shortcut"), TacticalHudIntentKind.Back);
+        }
 
         IEnumerable<TacticalHudRow> Commands(JsonObject actor, Coord at)
         {
@@ -435,7 +449,7 @@ public sealed partial class GrayFlagSession
                 {
                     new("exchange", $"{Name(selected)} → {contentText.Name(ContentTextKind.Structure, S(structure, "type"))}"),
                     new("strike", text.Format("ui.hud.strike", structureForecast.Damage, D(structure, "hp"), structureForecast.HpAfter),
-                        Gauge: new(structureForecast.HpAfter, D(definition, "maxHp")))
+                        Gauge: new(structureForecast.HpAfter, D(definition, "maxHp"), D(structure, "hp")))
                 };
                 AddCollateral(rows);
                 if (structureForecast.Destroyed)
@@ -462,13 +476,13 @@ public sealed partial class GrayFlagSession
                         rows.Add(new("support", text.Format("ui.hud.support_damage", support.Damage.Damage)));
                     rows.Add(new("strike",
                         text.Format("ui.hud.strike", exchange.Strike.Damage, D(recipient, "hp"), exchange.RecipientHpAfter),
-                        Gauge: new(exchange.RecipientHpAfter, D(Definition("units", S(recipient, "type")), "maxHp"))));
+                        Gauge: new(exchange.RecipientHpAfter, D(Definition("units", S(recipient, "type")), "maxHp"), D(recipient, "hp"))));
                     rows.Add(new("counter",
                         text.Format("ui.hud.counter",
                             exchange.Counter is null ? text.Format("ui.hud.none") : F(exchange.Counter.Damage),
                             D(selected, "hp"),
                             exchange.AttackerHpAfter),
-                        Gauge: new(exchange.AttackerHpAfter, D(Definition("units", S(selected, "type")), "maxHp"))));
+                        Gauge: new(exchange.AttackerHpAfter, D(Definition("units", S(selected, "type")), "maxHp"), D(selected, "hp"))));
                     rows.Add(new("forecast-scope", text.Format("ui.hud.forecast_scope")));
                     AddHitEffects(rows);
                     rows.Add(new("damage-type",
