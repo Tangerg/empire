@@ -8,7 +8,10 @@ using Godot;
 
 namespace Empire.Presentation;
 
-public sealed record BoardGroundRules(EnvironmentCatalog Environment, ITacticalGrid Grid, ReadOnlyContent Content, ShadowCache Shadows);
+public sealed record BoardGroundRules(EnvironmentCatalog Environment, ITacticalGrid Grid, ReadOnlyContent Content, ShadowCache Shadows)
+{
+    internal IReadOnlyList<SunCaster> SunCasters { get; init; } = [];
+}
 public delegate BoardGroundView BoardGroundFactory(BoardGroundRules rules, AuthoredScene scene);
 
 /// <summary>A unique authored site binding, not one binding per drawing part.</summary>
@@ -33,6 +36,8 @@ public abstract partial class BoardGroundView : Node2D
     public virtual IReadOnlySet<Coord> ScenicCells(string[] tiles, Vector2I size) => new HashSet<Coord>();
     internal virtual BoardShoreContour? ShoreContour(string[] tiles, int[] elevation, Vector2I size) => null;
     internal virtual IReadOnlyList<BoardBridgeSpan> BridgeSpans(string[] tiles, int[] elevation, Vector2I size) => Array.Empty<BoardBridgeSpan>();
+    internal virtual void LightSource(Vector2? foot) { }
+    internal virtual void LightActor(Node2D actor, Vector2 foot) { }
     public abstract void ConfigureAuthoredGround(Node2D authoredGround);
     public abstract Node2D DetachAuthoredGround();
     /// <summary>Complete draw-only projections after Render and the board's final depth assignment.</summary>

@@ -22,8 +22,10 @@ public sealed class PixelGroundDocument
     public string Bridge { get; init; } = "";
     public Dictionary<int, PixelBridgeArt> HorizontalBridges { get; init; } = [];
     public string? WaterShader { get; init; }
+    public string? StandingShader { get; init; }
     public bool OrganicSeams { get; init; } = true;
     public bool OpenBridgeSpans { get; init; }
+    public bool WeatheredTracks { get; init; }
     public PixelElevationLink[] Stairs { get; init; } = [];
     public PixelElevationLink[] Waterfalls { get; init; } = [];
     public string? WaterfallArt { get; init; }
@@ -60,8 +62,18 @@ public sealed class PixelGroundDocument
 
 public partial class PixelGroundView : BoardGroundView
 {
+    private IReadOnlyList<SunCaster> _casters = [];
     private Node2D? _authoredGround;
     private Node2D? _composition;
+    private ProjectedGround? _surface;
+    private ShaderMaterial? _standing;
+    internal override void LightActor(Node2D actor, Vector2 foot)
+    {
+        if (_standing is null || _projection is null) return;
+        var body = actor.GetNode<SpriteShadows>("AuthoredSprite/SourceSpriteShadows");
+        ValleyLight.Receive(body, _standing, _projection, foot, body.Scale * body.GetParent<Sprite2D>().Scale, true);
+    }
+    internal override void LightSource(Vector2? foot) => _surface?.LightSource(foot);
     private BoardProjection? _projection;
     private string[]? _tiles;
     private PixelGroundDocument _art = null!;
@@ -92,7 +104,7 @@ public partial class PixelGroundView : BoardGroundView
             throw new InvalidOperationException("Shore contour amplitude must be positive and at most one eighth of a tile.");
         return (rules, _) => new PixelGroundView
         {
-            Name = "PixelGround", _art = art, _environment = rules.Environment, _content = rules.Content, _shadows = rules.Shadows
+            Name = "PixelGround", _art = art, _environment = rules.Environment, _content = rules.Content, _shadows = rules.Shadows, _casters = rules.SunCasters
         };
     }
 
@@ -259,7 +271,12 @@ public partial class PixelGroundView : BoardGroundView
             {
                 Art = _art, Roles = roles, MapSize = size, Elevation = field.Elevation, WaterMask = true
             }, river);
-        var surface = ProjectedGround.Create(new(projection, cliff), field, size, waterSurface, pixelArt: true);
+        _standing = _art.StandingShader is { } path && river is not null
+            ? new ShaderMaterial { Shader = GD.Load<Shader>(path) ?? throw new InvalidOperationException($"Missing relief shader: {path}") }
+            : null;
+        var surface = ProjectedGround.Create(new(projection, cliff), field, size, waterSurface,
+            pixelArt: true, sunCasters: river is null ? null : _casters, standing: _standing);
+        _surface = surface;
         next.AddChild(surface);
         if (_authoredGround is { } ground)
         {
@@ -610,6 +627,10 @@ internal partial class PixelField : Node2D
         var water = Roles.Contains("water") || Art.ScenicTerrain.Any(row => row.Contains('w'))
             ? _water ??= GD.Load<Texture2D>(Art.Water) : null;
         var bridge = Roles.Contains("bridge") ? _bridge ??= GD.Load<Texture2D>(Art.Bridge) : null;
+        // Batch the authored paths into local candidates; never send every
+        // two-pixel sample of the valley through every segment of every road.
+        var paths = Art.Trails.Select(t => (Trail:t, Reach:TrackBounds(t))).ToArray();
+        var nearby = new List<PixelTrail>();
         void Fill(Texture2D texture, Rect2 area, Color? tint = null)
         {
             // Retain material phase across adjacent cells, rather than restarting every tile.
@@ -759,16 +780,39 @@ internal partial class PixelField : Node2D
                 // Worn footpaths connect authored landmarks across legal open grass.
                 // Feather the shoulders into the same continuous material instead
                 // of carving a second hard-edged road or changing terrain identity.
-                if (type != "plain" || scenic || Art.Trails.Length == 0) continue;
+                if (scenic || type != "plain" && !(Art.WeatheredTracks && type == "road")) continue;
+                nearby.Clear();
+                foreach (var path in paths)
+                    if (area.Intersects(path.Reach)) nearby.Add(path.Trail);
+                if (nearby.Count == 0) continue;
+                // Broken pavers continue into the hard shoulder of the track
+                // only at a real, level road junction. No stair or false ford.
+                bool Junction(int cx, int cy) => Art.WeatheredTracks && cx >= 0 && cx < MapSize.X && cy >= 0 && cy < MapSize.Y
+                    && Elevation[cy * MapSize.X + cx] == height
+                    && Roles[cy * MapSize.X + cx] == (type == "plain" ? "road" : "plain");
+                bool[] apron = [Junction(x-1,y), Junction(x+1,y), Junction(x,y-1), Junction(x,y+1)];
+                var transition = apron.Any(v => v);
+                if (type == "road" && !transition) continue;
                 const int trailStep = 2;
                 for (var py = 0; py < cell; py += trailStep)
                     for (var px = 0; px < cell; px += trailStep)
                     {
                         var at = start + new Vector2(px + 1, py + 1);
-                        var opacity = Art.Trails.Max(trail => TrailOpacity(trail, at));
-                        if (opacity > 0)
-                            Fill(earth, new Rect2(start + new Vector2(px, py), Vector2.One * trailStep),
-                                new Color(tint.R, tint.G, tint.B, opacity));
+                        var opacity = 0f;
+                        foreach (var trail in nearby) opacity = Math.Max(opacity, TrailOpacity(trail, at));
+                        if (opacity <= 0) continue;
+                        var patch = new Rect2(start + new Vector2(px, py), Vector2.One * trailStep);
+                        var wear = 0f;
+                        if (transition)
+                        {
+                            var edge = ContactDistance(at - start, cell, apron, Array.Empty<bool>());
+                            var chip = Mathf.Sin(at.X * .37f - at.Y * .54f) + .6f * Mathf.Sin(at.X * .86f);
+                            wear = 1f - Mathf.SmoothStep(0, 18, edge + 3f * chip);
+                        }
+                        var dirt = type == "road" ? opacity * wear * .74f : opacity;
+                        if (dirt > 0) Fill(earth, patch, new Color(tint.R, tint.G, tint.B, dirt));
+                        if (type == "plain" && wear > 0)
+                            Fill(stone, patch, new Color(tint.R, tint.G, tint.B, wear * opacity * .56f));
                     }
             }
 
@@ -799,6 +843,15 @@ internal partial class PixelField : Node2D
         return 2.3f * Mathf.Sin(phase) + 1.4f * Mathf.Sin(phase * 2.21f);
     }
 
+    private static Rect2 TrackBounds(PixelTrail trail)
+    {
+        var first = trail.Points[0];
+        var bounds = new Rect2(new Vector2(first[0], first[1]) * BoardProjection.TileSize, Vector2.Zero);
+        foreach (var vertex in trail.Points)
+            bounds = bounds.Expand(new Vector2(vertex[0], vertex[1]) * BoardProjection.TileSize);
+        return bounds.Grow(trail.Width * .68f + 1.5f);
+    }
+
     internal static float TrailOpacity(PixelTrail trail, Vector2 point)
     {
         var distance = float.PositiveInfinity;
@@ -806,9 +859,12 @@ internal partial class PixelField : Node2D
         {
             var from = new Vector2(trail.Points[i - 1][0], trail.Points[i - 1][1]) * BoardProjection.TileSize;
             var to = new Vector2(trail.Points[i][0], trail.Points[i][1]) * BoardProjection.TileSize;
-            distance = Math.Min(distance, Geometry2D.GetClosestPointToSegment(point, from, to).DistanceTo(point));
+            var axis = to - from;
+            var length = axis.LengthSquared();
+            var t = length == 0 ? 0 : Mathf.Clamp((point - from).Dot(axis) / length, 0, 1);
+            distance = Math.Min(distance, (from + axis * t).DistanceSquaredTo(point));
         }
         var irregular = Mathf.Sin(point.X * .13f + point.Y * .19f) * 1.5f;
-        return .83f * (1 - Mathf.SmoothStep(trail.Width * .23f, trail.Width * .68f, distance + irregular));
+        return .83f * (1 - Mathf.SmoothStep(trail.Width * .23f, trail.Width * .68f, Mathf.Sqrt(distance) + irregular));
     }
 }

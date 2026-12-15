@@ -10,6 +10,7 @@
     "village": "ruins-c01-capture-shrine",
     "c01.outpost": "ruins-c01-supply-station"
   },
+  "weatheredTracks": true,
   "trails": [
     {
       "width": 20,
@@ -376,6 +377,7 @@
   ],
   "stoneFootArt": "ruins-c01-stone-foot-rubble",
   "waterShader": "res://assets/ruins-c01/river_surface.gdshader",
+  "standingShader": "res://assets/ruins-c01/valley_figures.gdshader",
   "terrainRoles": {
     "plain": "plain",
     "forest": "forest",

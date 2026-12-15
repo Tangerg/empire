@@ -76,13 +76,25 @@ public partial class BoardView : Node2D
         get; private set;
     }
     public bool SurfaceReady => _terrain is not null;
+    internal IEnumerable<Node2D> ProjectedActors
+    {
+        get
+        {
+            foreach (var entry in _standing)
+                if (entry.UnitId is not null || entry.Node is FerryLantern) yield return entry.Node;
+        }
+    }
 
     public void ConfigureGround(BoardGroundFactory createGround)
     {
         if (_scenery is null || _scene is null || _environment is null)
             throw new InvalidOperationException("Configure the board before its terrain materials.");
         ArgumentNullException.ThrowIfNull(createGround);
-        var replacement = createGround(new(_environment, _grid!, _content!, _shadows), _scene);
+        var replacement = createGround(new(_environment, _grid!, _content!, _shadows)
+        {
+            SunCasters = _authoredStanding.Where(entry => entry.Node is Sprite2D)
+                .Select(entry => new SunCaster((Sprite2D)entry.Node, entry.Contact)).ToArray()
+        }, _scene);
         if (replacement.GetParent() is not null)
             throw new InvalidOperationException("A ground factory must return a detached owned node.");
         var authoredGround = _terrain is null
@@ -251,6 +263,8 @@ public partial class BoardView : Node2D
         ReplaceChild(ref _projection, null);
         _unitCues.Clear();
         _cueLayer = null;
+        _movePins.Clear();
+        _pinStops = Array.Empty<BoardCell>();
         _occlusionColors = null;
         _projectionDiagnostics = Array.Empty<string>();
         ReplaceChild(ref _scenery, staging);
@@ -324,6 +338,13 @@ public partial class BoardView : Node2D
                 entries.AddRange(_terrain.DepthEntries.Select((entry, index) =>
                     new StandingEntry(entry.Node, entry.LogicalContact, entry.Layer, index + _authoredStanding.Count, entry.Visual, entry.SelectionCell)));
                 diagnostics.AddRange(_terrain.Diagnostics);
+                var lantern = FerryLantern.Read(canonicalState, _scene?.LanternTrigger, Projection);
+                _terrain.LightSource(lantern is { Lit: true } ? lantern.Foot : null);
+                if (lantern is not null)
+                {
+                    staging.AddChild(lantern);
+                    entries.Add(new(lantern, lantern.Foot, 2, entries.Count));
+                }
                 foreach (var site in _terrain.Sites)
                 {
                     var cell = site.Cell;
@@ -407,6 +428,7 @@ public partial class BoardView : Node2D
                 staging.AddChild(entry.Node);
                 entries.Add(entry);
                 idleActors.Add(entry.Node, CreateIdleActor(entry));
+                _terrain?.LightActor(entry.Node, entry.Contact);
                 renderedUnits++;
             }
             foreach (var layer in _dynamicState is null ? new[] { "structures", "markers" } : Array.Empty<string>())
@@ -427,6 +449,8 @@ public partial class BoardView : Node2D
         _standing.Clear();
         _standing.AddRange(entries);
         _cueLayer = null;
+        _movePins.Clear();
+        _pinStops = Array.Empty<BoardCell>();
         _occlusionColors = snapshot.Colors;
         _projectionDiagnostics = diagnostics.ToArray();
         RefreshOcclusionCues();
@@ -482,6 +506,8 @@ public partial class BoardView : Node2D
     /// <summary>Decoration emphasis projects the controller's selection; it owns no targeting state.</summary>
     public void ShowTacticalEmphasis(TacticalSelectionOverlay selection)
     {
+        if (_scene?.OccludedMovePins == true)
+            ShowMovePins(selection);
         foreach (var entry in _standing.Where(entry => entry.UnitId is not null))
         {
             var focused = entry.SelectionCell is { } cell
@@ -569,7 +595,7 @@ public partial class BoardView : Node2D
         RasterResources.Positive(placement.Scale, "placement scale");
     }
 
-    public TacticalHit? Pick(Vector2 fieldPoint) => PickCue(fieldPoint) ?? PickScene(fieldPoint);
+    public TacticalHit? Pick(Vector2 fieldPoint) => PickCue(fieldPoint) ?? PickMovePin(fieldPoint) ?? PickScene(fieldPoint);
 
     private TacticalHit? PickScene(Vector2 fieldPoint)
     {

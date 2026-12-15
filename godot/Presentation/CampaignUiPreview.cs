@@ -64,7 +64,7 @@ public partial class CampaignUiPreview : Control
             AddChild(staging);
             staging.ShowStaging(new(text, "qa-only", shell.Title, shell.ChapterHeading, "1/16", 1, 16, "备战长文测试", "双子丘陵 · 测试夹具",
                 "第一条命令之前，请检视部队状态与战役资源。此画面用于验证排布，不会开始战斗。", "这是长操作提示：进入战斗前会保留关前存档，本夹具不读写任何存档。", "开始测试 →",
-                new("existing art", ArtPath), new("existing briefing", "res://assets/runtime-hd/narrative-static/ch01-s01.png"),
+                shell.Art, new NarrativeArt { Source = "existing briefing", ResourcePath = "res://assets/runtime-hd/narrative-static/ch01-s01.png" },
                 Enumerable.Range(0, 13).Select(i => new CampaignStagingUnit(i.ToString(), "archer", $"边境弓手 · 第 {i + 1} 队", "生命 78 / 78 · 待命", null, null)),
                 [new("supply", "补给储备", "1250"), new("treasury", "国库", "860")], []),
                 TacticalHudArt.Load(AssetCatalog.Load(), PortraitCatalogResources.Load()), receipt, receipt);

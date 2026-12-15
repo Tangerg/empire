@@ -42,11 +42,37 @@
       "description": {
         "key": "level.c01_01.description"
       },
-      "signals": {},
+      "signals": {
+        "ferry_lit": {
+          "key": "battle.signal.ferry_lit"
+        },
+        "ferry_answered": {
+          "key": "battle.signal.ferry_answered"
+        }
+      },
       "actors": {
         "roderick-reserve": "roderick",
         "vanguard-cain": "cain"
-      }
+      },
+      "scenarioHints": [
+        {
+          "trigger": "light-ferry",
+          "zone": "ferry-landing",
+          "owner": 1,
+          "title": {
+            "key": "battle.hint.c01_01.ferry.title"
+          },
+          "instruction": {
+            "key": "battle.hint.c01_01.ferry.instruction"
+          },
+          "waitLabel": {
+            "key": "battle.hint.c01_01.ferry.wait"
+          },
+          "completed": {
+            "key": "battle.signal.ferry_lit"
+          }
+        }
+      ]
     },
     "c01-02": {
       "players": {

@@ -199,16 +199,22 @@ public sealed partial class GrayFlagSession
                 while (tasks.Children.Count == 1)
                     tasks = tasks.Children[0];
                 if (root && tasks.Children.Count > 1)
-                    yield return new(objective.Id, progress, description, Gauge: tasks.Kind == "all"
+                    // Settled, cancelled and inactive assessments have no counters.
+                    // Only an active aggregate owns the displayed progress facts.
+                    yield return new(objective.Id, progress, description, Gauge: tasks is { Kind: "all", Status: "active" }
                         ? new(tasks.Facts.GetProperty("completed").GetDouble(), tasks.Facts.GetProperty("total").GetDouble()) : null);
                 foreach (var child in objective.Children)
                     foreach (var row in ObjectiveRows(child, false, spatialAvailable))
                         yield return row;
             }
         }
+        var stops = battleText.ScenarioHints(state, Viewer(state));
+        var landing = selection is { Kind: TacticalSelectionKind.Destination, Destination: { } stop }
+            ? stops.FirstOrDefault(h => !h.IsCompleted && h.WaitLabel is not null && h.Cells.Contains(new Coord(stop.X, stop.Y)))
+            : null;
         IEnumerable<TacticalHudRow> ScenarioHintRows()
         {
-            foreach (var hint in battleText.ScenarioHints(state, Viewer(state)))
+            foreach (var hint in stops)
             {
                 var key = $"scenario-hint:{hint.Trigger}";
                 var board = engine.Space.Board(state);
@@ -279,11 +285,21 @@ public sealed partial class GrayFlagSession
                         : text.Format("ui.hud.capture_progress_label", label, F(capture.Progress), F(capture.Required));
                     hint += "\n" + text.Format("ui.hud.capture_plan_hint", F(capture.Contribution), F(capture.Progress), F(capture.Required));
                 }
-                if (command.Ability == "wait" && recovery > 0)
-                    hint += "\n" + text.Format("ui.hud.site_recovery_preview", F(recovery));
+                if (command.Ability == "wait")
+                {
+                    // A stop is not a new ability. Keep its real order key and
+                    // all other wait effects, but show the choice before spending it.
+                    if (landing?.WaitLabel is { } arrival)
+                    {
+                        label = arrival;
+                        hint = landing.Instruction + "\n" + hint;
+                    }
+                    if (recovery > 0) hint += "\n" + text.Format("ui.hud.site_recovery_preview", F(recovery));
+                }
                 yield return Pick(command.Key, label, TacticalHudIntentKind.Command, command.Key, hint: hint) with
                 {
-                    Icon = command.Weapon is { } id ? "weapon:" + id : "ability:" + command.Ability
+                    Icon = command.Ability == "wait" && landing is not null ? "arrival:" + landing.Trigger
+                        : command.Weapon is { } id ? "weapon:" + id : "ability:" + command.Ability
                 };
             }
             yield return Pick("cancel", text.Format("ui.hud.cancel_shortcut"), TacticalHudIntentKind.Back);
@@ -811,7 +827,7 @@ public sealed partial class GrayFlagSession
             && CanOpenAnyRecruitment(stamp.Binding);
         var selectionHint = S(state, "phase") == "over"
             ? text.Format("ui.hud.battle_over")
-            : !human ? text.Format("ui.hud.computer_thinking") : SelectionHint(selection.Kind, canOpenRecruitment);
+            : !human ? text.Format("ui.hud.computer_thinking") : landing?.Instruction ?? SelectionHint(selection.Kind, canOpenRecruitment);
         if (human && S(state, "phase") == "playing" && selection.Kind is TacticalSelectionKind.Target or TacticalSelectionKind.Tactic
             && selection.PreviewTarget is not null && (cursorHit is null
                 || !selection.TargetSubjects.Any(subject => subject.Accepts(cursorHit))

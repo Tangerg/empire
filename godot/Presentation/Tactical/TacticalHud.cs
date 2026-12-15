@@ -319,7 +319,8 @@ public partial class TacticalHud : Control
             if (section.Key == "target" && forecast is not null)
                 continue;
             var group = new VBoxContainer { Name = section.Key, SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-            group.AddThemeConstantOverride("separation", section.Key is "crown" or "unit" ? 2 : 5);
+            var fieldCard = presentation.InlaidChrome && section.Key == "objectives";
+            group.AddThemeConstantOverride("separation", fieldCard ? 1 : section.Key is "crown" or "unit" ? 2 : 5);
             if (section.Key == "crown")
                 MountPlate(group, false, 0, 0, 0, 0, 14, 8, presentation.CompactHeaders ? 250 : 350, presentation.CompactHeaders ? 80 : 108);
             else if (section.Key == "objectives")
@@ -371,7 +372,7 @@ public partial class TacticalHud : Control
                             Value = gauge.Value,
                             ShowPercentage = false,
                             MouseFilter = MouseFilterEnum.Ignore,
-                            CustomMinimumSize = new Vector2(0, 7)
+                            CustomMinimumSize = new Vector2(0, fieldCard ? 4 : 7)
                         };
                         meter.AddThemeStyleboxOverride("background", TacticalHudStyle.PixelPanel("#201c17", 0, "#69573d"));
                         meter.AddThemeStyleboxOverride("fill", TacticalHudStyle.PixelPanel("#e6b54b", 0, "#f4ce75"));
@@ -388,6 +389,15 @@ public partial class TacticalHud : Control
                     ButtonPressed = expanded.Contains(section.Key)
                 };
                 CompactButton(toggle);
+                if (fieldCard)
+                {
+                    toggle.CustomMinimumSize = new Vector2(0, 22);
+                    toggle.AddThemeFontSizeOverride("font_size", 12);
+                    toggle.AddThemeColorOverride("font_color", new Color("#ede1b8"));
+                    foreach (var face in new[] { "normal", "pressed", "hover", "hover_pressed" })
+                        toggle.AddThemeStyleboxOverride(face, TacticalHudStyle.Panel(
+                            face.StartsWith("hover", StringComparison.Ordinal) ? "#455567" : "#1b293a", 1, "#00000000"));
+                }
                 if (section.Key == "objectives" && !presentation.CompactHeaders)
                 {
                     TacticalHudStyle.PaperButton(toggle);
@@ -396,7 +406,7 @@ public partial class TacticalHud : Control
                 group.AddChild(toggle);
                 RestoreFocus(toggle, section.Key + "/disclosure");
                 rows = new VBoxContainer { Name = "Content", Visible = expanded.Contains(section.Key), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-                rows.AddThemeConstantOverride("separation", 4);
+                rows.AddThemeConstantOverride("separation", fieldCard ? 2 : 4);
                 group.AddChild(rows);
                 var content = rows;
                 toggle.Toggled += open =>
@@ -531,6 +541,7 @@ public partial class TacticalHud : Control
                         button.AddThemeFontSizeOverride("font_size", 12);
                         button.AutowrapMode = TextServer.AutowrapMode.Off;
                         button.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+                        if (fieldCard) TacticalHudStyle.MapOrder(button, row.Key.StartsWith("scenario-hint:", StringComparison.Ordinal));
                     }
                     if (section.Key == "objectives" && !presentation.CompactHeaders)
                     {
@@ -1029,7 +1040,7 @@ public partial class TacticalHud : Control
     // Never let a transient report cover a portrait or push a command target.
     internal Rect2 ReceiptBounds(float width)
     {
-        const int reportWidth = 380;
+        var reportWidth = width < 1100 ? 310 : 380;
         var party = PartyBounds(width, current?.Party?.Count ?? 0);
         var edge = width - 14 - ObjectiveWidth(width);
         var gap = edge - party.End.X;
@@ -1224,8 +1235,10 @@ public partial class TacticalHud : Control
         plate.MouseFilter = MouseFilterEnum.Ignore;
         panel.AddChild(plate);
         plate.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var pass = presentation.InlaidChrome && content.Name == "crown";
+        if (pass) TacticalHudStyle.MountPassBadge(plate);
         var inset = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        inset.AddThemeConstantOverride("margin_left", compact ? 10 : content.Name == "crown" ? 32 : 20);
+        inset.AddThemeConstantOverride("margin_left", pass ? 41 : compact ? 10 : content.Name == "crown" ? 32 : 20);
         inset.AddThemeConstantOverride("margin_right", compact ? 10 : content.Name == "crown" ? 42 : 18);
         inset.AddThemeConstantOverride("margin_top", compact ? 6 : content.Name == "crown" ? 15 : content.Name == "forecast" ? 6 : 10);
         inset.AddThemeConstantOverride("margin_bottom", compact ? 6 : 12);

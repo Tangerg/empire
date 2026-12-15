@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "7cc57db5e3f56b542ba7ad4bd19c589a5e2a0684",
+  "baselineCommit": "7cc57db5e3f56b542ba7ad4bd19c589a5e2a0684",
   "cases": [
     {
       "name": "c01-01-step-0",
@@ -9,25 +9,17 @@
           "kind": "endTurn"
         }
       ],
-      "stateHash": "1d535d46",
+      "stateHash": "335fccf4",
       "action": {
-        "kind": "command",
-        "unit": 12,
-        "path": [
-          {
-            "x": 18,
-            "y": 14
-          },
-          {
-            "x": 18,
-            "y": 13
-          }
-        ],
-        "command": {
-          "ability": "capture"
+        "kind": "tactic",
+        "commander": "enemy-command",
+        "tactic": "rally",
+        "target": {
+          "x": 19,
+          "y": 6
         }
       },
-      "levelSourceSha256": "c54b3a355352014961ade59017a02bd48e698fa0b4ef52d3da2a0369590bbc98"
+      "levelSourceSha256": "e1f785d373a6c878acaf0a1ac78c49e00b937c2e647e8af243f6acb07f23f216"
     },
     {
       "name": "c01-01-step-5",
@@ -37,16 +29,25 @@
           "kind": "endTurn"
         },
         {
+          "kind": "tactic",
+          "commander": "enemy-command",
+          "tactic": "rally",
+          "target": {
+            "x": 19,
+            "y": 6
+          }
+        },
+        {
           "kind": "command",
-          "unit": 12,
+          "unit": 8,
           "path": [
             {
-              "x": 18,
-              "y": 14
+              "x": 13,
+              "y": 10
             },
             {
-              "x": 18,
-              "y": 13
+              "x": 13,
+              "y": 9
             }
           ],
           "command": {
@@ -55,74 +56,19 @@
         },
         {
           "kind": "command",
-          "unit": 17,
+          "unit": 9,
           "path": [
             {
-              "x": 21,
-              "y": 20
-            },
-            {
-              "x": 21,
-              "y": 19
-            },
-            {
-              "x": 20,
-              "y": 19
-            }
-          ],
-          "command": {
-            "ability": "capture"
-          }
-        },
-        {
-          "kind": "command",
-          "unit": 16,
-          "path": [
-            {
-              "x": 16,
+              "x": 12,
               "y": 7
             },
             {
-              "x": 15,
-              "y": 7
+              "x": 12,
+              "y": 8
             },
             {
-              "x": 14,
-              "y": 7
-            },
-            {
-              "x": 13,
-              "y": 7
-            }
-          ],
-          "command": {
-            "ability": "attack",
-            "weapon": "c01.legion-spear",
-            "target": {
-              "x": 13,
-              "y": 6
-            }
-          }
-        },
-        {
-          "kind": "command",
-          "unit": 13,
-          "path": [
-            {
-              "x": 21,
-              "y": 14
-            },
-            {
-              "x": 20,
-              "y": 14
-            },
-            {
-              "x": 19,
-              "y": 14
-            },
-            {
-              "x": 18,
-              "y": 14
+              "x": 12,
+              "y": 9
             }
           ],
           "command": {
@@ -131,18 +77,43 @@
         },
         {
           "kind": "command",
-          "unit": 14,
+          "unit": 10,
           "path": [
             {
-              "x": 21,
-              "y": 10
-            },
-            {
-              "x": 21,
+              "x": 15,
               "y": 9
             },
             {
-              "x": 20,
+              "x": 15,
+              "y": 10
+            },
+            {
+              "x": 14,
+              "y": 10
+            },
+            {
+              "x": 13,
+              "y": 10
+            }
+          ],
+          "command": {
+            "ability": "wait"
+          }
+        },
+        {
+          "kind": "command",
+          "unit": 11,
+          "path": [
+            {
+              "x": 19,
+              "y": 7
+            },
+            {
+              "x": 19,
+              "y": 8
+            },
+            {
+              "x": 19,
               "y": 9
             }
           ],
@@ -151,33 +122,33 @@
           }
         }
       ],
-      "stateHash": "e3b9c4a1",
+      "stateHash": "e8b6e91c",
       "action": {
         "kind": "command",
-        "unit": 18,
+        "unit": 12,
         "path": [
           {
+            "x": 28,
+            "y": 13
+          },
+          {
+            "x": 27,
+            "y": 13
+          },
+          {
             "x": 26,
-            "y": 21
+            "y": 13
           },
           {
             "x": 25,
-            "y": 21
-          },
-          {
-            "x": 24,
-            "y": 21
-          },
-          {
-            "x": 23,
-            "y": 21
+            "y": 13
           }
         ],
         "command": {
           "ability": "wait"
         }
       },
-      "levelSourceSha256": "c54b3a355352014961ade59017a02bd48e698fa0b4ef52d3da2a0369590bbc98"
+      "levelSourceSha256": "e1f785d373a6c878acaf0a1ac78c49e00b937c2e647e8af243f6acb07f23f216"
     },
     {
       "name": "c01-03-step-1",

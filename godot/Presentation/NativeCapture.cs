@@ -6,6 +6,8 @@ using System.IO;
 using System.Linq;
 using Godot;
 using Empire.Application;
+using Empire.Core.Engine;
+using Empire.Localization;
 using Empire.Presentation.Tactical;
 
 namespace Empire.Presentation;
@@ -58,13 +60,21 @@ public partial class NativeCapture : Node
             Directory.CreateDirectory(_directory);
             var sceneArgument = OS.GetCmdlineUserArgs().SingleOrDefault(value => value.StartsWith("--capture-scene=", StringComparison.Ordinal));
             var review = OS.GetCmdlineUserArgs().Contains("--capture-c01-review");
-            var opening = review || OS.GetCmdlineUserArgs().Contains("--capture-c01-opening");
+            var epilogue = OS.GetCmdlineUserArgs().Contains("--capture-c01-epilogue");
+            var opening = epilogue || review || OS.GetCmdlineUserArgs().Contains("--capture-c01-opening");
             var scenePath = sceneArgument is null ? "res://Scenes/GrayFlagGame.tscn" : sceneArgument["--capture-scene=".Length..];
             if (opening)
             {
                 if (sceneArgument is not null || OS.GetCmdlineUserArgs().Contains("--level-entry-fixture"))
                     throw new InvalidOperationException("C01 opening capture requires the normal game entry and no entry fixture.");
                 PackageChecks.RequireFreshTemporaryData(allowShaderCache: true);
+                if (epilogue)
+                {
+                    var engine = new BattleEngine(PresentationJson.Load<System.Text.Json.Nodes.JsonArray>("res://data/content-packs.json"));
+                    C01MissionChecks.CheckCampaignRoutes(engine, (definition, settlement) =>
+                        CampaignSlotStorage.Save(definition, settlement, ProjectSettings.GlobalizePath(GrayFlagGame.CampaignSavePath)),
+                        litWitness: !OS.GetCmdlineUserArgs().Contains("--unlit-landing"));
+                }
             }
             if (!scenePath.StartsWith("res://Scenes/", StringComparison.Ordinal) || !scenePath.EndsWith(".tscn", StringComparison.Ordinal))
                 throw new InvalidOperationException("Capture target must be an explicit project scene.");
@@ -100,10 +110,19 @@ public partial class NativeCapture : Node
             {
                 if (scene is not GrayFlagGame game)
                     throw new InvalidOperationException("Expected the formal game scene.");
+                if (epilogue)
+                {
+                    await CaptureEpilogue(game);
+                    GetTree().Quit(0);
+                    return;
+                }
                 await EnterC01Opening(game);
                 if (review)
                 {
-                    await CaptureC01Review(game);
+                    if (OS.GetCmdlineUserArgs().Contains("--capture-ferry"))
+                        await CaptureFerry(game);
+                    else
+                        await CaptureC01Review(game);
                     GetTree().Quit(0);
                 }
                 else
@@ -121,17 +140,45 @@ public partial class NativeCapture : Node
 
     private async Task EnterC01Opening(GrayFlagGame game)
     {
+        var storyReview = OS.GetCmdlineUserArgs().Contains("--capture-ferry-story");
+        async Task Plate(string name)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-{name}.png"), checkOpeningSize: true);
+        }
         await PressOpeningButton(game, "NewCampaign");
         for (var beat = 0; game.FindChild("Choice_steady-advance", true, false) is not Button; beat++)
         {
             if (beat == 40)
                 throw new InvalidOperationException("The opening did not reach its authored choice.");
+            if (storyReview)
+            {
+                var screen = game.GetChildren().OfType<StoryScreen>().Single();
+                if (screen is { PresentedId: "c01/prologue", BeatIndex: 1 }) await Plate("prologue");
+                if (screen is { PresentedId: "c01/brief-01", BeatIndex: 1 })
+                {
+                    await Plate("briefing");
+                    await PressOpeningButton(game, "MissionDisclosure");
+                    if (screen.BeatIndex != 1 || screen.FindChild("MissionBrief", true, false) is not Control { Visible: true })
+                        throw new InvalidOperationException("Reading the dispatch must not consume a dialogue beat.");
+                    await PressOpeningButton(game, "MissionDisclosure");
+                }
+                if (screen is { PresentedId: "c01/brief-01", BeatIndex: 2 })
+                {
+                    if (screen.FindChild("MissionBrief", true, false) is not Control { Visible: true })
+                        throw new InvalidOperationException("The last beat must open the mission orders.");
+                    await Plate("orders");
+                }
+            }
             await PressOpeningButton(game, "StoryPrimary");
         }
+        if (storyReview) await Plate("command");
         await PressOpeningButton(game, "Choice_steady-advance");
         var staging = game.GetChildren().OfType<CampaignStagingScreen>().SingleOrDefault();
         if (staging?.Presented?.LevelId != "c01-01")
             throw new InvalidOperationException("Expected the actual C01 first-level staging screen.");
+        if (storyReview) await Plate("staging");
         await PressOpeningButton(game, "StartBattle");
         for (var frame = 0; frame < 120; frame++)
         {
@@ -180,6 +227,98 @@ public partial class NativeCapture : Node
             SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-{stage}.png"), checkOpeningSize: true);
             GD.Print($"C01_REVIEW_READY stage={stage} revision={revision} selection={kind}");
         }
+    }
+
+    private async Task CaptureEpilogue(GrayFlagGame game)
+    {
+        await PressOpeningButton(game, "ContinueCampaign");
+        var screen = game.GetChildren().OfType<StoryScreen>().Single();
+        var text = GodotTextCatalog.LoadSimplifiedChinese();
+        foreach (var (index, key) in new[] { (0,"opposing-border-orders"), (1,"evidence-and-decision") })
+        {
+            if (index > 0) await PressOpeningButton(game, "StoryPrimary");
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            var lit = !OS.GetCmdlineUserArgs().Contains("--unlit-landing");
+            var expected = text.Format($"story.c01.aftermath-01.beat.{key}.{(lit ? "reply" : "text")}");
+            var backdrop = (TextureRect)screen.FindChild("CampaignBackdrop", true, false);
+            if (backdrop.Material is not ShaderMaterial material
+                || material.GetShaderParameter("beacon").AsBool() != lit || !material.GetShaderParameter("evening").AsBool())
+                throw new InvalidOperationException("The post-battle plate must restore the actual beacon at dusk.");
+            if (screen.PresentedId != "c01/aftermath-01" || screen.BeatIndex != index
+                || screen.PresentedStory?.Text != expected || !screen.IsVisibleInTree())
+                throw new InvalidOperationException("The resumed campaign must acknowledge the real crossing.");
+            SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-roll-call.png"), checkOpeningSize: true);
+            GD.Print($"C01_REVIEW_READY stage=roll-call beat={index} witness={expected}");
+        }
+    }
+
+    private async Task CaptureFerry(GrayFlagGame game)
+    {
+        var battle = FindBattleScreen(game) ?? throw new InvalidOperationException("The C01 battle screen is not mounted.");
+        var board = battle.Board;
+        FerryLantern Beacon() => board.FindChild("FerryLantern", true, false) as FerryLantern
+            ?? throw new InvalidOperationException("The ferry landing must have a signal lantern.");
+        async Task Settle(long minimumRevision)
+        {
+            for (var frame = 0; frame < 720; frame++)
+            {
+                if (!battle.IsInputBlocked && !board.IsPresenting && battle.DisplayedRevision >= minimumRevision
+                    && battle.FindChild("EndTurn", true, false) is Button { Disabled: false }
+                    && battle.Selection?.Kind == TacticalSelectionKind.Idle) return;
+                if (board.IsPresenting) board.AdvancePresentation(.25);
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            throw new InvalidOperationException($"Player input failed to return after revision {minimumRevision}, actual {battle.DisplayedRevision}.");
+        }
+        async Task Record(string stage)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-{stage}.png"), checkOpeningSize: true);
+            GD.Print($"C01_REVIEW_READY stage={stage} revision={battle.DisplayedRevision} lit={Beacon().Lit} actors={board.RenderedUnitCount}");
+        }
+        async Task Approach(BoardCell stop, params Key[] route)
+        {
+            await PressOpeningButton(game, "PartyUnit_3");
+            if (battle.SelectedUnitId != 3)
+                throw new InvalidOperationException("The real party card did not select Elin.");
+            GetViewport().GuiReleaseFocus();
+            foreach (var key in route) await PressReviewKey(key);
+            await PressReviewKey(Key.Enter);
+            if (battle.Selection?.Destination != stop || Beacon().Lit)
+                throw new InvalidOperationException($"Expected the unlit lamp and Elin's destination preview at {stop}, actual {battle.Selection?.Destination}.");
+        }
+
+        await Approach(new BoardCell(9, 15), Key.W, Key.D, Key.D);
+        await PressReviewKey(Key.W);
+        await Settle(1);
+        if (Beacon().Lit) throw new InvalidOperationException("The bridge is not the east landing.");
+        await PressOpeningButton(game, "EndTurn");
+        await Settle(3);
+        await Approach(new BoardCell(11, 15), Key.D, Key.D);
+        var revision = battle.DisplayedRevision ?? throw new InvalidOperationException("Missing C01 revision.");
+        var actors = board.ProjectionUnitCount;
+        var action = GodotTextCatalog.LoadSimplifiedChinese().Format("battle.hint.c01_01.ferry.wait");
+        if (!battle.FindChildren("*", "Button", true, false).OfType<Button>()
+            .Any(b => b.IsVisibleInTree() && !b.Disabled && b.Text == action
+                && b.Icon?.ResourcePath == "res://assets/ruins-c01/hud-ferry.svg"))
+            throw new InvalidOperationException("The signal must be readable before committing the stop.");
+        await Record("ferry-preview");
+        await PressReviewKey(Key.W);
+        await Settle(revision + 1);
+        if (!Beacon().Lit || board.ProjectionUnitCount != actors - 1 || board.RenderedUnitCount != board.ProjectionUnitCount)
+            throw new InvalidOperationException("The lantern should be lit and the sentry should lay down his bow.");
+        await Record("ferry-answered");
+        var feedback = battle.GetNode<PanelContainer>("FeedbackPanel");
+        if (feedback.IsVisibleInTree() && battle.FindChild("OrderTray", true, false) is Control tray
+            && feedback.GetGlobalRect().Intersects(tray.GetGlobalRect()))
+            throw new InvalidOperationException("The action receipt obscures the command tray.");
+        await PressOpeningButton(game, "Undo");
+        await Settle(revision + 2);
+        if (Beacon().Lit || board.ProjectionUnitCount != actors)
+            throw new InvalidOperationException("Undo should restore the sentry and extinguish the lantern.");
+        await Record("ferry-restored");
     }
 
     private async Task PressReviewKey(Key key)

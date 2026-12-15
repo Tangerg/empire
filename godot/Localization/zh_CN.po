@@ -115,7 +115,7 @@ msgid "story.c01.prologue.title"
 msgstr "一双没有补好的靴子"
 
 msgid "story.c01.prologue.date"
-msgstr "战役第 0 年 · 初夏（断冠纪第 318 年）"
+msgstr "断冠纪 318 年 · 初夏 · 破晓前"
 
 msgid "story.c01.prologue.location"
 msgstr "灰境边防营地"
@@ -142,52 +142,76 @@ msgid "story.c01.brief-01.title"
 msgstr "双子丘陵 · 古关遗址"
 
 msgid "story.c01.brief-01.date"
-msgstr "战役第 0 年 · 初夏"
+msgstr "同日 · 晨光初照"
 
 msgid "story.c01.brief-01.location"
 msgstr "灰境北丘 · 古关遗址"
 
 msgid "story.c01.brief-01.summary"
-msgstr "帝国前锋封住古关的中央石台，林间高地的斥候无法退回。莱娅第一次独立指挥：夺回关口，给他们留出退路。"
+msgstr "北岭斥候被困。上桥直抵关口。下桥那盏渡灯，已有十年没向白河那头报过平安。"
 
 msgid "story.c01.brief-01.beat.exposed-high-ground.text"
-msgstr "西侧低台能收拢队伍。登上北岭可经上桥抵达中央石台，低台的木桥也能接近关口。"
+msgstr "看那弓手的手腕。两股灰线，一股白线。以前两岸抬伤员的船夫，都系这个结。"
 
 msgid "story.c01.brief-01.beat.seize-the-village.text"
-msgstr "帝国前锋还没站稳。夺回中央关口，我们就能打通高低石台之间的退路，不必一路追击。"
+msgstr "那就叫他看见灯。上桥的人别等，先把退路抢下来。谁走下桥，替我试一试。"
 
 msgid "story.c01.brief-01.beat.contradictory-reports.text"
-msgstr "两份互称对方先越境的军报，在同一个清晨把年轻人推向彼此。"
+msgstr "旧渡约只有一句：白灯过水，渡工收弓。两份互指对方先越境的军令里，谁都没提它。"
 
 msgid "story.c01.brief-01.mission.objective"
-msgstr "让莱娅存活，占领中央关口并击退三名前锋；不必追击其余敌军。"
+msgstr "保住莱娅，夺回中央关口，击退三名前锋。"
 
 msgid "story.c01.brief-01.mission.danger"
-msgstr "若让托伦先登北岭，他将带伤开战。接应他，利用阶梯与桥梁汇合，不要被低洼水域隔断援护。"
+msgstr "上桥离关口近。绕去下桥点灯，正面会少一个人。"
+
+msgid "story.c01.brief-01.mission.treaty"
+msgstr "旧渡约"
 
 msgid "story.c01.brief-01.mission.lesson"
-msgstr "辨认高度、峭壁与阶梯，用朝向、援护和伤害预测守住关口。"
+msgstr "在下桥东岸停步点灯。若弓手还在，他会归降，也算击退。"
 
 msgid "story.c01.aftermath-01.kicker"
 msgstr "战后"
 
 msgid "story.c01.aftermath-01.title"
-msgstr "相同日期的命令"
+msgstr "点名"
 
 msgid "story.c01.aftermath-01.date"
-msgstr "战役第 0 年 · 初夏"
+msgstr "同日 · 日落前"
 
 msgid "story.c01.aftermath-01.location"
 msgstr "双子丘陵 · 中央关口"
 
 msgid "story.c01.aftermath-01.summary"
-msgstr "胜利没有解释战争。帝国尸体上的调令与洛恩军令在同一天签发。"
+msgstr "缴来的帝国调令和洛恩军令签在同一天。两封信都说，自己是来收复失地的。"
 
 msgid "story.c01.aftermath-01.beat.opposing-border-orders.text"
-msgstr "如果他们也收到“洛恩先越境”的命令呢？"
+msgstr "罗德里克，我把两份军令都看完了。那个系灰白绳结的弓手……上面没写他的名字。"
 
 msgid "story.c01.aftermath-01.beat.evidence-and-decision.text"
-msgstr "怀疑可以让你再看一遍证据。不能让它替你拖延下一次决定。"
+msgstr "你要记的名字，本来就不在军令上。留一行吧。等过了白河，去渡口问。"
+
+msgid "story.c01.aftermath-01.beat.opposing-border-orders.reply"
+msgstr "他说他叫温恩。交出军令的时候，他问我，白河那边还能不能看见这盏灯。"
+
+msgid "story.c01.aftermath-01.beat.evidence-and-decision.reply"
+msgstr "写下吧。不是“俘虏一人”。写“温恩，渡工，认得白河的路”。明天的桥，我们还得问他。"
+
+msgid "battle.hint.c01_01.ferry.title"
+msgstr "渡灯 · 可选"
+
+msgid "battle.hint.c01_01.ferry.instruction"
+msgstr "弓手还在时，停在下桥东岸可劝降"
+
+msgid "battle.hint.c01_01.ferry.wait"
+msgstr "点亮渡灯"
+
+msgid "battle.signal.ferry_lit"
+msgstr "下桥东岸 · 渡灯已亮"
+
+msgid "battle.signal.ferry_answered"
+msgstr "温恩放下弓：“我认得这盏灯。”"
 
 msgid "story.c01.brief-02.kicker"
 msgstr "第一章 · 战斗 02"
@@ -1050,29 +1074,32 @@ msgstr "这条时间线在这里中断。失败可以重新推演，但不会被
 msgid "story.c01.campaign-failed.beat.costs-survive-retry.text"
 msgstr "重新开始当前战斗，或从战役存档继续。每一次选择仍会保留它对应的代价。"
 
+msgid "choice.c01.choice-first-command.note"
+msgstr "部署会写入战役存档。无论选哪一边，都能派人去下桥点灯。"
+
 msgid "choice.c01.choice-first-command.prompt"
-msgstr "莱娅如何开始第一次指挥？"
+msgstr "“旗官，让我先过去吧。”"
 
 msgid "choice.c01.choice-first-command.context"
-msgstr "中央关口扼守古关遗迹。先遣队能抢到北岭的上桥，却会离开罗德里克的援护。"
+msgstr "托伦用麻绳把裂开的靴底扎了两圈。北岭的求救旗，又往下落了一截。"
 
 msgid "choice.c01.choice-first-command.option.rush-north-hill.label"
 msgstr "先遣北岭"
 
 msgid "choice.c01.choice-first-command.option.rush-north-hill.detail"
-msgstr "让托伦带伤从北岭开战，就近接应斥候，再向中央关口推进。"
+msgstr "“托伦，去接他们。我们随后就到。”"
 
 msgid "choice.c01.choice-first-command.option.rush-north-hill.consequence"
-msgstr "提高“果断”，并真实承担救援成本。"
+msgstr "托伦抢到上桥桥头，但会带伤开战。"
 
 msgid "choice.c01.choice-first-command.option.steady-advance.label"
 msgstr "低台整队"
 
 msgid "choice.c01.choice-first-command.option.steady-advance.detail"
-msgstr "保持队形和援护，从西侧低台出发，在中央关口前接住帝国前锋。"
+msgstr "“把靴子补好。我们一起走。”"
 
 msgid "choice.c01.choice-first-command.option.steady-advance.consequence"
-msgstr "提高“克制”，保留完整阵线。"
+msgstr "托伦安然无伤，从较远的西侧低台出发。"
 
 msgid "choice.c01.choice-bridge-truce.prompt"
 msgstr "是否接受凯恩提出的中桥停火？"
@@ -1347,6 +1374,12 @@ msgstr "战场风险"
 
 msgid "ui.story.lesson"
 msgstr "机制主题"
+
+msgid "ui.story.orders_open"
+msgstr "查看军令"
+
+msgid "ui.story.orders_close"
+msgstr "收起军令"
 
 msgid "ui.story.continue"
 msgstr "继续 →"

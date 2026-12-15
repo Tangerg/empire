@@ -42,7 +42,7 @@ def validate(root):
 
     shape(story, ["schema", "identityNameKeys", "stories", "choices"])
     shape(staging, ["schema", "titleKey", "completionLabelKey", "menu", "menuArt", "chapters", "storyScenes",
-                    "battleTotal", "joinAfter", "relationLabelKeys", "resourceLabelKeys", "portraits", "levels"])
+                    "battleTotal", "joinAfter", "relationLabelKeys", "resourceLabelKeys", "portraits", "levels", "casts"])
     if story["schema"] != 3 or staging["schema"] != 3:
         raise CatalogError("Native story and staging require schema 3")
     shape(portraits, ["schema", "portraits"])
@@ -104,6 +104,27 @@ def validate(root):
             # Generic regions are idle-frame-local; exporter/runtime own resolved actor-frame bounds.
     identities(story["stories"] + story["choices"], "narrative")
     campaign = json.loads((data / "grayflag-campaign.json").read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    levels = json.loads((data / "grayflag-campaign-levels.json").read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    emitted = {level["id"]: {effect["signal"] for trigger in level.get("scenario", {}).get("triggers", [])
+                              for effect in trigger["effects"] if effect["type"] == "emitSignal"}
+               for level in levels}
+    nodes = {node["id"]: node for node in campaign["nodes"]}
+    answers = {}
+    for node in nodes.values():
+        if node["type"] == "battle" and isinstance(node.get("next"), dict):
+            for destination in node["next"].values():
+                follow = nodes.get(destination, {})
+                if follow.get("type") == "story":
+                    answers.setdefault(follow["presentation"], set()).update(emitted.get(node["level"], set()))
+
+    def resource(path, folder, suffix):
+        if not isinstance(path, str) or not re.fullmatch(r"res://" + folder + r"/[A-Za-z0-9_/-]+\." + suffix, path):
+            raise CatalogError(f"Invalid story asset path: {path}")
+        asset = root / "godot" / path.removeprefix("res://")
+        if not asset.is_file():
+            raise CatalogError(f"Missing story asset: {path}")
+        return asset
+
     for unit in campaign["initial"]["roster"]:
         if unit["id"] not in story["identityNameKeys"]:
             raise CatalogError(f"Missing campaign identity name: {unit['id']}")
@@ -118,21 +139,52 @@ def validate(root):
         obsolete_key = f"content.units.{unit_id}.name"
         if obsolete_key in messages:
             raise CatalogError(f"Duplicate named unit wording: {obsolete_key}")
+    for name, cast in staging["casts"].items():
+        shape(cast, ["scenePath", "actors"])
+        scene = json.loads(resource(cast["scenePath"], "data/scenes", "json").read_text(), object_pairs_hook=unique_object)
+        actors = json.loads(resource(scene["actorArtPath"], "data", "json").read_text(), object_pairs_hook=unique_object)
+        for identity, actor in cast["actors"].items():
+            if identity not in story["identityNameKeys"] or actor not in actors["actors"] or actor not in actors["portraits"]:
+                raise CatalogError(f"Unbound cast member: {name}/{identity} -> {actor}")
+            resource(actors["portraits"][actor], "assets", "png")
+    for name, art in staging["storyScenes"].items():
+        shape(art, ["source", "resourcePath", "sha256"], ["cast", "lantern"])
+        if "lantern" in art:
+            lantern = art["lantern"]
+            shape(lantern, ["aftermath", "signal", "shaderPath", "x", "y", "halfWidth", "halfHeight"])
+            if lantern["signal"] not in answers.get(lantern["aftermath"], set()):
+                raise CatalogError(f"No preceding battle lights this scene: {name}")
+            resource(lantern["shaderPath"], "assets", "gdshader")
+            for axis, extent in (("x", "halfWidth"), ("y", "halfHeight")):
+                if not 0 < lantern[extent] <= min(lantern[axis], 1 - lantern[axis]):
+                    raise CatalogError(f"Lantern bounds outside the painting: {name}")
+        if "cast" in art:
+            if art["cast"] not in staging["casts"]:
+                raise CatalogError(f"Unknown scene cast: {name}")
+            if hashlib.sha256(resource(art["resourcePath"], "assets", "png").read_bytes()).hexdigest() != art["sha256"]:
+                raise CatalogError(f"Backdrop hash mismatch: {name}")
+    for row in story["stories"] + story["choices"]:
+        if row.get("scene") is not None and row["scene"] not in staging["storyScenes"]:
+            raise CatalogError(f"Missing story stage: {row['id']}")
     for row in story["stories"]:
         shape(row, ["id", "chapter", "kickerKey", "titleKey", "dateKey", "locationKey", "summaryKey", "beats"], ["scene", "mission"])
         if not row["beats"]:
             raise CatalogError(f"Story without beats: {row['id']}")
         identities(row["beats"], "beat")
         for beat in row["beats"]:
-            shape(beat, ["id", "speaker", "textKey"])
+            shape(beat, ["id", "speaker", "textKey"], ["reply"])
+            if "reply" in beat:
+                shape(beat["reply"], ["signal", "textKey"])
+                if beat["reply"]["signal"] not in answers.get(row["id"], set()):
+                    raise CatalogError(f"No preceding battle emits this reply: {row['id']}/{beat['id']}")
             if not re.fullmatch(r"[a-z][a-z-]+", beat["id"]):
                 raise CatalogError(f"Beat needs an authored word-based ID, not a numeric position: {beat['id']}")
             if beat["speaker"] not in story["identityNameKeys"]:
                 raise CatalogError(f"Unknown narrative speaker: {beat['speaker']}")
         if row.get("mission") is not None:
-            shape(row["mission"], ["objectiveKey", "dangerKey", "lessonKey"])
+            shape(row["mission"], ["objectiveKey", "dangerKey", "lessonKey"], ["lessonLabelKey"])
     for row in story["choices"]:
-        shape(row, ["id", "chapter", "promptKey", "contextKey", "options"])
+        shape(row, ["id", "chapter", "promptKey", "contextKey", "options"], ["scene", "noteKey"])
         identities(row["options"], "choice option")
         for option in row["options"]:
             shape(option, ["id", "labelKey", "detailKey", "consequenceKey"])
@@ -159,7 +211,13 @@ def validate(root):
         shape(chapter, ["titleKey", "art"])
         message(chapter["titleKey"])
     for level in staging["levels"].values():
-        shape(level, ["chapter", "order", "briefingId", "chapterArt", "briefingArt"])
+        if "scene" in level:
+            shape(level, ["chapter", "order", "briefingId", "scene"])
+            brief = next((row for row in story["stories"] if row["id"] == level["briefingId"]), {})
+            if level["scene"] != brief.get("scene") or level["scene"] not in staging["storyScenes"]:
+                raise CatalogError("Staging and briefing disagree on the illustrated scene")
+        else:
+            shape(level, ["chapter", "order", "briefingId", "chapterArt", "briefingArt"])
         if str(level["chapter"]) not in staging["chapters"]:
             raise CatalogError("Level chapter labels must reference the single chapter owner")
     obsolete = {"title", "completionLabel"} & staging.keys()

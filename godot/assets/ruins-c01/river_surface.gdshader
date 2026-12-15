@@ -1,54 +1,100 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
-uniform sampler2D water_mask : filter_nearest, repeat_disable;
-uniform vec2 logical_size;
-uniform bool under_bridge = false;
 
-// A high meadow catches the last light while the gorge stays in cool shade.
-// Grade the painted fibres, not the tile id: moss, paving and ochre paths can
-// feather through one another without bringing back a hard diamond grid.
-vec3 hillside(vec3 base, vec2 p, float altitude) {
-    float pasture = smoothstep(-0.015, 0.06, base.g - base.r)
-                  * smoothstep(0.03, 0.18, base.g - base.b);
-    float sun = 0.48 * sin(p.x * 0.014 - p.y * 0.019)
-              + 0.32 * sin(p.x * 0.031 + p.y * 0.012)
-              + 0.20 * sin(p.y * 0.042 + 0.9);
-    float warmth = smoothstep(-0.48, 0.72, sun + altitude * 0.68 - 0.20);
-    vec3 sage = vec3(base.r * 0.69, base.g * 0.91, base.b * 0.81 + base.g * 0.32);
-    vec3 straw = vec3(base.r * 0.98, base.g * 1.01, base.b * 0.97 + base.g * 0.12);
-    vec3 limestone = base * mix(vec3(0.88, 0.92, 0.99), vec3(1.0, 0.98, 0.94), warmth);
-    return mix(limestone, mix(sage, straw, warmth), pasture);
+#include "res://assets/ruins-c01/valley_light.gdshaderinc"
+
+uniform sampler2D water_mask : filter_nearest, repeat_disable;
+uniform vec2 mirror_axis;
+uniform float plane_y;
+uniform vec2 lantern = vec2(-500.,-500.);
+uniform bool under_bridge = false;
+varying float height;
+varying vec2 point;
+
+void vertex() {
+    // The terrain draw is partitioned at actors' feet. Reconstruct each cut
+    // vertex in the same oblique world, not by guessing its tile or screen row.
+    vec2 logical = UV * logical_size;
+    height = plane_y + (logical.x + logical.y) * 0.25 - VERTEX.y;
+    float bend = VERTEX.x - (logical.x - logical.y) * 0.5 - logical_size.y * 0.5;
+    point = logical + vec2(bend, -bend);
 }
 
-vec3 stream(vec3 painted, vec2 p, float shallows, float contact) {
-    float t = floor(TIME * 8.0) / 8.0;
-    float threads = sin((p.y - t * 5.0) * 0.16 + sin(p.x * 0.085) * 1.2);
-    float breaks = sin(p.x * 0.23 + sin(p.y * 0.06));
-    float reach = sin(p.x * 0.047 + p.y * 0.11);
-    float crest = step(0.94, threads) * smoothstep(0.2, 0.86, breaks + reach * 0.48);
-    float light = dot(painted, vec3(0.17, 0.67, 0.16));
-    vec3 current = mix(vec3(0.045, 0.225, 0.34), vec3(0.18, 0.64, 0.70),
-                       smoothstep(0.16, 0.54, light));
-    if (under_bridge) {
-        return current * vec3(0.66, 0.71, 0.78);
-    }
-    vec3 water = mix(current, vec3(0.39, 0.76, 0.73), shallows * 0.54);
-    float edge = smoothstep(0.45, 0.88, shallows) * (1.0 - contact);
-    water = mix(water, vec3(0.04, 0.16, 0.23), contact * 0.78);
-    return mix(water, vec3(0.82, 0.97, 0.94), 0.19 * crest + edge * (0.15 + 0.14 * threads));
+float shelter(vec2 uv, float h) {
+    return smoothstep(1.5, 15.0, texture(relief, uv).b * 255.0 - h);
+}
+
+vec3 pasture(vec3 base, vec2 p, float altitude, float sun, float occlusion) {
+    float green = smoothstep(-0.03, 0.06, base.g - base.r)
+                * smoothstep(0.02, 0.16, base.g - base.b);
+    vec3 mint = vec3(base.r * 0.57, base.g * 0.845, base.b * 0.88 + base.g * 0.31);
+    vec3 meadow = vec3(base.r * 0.92, base.g * 0.97, base.b * 0.70 + base.g * 0.07);
+    float swath = 0.56 * sin(p.x * 0.038 - p.y * 0.027)
+                + 0.25 * sin(p.y * 0.049 + p.x * 0.025) + 0.19 * sin(p.y * 0.093);
+    vec3 blades = mix(mint, meadow, smoothstep(-0.50, 0.86, swath + altitude * 0.51 - 0.19));
+    vec3 stone = base * vec3(0.99, 0.94, 0.88);
+    vec3 earth = mix(stone, blades, green);
+    vec3 sky = earth * vec3(0.43, 0.58, 0.82) + vec3(0.022, 0.024, 0.080);
+    vec3 gold = earth * vec3(1.11, 1.045, 0.91) + vec3(0.043, 0.024, 0.008);
+    return mix(sky, gold, sun) * (1.0 - occlusion * 0.42);
+}
+
+vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float contact, float sun) {
+    float t = floor(TIME * 9.0) / 9.0;
+    vec2 screen = vec2((p.x - p.y) * .5, (p.x + p.y) * .25);
+    float ripple = sin(screen.y * 0.53 - t * 2.1 + sin(screen.x * 0.17)) +
+                   sin(screen.y * 0.82 + t * 1.7 + screen.x * 0.097);
+    float islands = sin(screen.x * 0.23 + screen.y * 0.04 + t * 0.64) + sin(p.x * 0.43 + p.y * 0.27);
+    float light = dot(painted, vec3(0.17,0.67,0.16));
+    vec3 current = mix(vec3(0.038,0.17,0.265),vec3(0.19,0.59,0.61),smoothstep(0.10,0.6,light));
+    if (under_bridge) return current * vec3(0.54,0.61,0.74);
+    vec2 warp = ripple * vec2(1.9,2.7) + vec2(islands, -islands);
+    float bank = smoothstep(1.7, 8.0, texture(relief, mirror + warp / (logical_size + light_border * 2.0)).g * 255.0 - h);
+    vec3 sky = vec3(0.42,0.73,0.84) + vec3(.31,.15,.05) * smoothstep(-0.3,0.9, sin(p.x * 0.017 - p.y * 0.016));
+    vec3 reflected = mix(sky,vec3(.018,.115,.16),bank);
+    vec3 water = mix(current,reflected,0.41);
+    water = mix(water,vec3(0.26,0.80,0.72),shallows * (0.39 + 0.19 * sun));
+    water *= mix(vec3(.61,.74,.82),vec3(1.04,1.02,.96),sun);
+    float fleck = smoothstep(1.06,1.78,ripple) * smoothstep(-0.35,0.96,islands);
+    float silver = smoothstep(1.54,1.93,ripple) * smoothstep(0.5,1.23,islands);
+    float edge = smoothstep(0.53,0.93,shallows) * (1.0-contact);
+    water += vec3(.78,.91,.87) * (edge * (.18 + .064 * ripple) + (0.23 * fleck + .68 * silver) * (.13 + .87 * sun));
+    return mix(water,vec3(.035,.124,.161),contact * .76);
 }
 
 void fragment() {
     if (COLOR.a > 0.0) {
-        // The logical viewport is premultiplied, including its distant feather.
-        vec3 source = COLOR.rgb / COLOR.a;
-        vec3 mask = under_bridge ? vec3(1.0, 0.0, 0.0) : texture(water_mask, UV).rgb;
-        vec2 world = under_bridge ? UV / TEXTURE_PIXEL_SIZE * 0.5 : UV * logical_size;
-        vec2 p = floor(world * 0.5) * 2.0;
-        if (mask.r > 0.5) {
-            COLOR.rgb = stream(source, p, mask.g, mask.b) * COLOR.a;
-        } else if (mask.b < 0.5) {
-            COLOR.rgb = hillside(source, p, mask.g) * COLOR.a;
+        vec3 base = COLOR.rgb / COLOR.a;
+        if (under_bridge) {
+            COLOR.rgb = stream(base, UV / TEXTURE_PIXEL_SIZE * .5, vec2(0.0),0.,0.,0.,0.) * COLOR.a;
+        } else {
+            vec3 mask = texture(water_mask, UV).rgb;
+            vec2 texel = 1.0 / (logical_size + 2.0 * light_border);
+            vec2 centre = (point + light_border) * texel;
+            float encoded = height + height_bias;
+            float cast = cast_shadow(centre + cast_axis * height * texel, texel, encoded);
+            vec2 step_uv = texel * 8.0;
+            float alcove = shelter(centre + step_uv, encoded) + shelter(centre - step_uv, encoded)
+                          + shelter(centre + vec2(step_uv.x,-step_uv.y), encoded)
+                          + shelter(centre - vec2(step_uv.x,-step_uv.y), encoded);
+            float sun = sunshine(point, cast);
+            if (mask.r > 0.5) {
+                vec2 mirror = centre + mirror_axis * height * texel;
+                COLOR.rgb = stream(base, floor(point), mirror, encoded, mask.g, mask.b, sun) * COLOR.a;
+            } else if (mask.b < 0.5) {
+                COLOR.rgb = pasture(base,point,mask.g,sun,alcove * .25) * COLOR.a;
+            } else {
+                COLOR.rgb *= mix(vec3(.58,.69,.88),vec3(1.08,1.01,.92),sun);
+            }
+            vec2 lamp = point - lantern;
+            float radius2 = dot(lamp,lamp);
+            if (radius2 < 2304.) {
+                float pulse = .96 + .04 * sin(TIME * 5.1);
+                float falloff = 1.0 - smoothstep(0., 47., sqrt(radius2));
+                float waterlight = .7 + .32 * sin(floor(point.x + point.y) * 1.23 + TIME * 2.6);
+                COLOR.rgb += vec3(1.,.55,.16) * pulse * falloff * falloff
+                    * mix(.49,waterlight,mask.r) * COLOR.a;
+            }
         }
     }
 }

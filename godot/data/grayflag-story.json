@@ -16,7 +16,7 @@
     {
       "id": "c01/prologue",
       "chapter": 1,
-      "scene": "C01-CH01-S01",
+      "scene": "C01-CAMP-DAWN",
       "beats": [
         {
           "speaker": "narrator",
@@ -69,7 +69,8 @@
       "mission": {
         "objectiveKey": "story.c01.brief-01.mission.objective",
         "dangerKey": "story.c01.brief-01.mission.danger",
-        "lessonKey": "story.c01.brief-01.mission.lesson"
+        "lessonKey": "story.c01.brief-01.mission.lesson",
+        "lessonLabelKey": "story.c01.brief-01.mission.treaty"
       },
       "kickerKey": "story.c01.brief-01.kicker",
       "titleKey": "story.c01.brief-01.title",
@@ -85,12 +86,20 @@
         {
           "speaker": "laiya",
           "id": "opposing-border-orders",
-          "textKey": "story.c01.aftermath-01.beat.opposing-border-orders.text"
+          "textKey": "story.c01.aftermath-01.beat.opposing-border-orders.text",
+          "reply": {
+            "signal": "ferry_answered",
+            "textKey": "story.c01.aftermath-01.beat.opposing-border-orders.reply"
+          }
         },
         {
           "speaker": "roderick",
           "id": "evidence-and-decision",
-          "textKey": "story.c01.aftermath-01.beat.evidence-and-decision.text"
+          "textKey": "story.c01.aftermath-01.beat.evidence-and-decision.text",
+          "reply": {
+            "signal": "ferry_answered",
+            "textKey": "story.c01.aftermath-01.beat.evidence-and-decision.reply"
+          }
         }
       ],
       "kickerKey": "story.c01.aftermath-01.kicker",
@@ -988,7 +997,9 @@
         }
       ],
       "promptKey": "choice.c01.choice-first-command.prompt",
-      "contextKey": "choice.c01.choice-first-command.context"
+      "contextKey": "choice.c01.choice-first-command.context",
+      "scene": "C01-CH01-S01",
+      "noteKey": "choice.c01.choice-first-command.note"
     },
     {
       "id": "c01/choice-bridge-truce",

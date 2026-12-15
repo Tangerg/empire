@@ -50,6 +50,7 @@ public partial class BattleScreen
         var applyGeneration = ++_hudApplyGeneration;
         var projection = _session.ProjectHud(stamp, _tactical.Selection, _tactical.CursorHit, _tactical.InspectId, IsInputBlocked);
         _hud.Apply(projection);
+        if (_feedbackSeconds > 0 && _hudProfile.InlaidChrome) PlaceAcknowledgement();
         var objectiveCells = !IsInputBlocked && _focusedObjective is not null
             ? projection.Sections.FirstOrDefault(section => section.Key == "objectives")?.Rows
                 .FirstOrDefault(row => row.Key == _focusedObjective)?.TargetCells : null;

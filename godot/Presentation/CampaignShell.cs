@@ -11,6 +11,8 @@ public partial class CampaignShell : Control
     private readonly List<Button> actions = new();
     private CampaignProgress progress = null!;
     private MarginContainer margins = null!;
+    private MarginContainer footMargins = null!;
+    public bool FieldStage => Presented?.Art.Cast is not null;
     private VBoxContainer diagnosticsBox = null!;
     private bool built;
     private Button? exitButton;
@@ -45,11 +47,26 @@ public partial class CampaignShell : Control
         {
             var backdrop = Picture(art);
             backdrop.Name = "CampaignBackdrop";
+            if (view.Art.Lantern is { } lantern)
+            {
+                var light = new ShaderMaterial
+                {
+                    Shader = GD.Load<Shader>(lantern.ShaderPath)
+                        ?? throw new InvalidOperationException("The crossing has no evening light shader.")
+                };
+                light.SetShaderParameter("window_uv", new Vector4(lantern.X, lantern.Y, lantern.HalfWidth, lantern.HalfHeight));
+                light.SetShaderParameter("evening", view.Dusk);
+                light.SetShaderParameter("beacon", view.LanternLit);
+                backdrop.Material = light;
+            }
             backdrop.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             AddChild(backdrop);
-            var dim = new ColorRect { Color = new Color(0.035f, 0.028f, 0.02f, .62f), MouseFilter = MouseFilterEnum.Ignore };
-            dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            AddChild(dim);
+            if (!FieldStage)
+            {
+                var dim = new ColorRect { Color = new Color(0.035f, 0.028f, 0.02f, .62f), MouseFilter = MouseFilterEnum.Ignore };
+                dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+                AddChild(dim);
+            }
         }
         var column = new VBoxContainer();
         column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -62,7 +79,8 @@ public partial class CampaignShell : Control
         header.AddThemeConstantOverride("separation", 12);
         topbar.AddChild(header);
         var pennant = new PanelContainer { CustomMinimumSize = new Vector2(300, 0) };
-        pennant.AddThemeStyleboxOverride("panel", Empire.Presentation.Tactical.TacticalHudStyle.Panel("#29333c", 10, "#716247"));
+        pennant.AddThemeStyleboxOverride("panel", FieldStage ? CampaignUiStyle.FieldFrame(9)
+            : Empire.Presentation.Tactical.TacticalHudStyle.Panel("#29333c", 10, "#716247"));
         header.AddChild(pennant);
         var headingContent = new HBoxContainer();
         headingContent.AddThemeConstantOverride("separation", 12);
@@ -74,6 +92,7 @@ public partial class CampaignShell : Control
             TooltipText = view.ExitLabel,
             CustomMinimumSize = new Vector2(44, 44)
         };
+        if (FieldStage) CampaignUiStyle.FieldAction(exit);
         exitButton = exit;
         exit.AccessibilityName = view.ExitLabel;
         CampaignButtonActivation.Connect(this, exit, () => binding == generation, () =>
@@ -94,6 +113,7 @@ public partial class CampaignShell : Control
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
             Completed = view.CompletedBattles,
             Total = view.BattleTotal,
+            FieldStage = FieldStage,
             Caption = view.ProgressLabel
         };
         progress.AccessibilityName = view.ProgressLabel;
@@ -110,11 +130,19 @@ public partial class CampaignShell : Control
         Scroll.AddChild(margins);
         Body = new VBoxContainer { Name = "NarrativeBody", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         Body.AddThemeConstantOverride("separation", 18);
+        if (FieldStage)
+        {
+            margins.SizeFlagsVertical = SizeFlags.ExpandFill;
+            Body.SizeFlagsVertical = SizeFlags.ExpandFill;
+            Body.Alignment = BoxContainer.AlignmentMode.End;
+        }
         margins.AddChild(Body);
         column.AddChild(((ReadingScroll)Scroll).CreateReadingHint(view.ReadingHint));
         Footer = new HBoxContainer { Name = "CampaignFooter" };
         Footer.AddThemeConstantOverride("separation", 16);
-        column.AddChild(Footer);
+        footMargins = new MarginContainer();
+        column.AddChild(footMargins);
+        footMargins.AddChild(Footer);
         diagnosticsBox = new VBoxContainer { Name = "NarrativeArtDiagnostics" };
         column.AddChild(diagnosticsBox);
         built = true;
@@ -139,8 +167,15 @@ public partial class CampaignShell : Control
             return;
         var narrow = Size.X <= 760;
         progress.Visible = !narrow;
-        foreach (var edge in new[] { "left", "right", "top", "bottom" })
-            margins.AddThemeConstantOverride($"margin_{edge}", narrow ? 16 : 32);
+        var inset = FieldStage ? Math.Max(14, ((int)Size.X - 1140) / 2) : narrow ? 16 : 32;
+        foreach (var edge in new[] { "left", "right" })
+        {
+            margins.AddThemeConstantOverride($"margin_{edge}", inset);
+            footMargins.AddThemeConstantOverride($"margin_{edge}", FieldStage ? inset : 0);
+        }
+        margins.AddThemeConstantOverride("margin_top", FieldStage ? 8 : inset);
+        margins.AddThemeConstantOverride("margin_bottom", FieldStage ? 6 : inset);
+        footMargins.AddThemeConstantOverride("margin_bottom", FieldStage ? 14 : 0);
     }
     public void DisableNavigation()
     {
@@ -218,7 +253,8 @@ public partial class CampaignShell : Control
 /// <summary>Compact source progress count; no invented mission or turn state.</summary>
 public partial class CampaignProgress : Control
 {
-    private readonly StyleBox progressSurface = Empire.Presentation.Tactical.TacticalHudStyle.Panel("#30291f", 8);
+    public bool FieldStage { get; init; }
+    private StyleBox progressSurface = null!;
     public string Caption { get; init; } = "";
     public int Completed
     {
@@ -230,6 +266,8 @@ public partial class CampaignProgress : Control
     }
     public override void _Ready()
     {
+        progressSurface = FieldStage ? CampaignUiStyle.FieldFrame(8)
+            : Empire.Presentation.Tactical.TacticalHudStyle.Panel("#30291f", 8);
         MouseFilter = MouseFilterEnum.Ignore;
         var row = new HBoxContainer();
         row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

@@ -16,6 +16,7 @@ internal static class CombatPreviewChecks
         var engine = new BattleEngine(Read(Path.Combine(data, "content-packs.json")).AsArray());
         var levels = Read(Path.Combine(data, "grayflag-campaign-levels.json")).AsArray().OfType<JsonObject>().ToArray();
         ShippedOpenings(engine, levels);
+        FerryCrossing(engine, levels, oracleRoot);
         SpatialRelationships(engine);
         FailedPreviewIsolation(engine);
     }
@@ -35,39 +36,87 @@ internal static class CombatPreviewChecks
             var state = battle.Snapshot();
             Require(Text(state, "phase") == "playing" && Integer(state, "currentPlayer") == 1,
                 $"{Text(level, "id")}: use its real human opening without changing controllers, deployment or rules.");
-            foreach (var actor in engine.Turns.Actors(state))
-            {
-                var field = engine.Space.ComputeMoveField(state, actor);
-                foreach (var index in field.Stops)
-                {
-                    var at = engine.Space.Board(state).CoordOf(index);
-                    foreach (var option in engine.CommandsAt(state, actor, at).Where(option => option.Ability == "attack" && option.Weapon is not null))
-                        foreach (var target in option.Targets)
-                        {
-                            var context = $"{Text(level, "id")}/{Text(actor, "key")} {TacticalQueries.Position(actor)} -> {at} -> {target}/{option.Weapon}";
-                            var weapon = engine.Catalog.Definition("weapons", option.Weapon!)!.Value;
-                            Require(weapon.GetProperty("castTurns").GetDouble() == 0,
-                                context + ": delayed casts need a later-resolution oracle, not an immediate damage comparison.");
-                            var result = VerifyCommand(engine, battle, state, Integer(actor, "id"), at, target, option.Weapon!, context);
-                            if (result.Plan.PrimaryUnit is not null)
-                            {
-                                unitAttacks++;
-                                if (Text(level, "id") == "c01-08")
-                                    grainRoadUnitAttacks++;
-                            }
-                            else
-                                structureAttacks++;
-                            collisions += result.Receipt.Events.Count(value => Text(value, "type") == "collisionDamage");
-                        }
-                }
-            }
+            var count = VerifyAvailableAttacks(engine, battle, state, level);
+            if (Text(level, "id") == "c01-08") grainRoadUnitAttacks = count.Units;
+            if (Text(level, "id") == "c01-01")
+                Require(count.Units == 0 && count.Structures == 0, "Twin Hills starts a crossing away from first contact.");
+            unitAttacks += count.Units;
+            structureAttacks += count.Structures;
+            collisions += count.Collisions;
             Require(EcmaJson.Stringify(level) == authored, "Opening checks must not rewrite the authored level.");
         }
         Require(grainRoadUnitAttacks == 17, $"The reviewed courtyard exposes 17 opening unit attacks; checked {grainRoadUnitAttacks}.");
-        // C01's hillside streets expose twelve additional opening exchanges; C02–C16 are unchanged.
-        Require(unitAttacks == 208, $"The reviewed campaign exposes 208 opening unit attacks; checked {unitAttacks}.");
+        // The twelve hillside street exchanges belonged to a retired map. Probe
+        // real Twin Hills contact below, not twelve imaginary turn-one targets.
+        Require(unitAttacks == 196 && structureAttacks == 24,
+            $"Reviewed openings: expected 196 unit / 24 structure previews, got {unitAttacks} / {structureAttacks}.");
         Console.WriteLine($"  Reviewed campaign: 16 levels, {unitAttacks} unit attacks, {structureAttacks} structure attacks; receipts and final HP verified in {timer.Elapsed.TotalSeconds:F3}s.");
         Console.WriteLine($"  Scope: no delayed casts or parting shots; {collisions} separately emitted collision effects accounted for after the forecast exchange.");
+    }
+
+    private static void FerryCrossing(BattleEngine engine, IReadOnlyList<JsonObject> levels, string oracleRoot)
+    {
+        var route = Read(Path.Combine(oracleRoot, "../native/c01-lower-victory.json"));
+        var level = levels.Single(value => Text(value, "id") == Text(route, "levelId"));
+        var actions = route["actions"]!.AsArray();
+        var battle = engine.CreateBattle(level);
+        foreach (var action in actions.Take(15)) battle.Dispatch(action!.AsObject());
+        var before = battle.Snapshot();
+        var sentry = Id(before, "vanguard-archer");
+        var location = TacticalQueries.Position(TacticalQueries.RequireUnit(before, sentry));
+
+        void CheckContact(int count, bool answered)
+        {
+            var state = battle.Snapshot();
+            var preview = VerifyAvailableAttacks(engine, battle, state, level);
+            Require(preview.Units == count && preview.Structures == 0,
+                $"Ferry contact: expected {count} real exchanges, got {preview.Units} / {preview.Structures}.");
+            var occupied = state["units"]!.AsArray().OfType<JsonObject>()
+                .Any(unit => Integer(unit, "id") == sentry && TacticalQueries.Position(unit) == location);
+            Require(occupied != answered, "A surrendered sentry must vacate the square reachable from the ridge.");
+        }
+
+        CheckContact(6, false);
+        var deck = actions[15]!.AsObject();
+        var control = battle.Dispatch(deck);
+        CheckContact(6, false);
+        battle.Restore(control);
+        Require(EcmaJson.DeepEquals(before, battle.Snapshot()), "The two crossing choices must share the same input.");
+        var shore = deck.DeepClone();
+        var zone = level["scenario"]!["zones"]!.AsArray().OfType<JsonObject>().Single(z => Text(z, "id") == "ferry-landing");
+        shore["path"]!.AsArray().Add(zone["cells"]!.AsArray().Single()!.DeepClone());
+        battle.Dispatch(shore.AsObject());
+        CheckContact(5, true);
+        Console.WriteLine("  Twin Hills: verified forecasts against committed outcomes before the crossing (6), on deck (6) and after surrender (5).");
+    }
+
+    private static (int Units, int Structures, int Collisions) VerifyAvailableAttacks(BattleEngine engine, Battle battle,
+        JsonObject state, JsonObject level)
+    {
+        int unitAttacks = 0, structureAttacks = 0, collisions = 0;
+        foreach (var actor in engine.Turns.Actors(state))
+        {
+            var field = engine.Space.ComputeMoveField(state, actor);
+            foreach (var index in field.Stops)
+            {
+                var at = engine.Space.Board(state).CoordOf(index);
+                foreach (var option in engine.CommandsAt(state, actor, at).Where(option => option.Ability == "attack" && option.Weapon is not null))
+                    foreach (var target in option.Targets)
+                    {
+                        var context = $"{Text(level, "id")}/{Text(actor, "key")} {TacticalQueries.Position(actor)} -> {at} -> {target}/{option.Weapon}";
+                        var weapon = engine.Catalog.Definition("weapons", option.Weapon!)!.Value;
+                        Require(weapon.GetProperty("castTurns").GetDouble() == 0,
+                            context + ": delayed casts need a later-resolution oracle, not an immediate damage comparison.");
+                        var result = VerifyCommand(engine, battle, state, Integer(actor, "id"), at, target, option.Weapon!, context);
+                        if (result.Plan.PrimaryUnit is not null)
+                            unitAttacks++;
+                        else
+                            structureAttacks++;
+                        collisions += result.Receipt.Events.Count(value => Text(value, "type") == "collisionDamage");
+                    }
+            }
+        }
+        return (unitAttacks, structureAttacks, collisions);
     }
 
     private static void SpatialRelationships(BattleEngine engine)

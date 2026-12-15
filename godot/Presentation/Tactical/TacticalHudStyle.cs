@@ -152,11 +152,21 @@ public static class TacticalHudStyle
                 Cut(1, 3, rim);
                 Cut(2, 3, new Color("#151f30"));
                 Cut(3, 2, baseColor);
+                for (var y = 4; y < 16; y++)
+                {
+                    var cast = .048f - (y - 4) * .008f;
+                    var metal = cast > 0 ? baseColor.Lightened(cast) : baseColor.Darkened(-cast * 2.5f);
+                    image.FillRect(new Rect2I(4, y, 12, 1), metal);
+                }
                 image.FillRect(new Rect2I(5, 3, 10, 1), pressed ? baseColor.Darkened(.25f) : baseColor.Lightened(.17f));
                 image.FillRect(new Rect2I(5, 16, 10, 1), pressed ? baseColor.Lightened(.13f) : baseColor.Darkened(.24f));
                 foreach (var x in new[] { 3, 16 })
                     foreach (var y in new[] { 3, 16 })
-                        image.SetPixel(x, y, rim.Lightened(.32f));
+                    {
+                        image.SetPixel(x, y, rim.Lightened(.47f));
+                        image.SetPixel(x + (x == 3 ? 1 : -1), y, rim.Darkened(.13f));
+                        image.SetPixel(x, y + (y == 3 ? 1 : -1), rim.Darkened(.36f));
+                    }
             }
             else
             {
@@ -235,7 +245,7 @@ public static class TacticalHudStyle
         if (profile.PixelChrome)
         {
             panel.AddThemeStyleboxOverride("panel", profile.InlaidChrome
-                ? PixelFrame("#192b40ef", 0, "#d2b385", inlaid: true) : PixelFrame("#39342bee", 0, "#b9a286"));
+                ? PixelFrame("#15273cf6", 0, "#cca363", inlaid: true) : PixelFrame("#39342bee", 0, "#b9a286"));
             return panel;
         }
         var surface = CartoonPanel("#263b35e6", 0, "#34483b");
@@ -244,6 +254,70 @@ public static class TacticalHudStyle
         surface.ShadowOffset = new Vector2(0, 2);
         panel.AddThemeStyleboxOverride("panel", surface);
         return panel;
+    }
+
+    // Two peaks above the White River. A chapter badge and a matching
+    // signal-pennant, at native integer scale, not characters from a font.
+    internal static void MountPassBadge(Control title)
+    {
+        var badge = new Control { Name = "PassBadge", MouseFilter = Control.MouseFilterEnum.Ignore,
+            Position = new Vector2(10,4), Size = new Vector2(25,64) };
+        title.AddChild(badge);
+        badge.Draw += () =>
+        {
+            void Cut(int x, int y, int w, int h, Color ink) => badge.DrawRect(new Rect2(x,y,w,h), ink);
+            var shadow = new Color("101324");
+            var brass = new Color("b88347");
+            var gold = new Color("ffe396");
+            var fabric = new Color("893e31");
+            var side = new Color("542838");
+            for (var i = 0; i < 11; i++)
+            {
+                Cut(i, 0, 23 - 2*i, 48 + i, shadow);
+                if (i != 0) Cut(i, 0, 23 - 2*i, 46 + i, brass);
+            }
+            for (var i = 2; i < 11; i++) Cut(i,0,23 - 2*i,43 + i, i == 2 ? side : fabric);
+            Cut(3,1,1,44,new Color("df7f4f"));
+            Cut(19,1,1,44,side);
+            Cut(5,2,1,35,brass);
+            Cut(17,2,1,35,brass);
+            Cut(4,5,15,30,fabric);
+            for (var i = 0; i < 4; i++) Cut(11-i, 13+i, 2*i+1, 7-2*i, gold);
+            Cut(11,10,1,14,gold);
+            Cut(5,16,13,1,brass);
+            Cut(10,15,3,3,Colors.White);
+            for (var i = 0; i < 5; i++)
+            {
+                Cut(8-i,25 + i,2,2,gold);
+                Cut(9+i,25 + i,2,2,brass);
+                Cut(15+i,23 + i,2,2,gold);
+                Cut(14-i,23 + i,2,2,gold);
+            }
+            Cut(4,31,9,2,gold); Cut(11,33,8,2,gold);
+            Cut(9,38,5,1,brass); Cut(10,41,3,3,gold);
+        };
+    }
+
+    internal static void MapOrder(Button button, bool secondary)
+    {
+        var ink = secondary ? "#b1f0e4" : "#fff0c6";
+        var accent = secondary ? "#459980" : "#c49355";
+        button.CustomMinimumSize = new Vector2(0,25);
+        button.AddThemeFontSizeOverride("font_size", 13);
+        button.AddThemeColorOverride("font_color", new Color(ink));
+        foreach (var (state, face) in new[] {
+            ("normal", secondary ? "#193e45" : "#323f4c"), ("hover","#485e68"),
+            ("pressed","#142535"), ("disabled","#1b283b") })
+        {
+            var surface = PixelPanel(face, 2, accent);
+            surface.ContentMarginLeft = 10;
+            surface.ContentMarginRight = 5;
+            surface.BorderWidthTop = 0;
+            surface.BorderWidthLeft = 3;
+            surface.BorderWidthBottom = surface.BorderWidthRight = 1;
+            surface.BorderColor = new Color(state == "hover" ? "#ffdc89" : accent);
+            button.AddThemeStyleboxOverride(state, surface);
+        }
     }
 
     public static void PlainButton(Button button, TacticalHudPresentation profile, int padding = 9, bool prominent = false)

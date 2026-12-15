@@ -521,7 +521,7 @@ public partial class CampaignUiFlowChecks : Node
         var context = new NarrativeContext(text, portraits, NarrativePresentationDocument.Load(text, portraits), 6, true);
         var stagingView = new CampaignStagingView(text, "c01-07", "灰旗战役", "第七章 · 山谷", "6/12", 6, 12,
             "战前准备", "灰旗山谷", "查看部队与任务，准备进入战场。", "离开战场后将从本关开局重新开始。", "进入战斗 →",
-            new("fixture", Art.ResourcePath), new("fixture", Art.ResourcePath),
+            Art, Art,
             Enumerable.Range(0, 13).Select(i => new CampaignStagingUnit(i.ToString(), "archer", "山谷弓箭手", "生命 30 / 30 · 待命", null, null)), [new("supply", "补给储备", "1250")], []);
         var summary = new CampaignBattleSummary(text, "灰旗山谷", 1, "victory", 13, 13, 0, [], [], 8);
         var menu = new CampaignMenuScreen();

@@ -6,6 +6,21 @@ namespace Empire.Presentation;
 /// <summary>Shared campaign materials and native control states, alongside the tactical command rail.</summary>
 public static class CampaignUiStyle
 {
+    public static StyleBoxTexture FieldFrame(int padding) =>
+        TacticalHudStyle.PixelFrame("#15273cf6", padding, "#cca363", inlaid: true);
+
+    public static void FieldAction(Button button, bool primary = false)
+    {
+        button.AddThemeStyleboxOverride("normal", TacticalHudStyle.PixelFrame(primary ? "#804425" : "#263f56",
+            8, primary ? "#f8c77d" : "#9cb1bf", inlaid: true));
+        button.AddThemeStyleboxOverride("hover", TacticalHudStyle.PixelFrame(primary ? "#a75930" : "#385874",
+            8, "#f7ce82", inlaid: true));
+        var pressed = TacticalHudStyle.PixelFrame("#62452f", 8, "#ffdf95", pressed: true, inlaid: true);
+        button.AddThemeStyleboxOverride("pressed", pressed);
+        button.AddThemeStyleboxOverride("hover_pressed", pressed);
+        button.AddThemeColorOverride("font_color", new Color("#fff1d2"));
+    }
+
     public static Theme Create()
     {
         var theme = TacticalHudStyle.Create();
@@ -202,7 +217,15 @@ public static class CampaignUiStyle
 /// <summary>Nine-slice painting: source detail density stays fixed at the corners, never stretched with the text area.</summary>
 public partial class DispatchPanel : PanelContainer
 {
-    private readonly Texture2D painting = ResourceLoader.Load<Texture2D>("res://assets/native/hud/dispatch-board-v1.png");
+    private Texture2D? painting;
+    public bool FieldStage { get; init; }
+    public override void _Ready()
+    {
+        if (FieldStage)
+            AddThemeStyleboxOverride("panel", CampaignUiStyle.FieldFrame(16));
+        else
+            painting = ResourceLoader.Load<Texture2D>("res://assets/native/hud/dispatch-board-v1.png");
+    }
     public DispatchPanel()
     {
         TextureFilter = TextureFilterEnum.Linear;
@@ -217,6 +240,7 @@ public partial class DispatchPanel : PanelContainer
     }
     public override void _Draw()
     {
+        if (painting is null) return;
         const float edge = 24;
         float[] sourceX = [34, 154, 1382, 1502];
         float[] sourceY = [65, 185, 815, 935];

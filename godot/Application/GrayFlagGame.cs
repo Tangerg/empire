@@ -83,7 +83,7 @@ public partial class GrayFlagGame : Node
         applicationWindow = null;
     }
     private const string SavePath = "user://grayflag-campaign-save.json";
-    private const string CampaignSavePath = "user://grayflag-campaign-autosave.json";
+    internal const string CampaignSavePath = "user://grayflag-campaign-autosave.json";
 
     public override void _Ready()
     {
@@ -408,7 +408,7 @@ public partial class GrayFlagGame : Node
         {
             var presentation = node["presentation"]?.GetValue<string>();
             var state = owner.Snapshot();
-            var context = new NarrativeContext(text, portraits, narrative, state["battleHistory"]!.AsArray().Count, state["status"]!.GetValue<string>() == "active");
+            var context = NarrativeContext.FromCampaign(text, portraits, narrative, state);
             bool Current() => CurrentView(owner, next);
             if (type == "choice")
                 next.ShowChoice(stories.Choices.Single(value => value.Id == presentation),
@@ -455,7 +455,7 @@ public partial class GrayFlagGame : Node
             Empire.Core.Determinism.EcmaJson.ToElement(owner.Snapshot()),
             Empire.Core.Determinism.EcmaJson.ToElement(owner.Node()),
             Empire.Core.Determinism.EcmaJson.ToElement(owner.BattleLevel()),
-            Empire.Core.Determinism.EcmaJson.ToElement(presentation), owner.HasPendingBattle, owner.OpeningRosterHealth());
+            Empire.Core.Determinism.EcmaJson.ToElement(presentation), owner.HasPendingBattle, owner.OpeningRosterHealth(), narrative.ScenePortrait);
         var staging = PrepareMounted(new CampaignStagingScreen(), next => next.ShowStaging(projection, Empire.Presentation.Tactical.TacticalHudArt.Load(AssetCatalog.Load(), portraits), () =>
         {
             if (!CurrentView(owner, next))

@@ -11,6 +11,53 @@ namespace Empire.Presentation;
 public partial class BoardView
 {
     private const float CueRadius = 10;
+    private readonly List<(Polygon2D Marker, BoardCell Cell)> _movePins = new();
+    private IReadOnlyList<BoardCell> _pinStops = Array.Empty<BoardCell>();
+
+    // Standing figures may cover an entire rear diamond. Give only a legal,
+    // empty stop an explicit foreground target; never silently click through
+    // a character. Pin ownership lasts for this selection, not one idle frame.
+    private void ShowMovePins(TacticalSelectionOverlay selection)
+    {
+        if (_projection is null || _pinStops.SequenceEqual(selection.Move)) return;
+        foreach (var pin in _movePins) RemoveEffect(pin.Marker);
+        _movePins.Clear();
+        _pinStops = selection.Move;
+        foreach (var cell in _pinStops)
+        {
+            if (cell == selection.Selected) continue;
+            var ground = new Coord(cell.X, cell.Y);
+            var at = Projection.CellCenter(ground);
+            if (Projection.Pick(at)?.Cell != ground || PickScene(at) is not { Kind: TacticalHitKind.Unit } hit
+                || hit.Cell == cell) continue;
+            var pin = new Polygon2D
+            {
+                Name = $"MovePin_{cell.X}_{cell.Y}",
+                Position = at, ZAsRelative = false, ZIndex = 2046,
+                Polygon = [new(-6,-1), new(-2,-5), new(2,-5), new(6,-1), new(6,1), new(0,5), new(-6,1)],
+                Color = new Color("#0f3145")
+            };
+            pin.AddChild(new Polygon2D
+            {
+                Polygon = [new(-5,0),new(0,-4),new(5,0),new(0,4)], Color = new Color("#83e9ef")
+            });
+            pin.AddChild(new Polygon2D
+            {
+                Polygon = [new(-3,0),new(0,-2),new(3,0),new(0,2)], Color = new Color("#15506d")
+            });
+            _projection.AddChild(pin);
+            _movePins.Add((pin, cell));
+        }
+    }
+
+    private TacticalHit? PickMovePin(Vector2 point)
+    {
+        foreach (var (marker, cell) in _movePins)
+            if (marker.IsVisibleInTree() && Geometry2D.IsPointInPolygon(point - marker.Position, marker.Polygon))
+                return TacticalHit.Ground(cell);
+        return null;
+    }
+
     // A settled projection owns stationary geometry; idle frame selection is its only changing shape input.
     // Cache values, never nodes, and retire them with the projection or its transform.
     private const int OcclusionPoseCapacity = 128;

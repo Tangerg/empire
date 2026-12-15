@@ -7,9 +7,8 @@ using Empire.Core.Determinism;
 
 namespace Empire.Presentation;
 
-public sealed record CampaignStagingArt(string Source, string? ResourcePath);
 public sealed record CampaignStagingUnit(string Id, string UnitType, string Name, string Status,
-    string? ActorKey, CampaignStagingArt? Portrait);
+    string? ActorKey, NarrativeArt? Portrait);
 public sealed record CampaignStagingResource(string Id, string Label, string Amount);
 public sealed record CampaignStagingRelation(string Id, string Label, string Amount, double Fill);
 
@@ -72,11 +71,11 @@ public sealed class CampaignStagingView
     {
         get;
     }
-    public CampaignStagingArt ChapterArt
+    public NarrativeArt ChapterArt
     {
         get;
     }
-    public CampaignStagingArt? BriefingArt
+    public NarrativeArt? BriefingArt
     {
         get;
     }
@@ -115,7 +114,7 @@ public sealed class CampaignStagingView
 
     internal CampaignStagingView(GameText text, string levelId, string campaignTitle, string chapterHeading, string progress,
         int completedBattles, int battleTotal, string eyebrow, string title, string description, string actionNote, string startLabel,
-        CampaignStagingArt chapterArt, CampaignStagingArt? briefingArt, IEnumerable<CampaignStagingUnit> roster,
+        NarrativeArt chapterArt, NarrativeArt? briefingArt, IEnumerable<CampaignStagingUnit> roster,
         IEnumerable<CampaignStagingResource> resources, IEnumerable<CampaignStagingRelation> relations)
     {
         ReadingHint = text.Format("ui.campaign.reading_hint");
@@ -150,7 +149,8 @@ public sealed record CampaignStagingText(GameText Messages, BattleText Battle, F
 public static class CampaignStaging
 {
     public static CampaignStagingView Create(CampaignStagingText presentationText, PortraitCatalog portraitCatalog, JsonElement state, JsonElement battleNode, JsonElement level,
-        JsonElement metadata, bool hasPendingRequest, IReadOnlyDictionary<string, double> openingHealth)
+        JsonElement metadata, bool hasPendingRequest, IReadOnlyDictionary<string, double> openingHealth,
+        Func<string, string, NarrativeArt?>? scenePortrait = null)
     {
         var text = presentationText.Messages;
         if (metadata.GetProperty("schema").GetInt32() != 3)
@@ -160,6 +160,11 @@ public static class CampaignStaging
             Text(battleNode.GetProperty("id")) != Text(state.GetProperty("currentNode")))
             throw new InvalidOperationException("Staging level and current battle node do not match.");
         var presentation = metadata.GetProperty("levels").GetProperty(id);
+        // A full-bleed stage is one shared illustration, not another copy of the
+        // briefing in a second inset. Other chapters still have two different images.
+        var fullStage = presentation.TryGetProperty("scene", out var scene);
+        var chapterArt = Art(fullStage ? metadata.GetProperty("storyScenes").GetProperty(Text(scene))
+            : presentation.GetProperty("chapterArt"));
         var completed = state.GetProperty("battleHistory").GetArrayLength();
         var battleTotal = metadata.GetProperty("battleTotal").GetInt32();
         var chapter = presentation.GetProperty("chapter").GetInt32();
@@ -182,9 +187,13 @@ public static class CampaignStaging
             var health = disposition == "available" && binding.ValueKind != JsonValueKind.Undefined
                 ? openingHealth[unitId] : unit.GetProperty("hpRatio").GetDouble();
             var status = CampaignRosterText.Status(text, unit, health);
+            var registered = portraits.TryGetProperty(unitId, out var portrait);
+            var idForArt = registered ? Text(portrait) : unitId;
+            var face = chapterArt.Cast is { } cast ? scenePortrait?.Invoke(cast, idForArt) : null;
+            face ??= registered ? portraitCatalog.Resolve(idForArt) : null;
             roster.Add(new CampaignStagingUnit(unitId, type, presentationText.IdentityName(unitId), status,
                 binding.ValueKind == JsonValueKind.Undefined ? null : Text(binding.GetProperty("levelUnitKey")),
-                portraits.TryGetProperty(unitId, out var portrait) ? Portrait(portraitCatalog.Resolve(Text(portrait))) : null));
+                face));
         }
         var resources = state.GetProperty("resources").EnumerateObject().Select(entry =>
             new CampaignStagingResource(entry.Name, Label(text, metadata.GetProperty("resourceLabelKeys"), entry.Name), Text(entry.Value)));
@@ -200,13 +209,13 @@ public static class CampaignStaging
             presentationText.Battle.LevelTitle(id), presentationText.Battle.LevelDescription(id),
             text.Format(hasPendingRequest ? "ui.staging.reentry_note" : "ui.staging.initial_note"),
             text.Format(hasPendingRequest ? "ui.staging.reenter" : "ui.staging.start"),
-            Art(presentation.GetProperty("chapterArt")), presentation.GetProperty("briefingArt").ValueKind == JsonValueKind.Null ? null : Art(presentation.GetProperty("briefingArt")),
+            chapterArt, fullStage || presentation.GetProperty("briefingArt").ValueKind == JsonValueKind.Null ? null : Art(presentation.GetProperty("briefingArt")),
             roster, resources, relations);
     }
 
-    private static CampaignStagingArt Portrait(NarrativeArt art) => new(art.Source, art.ResourcePath);
-    private static CampaignStagingArt Art(JsonElement value) => new(Text(value.GetProperty("source")),
-        value.GetProperty("resourcePath").ValueKind == JsonValueKind.Null ? null : Text(value.GetProperty("resourcePath")));
+    private static readonly JsonSerializerOptions ArtOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    private static NarrativeArt Art(JsonElement value) => value.Deserialize<NarrativeArt>(ArtOptions)
+        ?? throw new InvalidOperationException("Missing campaign artwork metadata.");
     private static string Label(GameText text, JsonElement keys, string id)
     {
         if (!keys.TryGetProperty(id, out var key))

@@ -63,7 +63,7 @@ public partial class CampaignStagingScreen : Control
         AddChild(shell);
         Button? startButton = null;
         shell.Show(new CampaignShellView(view.CampaignTitle, view.ChapterHeading, view.CompletedBattles, view.BattleTotal,
-            new NarrativeArt { Source = view.ChapterArt.Source, ResourcePath = view.ChapterArt.ResourcePath }, view.ExitLabel, view.ProgressLabel, view.ArtworkFailureLabel, view.ReadingHint), () =>
+            view.ChapterArt, view.ExitLabel, view.ProgressLabel, view.ArtworkFailureLabel, view.ReadingHint), () =>
             {
                 if (submitted || currentGeneration != generation || !IsInsideTree())
                     return;
@@ -73,10 +73,10 @@ public partial class CampaignStagingScreen : Control
                     startButton.Disabled = true;
                 exitCampaign();
             });
-        var card = new DispatchPanel { Name = "StagingCard", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var card = new DispatchPanel { FieldStage = shell.FieldStage, Name = "StagingCard", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         shell.Body.AddChild(card);
         var body = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        body.AddThemeConstantOverride("separation", 18);
+        body.AddThemeConstantOverride("separation", shell.FieldStage ? 10 : 18);
         card.AddChild(body);
         var column = body;
         briefingPicture = null;
@@ -91,10 +91,10 @@ public partial class CampaignStagingScreen : Control
             hero.AddChild(picture);
         }
         briefingText = new VBoxContainer { Name = "StagingBrief", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        briefingText.AddThemeConstantOverride("separation", 10);
+        briefingText.AddThemeConstantOverride("separation", shell.FieldStage ? 4 : 10);
         hero.AddChild(briefingText);
         briefingText.AddChild(Text(view.Eyebrow, 16, "#d5bc7f"));
-        briefingText.AddChild(Text(view.Title, 32, "#f1e4c0"));
+        briefingText.AddChild(Text(view.Title, shell.FieldStage ? 25 : 32, "#f1e4c0"));
         briefingText.AddChild(Text(view.Description, 19, "#d4d9cd"));
         panels = new BoxContainer { Name = "StagingPanels" };
         panels.AddThemeConstantOverride("separation", 40);
@@ -107,7 +107,7 @@ public partial class CampaignStagingScreen : Control
             roster.AddChild(row);
             var identity = new TacticalHudPortrait(unit.UnitType, unit.ActorKey, "#ffffff");
             Texture2D? avatar = unit.Portrait is { } portrait ? Texture(portrait, $"portrait {unit.Id}") : null;
-            if (avatar is not null)
+            if (avatar is not null && !shell.FieldStage)
                 avatar = unitArt.FramePortraitArtwork(identity, avatar);
             if (avatar is null)
             {
@@ -120,6 +120,7 @@ public partial class CampaignStagingScreen : Control
             if (avatar is not null)
             {
                 var picture = CharacterPortrait.Create(avatar);
+                if (shell.FieldStage) picture.TextureFilter = TextureFilterEnum.Nearest;
                 picture.Name = "Avatar";
                 picture.CustomMinimumSize = new Vector2(56, 56);
                 row.AddChild(picture);
@@ -145,13 +146,15 @@ public partial class CampaignStagingScreen : Control
         footer = new BoxContainer { Name = "StagingActionRow" };
         footer.AddThemeConstantOverride("separation", 24);
         var footerSurface = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        footerSurface.AddThemeStyleboxOverride("panel", TacticalHudStyle.Panel("#30291f", 16));
+        footerSurface.AddThemeStyleboxOverride("panel", shell.FieldStage ? CampaignUiStyle.FieldFrame(9)
+            : TacticalHudStyle.Panel("#30291f", 16));
         shell.Footer.AddChild(footerSurface);
         footerSurface.AddChild(footer);
         footer.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         footer.AddThemeConstantOverride("separation", 18);
         footer.AddChild(Text(view.ActionNote, 16, "#b8c6b6"));
         var button = new Button { Name = "StartBattle", Text = view.StartLabel, CustomMinimumSize = new Vector2(210, 48) };
+        if (shell.FieldStage) CampaignUiStyle.FieldAction(button, primary: true);
         startButton = button;
         CampaignButtonActivation.Connect(this, button, () => !submitted && currentGeneration == generation, () =>
         {
@@ -167,7 +170,7 @@ public partial class CampaignStagingScreen : Control
             column.AddChild(Text(view.ArtworkFailureLabel, 16, "#efb76c"));
     }
 
-    private Texture2D? Texture(CampaignStagingArt art, string purpose)
+    private Texture2D? Texture(NarrativeArt art, string purpose)
     {
         if (art.ResourcePath is null)
         {

@@ -6,12 +6,12 @@ namespace Empire.Presentation.Feedback;
 
 /// <summary>Read-only instructions for an existing one-shot zone trigger, never an objective or state owner.</summary>
 public sealed record ScenarioHintProjection(string Trigger, string Title, string Instruction, string Completed,
-    bool IsCompleted, IReadOnlyList<Coord> Cells);
+    bool IsCompleted, IReadOnlyList<Coord> Cells, string? WaitLabel = null);
 
 public sealed partial class BattleTextDocument
 {
-    private sealed record ScenarioHintEntry(string Trigger, string Zone, int Owner,
-        TextEntry Title, TextEntry Instruction, TextEntry Completed);
+    private sealed record ScenarioHintEntry(string Trigger, int Owner,
+        TextEntry Title, TextEntry Instruction, TextEntry Completed, TextEntry? WaitLabel);
 
     private static IReadOnlyList<ScenarioHintEntry> ParseScenarioHints(JsonNode? raw, JsonObject level)
     {
@@ -22,7 +22,10 @@ public sealed partial class BattleTextDocument
         var zones = Array(scenario["zones"], "scenario hint zones").OfType<JsonObject>().ToArray();
         foreach (var item in Array(raw, "scenario hints"))
         {
-            var fields = Fields(item, "scenario hint", "trigger", "zone", "owner", "title", "instruction", "completed");
+            var fields = Properties(item, "scenario hint");
+            var waitLabel = fields.Remove("waitLabel", out var wait)
+                ? Entry(wait, "arrival command label", allowGenerated: false) : null;
+            RequireSameKeys(new[] { "trigger", "zone", "owner", "title", "instruction", "completed" }, fields.Keys, "scenario hint");
             var triggerId = RequiredString(fields["trigger"], "scenario hint trigger");
             var zoneId = RequiredString(fields["zone"], "scenario hint zone");
             var owner = Integer(fields["owner"], "scenario hint owner");
@@ -42,10 +45,10 @@ public sealed partial class BattleTextDocument
             if (Array(zone["cells"], "hint zone cells").Count == 0
                 || !Array(level["players"], "hint players").OfType<JsonObject>().Any(player => Integer(player["id"], "player id") == owner))
                 throw new LocalizationException("Scenario hints require a nonempty zone and an existing owner.");
-            result.Add(new(triggerId, zoneId, owner,
+            result.Add(new(triggerId, owner,
                 Entry(fields["title"], "hint title", allowGenerated: false),
                 Entry(fields["instruction"], "hint instruction", allowGenerated: false),
-                Entry(fields["completed"], "hint completed", allowGenerated: false)));
+                Entry(fields["completed"], "hint completed", allowGenerated: false), waitLabel));
         }
         return result.AsReadOnly();
     }
@@ -56,12 +59,37 @@ public sealed partial class BattleTextDocument
         if (hints.Length == 0)
             return System.Array.Empty<ScenarioHintProjection>();
         var scenario = Object(state["scenario"], "scenario hint state");
-        var zones = Object(scenario["zones"], "scenario hint runtime zones");
-        var fired = Array(scenario["firedTriggerIds"], "scenario fired triggers")
-            .Select(value => RequiredString(value, "fired trigger")).ToHashSet(StringComparer.Ordinal);
-        return System.Array.AsReadOnly(hints.Select(hint => new ScenarioHintProjection(hint.Trigger,
-            hint.Title.Resolve(text)!, hint.Instruction.Resolve(text)!, hint.Completed.Resolve(text)!, fired.Contains(hint.Trigger),
-            System.Array.AsReadOnly(Array(zones[hint.Zone], "runtime hint zone").OfType<JsonObject>()
-                .Select(cell => new Coord(Integer(cell["x"], "zone x"), Integer(cell["y"], "zone y"))).Distinct().ToArray()))).ToArray());
+        var projected = new List<ScenarioHintProjection>();
+        foreach (var hint in hints)
+        {
+            if (ZoneStop.Read(scenario, hint.Trigger) is not { } stop || stop.Owner != viewer) continue;
+            projected.Add(new(hint.Trigger, hint.Title.Resolve(text)!, hint.Instruction.Resolve(text)!,
+                hint.Completed.Resolve(text)!, stop.Fired, stop.Cells, hint.WaitLabel?.Resolve(text)));
+        }
+        return projected.AsReadOnly();
+    }
+}
+
+/// <summary>One view of a real, one-shot stop. A level identifier alone says nothing
+/// about which triggers are on the current board. A missing zone on a present trigger
+/// is invalid data, not permission to point at an invented destination.</summary>
+internal sealed record ZoneStop(int Owner, IReadOnlyList<Coord> Cells, bool Fired)
+{
+    internal static ZoneStop? Read(JsonObject scenario, string triggerId)
+    {
+        var trigger = scenario["triggers"]!.AsArray().OfType<JsonObject>()
+            .SingleOrDefault(t => t["id"]!.GetValue<string>() == triggerId);
+        if (trigger is null) return null;
+        var condition = trigger["condition"]!.AsObject();
+        if (trigger["timing"]!.GetValue<string>() != "afterAction" || trigger["repeat"] is not null
+            || condition["type"]!.GetValue<string>() != "unitInZone")
+            throw new InvalidOperationException($"'{triggerId}' is not a one-shot zone stop.");
+        var zone = condition["zone"]!.GetValue<string>();
+        if (scenario["zones"]![zone] is not JsonArray { Count: > 0 } cells)
+            throw new InvalidOperationException($"Trigger '{triggerId}' has no cells for '{zone}'.");
+        var positions = cells.Select(cell => new Coord(cell!["x"]!.GetValue<int>(), cell["y"]!.GetValue<int>()))
+            .Distinct().ToArray();
+        return new(condition["owner"]!.GetValue<int>(), Array.AsReadOnly(positions),
+            scenario["firedTriggerIds"]!.AsArray().Any(id => id!.GetValue<string>() == triggerId));
     }
 }

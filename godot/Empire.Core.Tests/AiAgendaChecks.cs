@@ -20,9 +20,18 @@ internal static class AiAgendaChecks
         foreach (var fixture in fixtures.OfType<JsonObject>())
         {
             var level = levels.Single(value => value["id"]!.GetValue<string>() == fixture["levelId"]!.GetValue<string>());
+            var twinHills = fixture["levelId"]!.GetValue<string>() == "c01-01";
+            if (twinHills)
+                Require(EcmaJson.Sha256(level) == fixture["levelSourceSha256"]!.GetValue<string>(),
+                    "The ferry witness must come from the current river valley, not the retired hillside streets.");
             var battle = engine.CreateBattle(level);
             foreach (var action in fixture["prefix"]!.AsArray().OfType<JsonObject>())
+            {
+                if (twinHills && action["kind"]!.GetValue<string>() != "endTurn")
+                    Require(EcmaJson.DeepEquals(engine.Ai.ChooseAction(battle.Snapshot()), action),
+                        "The live opponent must also choose each intermediate ferry witness order.");
                 battle.Dispatch(action);
+            }
             var state = battle.Snapshot();
             var hash = StateDigest.Hash(state);
             Require(hash == fixture["stateHash"]!.GetValue<string>(), "Formal AI witness must follow its admitted command prefix.");

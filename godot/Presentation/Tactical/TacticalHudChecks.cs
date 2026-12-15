@@ -724,9 +724,15 @@ public partial class TacticalHudChecks : Node
             && aggregate.Children.Any(child => child.Id == "village-control" && child.Kind == "control")
             && aggregate.Children.Any(child => child.Id == "break-vanguard" && child.Kind == "eliminate"),
             "C01's authored mission requires village control and its explicit local vanguard.");
-        Require(openingRows.Select(row => row.Key).ToHashSet().SetEquals(
+        var checklist = openingRows.Where(row => !row.Key.StartsWith("scenario-hint:", StringComparison.Ordinal));
+        Require(checklist.Select(row => row.Key).ToHashSet().SetEquals(
             new[] { "primary", "failure:primary", "village-control", "break-vanguard" }),
             "C01 projects its aggregate summary, failure warning and exactly two named tasks.");
+        var landing = openingRows.Single(row => row.Key == "scenario-hint:light-ferry");
+        Require(openingRows.Count == 6 && landing.Intent?.Kind == TacticalHudIntentKind.FocusObjective
+            && landing.TargetCells is { Count: 1 } && landing.TargetCells[0] == new BoardCell(11,15)
+            && openingRows.Single(row => row.Key == landing.Key + ":instruction").Label == landing.Hint,
+            "The lantern adds one map link and a matching explanation, never a third mandatory goal.");
         var summary = openingRows.Single(row => row.Key == "primary");
         Require(summary.Label == presentation.Battle.ObjectiveProgress(openingObjectives.Single())
             && summary.Hint == presentation.Battle.ObjectiveDescription("c01-01", viewer, openingObjectives.Single()),

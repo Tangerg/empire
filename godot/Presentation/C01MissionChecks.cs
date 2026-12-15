@@ -24,15 +24,23 @@ public partial class C01MissionChecks : Node
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
     }
-    private static void CheckCampaignRoutes(BattleEngine engine)
+    // The capture harness resumes the same verified, settled campaign through
+    // the public menu. It never edits history or injects a made-up story response.
+    internal static void CheckCampaignRoutes(BattleEngine engine, Action<JsonObject, JsonObject>? witnessSlot = null, bool litWitness = true)
     {
         var text = GodotTextCatalog.LoadSimplifiedChinese();
         var presentation = BattleTextChecks.Session(engine, text);
         var levels = PresentationJson.Load<JsonArray>("res://data/grayflag-campaign-levels.json");
         var definition = PresentationJson.Load<JsonObject>("res://data/grayflag-campaign.json");
         var rules = new CampaignApplicationRules(engine, presentation);
-        foreach (var file in new[] { "c01-steady-victory", "c01-rush-victory", "c01-lower-victory" })
+        var story = StoryDocument.Load(text);
+        var aftermath = story.Stories.Single(s => s.Id == "c01/aftermath-01");
+        var portraits = PortraitCatalogResources.Load();
+        var art = NarrativePresentationDocument.Load(text, portraits);
+        foreach (var (file, answer) in new[] { ("c01-steady-victory", false), ("c01-rush-victory", false),
+            ("c01-lower-victory", false), ("c01-lower-victory", true) })
         {
+            if (witnessSlot is not null && (file != "c01-lower-victory" || answer != litWitness)) continue;
             var route = PresentationJson.Load<JsonObject>($"res://tests/native/{file}.json");
             var choice = route["choice"]!.GetValue<string>();
             var campaign = new GrayFlagCampaign(rules, definition, levels);
@@ -41,6 +49,15 @@ public partial class C01MissionChecks : Node
             Check(StateDigest.Hash(campaign.Battle!.Snapshot()) == route["initialStateHash"]!.GetValue<string>(),
                 $"{choice} must start from the authored C01 deployment and campaign funds.");
             var actions = route["actions"]!.AsArray();
+            if (answer)
+            {
+                // The same opponent, opening and orders. Stop on shore instead of on
+                // the deck; the two attacks on a surrendering unit become waits.
+                actions[15]!["path"]!.AsArray().Add(new JsonObject { ["x"] = 11, ["y"] = 15 });
+                foreach (var index in new[] { 17, 18 })
+                    actions[index]!["command"] = new JsonObject { ["ability"] = "wait" };
+                actions[33]!["path"]!.AsArray().RemoveAt(0);
+            }
             for (var index = 0; index < actions.Count; index++)
             {
                 var battle = campaign.Battle!;
@@ -66,8 +83,20 @@ public partial class C01MissionChecks : Node
                 }
                 else
                 {
+                    var beforeLamp = answer && index == 15 ? battle.Snapshot() : null;
                     var result = battle.Dispatch(EcmaJson.ToElement(action), battle.Revision);
                     Check(result.Accepted, $"{choice} order {index} was rejected: {result.Message}");
+                    if (beforeLamp is not null)
+                    {
+                        var lit = battle.Snapshot();
+                        Check(lit["markers"]!.AsArray().OfType<JsonObject>().Any(m => m["kind"]!.GetValue<string>() == "surrendered"
+                            && m["fallenUnit"]?["key"]?.GetValue<string>() == "vanguard-archer"),
+                            "A living ferryman must lay down his bow, not leave a corpse.");
+                        Check(battle.Undo(battle.Revision).Accepted && EcmaJson.DeepEquals(beforeLamp, battle.Snapshot()),
+                            "Undo must restore the sentry, lamp, and one-shot trigger ledger.");
+                        Check(battle.Dispatch(EcmaJson.ToElement(action), battle.Revision).Accepted
+                            && EcmaJson.DeepEquals(lit, battle.Snapshot()), "Re-lighting must reproduce the same settlement.");
+                    }
                 }
 
                 if (index == actions.Count / 2)
@@ -90,7 +119,7 @@ public partial class C01MissionChecks : Node
                     "The optional lower approach includes Elin's actual river crossing.");
             }
             var state = campaign.Battle!.Snapshot();
-            Check(StateDigest.Hash(state) == route["finalStateHash"]!.GetValue<string>()
+            Check(StateDigest.Hash(state) == (answer ? "e8776f39" : route["finalStateHash"]!.GetValue<string>())
                 && state["conclusion"]?["objective"]?.GetValue<string>() == "primary"
                 && campaign.BattleSummary().Outcome == "victory", $"{choice} must win by the authored primary objective.");
             var openingHealth = campaign.OpeningRosterHealth();
@@ -107,6 +136,20 @@ public partial class C01MissionChecks : Node
                 $"{choice} result must expose actual carried health and rank, not the raw marker list.");
             GD.Print($"C01_ROSTER_RESULT {choice}: {string.Join("; ", roster.Rows.Select(row => $"{row.Name}: {row.Opening} -> {row.Settled}"))}");
             Check(campaign.Node()["id"]!.GetValue<string>() == "aftermath-01", $"{choice} must reach the matching-orders aftermath.");
+            var context = NarrativeContext.FromCampaign(text, portraits, art, campaign.Snapshot());
+            var line = NarrativeProjection.Story(aftermath, story.IdentityNameKeys, context, 0, false);
+            Check((context.LastBattleSignals?.Count(id => id == "ferry_answered") ?? 0) == (answer ? 1 : 0)
+                && line.Text == text.Format(answer ? "story.c01.aftermath-01.beat.opposing-border-orders.reply"
+                    : "story.c01.aftermath-01.beat.opposing-border-orders.text"),
+                "Settled history must answer the lamp exactly once, not for merely walking past it.");
+            var reply = NarrativeProjection.Story(aftermath, story.IdentityNameKeys, context, 1, false);
+            Check(reply.Text == text.Format(answer ? "story.c01.aftermath-01.beat.evidence-and-decision.reply"
+                : "story.c01.aftermath-01.beat.evidence-and-decision.text"),
+                "The captain's roll call must match the actual witness in the first line.");
+            Check(line.Shell.Dusk && reply.Shell.Dusk && line.Shell.LanternLit == answer && reply.Shell.LanternLit == answer,
+                "The field lamp and the illustrated landing must agree through both roll-call beats.");
+            witnessSlot?.Invoke(definition, campaign.Snapshot());
+            GD.Print($"C01_FERRY_RESULT answer={answer} line={line.Text}");
             ReachOpening(campaign, "accept-truce", "c01-02");
             campaign.BeginBattle();
             Check(campaign.Battle!.Snapshot()["levelId"]!.GetValue<string>() == "c01-02", $"{choice} must carry into C02.");

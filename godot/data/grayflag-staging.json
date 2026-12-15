@@ -43,9 +43,19 @@
   },
   "storyScenes": {
     "C01-CH01-S01": {
-      "source": "original C01 ruins briefing illustration",
-      "resourcePath": "res://assets/ruins-c01/briefing.png",
-      "sha256": "748a713a600b220225facc33678627fecd4a9628d36fa1f9e5faa669a138c62d"
+      "source": "original Twin Hills ferry landing",
+      "resourcePath": "res://assets/ruins-c01/ferry-oath.png",
+      "sha256": "e79bff024922213e29cb730979fa06696e3415e983f9a5b757b140ca70df1e15",
+      "cast": "twin-hills",
+      "lantern": {
+        "aftermath": "c01/aftermath-01",
+        "signal": "ferry_lit",
+        "shaderPath": "res://assets/ruins-c01/ferry_dusk.gdshader",
+        "x": 0.726,
+        "y": 0.294,
+        "halfWidth": 0.029,
+        "halfHeight": 0.046
+      }
     },
     "C01-CH01-S02": {
       "source": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s02.png",
@@ -106,6 +116,12 @@
       "source": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch05-s26.png",
       "resourcePath": "res://assets/runtime-hd/narrative-static/ch05-s26.png",
       "sha256": "b66d9441a5b3ffef0e844785a805a00eb8a20463b104410e1d7e005dd65a4bf0"
+    },
+    "C01-CAMP-DAWN": {
+      "source": "original Twin Hills camp before dawn",
+      "resourcePath": "res://assets/ruins-c01/camp-awakens.png",
+      "sha256": "bb7712b2dcbc5241b2cca63322229f76df08b6c7ce6190791c424e8dcf82e60f",
+      "cast": "twin-hills"
     }
   },
   "battleTotal": 16,
@@ -129,16 +145,7 @@
       "chapter": 1,
       "order": 1,
       "briefingId": "c01/brief-01",
-      "chapterArt": {
-        "source": "original C01 ruins briefing illustration",
-        "resourcePath": "res://assets/ruins-c01/briefing.png",
-        "sha256": "748a713a600b220225facc33678627fecd4a9628d36fa1f9e5faa669a138c62d"
-      },
-      "briefingArt": {
-        "source": "original C01 ruins briefing illustration",
-        "resourcePath": "res://assets/ruins-c01/briefing.png",
-        "sha256": "748a713a600b220225facc33678627fecd4a9628d36fa1f9e5faa669a138c62d"
-      }
+      "scene": "C01-CH01-S01"
     },
     "c01-02": {
       "chapter": 1,
@@ -368,5 +375,16 @@
     "silverwood": "campaign.grayflag.relation.silverwood.name",
     "mountain-forge": "campaign.grayflag.relation.mountain-forge.name",
     "named-dead": "campaign.grayflag.relation.named-dead.name"
+  },
+  "casts": {
+    "twin-hills": {
+      "scenePath": "res://data/scenes/c01-01.json",
+      "actors": {
+        "laiya": "campaign-laiya",
+        "roderick": "roderick-reserve",
+        "torren": "campaign-torren",
+        "elin": "campaign-elin"
+      }
+    }
   }
 }

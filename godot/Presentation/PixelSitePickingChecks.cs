@@ -57,6 +57,7 @@ public partial class PixelSitePickingChecks : Node
             if (id == "c01-01")
             {
                 CheckOpeningPicks(board);
+                CheckCoveredStop(board);
                 CheckScenicWaterBanks(board.Projection, view, state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckShoreCorners(state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckShoreContour(board.Projection, view, state["map"]!.AsObject());
@@ -94,6 +95,31 @@ public partial class PixelSitePickingChecks : Node
             board.QueueFree();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
+    }
+
+    private static void CheckCoveredStop(BoardView board)
+    {
+        var at = board.Projection.CellCenter(new Coord(4, 14));
+        var stop = new BoardCell(4, 14);
+        var actor = new BoardCell(5, 15);
+        var idle = new TacticalSelectionOverlay(null, null, [], [], [], [], [], null, []);
+        var prior = board.Pick(at);
+        if (prior is not { Kind: TacticalHitKind.Unit } || prior.Cell != actor)
+            throw new InvalidOperationException("The rear crossing fixture should begin behind the commander.");
+        board.ShowTacticalEmphasis(idle with { Selected = actor, Move = [actor, stop] });
+        board.AnimationsEnabled = true;
+        for (var frame = 0; frame < 10; frame++)
+        {
+            if (board.Pick(at) != TacticalHit.Ground(stop) ||
+                board.Pick(board.Projection.CellCenter(new Coord(5, 15)) - new Vector2(0, 4)) != prior)
+                throw new InvalidOperationException("The marked stop and the acting unit must be separate, stable targets.");
+            board.AdvancePresentation(.18);
+        }
+        board.AnimationsEnabled = false;
+        board.ShowTacticalEmphasis(idle);
+        if (board.Pick(at) != prior || board.FindChild("MovePin_*", true, false) is not null)
+            throw new InvalidOperationException("An expired movement overlay cannot steal a character click.");
+        GD.Print("PIXEL_COVERED_STOP_OK living silhouette, 10 idle samples, cancel restores direct character pick.");
     }
 
     // Count direct picks on the visible sprite, not an auxiliary marker or a

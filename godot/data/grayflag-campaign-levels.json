@@ -1583,6 +1583,79 @@
               "y": 9
             }
           ]
+        },
+        {
+          "id": "ferry-landing",
+          "cells": [
+            {
+              "x": 11,
+              "y": 15
+            }
+          ]
+        }
+      ],
+      "triggers": [
+        {
+          "id": "light-ferry",
+          "timing": "afterAction",
+          "condition": {
+            "type": "unitInZone",
+            "owner": 1,
+            "zone": "ferry-landing"
+          },
+          "effects": [
+            {
+              "type": "setVariable",
+              "key": "ferry_lit",
+              "value": 1
+            },
+            {
+              "type": "emitSignal",
+              "signal": "ferry_lit"
+            }
+          ]
+        },
+        {
+          "id": "answer-ferry",
+          "timing": "afterAction",
+          "condition": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "variable",
+                "key": "ferry_lit",
+                "op": "eq",
+                "value": 1
+              },
+              {
+                "type": "unitCount",
+                "selector": {
+                  "owner": 2,
+                  "keys": [
+                    "vanguard-archer"
+                  ]
+                },
+                "op": "gte",
+                "value": 1
+              }
+            ]
+          },
+          "effects": [
+            {
+              "type": "surrenderUnits",
+              "selector": {
+                "owner": 2,
+                "keys": [
+                  "vanguard-archer"
+                ]
+              },
+              "to": 1
+            },
+            {
+              "type": "emitSignal",
+              "signal": "ferry_answered"
+            }
+          ]
         }
       ]
     },

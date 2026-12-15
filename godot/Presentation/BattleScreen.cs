@@ -31,6 +31,7 @@ public partial class BattleScreen : Control
     private BoardOverlay _overlay = null!;
     private MiniatureBoardView? _miniature;
     private readonly Control _mapArea;
+    private readonly StageLens _lens = new();
     private TextureRect _landscapeBackdrop = null!;
     private readonly Node2D _world;
     private readonly Control _viewportFeedback;
@@ -96,6 +97,8 @@ public partial class BattleScreen : Control
         _world = new Node2D { Name = "World" };
         _mapArea.AddChild(_world);
         _world.AddChild(_board);
+        _mapArea.AddChild(_lens);
+        _lens.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _viewportFeedback = new Control
         {
             Name = "ViewportFeedback",
@@ -175,6 +178,7 @@ public partial class BattleScreen : Control
         if (!_built)
             return;
         RefreshApplicationActions();
+        if (_bound) _lens.Focus(_board);
         if (_bound && _feedbackSeconds > 0 && !IsInputBlocked && !HasVisibleWindow && _feedbackPanel.IsVisibleInTree())
         {
             _feedbackSeconds = Math.Max(0, _feedbackSeconds - delta);
@@ -264,6 +268,7 @@ public partial class BattleScreen : Control
         BuildInterface();
         _landscapeBackdrop.Texture = BoardSceneRendering.LoadBackdrop(authoredScene);
         _landscapeBackdrop.Visible = _landscapeBackdrop.Texture is not null;
+        _lens.Configure(authoredScene.StageLensPath);
         _bindingGeneration++;
         _tacticalBinding++;
         _tactical = null;
@@ -529,12 +534,34 @@ public partial class BattleScreen : Control
         _feedbackSeconds = transient && message.Length > 0 ? 3 : 0;
         _feedback.Text = message;
         if (transient)
-            OverlayRect(_feedbackPanel, .5f, 1, .5f, 1, -200, -110, 200, -56);
+            PlaceAcknowledgement();
         else
             OverlayRect(_feedbackPanel, .5f, 1, .5f, 1, -240, -304, 240, -250);
         _feedback.Visible = message.Length > 0;
         RefreshFeedbackVisibility();
         _feedback.TooltipText = message;
+    }
+
+    private void PlaceAcknowledgement()
+    {
+        // A committed action can immediately unlock a command tray. Keep the
+        // receipt in the real gap beside it, never over the next legal command.
+        if (_hudProfile.InlaidChrome && _hud.GetNodeOrNull<Control>("OrderTray") is { Visible: true } orders)
+        {
+            var left = orders.GetRect().End.X + 8;
+            var right = _globalOrders.GetRect().Position.X - 8;
+            var width = Math.Min(400, right - left);
+            if (width >= 165)
+            {
+                var x = Math.Clamp((Size.X - width) / 2, left, right - width);
+                OverlayRect(_feedbackPanel, 0, 1, 0, 1, x, -110, x + width, -56);
+                return;
+            }
+            var edge = Math.Min(-110, orders.OffsetTop - 8);
+            OverlayRect(_feedbackPanel, .5f, 1, .5f, 1, -200, edge - 54, 200, edge);
+            return;
+        }
+        OverlayRect(_feedbackPanel, .5f, 1, .5f, 1, -200, -110, 200, -56);
     }
 
     private static bool VisibleWindow(Window window) => IsInstanceValid(window) && window.IsInsideTree() && window.Visible;
@@ -923,6 +950,7 @@ public partial class BattleScreen : Control
     {
         if (_eventLog is null)
             return;
+        if (_feedbackSeconds > 0 && _hudProfile.InlaidChrome) PlaceAcknowledgement();
         // The label owns its backing: a disappearing receipt never leaves a stale plate.
         if (_hudProfile.PartyAlignedReceipts)
         {
@@ -1127,10 +1155,19 @@ public partial class BattleScreen : Control
         }
     }
 
-    private CameraPoint? ProjectMapPoint(CameraPoint point) =>
-        _camera?.HasViewport == true && point.X >= 0 && point.Y >= 0
-        && point.X < _mapArea.Size.X && point.Y < _mapArea.Size.Y
-            ? _miniature is not null ? point : _camera.ToField(point) : null;
+    private CameraPoint? ProjectMapPoint(CameraPoint point)
+    {
+        if (_camera?.HasViewport != true || point.X < 0 || point.Y < 0
+            || point.X >= _mapArea.Size.X || point.Y >= _mapArea.Size.Y)
+            return null;
+        if (_miniature is not null)
+            return point;
+        // ApplyCamera commits the camera to a float canvas transform. Invert
+        // that exact transform: redoing the division in double can pick the
+        // adjacent opaque sprite pixel on a narrow strip of exposed terrain.
+        var field = _world.Transform.AffineInverse() * new Vector2((float)point.X, (float)point.Y);
+        return new CameraPoint(field.X, field.Y);
+    }
 
     private void PressField(CameraPoint point, int button)
     {

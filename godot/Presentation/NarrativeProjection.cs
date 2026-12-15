@@ -20,6 +20,10 @@ public sealed class NarrativePresentationDocument
     }
     public Dictionary<int, NarrativeChapter> Chapters { get; init; } = new();
     public Dictionary<string, NarrativeArt> StoryScenes { get; init; } = new(StringComparer.Ordinal);
+    public Dictionary<string, SceneCast> Casts { get; init; } = new(StringComparer.Ordinal);
+    public NarrativeArt? ScenePortrait(string? cast, string id) =>
+        cast is null ? null : Casts[cast].Resolve(id);
+
     public Dictionary<string, string> Portraits { get; init; } = new(StringComparer.Ordinal);
     public static NarrativePresentationDocument Load(GameText text, PortraitCatalog portraits, string path = "res://data/grayflag-staging.json")
     {
@@ -28,12 +32,41 @@ public sealed class NarrativePresentationDocument
             throw new InvalidOperationException("Unsupported narrative presentation metadata schema.");
         foreach (var id in document.Portraits.Values)
             portraits.Resolve(id);
+        foreach (var cast in document.Casts.Values)
+            cast.Bind();
+        foreach (var scene in document.StoryScenes.Values)
+            if (scene.Cast is { } id && !document.Casts.ContainsKey(id))
+                throw new InvalidOperationException("Unbound narrative cast: " + id);
         text.Format(document.TitleKey);
         text.Format(document.CompletionLabelKey);
         foreach (var chapter in document.Chapters.Values)
             text.Format(chapter.TitleKey);
         return document;
     }
+}
+
+/// <summary>Credits point to the playable cast. The scene remains the sole owner of its portraits.</summary>
+public sealed class SceneCast
+{
+    public string ScenePath { get; init; } = "";
+    public Dictionary<string, string> Actors { get; init; } = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, NarrativeArt> portraits = new(StringComparer.Ordinal);
+
+    internal void Bind()
+    {
+        var scene = AuthoredScene.Load(ScenePath);
+        var art = PresentationJson.Load<SceneActorArt>(scene.ActorArtPath
+            ?? throw new InvalidOperationException("A narrative cast needs a scene with actor artwork."));
+        foreach (var (id, actor) in Actors)
+        {
+            if (!art.Actors.ContainsKey(actor) || !art.Portraits.TryGetValue(actor, out var path)
+                || !path.StartsWith("res://assets/", StringComparison.Ordinal) || path.Contains("..", StringComparison.Ordinal))
+                throw new InvalidOperationException($"No scene portrait for {id}: {actor}.");
+            portraits.Add(id, new NarrativeArt { Source = "/godot/" + path[6..], ResourcePath = path });
+        }
+    }
+
+    public NarrativeArt? Resolve(string id) => portraits.GetValueOrDefault(id);
 }
 
 public sealed class NarrativeChapter
@@ -43,11 +76,25 @@ public sealed class NarrativeChapter
 }
 
 /// <summary>Caller-owned campaign facts and text service, passed explicitly to a read-only presentation.</summary>
-public sealed record NarrativeContext(GameText Text, PortraitCatalog PortraitCatalog, NarrativePresentationDocument Presentation, int CompletedBattles, bool CampaignActive);
+public sealed record NarrativeContext(GameText Text, PortraitCatalog PortraitCatalog, NarrativePresentationDocument Presentation, int CompletedBattles, bool CampaignActive,
+    IReadOnlyList<string>? LastBattleSignals = null)
+{
+    // Only the latest settled battle may answer the next scene. A retreat followed
+    // by a retry must not inherit a response from the abandoned attempt.
+    public static NarrativeContext FromCampaign(GameText text, PortraitCatalog portraits,
+        NarrativePresentationDocument presentation, System.Text.Json.Nodes.JsonObject state)
+    {
+        var history = state["battleHistory"]!.AsArray();
+        var signals = history.LastOrDefault()?["signals"]?.AsArray().Select(id => id!.GetValue<string>()).ToArray();
+        return new(text, portraits, presentation, history.Count, state["status"]!.GetValue<string>() == "active", signals);
+    }
+}
 
 public sealed record CampaignShellView(string Title, string ChapterHeading, int CompletedBattles, int BattleTotal,
     NarrativeArt Art, string ExitLabel, string ProgressLabel, string ArtworkFailureLabel, string ReadingHint = "")
 {
+    public bool Dusk { get; init; }
+    public bool LanternLit { get; init; }
     public string Progress => FormattableString.Invariant($"{CompletedBattles}/{BattleTotal}");
     public double ProgressFraction => BattleTotal == 0 ? 0 : (double)CompletedBattles / BattleTotal;
     public int ProgressSegments => Math.Max(1, BattleTotal);
@@ -94,13 +141,19 @@ public static class NarrativeProjection
         var lastBeat = beatIndex >= story.Beats.Count - 1;
         var text = context.Text;
         var mission = story.Mission is { } source ? new StoryMissionView(text.Format(source.ObjectiveKey), text.Format(source.DangerKey), text.Format(source.LessonKey)) : null;
-        return new StoryView(CampaignShellView.Create(context, story.Chapter, story.Scene),
+        var shell = CampaignShellView.Create(context, story.Chapter, story.Scene);
+        if (shell.Art.Lantern is { } lantern && lantern.Aftermath == story.Id)
+            shell = shell with { Dusk = true, LanternLit = context.LastBattleSignals?.Contains(lantern.Signal, StringComparer.Ordinal) == true };
+        var portrait = context.Presentation.Portraits.TryGetValue(beat.Speaker, out var portraitId)
+            ? context.Presentation.ScenePortrait(shell.Art.Cast, portraitId) ?? context.PortraitCatalog.Resolve(portraitId)
+            : null;
+        return new StoryView(shell,
             text.Format(story.KickerKey), text.Format(story.DateKey), text.Format(story.LocationKey), text.Format(story.TitleKey), text.Format(story.SummaryKey), mission,
-            IdentityNames.Resolve(text, identityNameKeys, beat.Speaker), text.Format(beat.TextKey), context.Presentation.Portraits.TryGetValue(beat.Speaker, out var portraitId) ? context.PortraitCatalog.Resolve(portraitId) : null, beatIndex, story.Beats.Count,
+            IdentityNames.Resolve(text, identityNameKeys, beat.Speaker), text.Format(beat.TextFor(context.LastBattleSignals)), portrait, beatIndex, story.Beats.Count,
             text.Format(!lastBeat ? "ui.story.next_beat"
                 : ending ? context.CampaignActive ? context.Presentation.CompletionLabelKey : "ui.campaign.exit"
                 : "ui.story.continue"), ending,
-            text.Format("ui.story.objective"), text.Format("ui.story.danger"), text.Format("ui.story.lesson"));
+            text.Format("ui.story.objective"), text.Format("ui.story.danger"), text.Format(story.Mission?.LessonLabelKey ?? "ui.story.lesson"));
     }
 
     public static ChoiceView Choice(StoryChoice choice, IReadOnlyCollection<string> availableOptionIds, NarrativeContext context)
@@ -113,7 +166,7 @@ public static class NarrativeProjection
         var options = choice.Options.Select((option, index) => (option, index)).Where(row => available.Contains(row.option.Id))
             .Select(row => new NarrativeChoiceOption(row.option.Id, FormattableString.Invariant($"0{row.index + 1}"), text.Format(row.option.LabelKey),
                 text.Format(row.option.DetailKey), text.Format(row.option.ConsequenceKey))).ToArray();
-        return new ChoiceView(CampaignShellView.Create(context, choice.Chapter), text.Format(choice.PromptKey), text.Format(choice.ContextKey),
-            Array.AsReadOnly(options), text.Format("ui.choice.eyebrow"), text.Format("ui.choice.note"));
+        return new ChoiceView(CampaignShellView.Create(context, choice.Chapter, choice.Scene), text.Format(choice.PromptKey), text.Format(choice.ContextKey),
+            Array.AsReadOnly(options), text.Format("ui.choice.eyebrow"), text.Format(choice.NoteKey ?? "ui.choice.note"));
     }
 }

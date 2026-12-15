@@ -1,18 +1,35 @@
 # C01 river valley campaign witnesses
 
-The current records begin at the first story choice of a fresh river-valley campaign.
-The field cleric now starts one square east at (5,14), away from the commander's
-silhouette. Each recording removes the old (4,14) → (4,13) approach and starts
-the same first cleric order at (5,14) → (5,13). The board topology, objectives,
-number of orders and terminal hashes are unchanged by **this** deployment edit.
-Other opening decisions can have different reach; these are witnesses, not an
-equivalence proof for every possible command.
+Start each route at the first story choice in a new river-valley campaign.
+The field cleric starts at (5,14), one square east of the old deployment.
+The opening and terminal hashes below include the C01 ferry oath triggers;
+a change of a trigger is a change of battle state even if it never fires.
 
-| Choice | Campaign opening | Orders | Conclusion |
+| Choice and approach | Campaign opening | Orders | Conclusion |
 |---|---|---:|---|
-| `steady-advance` | `718d7ce6` | 66 | Primary victory on turn 6, `1f4984d7` |
-| `rush-north-hill` | `6b1e5f20` | 57 | Primary victory on turn 5, `89d4567a` |
-| `steady-advance` lower crossing | `718d7ce6` | 54 | Primary victory on turn 5, `4a633d0f` |
+| `steady-advance` | `1105c989` | 66 | Primary victory on turn 6, `f0d04722` |
+| `rush-north-hill` | `f5849e51` | 57 | Primary victory on turn 5, `16d400e1` |
+| `steady-advance`, lower deck | `1105c989` | 54 | Primary victory on turn 5, `558c2b2a` |
+| `steady-advance`, ferry lit | `1105c989` | 54 | Primary victory on turn 5, `e8776f39` |
+
+## One more step, two different roll calls
+
+Send Elin to (9,15) on turn 1. On turn 2, stay on the deck at (10,15)
+or stop on the east landing (11,15) while the vanguard archer is still
+active. Movement through the landing is not a stop. Taking the light
+does not award a special victory: his surrender counts as one neutralized
+vanguard, and the central pass and remaining vanguards still matter.
+The optional route is legal from either deployment; this paired witness uses
+the same `steady-advance` opening for both sides of the comparison.
+
+`C01MissionChecks` derives the second lower route from the first. At
+zero-based index 15 it extends the path by one cell; 17 and 18 wait instead
+of attacking a fighter who has left the field, and 33 starts from shore.
+The harness checks legal dispatch, live AI decisions, the lamp and answer
+signals, a save round-trip, the roll call, and entry into the next battle.
+The two conclusions are examples, not an equivalence or balance proof.
+Unlike a choice menu or a local UI toggle, the settled reply reads the
+completed battle signals. Undo before settlement restores the active archer.
 
 ## Historical notes on earlier route changes
 

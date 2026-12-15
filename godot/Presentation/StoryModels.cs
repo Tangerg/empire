@@ -45,7 +45,14 @@ public sealed class StoryDocument
                 if (!IdentityNameKeys.ContainsKey(beat.Speaker))
                     throw new InvalidOperationException($"Unknown narrative speaker {beat.Speaker} in {story.Id}/{beat.Id}.");
                 text.Format(beat.TextKey);
+                if (beat.Reply is { } reply)
+                {
+                    if (string.IsNullOrWhiteSpace(reply.Signal))
+                        throw new InvalidOperationException($"Missing reply signal in {story.Id}/{beat.Id}.");
+                    text.Format(reply.TextKey);
+                }
             }
+            if (story.Mission?.LessonLabelKey is { } lessonLabel) text.Format(lessonLabel);
             if (story.Mission is { } mission)
                 foreach (var key in new[] { mission.ObjectiveKey, mission.DangerKey, mission.LessonKey })
                     text.Format(key);
@@ -53,6 +60,7 @@ public sealed class StoryDocument
         foreach (var choice in Choices)
         {
             Unique(choice.Options.Select(option => option.Id), $"option in {choice.Id}");
+            if (choice.NoteKey is { } note) text.Format(note);
             text.Format(choice.PromptKey);
             text.Format(choice.ContextKey);
             foreach (var option in choice.Options)
@@ -99,22 +107,33 @@ public sealed class StoryBeat
     public string Id { get; init; } = "";
     public string Speaker { get; init; } = "";
     public string TextKey { get; init; } = "";
+    public StoryReply? Reply { get; init; }
+
+    public string TextFor(IReadOnlyList<string>? signals) =>
+        Reply is { } reply && signals?.Contains(reply.Signal, StringComparer.Ordinal) == true ? reply.TextKey : TextKey;
 }
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record StoryReply(string Signal, string TextKey);
+
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed class StoryMission
 {
     public string ObjectiveKey { get; init; } = "";
     public string DangerKey { get; init; } = "";
     public string LessonKey { get; init; } = "";
+    public string? LessonLabelKey { get; init; }
 }
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed class StoryChoice
 {
+    public string? Scene { get; init; }
     public string Id { get; init; } = "";
     public int Chapter
     {
         get; init;
     }
+    public string? NoteKey { get; init; }
     public string PromptKey { get; init; } = "";
     public string ContextKey { get; init; } = "";
     public List<StoryChoiceOption> Options { get; init; } = new();

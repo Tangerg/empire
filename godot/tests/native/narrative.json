@@ -1618,9 +1618,9 @@
         "chapter": 1,
         "kicker": "序章",
         "title": "一双没有补好的靴子",
-        "date": "战役第 0 年 · 初夏（断冠纪第 318 年）",
+        "date": "断冠纪 318 年 · 初夏 · 破晓前",
         "location": "灰境边防营地",
-        "scene": "C01-CH01-S01",
+        "scene": "C01-CAMP-DAWN",
         "summary": "在战争成为地图上的箭头以前，它先是一双漏水的靴子。十八岁的莱娅第一次得到独立指挥权。",
         "beats": [
           {
@@ -1645,48 +1645,48 @@
         "id": "c01/brief-01",
         "chapter": 1,
         "kicker": "第一章 · 战斗 01",
-        "title": "双子丘陵 · 坡街夺村",
-        "date": "战役第 0 年 · 初夏",
-        "location": "灰境北丘 · 三层坡街",
+        "title": "双子丘陵 · 古关遗址",
+        "date": "同日 · 晨光初照",
+        "location": "灰境北丘 · 古关遗址",
         "scene": "C01-CH01-S01",
-        "summary": "帝国前锋封住中央市场，北街的斥候回不来。莱娅第一次独立指挥：拿下市场，给仍在高处的人留出退路。",
+        "summary": "北岭斥候被困。上桥直抵关口。下桥那盏渡灯，已有十年没向白河那头报过平安。",
         "beats": [
           {
             "speaker": "roderick",
-            "text": "低处的工坊能收拢队伍。西坡直通市场，东巷也能上去，但得绕过仓房。"
+            "text": "看那弓手的手腕。两股灰线，一股白线。以前两岸抬伤员的船夫，都系这个结。"
           },
           {
             "speaker": "laiya",
-            "text": "帝国前锋还没站稳。守住市场的街口，我们就能接应北街的斥候，不用一路追击。"
+            "text": "那就叫他看见灯。上桥的人别等，先把退路抢下来。谁走下桥，替我试一试。"
           },
           {
             "speaker": "narrator",
-            "text": "两份互称对方先越境的军报，在同一个清晨把年轻人推向彼此。"
+            "text": "旧渡约只有一句：白灯过水，渡工收弓。两份互指对方先越境的军令里，谁都没提它。"
           }
         ],
         "mission": {
-          "objective": "让莱娅存活，占领中央市场并击退三名前锋；不必追击其余敌军。",
-          "danger": "若让托伦先上北街，他将带伤开战。西坡能就近接应，东巷可绕到敌侧；不要隔着挡墙互相等。",
-          "lesson": "辨认能走的坡口与挡墙，用朝向、援护和伤害预测守住街口。"
+          "objective": "保住莱娅，夺回中央关口，击退三名前锋。",
+          "danger": "上桥离关口近。绕去下桥点灯，正面会少一个人。",
+          "lesson": "在下桥东岸停步点灯。若弓手还在，他会归降，也算击退。"
         }
       },
       {
         "id": "c01/aftermath-01",
         "chapter": 1,
         "kicker": "战后",
-        "title": "相同日期的命令",
-        "date": "战役第 0 年 · 初夏",
-        "location": "双子丘陵 · 中央市场",
+        "title": "点名",
+        "date": "同日 · 日落前",
+        "location": "双子丘陵 · 中央关口",
         "scene": "C01-CH01-S01",
-        "summary": "胜利没有解释战争。帝国尸体上的调令与洛恩军令在同一天签发。",
+        "summary": "缴来的帝国调令和洛恩军令签在同一天。两封信都说，自己是来收复失地的。",
         "beats": [
           {
             "speaker": "laiya",
-            "text": "如果他们也收到“洛恩先越境”的命令呢？"
+            "text": "罗德里克，我把两份军令都看完了。那个系灰白绳结的弓手……上面没写他的名字。"
           },
           {
             "speaker": "roderick",
-            "text": "怀疑可以让你再看一遍证据。不能让它替你拖延下一次决定。"
+            "text": "你要记的名字，本来就不在军令上。留一行吧。等过了白河，去渡口问。"
           }
         ]
       },
@@ -2482,20 +2482,20 @@
       {
         "id": "c01/choice-first-command",
         "chapter": 1,
-        "prompt": "莱娅如何开始第一次指挥？",
-        "context": "市场是低处工坊和北街之间的中转点。先遣队能抢到高处，却会离开罗德里克的援护。",
+        "prompt": "“旗官，让我先过去吧。”",
+        "context": "托伦用麻绳把裂开的靴底扎了两圈。北岭的求救旗，又往下落了一截。",
         "options": [
           {
             "id": "rush-north-hill",
-            "label": "先遣北街",
-            "detail": "让托伦带伤从北街开战，就近接应斥候，再沿坡下到市场。",
-            "consequence": "提高“果断”，并真实承担救援成本。"
+            "label": "先遣北岭",
+            "detail": "“托伦，去接他们。我们随后就到。”",
+            "consequence": "托伦抢到上桥桥头，但会带伤开战。"
           },
           {
             "id": "steady-advance",
-            "label": "沿西坡整队",
-            "detail": "保持队形和援护，从低处上西坡，在市场前接住帝国前锋。",
-            "consequence": "提高“克制”，保留完整阵线。"
+            "label": "低台整队",
+            "detail": "“把靴子补好。我们一起走。”",
+            "consequence": "托伦安然无伤，从较远的西侧低台出发。"
           }
         ]
       },
@@ -2853,9 +2853,9 @@
         "progress": "0/16",
         "progressFraction": 0,
         "progressSegments": 16,
-        "backdropSource": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s01.png",
+        "backdropSource": "original Twin Hills camp before dawn",
         "kicker": "序章",
-        "date": "战役第 0 年 · 初夏（断冠纪第 318 年）",
+        "date": "断冠纪 318 年 · 初夏 · 破晓前",
         "location": "灰境边防营地",
         "title": "一双没有补好的靴子",
         "summary": "在战争成为地图上的箭头以前，它先是一双漏水的靴子。十八岁的莱娅第一次得到独立指挥权。",
@@ -3015,16 +3015,16 @@
         "progress": "0/16",
         "progressFraction": 0,
         "progressSegments": 16,
-        "backdropSource": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s01.png",
+        "backdropSource": "original Twin Hills camp before dawn",
         "kicker": "序章",
-        "date": "战役第 0 年 · 初夏（断冠纪第 318 年）",
+        "date": "断冠纪 318 年 · 初夏 · 破晓前",
         "location": "灰境边防营地",
         "title": "一双没有补好的靴子",
         "summary": "在战争成为地图上的箭头以前，它先是一双漏水的靴子。十八岁的莱娅第一次得到独立指挥权。",
         "mission": null,
         "speaker": "罗德里克",
         "text": "旗官先看撤路，再看高地。士兵不会因为你的答案正确，就少走一里泥。",
-        "portraitSource": "/godot/assets/runtime/narrative-static/char-roderick-01.png",
+        "portraitSource": "/godot/assets/ruins-c01/portrait-roderick.png",
         "narration": false,
         "beatDots": [
           true,
@@ -3177,16 +3177,16 @@
         "progress": "0/16",
         "progressFraction": 0,
         "progressSegments": 16,
-        "backdropSource": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s01.png",
+        "backdropSource": "original Twin Hills camp before dawn",
         "kicker": "序章",
-        "date": "战役第 0 年 · 初夏（断冠纪第 318 年）",
+        "date": "断冠纪 318 年 · 初夏 · 破晓前",
         "location": "灰境边防营地",
         "title": "一双没有补好的靴子",
         "summary": "在战争成为地图上的箭头以前，它先是一双漏水的靴子。十八岁的莱娅第一次得到独立指挥权。",
         "mission": null,
         "speaker": "莱娅",
         "text": "我会把他们都带回来。",
-        "portraitSource": "/godot/assets/runtime/narrative-static/char-leia-01.png",
+        "portraitSource": "/godot/assets/ruins-c01/portrait-laiya.png",
         "narration": false,
         "beatDots": [
           true,
@@ -3339,16 +3339,16 @@
         "progress": "0/16",
         "progressFraction": 0,
         "progressSegments": 16,
-        "backdropSource": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s01.png",
+        "backdropSource": "original Twin Hills camp before dawn",
         "kicker": "序章",
-        "date": "战役第 0 年 · 初夏（断冠纪第 318 年）",
+        "date": "断冠纪 318 年 · 初夏 · 破晓前",
         "location": "灰境边防营地",
         "title": "一双没有补好的靴子",
         "summary": "在战争成为地图上的箭头以前，它先是一双漏水的靴子。十八岁的莱娅第一次得到独立指挥权。",
         "mission": null,
         "speaker": "罗德里克",
         "text": "别许一个你还不知道怎样兑现的誓。先记住他们的名字。",
-        "portraitSource": "/godot/assets/runtime/narrative-static/char-roderick-01.png",
+        "portraitSource": "/godot/assets/ruins-c01/portrait-roderick.png",
         "narration": false,
         "beatDots": [
           true,
@@ -3501,29 +3501,29 @@
         "progress": "0/16",
         "progressFraction": 0,
         "progressSegments": 16,
-        "backdropSource": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s01.png",
+        "backdropSource": "original Twin Hills ferry landing",
         "kicker": "第一章 · 战斗 01",
-        "date": "战役第 0 年 · 初夏",
-        "location": "灰境北丘 · 三层坡街",
-        "title": "双子丘陵 · 坡街夺村",
-        "summary": "帝国前锋封住中央市场，北街的斥候回不来。莱娅第一次独立指挥：拿下市场，给仍在高处的人留出退路。",
+        "date": "同日 · 晨光初照",
+        "location": "灰境北丘 · 古关遗址",
+        "title": "双子丘陵 · 古关遗址",
+        "summary": "北岭斥候被困。上桥直抵关口。下桥那盏渡灯，已有十年没向白河那头报过平安。",
         "mission": [
           {
             "label": "胜利目标",
-            "text": "让莱娅存活，占领中央市场并击退三名前锋；不必追击其余敌军。"
+            "text": "保住莱娅，夺回中央关口，击退三名前锋。"
           },
           {
             "label": "战场风险",
-            "text": "若让托伦先上北街，他将带伤开战。西坡能就近接应，东巷可绕到敌侧；不要隔着挡墙互相等。"
+            "text": "上桥离关口近。绕去下桥点灯，正面会少一个人。"
           },
           {
-            "label": "机制主题",
-            "text": "辨认能走的坡口与挡墙，用朝向、援护和伤害预测守住街口。"
+            "label": "旧渡约",
+            "text": "在下桥东岸停步点灯。若弓手还在，他会归降，也算击退。"
           }
         ],
         "speaker": "罗德里克",
-        "text": "低处的工坊能收拢队伍。西坡直通市场，东巷也能上去，但得绕过仓房。",
-        "portraitSource": "/godot/assets/runtime/narrative-static/char-roderick-01.png",
+        "text": "看那弓手的手腕。两股灰线，一股白线。以前两岸抬伤员的船夫，都系这个结。",
+        "portraitSource": "/godot/assets/ruins-c01/portrait-roderick.png",
         "narration": false,
         "beatDots": [
           true,
@@ -3675,29 +3675,29 @@
         "progress": "0/16",
         "progressFraction": 0,
         "progressSegments": 16,
-        "backdropSource": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s01.png",
+        "backdropSource": "original Twin Hills ferry landing",
         "kicker": "第一章 · 战斗 01",
-        "date": "战役第 0 年 · 初夏",
-        "location": "灰境北丘 · 三层坡街",
-        "title": "双子丘陵 · 坡街夺村",
-        "summary": "帝国前锋封住中央市场，北街的斥候回不来。莱娅第一次独立指挥：拿下市场，给仍在高处的人留出退路。",
+        "date": "同日 · 晨光初照",
+        "location": "灰境北丘 · 古关遗址",
+        "title": "双子丘陵 · 古关遗址",
+        "summary": "北岭斥候被困。上桥直抵关口。下桥那盏渡灯，已有十年没向白河那头报过平安。",
         "mission": [
           {
             "label": "胜利目标",
-            "text": "让莱娅存活，占领中央市场并击退三名前锋；不必追击其余敌军。"
+            "text": "保住莱娅，夺回中央关口，击退三名前锋。"
           },
           {
             "label": "战场风险",
-            "text": "若让托伦先上北街，他将带伤开战。西坡能就近接应，东巷可绕到敌侧；不要隔着挡墙互相等。"
+            "text": "上桥离关口近。绕去下桥点灯，正面会少一个人。"
           },
           {
-            "label": "机制主题",
-            "text": "辨认能走的坡口与挡墙，用朝向、援护和伤害预测守住街口。"
+            "label": "旧渡约",
+            "text": "在下桥东岸停步点灯。若弓手还在，他会归降，也算击退。"
           }
         ],
         "speaker": "莱娅",
-        "text": "帝国前锋还没站稳。守住市场的街口，我们就能接应北街的斥候，不用一路追击。",
-        "portraitSource": "/godot/assets/runtime/narrative-static/char-leia-01.png",
+        "text": "那就叫他看见灯。上桥的人别等，先把退路抢下来。谁走下桥，替我试一试。",
+        "portraitSource": "/godot/assets/ruins-c01/portrait-laiya.png",
         "narration": false,
         "beatDots": [
           true,
@@ -3849,28 +3849,28 @@
         "progress": "0/16",
         "progressFraction": 0,
         "progressSegments": 16,
-        "backdropSource": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s01.png",
+        "backdropSource": "original Twin Hills ferry landing",
         "kicker": "第一章 · 战斗 01",
-        "date": "战役第 0 年 · 初夏",
-        "location": "灰境北丘 · 三层坡街",
-        "title": "双子丘陵 · 坡街夺村",
-        "summary": "帝国前锋封住中央市场，北街的斥候回不来。莱娅第一次独立指挥：拿下市场，给仍在高处的人留出退路。",
+        "date": "同日 · 晨光初照",
+        "location": "灰境北丘 · 古关遗址",
+        "title": "双子丘陵 · 古关遗址",
+        "summary": "北岭斥候被困。上桥直抵关口。下桥那盏渡灯，已有十年没向白河那头报过平安。",
         "mission": [
           {
             "label": "胜利目标",
-            "text": "让莱娅存活，占领中央市场并击退三名前锋；不必追击其余敌军。"
+            "text": "保住莱娅，夺回中央关口，击退三名前锋。"
           },
           {
             "label": "战场风险",
-            "text": "若让托伦先上北街，他将带伤开战。西坡能就近接应，东巷可绕到敌侧；不要隔着挡墙互相等。"
+            "text": "上桥离关口近。绕去下桥点灯，正面会少一个人。"
           },
           {
-            "label": "机制主题",
-            "text": "辨认能走的坡口与挡墙，用朝向、援护和伤害预测守住街口。"
+            "label": "旧渡约",
+            "text": "在下桥东岸停步点灯。若弓手还在，他会归降，也算击退。"
           }
         ],
         "speaker": "断冠纪事",
-        "text": "两份互称对方先越境的军报，在同一个清晨把年轻人推向彼此。",
+        "text": "旧渡约只有一句：白灯过水，渡工收弓。两份互指对方先越境的军令里，谁都没提它。",
         "portraitSource": null,
         "narration": true,
         "beatDots": [
@@ -4023,16 +4023,16 @@
         "progress": "0/16",
         "progressFraction": 0,
         "progressSegments": 16,
-        "backdropSource": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s01.png",
+        "backdropSource": "original Twin Hills ferry landing",
         "kicker": "战后",
-        "date": "战役第 0 年 · 初夏",
-        "location": "双子丘陵 · 中央市场",
-        "title": "相同日期的命令",
-        "summary": "胜利没有解释战争。帝国尸体上的调令与洛恩军令在同一天签发。",
+        "date": "同日 · 日落前",
+        "location": "双子丘陵 · 中央关口",
+        "title": "点名",
+        "summary": "缴来的帝国调令和洛恩军令签在同一天。两封信都说，自己是来收复失地的。",
         "mission": null,
         "speaker": "莱娅",
-        "text": "如果他们也收到“洛恩先越境”的命令呢？",
-        "portraitSource": "/godot/assets/runtime/narrative-static/char-leia-01.png",
+        "text": "罗德里克，我把两份军令都看完了。那个系灰白绳结的弓手……上面没写他的名字。",
+        "portraitSource": "/godot/assets/ruins-c01/portrait-laiya.png",
         "narration": false,
         "beatDots": [
           true,
@@ -4183,16 +4183,16 @@
         "progress": "0/16",
         "progressFraction": 0,
         "progressSegments": 16,
-        "backdropSource": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s01.png",
+        "backdropSource": "original Twin Hills ferry landing",
         "kicker": "战后",
-        "date": "战役第 0 年 · 初夏",
-        "location": "双子丘陵 · 中央市场",
-        "title": "相同日期的命令",
-        "summary": "胜利没有解释战争。帝国尸体上的调令与洛恩军令在同一天签发。",
+        "date": "同日 · 日落前",
+        "location": "双子丘陵 · 中央关口",
+        "title": "点名",
+        "summary": "缴来的帝国调令和洛恩军令签在同一天。两封信都说，自己是来收复失地的。",
         "mission": null,
         "speaker": "罗德里克",
-        "text": "怀疑可以让你再看一遍证据。不能让它替你拖延下一次决定。",
-        "portraitSource": "/godot/assets/runtime/narrative-static/char-roderick-01.png",
+        "text": "你要记的名字，本来就不在军令上。留一行吧。等过了白河，去渡口问。",
+        "portraitSource": "/godot/assets/ruins-c01/portrait-roderick.png",
         "narration": false,
         "beatDots": [
           true,
@@ -20526,27 +20526,27 @@
         "progress": "0/16",
         "progressFraction": 0,
         "progressSegments": 16,
-        "backdropSource": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/arch-three-bridges.png",
+        "backdropSource": "original Twin Hills ferry landing",
         "eyebrow": "需要作出决定",
-        "prompt": "莱娅如何开始第一次指挥？",
-        "context": "市场是低处工坊和北街之间的中转点。先遣队能抢到高处，却会离开罗德里克的援护。",
+        "prompt": "“旗官，让我先过去吧。”",
+        "context": "托伦用麻绳把裂开的靴底扎了两圈。北岭的求救旗，又往下落了一截。",
         "options": [
           {
             "id": "rush-north-hill",
             "number": "01",
-            "label": "先遣北街",
-            "detail": "让托伦带伤从北街开战，就近接应斥候，再沿坡下到市场。",
-            "consequence": "提高“果断”，并真实承担救援成本。"
+            "label": "先遣北岭",
+            "detail": "“托伦，去接他们。我们随后就到。”",
+            "consequence": "托伦抢到上桥桥头，但会带伤开战。"
           },
           {
             "id": "steady-advance",
             "number": "02",
-            "label": "沿西坡整队",
-            "detail": "保持队形和援护，从低处上西坡，在市场前接住帝国前锋。",
-            "consequence": "提高“克制”，保留完整阵线。"
+            "label": "低台整队",
+            "detail": "“把靴子补好。我们一起走。”",
+            "consequence": "托伦安然无伤，从较远的西侧低台出发。"
           }
         ],
-        "note": "选择会写入战役存档，并在后续关卡、关系或资源中兑现。"
+        "note": "部署会写入战役存档。无论选哪一边，都能派人去下桥点灯。"
       }
     },
     {
@@ -59569,26 +59569,26 @@
         "progressSegments": 16,
         "backdropSource": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s01.png",
         "kicker": "第一章 · 战斗 01",
-        "date": "战役第 0 年 · 初夏",
-        "location": "灰境北丘 · 三层坡街",
-        "title": "双子丘陵 · 坡街夺村",
-        "summary": "帝国前锋封住中央市场，北街的斥候回不来。莱娅第一次独立指挥：拿下市场，给仍在高处的人留出退路。",
+        "date": "同日 · 晨光初照",
+        "location": "灰境北丘 · 古关遗址",
+        "title": "双子丘陵 · 古关遗址",
+        "summary": "北岭斥候被困。上桥直抵关口。下桥那盏渡灯，已有十年没向白河那头报过平安。",
         "mission": [
           {
             "label": "胜利目标",
-            "text": "让莱娅存活，占领中央市场并击退三名前锋；不必追击其余敌军。"
+            "text": "保住莱娅，夺回中央关口，击退三名前锋。"
           },
           {
             "label": "战场风险",
-            "text": "若让托伦先上北街，他将带伤开战。西坡能就近接应，东巷可绕到敌侧；不要隔着挡墙互相等。"
+            "text": "上桥离关口近。绕去下桥点灯，正面会少一个人。"
           },
           {
             "label": "机制主题",
-            "text": "辨认能走的坡口与挡墙，用朝向、援护和伤害预测守住街口。"
+            "text": "在下桥东岸停步点灯。若弓手还在，他会归降，也算击退。"
           }
         ],
         "speaker": "罗德里克",
-        "text": "低处的工坊能收拢队伍。西坡直通市场，东巷也能上去，但得绕过仓房。",
+        "text": "看那弓手的手腕。两股灰线，一股白线。以前两岸抬伤员的船夫，都系这个结。",
         "portraitSource": "/godot/assets/runtime/narrative-static/char-roderick-01.png",
         "narration": false,
         "beatDots": [
@@ -60246,7 +60246,7 @@
         "progressSegments": 16,
         "backdropSource": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s01.png",
         "kicker": "序章",
-        "date": "战役第 0 年 · 初夏（断冠纪第 318 年）",
+        "date": "断冠纪 318 年 · 初夏 · 破晓前",
         "location": "灰境边防营地",
         "title": "一双没有补好的靴子",
         "summary": "在战争成为地图上的箭头以前，它先是一双漏水的靴子。十八岁的莱娅第一次得到独立指挥权。",

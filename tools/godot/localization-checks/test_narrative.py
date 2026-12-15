@@ -18,12 +18,18 @@ class NativeNarrativeContract(unittest.TestCase):
         source = Path(__file__).resolve().parents[3]
         for name in ["godot/data/grayflag-campaign.json", "godot/data/grayflag-story.json", "godot/data/grayflag-staging.json",
                      "godot/data/grayflag-content-text.json", "godot/data/portrait-catalog.json",
-                     "godot/data/tactical-hud-art.json", "godot/Localization/zh_CN.po"]:
+                     "godot/data/tactical-hud-art.json", "godot/Localization/zh_CN.po", "godot/data/grayflag-campaign-levels.json",
+                     "godot/data/scenes/c01-01.json", "godot/data/ruins-c01-actors.json",
+                     "godot/assets/ruins-c01/ferry_dusk.gdshader"]:
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source / name, target)
         portraits = json.loads((source / "godot/data/portrait-catalog.json").read_text())["portraits"]
-        for asset in portraits.values():
+        staging = json.loads((source / "godot/data/grayflag-staging.json").read_text())
+        actors = json.loads((source / "godot/data/ruins-c01-actors.json").read_text())["portraits"]
+        cast = [dict(resourcePath=actors[key]) for key in staging["casts"]["twin-hills"]["actors"].values()]
+        scenes = [row for row in staging["storyScenes"].values() if "cast" in row]
+        for asset in [*portraits.values(), *cast, *scenes]:
             relative = Path("godot") / asset["resourcePath"].removeprefix("res://")
             (self.root / relative).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source / relative, self.root / relative)
@@ -43,6 +49,16 @@ class NativeNarrativeContract(unittest.TestCase):
 
     def test_native_source_is_complete(self):
         with contextlib.redirect_stdout(io.StringIO()):
+            validate(self.root)
+
+    def test_reply_requires_a_real_preceding_signal(self):
+        self.change("grayflag-story.json", lambda value: value["stories"][2]["beats"][0]["reply"].update(signal="unreachable"))
+        with self.assertRaisesRegex(CatalogError, "No preceding battle emits"):
+            validate(self.root)
+
+    def test_out_of_cast_portrait(self):
+        self.change("grayflag-staging.json", lambda value: value["casts"]["twin-hills"]["actors"].update(laiya="missing-face"))
+        with self.assertRaisesRegex(CatalogError, "Unbound cast member"):
             validate(self.root)
 
     def test_missing_key(self):

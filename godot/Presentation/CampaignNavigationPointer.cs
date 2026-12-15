@@ -41,10 +41,31 @@ internal static class CampaignNavigationPointer
                 {
                     if (System.Math.Max(System.Math.Abs(x), System.Math.Abs(y)) != radius)
                         continue;
-                    var global = center + new Vector2(x, y);
+                    var global = center.Round() + new Vector2(x, y);
                     if (map.GetGlobalRect().HasPoint(global) && pick(global) == expected)
                         return global;
                 }
+        // In idle inspection there is deliberately no move pin. The old fixed
+        // eight screen pixels ignore zoom and can miss *all* of a tile's visible
+        // rim. Probe inside its actual projected triangles. This still asks the
+        // mounted board for an exact hit, never an action on a covered pixel.
+        if (expected.Kind == TacticalHitKind.Ground && screen.Board.IsVisibleInTree())
+        {
+            var cell = new Coord(expected.Cell.X, expected.Cell.Y);
+            var transform = screen.Board.GetGlobalTransformWithCanvas();
+            foreach (var triangle in screen.Board.Projection.Triangles)
+            {
+                if (triangle.Cell != cell) continue;
+                foreach (var fraction in new[] { .80f, .92f, .66f })
+                for (var step = 0; step <= 6; step++)
+                {
+                    var rim = triangle.ProjectedB.Lerp(triangle.ProjectedC, step / 6f);
+                    var global = center.Lerp(transform * rim, fraction).Round();
+                    if (map.GetGlobalRect().HasPoint(global) && pick(global) == expected)
+                        return global;
+                }
+            }
+        }
         return null;
     }
 }

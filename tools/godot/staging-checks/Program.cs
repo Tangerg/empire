@@ -70,6 +70,17 @@ foreach (var item in oracle["cases"]!.AsArray().OfType<JsonObject>())
     var originalNote = pending ? "离开战场后将从本关开局重新开始。" : "进入战斗后自动保留关前存档。";
     Check("historical staging action note", expected["actionNote"], JsonValue.Create(originalNote));
     expected["actionNote"] = originalNote + "战斗窗口至少 960×640，会按需扩大。";
+    if (view.LevelId == "c01-01")
+    {
+        // Preserve the frozen adapter evidence, then check the new full-bleed, single-scene handover.
+        const string previous = "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/";
+        Check("historical pass chapter", expected["chapterSource"], JsonValue.Create(previous + "arch-three-bridges.png"));
+        Check("historical pass panel", expected["briefingSource"], JsonValue.Create(previous + "ch01-s01.png"));
+        Check("historical pass briefing", expected["description"], JsonValue.Create("第一次指挥：夺取高地，也承担冒进的后果。"));
+        expected["chapterSource"] = "original Twin Hills ferry landing";
+        expected["briefingSource"] = null;
+        expected["description"] = "第一次指挥：穿过古关遗迹，夺回中央关口，为北岭斥候打开退路。";
+    }
     // The native identity delta is limited to Torren and Elin; retain other frozen assertions.
     for (var index = 0; index < view.Roster.Count; index++)
     {
@@ -236,8 +247,19 @@ catch (InvalidOperationException) { checks++; }
         Check("chapter title no longer duplicated per level", JsonValue.Create(level.Value!.AsObject().ContainsKey("chapterTitle")), JsonValue.Create(false));
         var chapter = exported["chapters"]![level.Value!["chapter"]!.GetValue<int>().ToString(CultureInfo.InvariantCulture)]!;
         Check("shared chapter owns staging label", JsonValue.Create(messages.Format(Text(chapter["titleKey"]))), previous["chapterTitle"]);
-        foreach (var field in new[] { "chapter", "order", "briefingId", "chapterArt", "briefingArt" })
+        foreach (var field in new[] { "chapter", "order", "briefingId" })
             Check($"unchanged level presentation {level.Key}.{field}", normalized!["levels"]![level.Key]![field], previous[field]);
+        if (level.Key == "c01-01")
+        {
+            var scene = Text(level.Value["scene"]);
+            Check("illustrated first stage", JsonValue.Create(scene), JsonValue.Create("C01-CH01-S01"));
+            Check("illustrated first-stage actors", exported["storyScenes"]![scene]!["cast"], JsonValue.Create("twin-hills"));
+            Check("single owner for pass artwork", JsonValue.Create(level.Value.AsObject().ContainsKey("chapterArt")
+                || level.Value.AsObject().ContainsKey("briefingArt")), JsonValue.Create(false));
+        }
+        else
+            foreach (var field in new[] { "chapterArt", "briefingArt" })
+                Check($"unchanged level presentation {level.Key}.{field}", normalized!["levels"]![level.Key]![field], previous[field]);
     }
     var art = portraits.Portraits.Keys.Select(id => JsonSerializer.SerializeToNode(portraits.Resolve(id), serialization)!.AsObject()).Concat(
         exported["levels"]!.AsObject().SelectMany(pair => new[] { pair.Value!["chapterArt"], pair.Value!["briefingArt"] }.OfType<JsonObject>()));

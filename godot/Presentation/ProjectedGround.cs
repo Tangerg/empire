@@ -21,6 +21,8 @@ internal partial class ProjectedGround : Node2D
     private Sprite2D? _flatMargin;
     private SubViewport? _waterMask;
     private ShaderMaterial? _waterMaterial;
+    internal void LightSource(Vector2? foot) =>
+        _waterMaterial?.SetShaderParameter("lantern", foot ?? new Vector2(-500,-500));
     private CanvasItemMaterial? _viewportBlend;
     private readonly List<Polygon2D> _surfaces = new();
     private BoardProjection? _projection;
@@ -29,7 +31,8 @@ internal partial class ProjectedGround : Node2D
     private CliffSurfaceMaterial? _cliff;
     private readonly Dictionary<(Vector2 Logical, Vector2 Projected), Color> _shades = new();
 
-    internal static ProjectedGround Create(GroundSurfaceRules rules, Node2D logicalGround, Vector2I size, (Node2D Mask, Shader Shader)? waterSurface = null, bool pixelArt = false)
+    internal static ProjectedGround Create(GroundSurfaceRules rules, Node2D logicalGround, Vector2I size, (Node2D Mask, Shader Shader)? waterSurface = null, bool pixelArt = false,
+        IReadOnlyList<SunCaster>? sunCasters = null, ShaderMaterial? standing = null)
     {
         var projection = rules.Projection;
         var result = new ProjectedGround { Name = "ProjectedGround", _cliff = rules.Cliff, _projection = projection, _pixelArt = pixelArt };
@@ -66,7 +69,8 @@ internal partial class ProjectedGround : Node2D
                     Shader = water.Shader
                 };
                 result._waterMaterial.SetShaderParameter("water_mask", result._waterMask.GetTexture());
-                result._waterMaterial.SetShaderParameter("logical_size", (Vector2)size * 32);
+                if (sunCasters is not null)
+                    ValleyLight.Bind(result._waterMaterial, projection, size, sunCasters, standing);
             }
             var normals = new Dictionary<(Vector2 Logical, Vector2 Projected), Vector3>();
             foreach (var triangle in projection.Triangles)
@@ -86,7 +90,7 @@ internal partial class ProjectedGround : Node2D
                 var key = (logical, projected);
                 normals[key] = normals.GetValueOrDefault(key) + normal;
             }
-            var light = new Vector3(-0.4f, -0.6f, 1).Normalized();
+            var light = sunCasters is null ? new Vector3(-0.4f, -0.6f, 1).Normalized() : ValleyLight.Direction;
             Color Shade(Vector2 logical, Vector2 projected)
             {
                 var normal = normals[(logical, projected)].Normalized();
@@ -94,7 +98,7 @@ internal partial class ProjectedGround : Node2D
                 return new Color(strength, strength, strength);
             }
             foreach (var key in normals.Keys)
-                result._shades.Add(key, pixelArt ? Colors.White : Shade(key.Logical, key.Projected));
+                result._shades.Add(key, pixelArt && sunCasters is null ? Colors.White : Shade(key.Logical, key.Projected));
             result._projection = projection;
             projection.DepthPartitionsChanged += result.RebuildPartitions;
             result.RebuildPartitions();
@@ -190,7 +194,23 @@ internal partial class ProjectedGround : Node2D
                     {
                         indices.Add(Enumerable.Range(vertices.Count, patch.Vertices.Count).ToArray());
                         vertices.AddRange(patch.Vertices.Select(vertex => vertex.Projected));
-                        colors.AddRange(Enumerable.Repeat(tint, patch.Vertices.Count));
+                        if (_waterMaterial is not null && _pixelArt)
+                        {
+                            // Cool contact occlusion below the stone lip, pale warm cap above it.
+                            var normal = new Vector3(face.LowerCell.X - face.HigherCell.X, face.LowerCell.Y - face.HigherCell.Y, 0);
+                            var incident = Mathf.Clamp(.5f + normal.Dot(ValleyLight.Direction) * .67f, 0, 1);
+                            foreach (var v in patch.Vertices)
+                            {
+                                var offset = (v.Logical - face.LogicalA).Dot(face.LogicalB - face.LogicalA)
+                                    / face.LogicalA.DistanceSquaredTo(face.LogicalB);
+                                var cap = face.ProjectedA.Lerp(face.ProjectedB, offset).Y;
+                                var toe = face.ProjectedD.Lerp(face.ProjectedC, offset).Y;
+                                var depth = Mathf.Clamp((v.Projected.Y - cap) / Mathf.Max(1, toe - cap), 0, 1);
+                                var shade = new Color(.68f,.78f,1.00f).Lerp(new Color(1.16f,1.04f,.91f), incident);
+                                colors.Add(tint * shade.Lerp(new Color(.47f,.57f,.76f), depth * depth * .90f));
+                            }
+                        }
+                        else colors.AddRange(Enumerable.Repeat(tint, patch.Vertices.Count));
                         var edge = face.LogicalB - face.LogicalA;
                         uv.AddRange(patch.Vertices.Select(vertex =>
                         {
@@ -308,6 +328,7 @@ internal partial class ProjectedGround : Node2D
         if (_waterMaterial is not null)
         {
             _waterMaterial.SetShaderParameter("water_mask", default(Variant));
+            _waterMaterial.SetShaderParameter("relief", default(Variant));
             _waterMaterial.Dispose();
             _waterMaterial = null;
         }

@@ -17,6 +17,7 @@ public partial class StoryScreen : Control
     private bool ending;
     private int generation;
     private bool submitted;
+    private bool briefExpanded;
     private GridContainer? missionGrid;
     private GridContainer? actionGrid;
     private GridContainer? choiceGrid;
@@ -77,7 +78,7 @@ public partial class StoryScreen : Control
         PresentedChoice = view;
         var body = Card();
         body.AddChild(CampaignShell.Text(view.Eyebrow, 16, "#e2bb69", "ChoiceEyebrow"));
-        body.AddChild(CampaignShell.Text(view.Prompt, 32, "#f6ead2", "ChoicePrompt"));
+        body.AddChild(CampaignShell.Text(view.Prompt, shell.FieldStage ? 26 : 32, "#f6ead2", "ChoicePrompt"));
         body.AddChild(CampaignShell.Text(view.Context, 19, "#c7b8a3", "ChoiceContext"));
         choiceGrid = new GridContainer { Name = "ChoiceOptions", Columns = 2, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         choiceGrid.AddThemeConstantOverride("h_separation", 16);
@@ -127,11 +128,22 @@ public partial class StoryScreen : Control
         var meta = new HFlowContainer();
         meta.AddThemeConstantOverride("h_separation", 18);
         body.AddChild(meta);
+        var title = CampaignShell.Text(view.Title, shell.FieldStage ? 26 : 36, "#f6ead2", "StoryTitle");
+        if (shell.FieldStage) meta.AddChild(title);
         meta.AddChild(CampaignShell.Text(view.Kicker, 16, "#d6ba89", "StoryKicker"));
         meta.AddChild(CampaignShell.Text(view.Date, 16, "#d6ba89", "StoryDate"));
         meta.AddChild(CampaignShell.Text(view.Location, 16, "#d6ba89", "StoryLocation"));
-        body.AddChild(CampaignShell.Text(view.Title, 36, "#f6ead2", "StoryTitle"));
-        body.AddChild(CampaignShell.Text(view.Summary, 19, "#c9bba6", "StorySummary"));
+        if (shell.FieldStage)
+        {
+            foreach (Label line in meta.GetChildren())
+            {
+                line.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+                line.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+                line.AutowrapMode = TextServer.AutowrapMode.Off;
+            }
+        }
+        else body.AddChild(title);
+        body.AddChild(CampaignShell.Text(view.Summary, shell.FieldStage ? 17 : 19, shell.FieldStage ? "#bdced7" : "#c9bba6", "StorySummary"));
         if (view.Mission is { } mission)
         {
             missionGrid = new GridContainer { Name = "MissionBrief", Columns = 3, SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -148,6 +160,7 @@ public partial class StoryScreen : Control
         if (view.Portrait is { } art && shell.Texture(art, $"portrait for {view.Speaker}") is { } texture)
         {
             portrait = CharacterPortrait.Create(texture);
+            if (shell.FieldStage) portrait.TextureFilter = TextureFilterEnum.Nearest;
             portrait.Name = "StoryPortrait";
             portrait.TooltipText = view.Speaker;
             portrait.AccessibilityName = view.Speaker;
@@ -155,22 +168,45 @@ public partial class StoryScreen : Control
             dialogue.AddChild(portrait);
         }
         var copyPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        copyPanel.AddThemeStyleboxOverride("panel", CampaignShell.Panel(new Color(.03f, .027f, .024f, .7f), 18));
+        copyPanel.AddThemeStyleboxOverride("panel", shell.FieldStage
+            ? Empire.Presentation.Tactical.TacticalHudStyle.PixelFrame("#0c1c2bf4", 12, "#506883", inlaid: true)
+            : CampaignShell.Panel(new Color(.03f, .027f, .024f, .7f), 18));
         dialogue.AddChild(copyPanel);
-        var copy = new VBoxContainer { CustomMinimumSize = new Vector2(0, 100) };
+        var copy = new VBoxContainer { CustomMinimumSize = new Vector2(0, shell.FieldStage ? 81 : 100) };
         copy.AddThemeConstantOverride("separation", 9);
         copyPanel.AddChild(copy);
-        copy.AddChild(CampaignShell.Text(view.Speaker, 16, "#e7bd68", "StorySpeaker"));
+        copy.AddChild(CampaignShell.Text(view.Speaker, shell.FieldStage ? 18 : 16, "#e7bd68", "StorySpeaker"));
         copy.AddChild(CampaignShell.Text(view.Text, 20, "#f4e8d2", "StoryBeat"));
         actionGrid = new GridContainer { Name = "StoryActions", Columns = 2, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         actionGrid.AddThemeConstantOverride("v_separation", 16);
         var actionSurface = new PanelContainer { Name = "StoryActionSurface", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        actionSurface.AddThemeStyleboxOverride("panel", Empire.Presentation.Tactical.TacticalHudStyle.Panel("#30291f", 16));
+        actionSurface.AddThemeStyleboxOverride("panel", shell.FieldStage ? CampaignUiStyle.FieldFrame(9)
+            : Empire.Presentation.Tactical.TacticalHudStyle.Panel("#30291f", 16));
         shell.Footer.AddChild(actionSurface);
         actionSurface.AddChild(actionGrid);
         var dots = new HBoxContainer { Name = "BeatDots", SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         dots.AddThemeConstantOverride("separation", 6);
-        actionGrid.AddChild(dots);
+        if (shell.FieldStage && missionGrid is { } details)
+        {
+            // First let the player see and hear the crossing. Keep orders one
+            // click away and open them before leaving the last briefing beat.
+            var left = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            actionGrid.AddChild(left);
+            left.AddChild(dots);
+            var reveal = ActionButton("", "MissionDisclosure", () =>
+            {
+                briefExpanded = !details.Visible;
+                details.Visible = briefExpanded;
+                var source = (Button)left.GetNode("MissionDisclosure");
+                source.Text = context.Text.Format(briefExpanded ? "ui.story.orders_close" : "ui.story.orders_open");
+            });
+            details.Visible = briefExpanded || view.LastBeat;
+            reveal.Text = context.Text.Format(details.Visible ? "ui.story.orders_close" : "ui.story.orders_open");
+            reveal.CustomMinimumSize = new Vector2(132, 42);
+            left.AddChild(reveal);
+            actionGrid.AddThemeConstantOverride("h_separation", 10);
+        }
+        else actionGrid.AddChild(dots);
         foreach (var active in view.ActiveDots)
             dots.AddChild(new ColorRect
             {
@@ -216,6 +252,7 @@ public partial class StoryScreen : Control
         generation++;
         submitted = false;
         BeatIndex = 0;
+        briefExpanded = false;
         PresentedId = id;
         PresentedStory = null;
         PresentedChoice = null;
@@ -257,16 +294,17 @@ public partial class StoryScreen : Control
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             CustomMinimumSize = new Vector2(160, 48)
         };
+        if (shell.FieldStage) CampaignUiStyle.FieldAction(button, primary: name == "StoryPrimary");
         CampaignButtonActivation.Connect(this, button, () => !submitted && binding == generation, callback);
         buttons.Add(button);
         return button;
     }
     private VBoxContainer Card()
     {
-        var panel = new DispatchPanel { Name = "NarrativeCard", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var panel = new DispatchPanel { FieldStage = shell.FieldStage, Name = "NarrativeCard", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         shell.Body.AddChild(panel);
         var body = new VBoxContainer();
-        body.AddThemeConstantOverride("separation", 18);
+        body.AddThemeConstantOverride("separation", shell.FieldStage ? 7 : 18);
         panel.AddChild(body);
         return body;
     }
@@ -274,7 +312,7 @@ public partial class StoryScreen : Control
     {
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         column.AddChild(CampaignShell.Text(label, 15, "#d7aa50"));
-        column.AddChild(CampaignShell.Text(text, 18, "#dbcdb8"));
+        column.AddChild(CampaignShell.Text(text, shell.FieldStage ? 17 : 18, "#dbcdb8"));
         missionGrid!.AddChild(column);
     }
     private void ResizeLayout()
@@ -287,7 +325,8 @@ public partial class StoryScreen : Control
         if (IsInstanceValid(choiceGrid))
             choiceGrid!.Columns = narrow ? 1 : 2;
         if (IsInstanceValid(portrait))
-            portrait!.CustomMinimumSize = narrow ? new Vector2(64, 88) : new Vector2(92, 112);
+            portrait!.CustomMinimumSize = shell.FieldStage ? Vector2.One * (narrow ? 72 : 108)
+                : narrow ? new Vector2(64, 88) : new Vector2(92, 112);
     }
     private static void Clear(Node node)
     {
