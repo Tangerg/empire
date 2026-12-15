@@ -36,6 +36,15 @@ public partial class AnimationChecks : Node
             packs = PresentationJson.Load<JsonArray>("res://data/content-packs.json");
             initial = new Empire.Core.Engine.BattleEngine(packs).CreateState(level);
             initialBytes = initial.ToJsonString();
+            if (OS.GetCmdlineUserArgs().Contains("--only-unhandled-events"))
+            {
+                var fixture = HistoricalBoard();
+                await CheckUnhandledAndVisibility(fixture);
+                fixture.QueueFree();
+                GD.Print($"Animation event admission checks passed: {assertions} assertions.");
+                GetTree().Quit();
+                return;
+            }
             await CheckFacingPlayback();
             CheckActorClipDefinitions();
             CheckC01SceneActorArt();
@@ -73,10 +82,7 @@ public partial class AnimationChecks : Node
             await CheckReleasePlayback();
             await CheckHealingPlayback();
             // The following synthetic source-clock suite exercises the frozen historical actor roster.
-            level = HistoricalPaintedC01Fixture.Level;
-            initial = new Empire.Core.Engine.BattleEngine(packs).CreateState(level);
-            initialBytes = initial.ToJsonString();
-            var board = NewBoard();
+            var board = HistoricalBoard();
             await CheckMovement(board);
             await CheckStrikeAndDeath(board);
             await CheckSourceLookupBoundaries(board);
@@ -91,6 +97,14 @@ public partial class AnimationChecks : Node
             GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
+    }
+
+    private BoardView HistoricalBoard()
+    {
+        level = HistoricalPaintedC01Fixture.Level;
+        initial = new Empire.Core.Engine.BattleEngine(packs).CreateState(level);
+        initialBytes = initial.ToJsonString();
+        return NewBoard();
     }
 
     private void CheckC01SceneActorArt()

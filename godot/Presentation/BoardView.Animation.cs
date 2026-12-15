@@ -246,9 +246,11 @@ public partial class BoardView
                 PresentationRepaintRequested?.Invoke();
                 return await AnimateSpawn(playback, Integer(item, "unit"));
             case "scenarioSignal":
-                return await AnimateFerryCall(playback, Text(item, "signal"));
+                return _scene?.LanternTrigger is null || await AnimateFerryCall(playback, Text(item, "signal"));
             case "unitSurrendered":
-                return await AnimateFerryAnswer(playback, Integer(item, "unit"));
+                // Other departures deliberately carry no dedicated animation.
+                // Do not read C01's receipt fields when no ferry was called.
+                return !playback.FerryCalled || await AnimateFerryAnswer(playback, Integer(item, "unit"));
             case "capture":
                 // Source capture refreshes map ownership, not the entire actor set.
                 // The settled snapshot remains the sole owner of every captured cell.
@@ -283,7 +285,7 @@ public partial class BoardView
 
     private async Task<bool> AnimateFerryAnswer(Playback playback, int id)
     {
-        if (!playback.FerryCalled || !WasVisible(playback, id) || DrawnUnit(id) is not { } actor)
+        if (!WasVisible(playback, id) || DrawnUnit(id) is not { } actor)
             return true;
         SuspendIdle(actor);
         var painted = actor.GetNode<Sprite2D>("AuthoredSprite");
