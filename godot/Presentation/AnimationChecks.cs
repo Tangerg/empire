@@ -122,6 +122,27 @@ public partial class AnimationChecks : Node
             && elin.FrameOrder[ranged.FrameAt(ranged.RequireRelease())] == "attack-release"
             && elin.FrameOrder[ranged.FrameAt(ranged.RequireRelease() - 1)] == "attack-windup",
             "All three named scene actors release at their actual authored action poses.");
+        var board = NewActorClipBoard(catalog);
+        try
+        {
+            board.RenderState(initial);
+            foreach (var actor in initial["units"]!.AsArray().OfType<JsonObject>())
+            {
+                var sprite = Actor(board, Int(actor, "id")).GetNode<Sprite2D>("AuthoredSprite");
+                CheckClipShadow(sprite, CanvasItem.TextureFilterEnum.Nearest);
+                var impact = catalog.ResolveUnitClip(actor["type"]!.GetValue<string>(), "hit",
+                    ActorClipUnit.Milliseconds, actor["key"]!.GetValue<string>());
+                Require(impact.Asset.FrameOrder[impact.FrameAt(0)] == "hit"
+                    && impact.Asset.FrameOrder[impact.FrameAt(impact.Length / 2)] == "stagger"
+                    && impact.Asset.FrameOrder[impact.FrameAt(impact.Length)] == "idle",
+                    "The opening hit reaction must read as impact, recoil and recovery on every fielded unit.");
+            }
+        }
+        finally
+        {
+            RemoveChild(board);
+            board.Free();
+        }
     }
 
     private BoardView NewBoard()

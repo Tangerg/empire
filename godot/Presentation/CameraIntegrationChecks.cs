@@ -32,8 +32,8 @@ public partial class CameraIntegrationChecks : Node
     {
         try
         {
-            // The gesture and opaque-body probes below are calibrated to the historical
-            // 2D board. Current C01 uses MiniatureBattleScreen and is covered separately.
+            // The gesture and opaque-body probes below are calibrated to the
+            // detached painted board, not to the current pixel-art opening.
             level = HistoricalPaintedC01Fixture.Level;
             packs = PresentationJson.Load<JsonArray>("res://data/content-packs.json");
             engine = new BattleEngine(packs);
@@ -64,6 +64,12 @@ public partial class CameraIntegrationChecks : Node
             Require(initial.SnapshotReads == snapshotReads, "Pointer freshness checks must not construct battle snapshots.");
             CheckHeldPointerProjection();
             await CheckOverlayViewport();
+            // At 1920px the historical field is narrower than the viewport, so
+            // horizontal panning is correctly clamped. Exercise free dragging on
+            // a supported screen with real horizontal and vertical scroll room.
+            screen.Size = new Vector2(1280, 720);
+            await Layout();
+            Bind(initial);
             CheckInitialAndGestures();
             CheckZoomLimits();
             CheckZoomAndResize();

@@ -255,13 +255,29 @@ public partial class BoardOverlay : Node2D
                 point + new Vector2(0, -2)], new Color("#ffe39a"));
         }
         if (_tactical?.Selected is { } selected && Contains(selected))
-            DrawDecoration(this, _resources.Ring("selection"), ContactRingOffset(selected));
+            DrawRing("selection", selected);
         if (_tactical?.Cursor is { } cursor && Contains(cursor))
-            DrawDecoration(this, _resources.Ring("cursor"), ContactRingOffset(cursor));
+            DrawRing("cursor", cursor);
     }
-    // The source ring canvas keeps its local foot registration; only its board contact changes.
+    private static readonly Vector2 RingFoot = new(16, 31);
+
+    // Selection is a player-facing reticle, not another piece of paving. The same
+    // contact as the drawn actor anchors it even on a tile spanning two elevations.
+    private void DrawRing(string role, BoardCell cell)
+    {
+        var drawing = _resources!.Ring(role);
+        if (!_resources.UprightRings)
+        {
+            DrawDecoration(this, drawing, ContactRingOffset(cell));
+            return;
+        }
+        var anchor = _projection!.CellContact(new(cell.X, cell.Y));
+        var rect = new Rect2(anchor - RingFoot + drawing.Bounds.Position, drawing.Bounds.Size);
+        DrawTextureRect(drawing.Texture, rect, false, new Color(1, 1, 1, drawing.Opacity));
+    }
+
     internal Vector2 ContactRingOffset(BoardCell cell) =>
-        _projection!.LogicalCellContact(new(cell.X, cell.Y)) - new Vector2(16, 31);
+        _projection!.LogicalCellContact(new(cell.X, cell.Y)) - RingFoot;
 
     private void DrawDecoration(Node2D canvas, BoardDecorations.Drawing drawing, Vector2 offset)
     {

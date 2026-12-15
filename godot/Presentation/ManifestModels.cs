@@ -409,6 +409,7 @@ public sealed class AuthoredScene
         get; init;
     }
     public double? OpeningZoom { get; init; }
+    public CameraPoint? OpeningSpan { get; init; }
     public double? ZoomLimit { get; init; }
     public List<AuthoredPlacement> Placements { get; init; } = new();
     private List<FramePlacement> _framePlacements = new();

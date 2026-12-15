@@ -57,10 +57,10 @@ public static class TacticalHudStyle
         MouseFilter = Control.MouseFilterEnum.Ignore
     };
 
-    public static Control CommandTray(bool plain = false, bool pixel = false)
+    public static Control CommandTray(TacticalHudPresentation profile)
     {
-        if (plain)
-            return SlatePlate(pixel);
+        if (profile.PlainSurfaces)
+            return SlatePlate(profile);
         const float density = .15f;
         var surface = new Control { MouseFilter = Control.MouseFilterEnum.Stop };
         var frame = new NinePatchRect
@@ -83,11 +83,11 @@ public static class TacticalHudStyle
         return surface;
     }
 
-    public static void OrderBadge(Button button, bool prominent = false, bool plain = false, bool pixel = false)
+    public static void OrderBadge(Button button, TacticalHudPresentation? profile = null, bool prominent = false)
     {
-        if (plain)
+        if (profile is { PlainSurfaces: true })
         {
-            PlainButton(button, 10, prominent, pixel);
+            PlainButton(button, profile, 10, prominent);
             return;
         }
         var empty = new StyleBoxEmpty
@@ -124,28 +124,54 @@ public static class TacticalHudStyle
         return surface;
     }
 
-    private static readonly Dictionary<(string Fill, string Edge, bool Pressed), ImageTexture> Frames = new();
+    private static readonly Dictionary<(string Fill, string Edge, bool Pressed, bool Inlaid), ImageTexture> Frames = new();
 
     /// <summary>A native nine-slice metal frame: one pixel geometry for every state.</summary>
-    public static StyleBoxTexture PixelFrame(string fill, int padding, string edge, bool pressed = false)
+    public static StyleBoxTexture PixelFrame(string fill, int padding, string edge, bool pressed = false, bool inlaid = false)
     {
-        var key = (fill, edge, pressed);
+        var key = (fill, edge, pressed, inlaid);
         if (!Frames.TryGetValue(key, out var texture))
         {
             using var image = Image.CreateEmpty(20, 20, false, Image.Format.Rgba8);
             var baseColor = new Color(fill);
             var rim = new Color(edge);
-            image.Fill(new Color("#201c17"));
-            image.FillRect(new Rect2I(1, 1, 18, 18), rim.Darkened(.34f));
-            image.FillRect(new Rect2I(2, 2, 16, 16), rim);
-            image.FillRect(new Rect2I(3, 3, 14, 14), rim.Darkened(.43f));
-            image.FillRect(new Rect2I(4, 4, 12, 12), baseColor);
-            image.FillRect(new Rect2I(4, 4, 12, 1), pressed ? baseColor.Darkened(.35f) : baseColor.Lightened(.25f));
-            image.FillRect(new Rect2I(4, 15, 12, 1), pressed ? baseColor.Lightened(.06f) : baseColor.Darkened(.27f));
-            // Chamfer the corners without filtering the hand-drawn metal pixel rim.
-            foreach (var x in new[] { 0, 19 })
-                foreach (var y in new[] { 0, 19 })
-                    image.SetPixel(x, y, Colors.Transparent);
+            if (inlaid)
+            {
+                // Two chamfers, an inset brass wire and one lit edge. Stretch only
+                // the flat centre; neither small cards nor large plates blur the corners.
+                image.Fill(Colors.Transparent);
+                void Cut(int inset, int corner, Color color)
+                {
+                    for (var y = inset; y < 20 - inset; y++)
+                    {
+                        var cut = Math.Max(0, corner - Math.Min(y - inset, 19 - inset - y));
+                        image.FillRect(new Rect2I(inset + cut, y, 20 - 2 * (inset + cut), 1), color);
+                    }
+                }
+                Cut(0, 4, new Color("#101928"));
+                Cut(1, 3, rim);
+                Cut(2, 3, new Color("#151f30"));
+                Cut(3, 2, baseColor);
+                image.FillRect(new Rect2I(5, 3, 10, 1), pressed ? baseColor.Darkened(.25f) : baseColor.Lightened(.17f));
+                image.FillRect(new Rect2I(5, 16, 10, 1), pressed ? baseColor.Lightened(.13f) : baseColor.Darkened(.24f));
+                foreach (var x in new[] { 3, 16 })
+                    foreach (var y in new[] { 3, 16 })
+                        image.SetPixel(x, y, rim.Lightened(.32f));
+            }
+            else
+            {
+                image.Fill(new Color("#201c17"));
+                image.FillRect(new Rect2I(1, 1, 18, 18), rim.Darkened(.34f));
+                image.FillRect(new Rect2I(2, 2, 16, 16), rim);
+                image.FillRect(new Rect2I(3, 3, 14, 14), rim.Darkened(.43f));
+                image.FillRect(new Rect2I(4, 4, 12, 12), baseColor);
+                image.FillRect(new Rect2I(4, 4, 12, 1), pressed ? baseColor.Darkened(.35f) : baseColor.Lightened(.25f));
+                image.FillRect(new Rect2I(4, 15, 12, 1), pressed ? baseColor.Lightened(.06f) : baseColor.Darkened(.27f));
+                // Chamfer the corners without filtering the hand-drawn metal pixel rim.
+                foreach (var x in new[] { 0, 19 })
+                    foreach (var y in new[] { 0, 19 })
+                        image.SetPixel(x, y, Colors.Transparent);
+            }
             texture = ImageTexture.CreateFromImage(image);
             Frames.Add(key, texture);
         }
@@ -158,23 +184,58 @@ public static class TacticalHudStyle
         };
     }
 
-    public static void PixelHealthBar(ProgressBar bar, double value, double maximum)
+    internal static void PartyCard(Button button, TacticalHudPresentation profile, bool selected)
     {
+        var (face, hover, rim, inset, edge) = (profile.InlaidChrome, selected) switch
+        {
+            (true, true) => ("#72532d", "#926737", "#ffd575", "#efc17a", "#efc17a"),
+            (true, false) => ("#1c3146", "#375470", "#96a7ac", "#21384d", "#21384d"),
+            (false, true) => ("#615036", "#725a34", "#ffd575", "#bb8637", "#e8bd64"),
+            (false, false) => ("#423b31", "#514638", "#bba27f", "#302c27", "#514637")
+        };
+        var inlaid = profile.InlaidChrome;
+        button.AddThemeStyleboxOverride("normal", PixelFrame(face, 4, rim, inlaid: inlaid));
+        button.AddThemeStyleboxOverride("hover", PixelFrame(hover, 4, rim, inlaid: inlaid));
+        var pressed = PixelFrame(face, 4, rim, pressed: true, inlaid: inlaid);
+        button.AddThemeStyleboxOverride("pressed", pressed);
+        button.AddThemeStyleboxOverride("hover_pressed", pressed);
+        var namePlate = button.GetNode<Panel>("Content/NamePlate");
+        namePlate.AddThemeStyleboxOverride("panel", PixelPanel(inset, 0, edge));
+        namePlate.GetNode<Label>("Name").AddThemeColorOverride("font_color", new Color(selected ? "#211b14" : "#f0debd"));
+    }
+
+    public static void PixelHealthBar(ProgressBar bar, TacticalHudPresentation profile, bool roster = false)
+    {
+        var critical = bar.MaxValue > 0 && bar.Value / bar.MaxValue <= .3;
+        var color = profile.InlaidChrome
+            ? critical ? "#ff906f" : "#70d9b4"
+            : critical ? "#c45f45" : "#f2bc41";
         var background = PixelPanel("#151b19", 0, "#151b19");
         background.BorderWidthLeft = background.BorderWidthRight = background.BorderWidthTop = background.BorderWidthBottom = 1;
-        var color = maximum > 0 && value / maximum <= .3 ? "#c45f45" : "#f2bc41";
         var fill = PixelPanel(color, 0, color);
+        if (profile.InlaidChrome)
+        {
+            background.BgColor = background.BorderColor = new Color("#101d2a");
+            // Keep the digits on a constant-contrast field above the actual gauge.
+            if (roster) fill.ExpandMarginTop = -13;
+            fill.BorderColor = new Color(color).Lightened(.36f);
+        }
         fill.BorderWidthLeft = fill.BorderWidthRight = fill.BorderWidthTop = fill.BorderWidthBottom = 0;
+        if (profile.InlaidChrome) fill.BorderWidthTop = 1;
         bar.AddThemeStyleboxOverride("background", background);
         bar.AddThemeStyleboxOverride("fill", fill);
     }
 
-    public static Panel SlatePlate(bool pixel = false)
+    public static StyleBoxFlat ReceiptPlate(TacticalHudPresentation profile, int padding) =>
+        profile.InlaidChrome ? PixelPanel("#182838ee", padding, "#bda477") : PixelPanel("#292820ed", padding, "#9a8462");
+
+    public static Panel SlatePlate(TacticalHudPresentation profile)
     {
         var panel = new Panel { MouseFilter = Control.MouseFilterEnum.Stop };
-        if (pixel)
+        if (profile.PixelChrome)
         {
-            panel.AddThemeStyleboxOverride("panel", PixelFrame("#39342bee", 0, "#b9a286"));
+            panel.AddThemeStyleboxOverride("panel", profile.InlaidChrome
+                ? PixelFrame("#192b40ef", 0, "#d2b385", inlaid: true) : PixelFrame("#39342bee", 0, "#b9a286"));
             return panel;
         }
         var surface = CartoonPanel("#263b35e6", 0, "#34483b");
@@ -185,9 +246,17 @@ public static class TacticalHudStyle
         return panel;
     }
 
-    public static void PlainButton(Button button, int padding = 9, bool prominent = false, bool pixel = false)
+    public static void PlainButton(Button button, TacticalHudPresentation profile, int padding = 9, bool prominent = false)
     {
-        var palette = pixel ? new[]
+        var pixel = profile.PixelChrome;
+        var palette = profile.InlaidChrome ? new[]
+        {
+            ("normal", prominent ? "#884634" : "#2b4055", prominent ? "#edc789" : "#8da1ab"),
+            ("hover", prominent ? "#ad5b37" : "#3a566b", "#eed3a0"),
+            ("pressed", prominent ? "#703429" : "#172c41", "#ebc48a"),
+            ("hover_pressed", prominent ? "#703429" : "#223b50", "#ffe5a0"),
+            ("disabled", "#243344", "#566473")
+        } : pixel ? new[]
         {
             ("normal", prominent ? "#c57823" : "#443d32", prominent ? "#f4cd69" : "#a29b85"),
             ("hover", prominent ? "#e39732" : "#645644", prominent ? "#ffe5a0" : "#d4cbb0"),
@@ -205,7 +274,7 @@ public static class TacticalHudStyle
         foreach (var (state, fill, edge) in palette)
         {
             StyleBox surface;
-            if (pixel) surface = PixelFrame(fill, padding, edge, state is "pressed" or "hover_pressed");
+            if (pixel) surface = PixelFrame(fill, padding, edge, state is "pressed" or "hover_pressed", profile.InlaidChrome);
             else
             {
                 var rounded = CartoonPanel(fill, padding, edge);
@@ -221,8 +290,9 @@ public static class TacticalHudStyle
         button.AddThemeStyleboxOverride("focus", focus);
     }
 
-    public static Theme CreatePlain(bool pixel = false)
+    public static Theme CreatePlain(TacticalHudPresentation profile)
     {
+        var pixel = profile.PixelChrome;
         var theme = Create();
         foreach (var type in new[] { "Label", "Button", "TooltipLabel" })
             theme.SetColor("font_color", type, new Color("#e6e2d3"));
@@ -231,7 +301,7 @@ public static class TacticalHudStyle
         theme.SetStylebox("panel", "TooltipPanel", pixel ? PixelFrame("#292e2b", 10, "#8d8875") : CartoonPanel("#223b3b", 10, "#162c2e"));
         theme.SetStylebox("panel", "AcceptDialog", pixel ? PixelFrame("#292e2b", 16, "#8d8875") : CartoonPanel("#223b3b", 16, "#162c2e"));
         var button = new Button();
-        PlainButton(button, pixel: pixel);
+        PlainButton(button, profile);
         foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
             theme.SetStylebox(state, "Button", button.GetThemeStylebox(state));
         button.Free();

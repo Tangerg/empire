@@ -27,7 +27,9 @@ public partial class C01OrchardChecks : Node
                 throw new InvalidOperationException(message);
             count++;
         }
-        var level = BattleTextChecks.OpeningLevel();
+        // The five orchard cells, camp guard and field knight belong to the
+        // frozen painted map, not to the current river crossing at these coordinates.
+        var level = HistoricalPaintedC01Fixture.Level;
         var engine = new BattleEngine(PresentationJson.Load<JsonArray>("res://data/content-packs.json"));
         var state = engine.CreateState(level);
         var movement = new MovementRules(new(engine.Catalog, engine.Grids));

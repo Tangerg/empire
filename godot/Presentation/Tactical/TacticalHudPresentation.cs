@@ -18,6 +18,7 @@ public sealed record TacticalHudPresentation
         get; init;
     }
     public bool PixelChrome { get; init; }
+    public bool InlaidChrome { get; init; }
     public bool PartyAlignedReceipts { get; init; }
     public bool TerrainContext { get; init; }
     public string? IconOverridesPath { get; init; }
@@ -32,6 +33,8 @@ public sealed record TacticalHudPresentation
             throw new InvalidOperationException("Unsupported tactical HUD presentation schema.");
         if ((document.PartyAlignedReceipts || document.TerrainContext) && !document.PixelChrome)
             throw new InvalidOperationException("The contextual pixel HUD requires the pixel chrome.");
+        if (document.InlaidChrome && !(document.PixelChrome && document.PlainSurfaces))
+            throw new InvalidOperationException("Inlaid plates require plain pixel chrome.");
         return document;
     }
 }

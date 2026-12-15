@@ -306,7 +306,17 @@ public partial class BattleScreen : Control
         _hudProfile = TacticalHudPresentation.Resolve(authoredScene);
         _hud.ConfigureArt(TacticalHudArt.Load(rules.Board.Assets, rules.Portraits, _hudProfile.IconOverridesPath));
         _hud.ConfigurePresentation(_hudProfile);
-        Theme = _hudProfile.PlainSurfaces ? TacticalHudStyle.CreatePlain(_hudProfile.PixelChrome) : TacticalHudStyle.Create();
+        // Match the objective column and bottom tray. A deeper inset covered
+        // the last archer's feet at the minimum supported opening size.
+        var right = _hudProfile.InlaidChrome ? 14 : 26;
+        var bottom = _hudProfile.InlaidChrome ? 10 : 30;
+        OverlayRect(_globalOrders, 1, 1, 1, 1, -right - 158, -bottom - 98, -right, -bottom);
+        _feedbackPanel.AddThemeStyleboxOverride("panel", _hudProfile.InlaidChrome
+            ? TacticalHudStyle.ReceiptPlate(_hudProfile, 8)
+            : TacticalHudStyle.Panel("#29251ef2", 10, "#a98b57"));
+        _feedback.AddThemeColorOverride("font_color", _hudProfile.InlaidChrome ? TacticalHudStyle.Ink : new Color("#dfad94"));
+        _feedback.HorizontalAlignment = _hudProfile.InlaidChrome ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        Theme = _hudProfile.PlainSurfaces ? TacticalHudStyle.CreatePlain(_hudProfile) : TacticalHudStyle.Create();
         ConfigureFeedbackLayout();
         _session = session;
         _tactical = new TacticalSelectionController(_session.GetTacticalQueries(_tacticalBinding));
@@ -327,7 +337,8 @@ public partial class BattleScreen : Control
         }
         _camera = new BattlefieldCamera(new(_board.FieldSize.X, _board.FieldSize.Y), new(74, 62, 74, 74), focus,
             frameInitialGround: authoredScene.PixelGroundPath is not null || authoredScene.CartoonGroundPath is not null || authoredScene.PaintedGroundPath is not null || authoredScene.AssembledGroundPath is not null,
-            initialZoom: authoredScene.OpeningZoom ?? BattlefieldCamera.InitialZoom, zoomLimit: authoredScene.ZoomLimit ?? BattlefieldCamera.MaximumZoom, pixelArt: authoredScene.PixelGroundPath is not null);
+            initialZoom: authoredScene.OpeningZoom ?? BattlefieldCamera.InitialZoom, zoomLimit: authoredScene.ZoomLimit ?? BattlefieldCamera.MaximumZoom, pixelArt: authoredScene.PixelGroundPath is not null,
+            openingSpan: authoredScene.OpeningSpan);
         _gestures = new BattlefieldGestures(new(ProjectMapPoint, PressField, HoverField, () => HoverField(null), delta => { _camera?.Pan(delta); ApplyCamera(); }, notches => QueueZoom(notches * .1)));
         ResizeCamera();
     }
@@ -875,14 +886,11 @@ public partial class BattleScreen : Control
         Resized += ResizeHud;
         _globalOrders = new VBoxContainer { Name = "GlobalOrders", Alignment = BoxContainer.AlignmentMode.End, ZIndex = 4001 };
         AddChild(_globalOrders);
-        OverlayRect(_globalOrders, 1, 1, 1, 1, -184, -128, -26, -30);
         _feedbackPanel = new PanelContainer { Name = "FeedbackPanel", ZIndex = 4001, MouseFilter = MouseFilterEnum.Ignore, Visible = false };
-        _feedbackPanel.AddThemeStyleboxOverride("panel", TacticalHudStyle.Panel("#29251ef2", 10, "#a98b57"));
         AddChild(_feedbackPanel);
         _feedback = Wrapped("");
         _feedback.Name = "BattleFeedback";
         _feedback.MaxLinesVisible = 2;
-        _feedback.AddThemeColorOverride("font_color", new Color("#dfad94"));
         _feedback.ZIndex = 4001;
         _feedback.MouseFilter = MouseFilterEnum.Ignore;
         _feedbackPanel.AddChild(_feedback);
@@ -915,14 +923,13 @@ public partial class BattleScreen : Control
     {
         if (_eventLog is null)
             return;
-        // Keep the compact journal below the native party strip. Its backing is part
-        // of the label, so the transient receipt neither leaves a stale plate nor owns input.
+        // The label owns its backing: a disappearing receipt never leaves a stale plate.
         if (_hudProfile.PartyAlignedReceipts)
         {
-            var top = TacticalHud.PartyStripBottom(Size.X) + 8;
-            OverlayRect(_eventLog, .5f, 0, .5f, 0, -190, top, 190, top + 34);
+            var rect = _hud.ReceiptBounds(Size.X);
+            OverlayRect(_eventLog, 0, 0, 0, 0, rect.Position.X, rect.Position.Y, rect.End.X, rect.End.Y);
             if (!_eventLog.HasThemeStyleboxOverride("normal"))
-                _eventLog.AddThemeStyleboxOverride("normal", TacticalHudStyle.PixelPanel("#292820ed", 5, "#9a8462"));
+                _eventLog.AddThemeStyleboxOverride("normal", TacticalHudStyle.ReceiptPlate(_hudProfile, 5));
             _eventLog.AddThemeColorOverride("font_color", TacticalHudStyle.Ink);
             _eventLog.VerticalAlignment = VerticalAlignment.Center;
             _eventLog.HorizontalAlignment = _coverage.HorizontalAlignment = HorizontalAlignment.Center;
@@ -956,8 +963,9 @@ public partial class BattleScreen : Control
         if (!_hudProfile.PartyAlignedReceipts || _coverage is null)
             return;
         // The bundled font and wrapped line count own the final label height.
-        var top = _eventLog.GetRect().End.Y + 4;
-        OverlayRect(_coverage, .5f, 0, .5f, 0, -190, top, 190, top + 24);
+        var receipt = _eventLog.GetRect();
+        var top = receipt.End.Y + 4;
+        OverlayRect(_coverage, 0, 0, 0, 0, receipt.Position.X, top, receipt.End.X, top + 24);
     }
 
     private void RestoreEventLogStyle()

@@ -20,6 +20,7 @@ public sealed class BattlefieldCamera
     private readonly CameraPoint fieldSize;
     private readonly CameraInsets sceneInsets;
     private readonly CameraPoint initialFocus;
+    private readonly CameraPoint? openingSpan;
     private readonly bool frameInitialGround;
     private CameraPoint viewport;
     private CameraInsets padding;
@@ -28,7 +29,7 @@ public sealed class BattlefieldCamera
     public bool PixelArt { get; }
     public double MinimumAllowedZoom => PixelArt ? 1 : MinimumZoom;
 
-    public BattlefieldCamera(CameraPoint fieldSize, CameraInsets sceneInsets, CameraPoint initialFocus, bool frameInitialGround = false, double initialZoom = InitialZoom, double zoomLimit = MaximumZoom, bool pixelArt = false)
+    public BattlefieldCamera(CameraPoint fieldSize, CameraInsets sceneInsets, CameraPoint initialFocus, bool frameInitialGround = false, double initialZoom = InitialZoom, double zoomLimit = MaximumZoom, bool pixelArt = false, CameraPoint? openingSpan = null)
     {
         RequirePoint(fieldSize, nameof(fieldSize));
         if (fieldSize.X <= 0 || fieldSize.Y <= 0)
@@ -39,6 +40,13 @@ public sealed class BattlefieldCamera
         this.sceneInsets = sceneInsets;
         this.initialFocus = initialFocus;
         this.frameInitialGround = frameInitialGround;
+        if (openingSpan is { } span)
+        {
+            RequirePoint(span, nameof(openingSpan));
+            if (span.X <= 0 || span.Y <= 0)
+                throw new ArgumentOutOfRangeException(nameof(openingSpan));
+        }
+        this.openingSpan = openingSpan;
         if (!double.IsFinite(zoomLimit) || zoomLimit < MaximumZoom)
             throw new ArgumentOutOfRangeException(nameof(zoomLimit));
         ZoomLimit = zoomLimit;
@@ -94,7 +102,14 @@ public sealed class BattlefieldCamera
         else
         {
             HasViewport = true;
-            CenterOn(initialFocus);
+            // Frame the authored encounter, not every scenic corner. A compact
+            // screen may need a lower initial zoom; manual pan/zoom stays owned
+            // by the player on every subsequent layout.
+            if (openingSpan is { } span)
+                FrameBounds(new(initialFocus.X - span.X / 2, initialFocus.Y - span.Y / 2),
+                    new(initialFocus.X + span.X / 2, initialFocus.Y + span.Y / 2), 0);
+            else
+                CenterOn(initialFocus);
             if (frameInitialGround)
             {
                 // Registered ground can cover the viewport without exposing scene padding.

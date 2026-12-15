@@ -28,11 +28,11 @@ public sealed class ShadowCache : IDisposable
         return new(raster.Image, -Vector2.One * raster.Padding / density, density);
     });
 
-    internal Frame Figure(Sprite2D source, Color team, bool painted = false, bool pixelArt = false)
+    internal Frame Figure(Sprite2D source, Color team, bool painted = false, bool nativePixels = false)
     {
         var scale = source.Scale.Abs();
         var offset = source.Offset * scale;
-        var key = ("figure", source.Texture.GetInstanceId(), scale, offset, source.FlipH, source.FlipV, team, source.TextureFilter, painted, pixelArt);
+        var key = ("figure", source.Texture.GetInstanceId(), scale, offset, source.FlipH, source.FlipV, team, source.TextureFilter, painted, nativePixels);
         return Get(key, () =>
         {
             if (!_bodies.TryGetValue((team, painted), out var body))
@@ -46,7 +46,7 @@ public sealed class ShadowCache : IDisposable
                 new LayerFilterComposition.Layer(body.Image, new(body.Origin, (Vector2)body.Image.GetSize() / body.Density)),
                 new LayerFilterComposition.Layer(input, new(offset, source.Texture.GetSize() * scale),
                     AreaMinification: source.TextureFilter == CanvasItem.TextureFilterEnum.Linear)
-            }, pixelArt ? 1 : painted ? 4 : 2);
+            }, nativePixels ? 1 / scale.X : painted ? 4 : 2);
             using (composition.Image)
                 return LayerFilterComposition.Filter(composition, ShadowKind.Figure);
         });
@@ -135,7 +135,6 @@ public partial class SpriteShadows : Sprite2D
         var effect = new SpriteShadows
         {
             Name = "SourceSpriteShadows",
-            TextureFilter = pixelArt ? TextureFilterEnum.Nearest : TextureFilterEnum.Linear,
             _cache = cache,
             _figureTeam = team,
             _paintedFigure = painted,
@@ -160,7 +159,15 @@ public partial class SpriteShadows : Sprite2D
         {
             if (kind != ShadowKind.Figure)
                 throw new ArgumentException("A compound figure cannot change its filter owner.");
-            var frame = cache.Figure(source, team, _paintedFigure, _pixelFigure);
+            // The opening atlas is drawn at half scale. Compositing at 2 texels
+            // per board pixel preserves every original colour; 1x loses detail
+            // and a bilinear 4x pass softens contours. Re-evaluate at clip swaps.
+            var scale = source.Scale.Abs();
+            var density = 1 / scale.X;
+            var nativePixels = _pixelFigure && source.TextureFilter == TextureFilterEnum.Nearest
+                && scale.X == scale.Y && density is >= 1 and <= 4 && density == MathF.Round(density);
+            TextureFilter = nativePixels ? TextureFilterEnum.Nearest : TextureFilterEnum.Linear;
+            var frame = cache.Figure(source, team, _paintedFigure, nativePixels);
             Texture = frame.Texture;
             Centered = false;
             Offset = frame.Origin * frame.Density;

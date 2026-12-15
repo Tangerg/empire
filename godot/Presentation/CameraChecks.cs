@@ -16,6 +16,7 @@ public partial class CameraChecks : Node
         {
             CheckWorldTransform();
             CheckPixelCamera();
+            CheckCompactOpening();
             CheckBoundsFraming();
             CheckBoundsReveal();
             CheckRegisteredOpening();
@@ -25,6 +26,21 @@ public partial class CameraChecks : Node
             GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
+    }
+
+    private void CheckCompactOpening()
+    {
+        var scene = AuthoredScene.Load("res://data/scenes/c01-01.json");
+        var camera = new BattlefieldCamera(new(1400, 960), default, new(700, 480),
+            initialZoom: scene.OpeningZoom!.Value, zoomLimit: scene.ZoomLimit!.Value, pixelArt: true,
+            openingSpan: scene.OpeningSpan);
+        var padding = new CameraInsets(16, 110, 16, 134);
+        camera.Resize(new(960, 640), padding);
+        Require(camera.Zoom == 1.5, "Compact opening must retain the two formations and the contested bridges.");
+        camera.QueueZoom(.1);
+        Require(camera.ApplyPendingZoom() && camera.Zoom == 2, "The player can zoom in immediately after the opening.");
+        camera.Resize(new(1920, 1080), padding);
+        Require(camera.Zoom == 2, "Resizing must not replace the player's explicit framing with the opening shot.");
     }
 
     private void CheckPixelCamera()

@@ -64,6 +64,10 @@ public partial class BattleScreen
         if (_globalOrderBinding == globalBinding)
             return;
         _globalOrderBinding = globalBinding;
+        // The opening event arrives before the first party projection. Refit it
+        // after binding and after any roster-changing turn, not only on resize.
+        if (_hudProfile.PartyAlignedReceipts)
+            ConfigureFeedbackLayout();
         var focusedGlobal = GetViewport().GuiGetFocusOwner();
         var globalFocusName = focusedGlobal is Button && _globalOrders.IsAncestorOf(focusedGlobal)
             ? focusedGlobal.Name.ToString() : null;
@@ -98,7 +102,7 @@ public partial class BattleScreen
             button.TooltipText = tooltip;
             button.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
             if (name == "EndTurn")
-                TacticalHudStyle.OrderBadge(button, prominent: true, plain: _hudProfile.PlainSurfaces, pixel: _hudProfile.PixelChrome);
+                TacticalHudStyle.OrderBadge(button, _hudProfile, prominent: true);
             button.Disabled = !enabled || IsInputBlocked;
             parent.AddChild(button);
             if (globalFocusName == name && !button.Disabled)

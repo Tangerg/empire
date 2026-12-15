@@ -2281,19 +2281,19 @@
       "frames": [
         {
           "frame": "walk-a",
-          "span": 0.38
+          "span": 0.32
         },
         {
           "frame": "idle",
-          "span": 0.12
+          "span": 0.18
         },
         {
           "frame": "walk-b",
-          "span": 0.38
+          "span": 0.32
         },
         {
           "frame": "idle-breath",
-          "span": 0.12
+          "span": 0.18
         }
       ]
     },
@@ -2302,19 +2302,19 @@
       "frames": [
         {
           "frame": "attack-ready",
-          "span": 140
+          "span": 110
         },
         {
           "frame": "attack-windup",
-          "span": 180
+          "span": 210
         },
         {
           "frame": "attack-release",
-          "span": 80
+          "span": 60
         },
         {
           "frame": "attack-recover",
-          "span": 160
+          "span": 180
         }
       ],
       "releaseMs": 320,
@@ -2325,19 +2325,19 @@
       "frames": [
         {
           "frame": "attack-ready",
-          "span": 140
+          "span": 104
         },
         {
           "frame": "attack-windup",
-          "span": 180
+          "span": 216
         },
         {
           "frame": "attack-release",
-          "span": 100
+          "span": 80
         },
         {
           "frame": "attack-recover",
-          "span": 180
+          "span": 200
         }
       ],
       "releaseMs": 320,
@@ -2348,11 +2348,15 @@
       "frames": [
         {
           "frame": "hit",
-          "span": 150
+          "span": 80
+        },
+        {
+          "frame": "stagger",
+          "span": 76
         },
         {
           "frame": "idle",
-          "span": 90
+          "span": 84
         }
       ]
     },
@@ -2403,15 +2407,15 @@
         },
         {
           "frame": "attack-release",
-          "span": 90
+          "span": 64
         },
         {
           "frame": "attack-follow-through",
-          "span": 120
+          "span": 132
         },
         {
           "frame": "attack-recover",
-          "span": 130
+          "span": 144
         }
       ],
       "releaseMs": 140,
@@ -2422,19 +2426,19 @@
       "frames": [
         {
           "frame": "attack-ready",
-          "span": 110
+          "span": 80
         },
         {
           "frame": "attack-windup",
-          "span": 100
+          "span": 130
         },
         {
           "frame": "attack-release",
-          "span": 90
+          "span": 68
         },
         {
           "frame": "attack-recover",
-          "span": 140
+          "span": 162
         }
       ],
       "releaseMs": 210,

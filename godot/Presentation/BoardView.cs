@@ -451,10 +451,11 @@ public partial class BoardView : Node2D
             // Mirroring and shadows share the canonical foot, not the sheet center.
             if (FacesLeft(Projection.FacingVector(unit.Facing)))
                 sprite.Scale = new Vector2(-sprite.Scale.X, sprite.Scale.Y);
-            var nativePixel = _scene?.PixelGroundPath is not null && asset.TextureFilter == CanvasItem.TextureFilterEnum.Nearest
-                && asset.PresentationScale == asset.PixelDensity;
+            // Background choice cannot turn a generic actor sheet into painted
+            // scene art. The bound character catalog owns that distinction.
+            var pixelFigure = _scene?.PixelGroundPath is not null && _assets.SceneArt is not null;
             sprite.AddChild(SpriteShadows.CreateFigure(sprite, snapshot.Colors[unit.Owner], _shadows,
-                _scene?.CartoonGroundPath is not null || _scene?.PixelGroundPath is not null, nativePixel));
+                _scene?.CartoonGroundPath is not null || pixelFigure, pixelFigure));
             actor.AddChild(sprite);
             if (_dynamicState is not null)
                 actor.AddChild(_dynamicState.CreateUnitBadges(unit.Type, unit.Hp, unit.Done,

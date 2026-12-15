@@ -201,6 +201,13 @@ public partial class PixelGroundView : BoardGroundView
         var cliff = new CliffSurfaceMaterial(GD.Load<Texture2D>(_art.Cliff), new Vector2(224, 48),
             projection.Faces.Select(face => face.HigherCell).Where(cell => _art.OrganicSeams && NaturalTop(cell)).ToHashSet());
         var next = new Node2D { Name = "PixelComposition" };
+        var river = _art.WaterShader is { } shader && roles.Contains("water") ? GD.Load<Shader>(shader) : null;
+        ShaderMaterial? underBridge = null;
+        if (river is not null && projection.BridgeSpans.Count > 0)
+        {
+            underBridge = new ShaderMaterial { Shader = river };
+            underBridge.SetShaderParameter("under_bridge", true);
+        }
         foreach (var span in projection.BridgeSpans)
         {
             var start = new Vector2(span.Start.X, span.Start.Y) * BoardProjection.TileSize;
@@ -215,17 +222,43 @@ public partial class PixelGroundView : BoardGroundView
                 UV = corners.Select(point => point*2).ToArray(),
                 Texture = GD.Load<Texture2D>(_art.Water),
                 TextureRepeat = TextureRepeatEnum.Enabled, TextureFilter = TextureFilterEnum.Nearest,
-                Color = new Color(.70f,.80f,.76f),
+                Material = underBridge,
+                Color = underBridge is null ? new Color(.70f,.80f,.76f) : Colors.White,
                 ZAsRelative = false, ZIndex = -4094
             };
             next.AddChild(underpass);
+
+            // A high arch reveals the vertical ends of the two banks above the
+            // low river plane. Without these returns a sightline under the deck
+            // can reach the distant backdrop instead of the bridge abutment.
+            var deck = elevation[span.Start.Y * size.X + span.Start.X];
+            foreach (var x in new[] { start.X, end.X })
+            {
+                var back = new Vector2(x, start.Y);
+                var front = new Vector2(x, end.Y);
+                var rise = (deck - span.WaterElevation) * projection.ElevationStep;
+                var scale = (Vector2)cliff.Texture.GetSize() / cliff.Period;
+                var top = new Color(.29f, .34f, .44f);
+                var foot = new Color(.50f, .59f, .68f);
+                next.AddChild(new Polygon2D
+                {
+                    Name = $"BridgeReturn_{span.Start.X}_{span.Start.Y}_{(x == start.X ? "West" : "East")}",
+                    Polygon = [projection.ProjectElevation(back, deck), projection.ProjectElevation(front, deck),
+                        projection.ProjectElevation(front, span.WaterElevation), projection.ProjectElevation(back, span.WaterElevation)],
+                    UV = [Vector2.Zero, new Vector2(BoardProjection.TileSize, 0) * scale,
+                        new Vector2(BoardProjection.TileSize, rise) * scale, new Vector2(0, rise) * scale],
+                    VertexColors = [top, top, foot, foot],
+                    Texture = cliff.Texture, TextureFilter = TextureFilterEnum.Nearest,
+                    ZAsRelative = false, ZIndex = underpass.ZIndex + 1
+                });
+            }
         }
         (Node2D Mask, Shader Shader)? waterSurface = null;
-        if (_art.WaterShader is { } shader && roles.Contains("water"))
+        if (river is not null)
             waterSurface = (new PixelField
             {
                 Art = _art, Roles = roles, MapSize = size, Elevation = field.Elevation, WaterMask = true
-            }, GD.Load<Shader>(shader));
+            }, river);
         var surface = ProjectedGround.Create(new(projection, cliff), field, size, waterSurface, pixelArt: true);
         next.AddChild(surface);
         if (_authoredGround is { } ground)
@@ -514,12 +547,60 @@ internal partial class PixelField : Node2D
             if (x < 0 || y < 0 || x >= MapSize.X || y >= MapSize.Y) return "outside";
             return Art.MaterialRole(Roles[y * MapSize.X + x], x, y);
         }
+        void DrawShore(int x, int y, Vector2 start)
+        {
+            // Shallow margins are a continuous material on the low water surface.
+            // Include corner neighbors so a concave shore wraps instead of leaving
+            // isolated right-angle strips. Traversal still uses the canonical cells.
+            bool Bank(int bx, int by) => Tile(bx, by) is not ("water" or "bridge" or "outside");
+            bool[] banks = [Bank(x-1,y), Bank(x+1,y), Bank(x,y-1), Bank(x,y+1)];
+            bool[] corners = [Bank(x-1,y-1), Bank(x+1,y-1), Bank(x-1,y+1), Bank(x+1,y+1)];
+            if (banks.Any(value => value) || corners.Any(value => value))
+            {
+                const int shoreStep = 2;
+                for (var py = 0; py < cell; py += shoreStep)
+                    for (var px = 0; px < cell; px += shoreStep)
+                    {
+                        var point = new Vector2(px + 1, py + 1);
+                        var dist = ContactDistance(point, cell, banks, corners);
+                        var irregular = ShoreVariation(start + point);
+                        var margin = 1f - Mathf.SmoothStep(1, 11, dist + irregular);
+                        var contact = 1f - Mathf.SmoothStep(0, 3.8f, dist + irregular * .45f);
+                        var patch = new Rect2(start + new Vector2(px,py), Vector2.One * shoreStep);
+                        if (WaterMask)
+                        {
+                            if (margin > 0 || contact > 0) DrawRect(patch, new Color(1, margin, contact));
+                        }
+                        else
+                        {
+                            if (margin > 0) DrawRect(patch, new Color(.45f,.61f,.39f,margin*.30f));
+                            if (contact > 0) DrawRect(patch, new Color(.16f,.28f,.21f,contact*.42f));
+                        }
+                    }
+            }
+        }
+
         if (WaterMask)
         {
+            // The same wet/dry contacts drive both banks and ripples. No extra
+            // per-frame texture samples, nor a second outline painted on the map.
             for (var y = 0; y < MapSize.Y; y++)
                 for (var x = 0; x < MapSize.X; x++)
-                    if (Tile(x, y) == "water")
-                        DrawRect(new Rect2(x * cell, y * cell, cell, cell), Colors.White);
+                {
+                    var type = Tile(x, y);
+                    if (type == "outside") continue;
+                    var area = new Rect2(x * cell, y * cell, cell, cell);
+                    if (type == "water")
+                    {
+                        DrawRect(area, Colors.Red);
+                        DrawShore(x, y, area.Position);
+                    }
+                    else
+                    {
+                        // Dry surfaces carry their authored altitude; never tint a deck as a bank.
+                        DrawRect(area, new Color(0, Elevation[y * MapSize.X + x] / 4f, type == "bridge" ? 1 : 0));
+                    }
+                }
             return;
         }
         var grass = _grass ??= GD.Load<Texture2D>(Art.Grass);
@@ -616,28 +697,7 @@ internal partial class PixelField : Node2D
                             }
                     }
                     else Fill(water!, area, tint);
-                    // Shallow margins are a continuous material on the low water surface.
-                    // Include corner neighbors so a concave shore wraps instead of leaving
-                    // isolated right-angle strips. Traversal still uses the canonical cells.
-                    bool Bank(int bx, int by) => Tile(bx, by) is not ("water" or "bridge" or "outside");
-                    bool[] banks = [Bank(x-1,y), Bank(x+1,y), Bank(x,y-1), Bank(x,y+1)];
-                    bool[] corners = [Bank(x-1,y-1), Bank(x+1,y-1), Bank(x-1,y+1), Bank(x+1,y+1)];
-                    if (banks.Any(value => value) || corners.Any(value => value))
-                    {
-                        const int shoreStep = 2;
-                        for (var py = 0; py < cell; py += shoreStep)
-                            for (var px = 0; px < cell; px += shoreStep)
-                            {
-                                var point = new Vector2(px + 1, py + 1);
-                                var dist = ContactDistance(point, cell, banks, corners);
-                                var irregular = ShoreVariation(start + point);
-                                var margin = 1f - Mathf.SmoothStep(1, 11, dist + irregular);
-                                var contact = 1f - Mathf.SmoothStep(0, 3.8f, dist + irregular * .45f);
-                                var patch = new Rect2(start + new Vector2(px,py), Vector2.One * shoreStep);
-                                if (margin > 0) DrawRect(patch, new Color(.45f,.61f,.39f,margin*.30f));
-                                if (contact > 0) DrawRect(patch, new Color(.16f,.28f,.21f,contact*.42f));
-                            }
-                    }
+                    if (Art.WaterShader is null) DrawShore(x, y, start);
                     continue;
                 }
                 Fill(material, area, tint);

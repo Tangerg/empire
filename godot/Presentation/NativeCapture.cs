@@ -23,6 +23,7 @@ public partial class NativeCapture : Node
     private bool _motionArmed;
     private bool _motionCapturing;
     private int _motionSequence;
+    private Vector2I _openingSize = new(1920, 1080);
     private int? _idleCaptureFrames;
     private int _idleCaptureStride = 1;
     private MiniatureRenderPreset? _miniaturePreset;
@@ -78,7 +79,10 @@ public partial class NativeCapture : Node
                 if (dimensions.Length != 2 || !int.TryParse(dimensions[0], out var width) || !int.TryParse(dimensions[1], out var height)
                     || width < 640 || height < 480)
                     throw new InvalidOperationException("Capture size must be WIDTHxHEIGHT, at least 640x480.");
-                GetWindow().Size = new Vector2I(width, height);
+                if (opening && (width < 960 || height < 640))
+                    throw new InvalidOperationException("C01 capture requires at least the supported 960×640 battle viewport.");
+                _openingSize = new Vector2I(width, height);
+                GetWindow().Size = _openingSize;
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
@@ -173,7 +177,7 @@ public partial class NativeCapture : Node
                 || battle.Selection?.Kind != kind || battle.IsPresenting
                 || battle.Board is not { ProjectionUnitCount: 12, RenderedUnitCount: 12, IsPresenting: false })
                 throw new InvalidOperationException($"C01 review stage '{stage}' is not the expected real battle state.");
-            SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-{stage}.png"), requireFullHd: true);
+            SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-{stage}.png"), checkOpeningSize: true);
             GD.Print($"C01_REVIEW_READY stage={stage} revision={revision} selection={kind}");
         }
     }
@@ -500,11 +504,11 @@ public partial class NativeCapture : Node
         };
     }
 
-    private void SaveViewportPng(string path, bool requireFullHd)
+    private void SaveViewportPng(string path, bool checkOpeningSize)
     {
         using var image = GetViewport().GetTexture().GetImage();
-        if (requireFullHd && (image.GetWidth() != 1920 || image.GetHeight() != 1080))
-            throw new InvalidOperationException("Expected the actual native 1920×1080 viewport.");
+        if (checkOpeningSize && image.GetSize() != _openingSize)
+            throw new InvalidOperationException($"Expected the actual native {_openingSize} viewport, got {image.GetSize()}.");
         var error = image.SavePng(path);
         if (error != Error.Ok)
             throw new IOException($"Native capture failed: {path}, {error}");
@@ -525,9 +529,9 @@ public partial class NativeCapture : Node
             var nodes = Performance.GetMonitor(Performance.Monitor.ObjectNodeCount);
             if (quitAfter && (FindBattleScreen(this) is not { DisplayedRevision: 0 } battle
                 || battle.Board is not { ProjectionUnitCount: > 0, IsPresenting: false }))
-                throw new InvalidOperationException("Expected a settled, untouched C01 opening at native 1920×1080.");
+                throw new InvalidOperationException("Expected a settled, untouched C01 opening.");
             var path = Path.Combine(_directory, $"native-{++_sequence:000}.png");
-            SaveViewportPng(path, requireFullHd: quitAfter);
+            SaveViewportPng(path, checkOpeningSize: quitAfter);
             GD.Print($"Native frame observation before readback: {fps:F1} FPS, process {processMilliseconds:F2} ms, "
                 + $"draw calls {drawCalls}, scene nodes {nodes}.");
             if (quitAfter)

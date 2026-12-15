@@ -1,14 +1,20 @@
 # C01 river valley campaign witnesses
 
-These records enter the authored first command choice in a fresh campaign.
-The current witnesses preserve the same authored mission and map. The steady
-route is unchanged by the primary-recipient AI correction in December 2026.
+The current records begin at the first story choice of a fresh river-valley campaign.
+The field cleric now starts one square east at (5,14), away from the commander's
+silhouette. Each recording removes the old (4,14) → (4,13) approach and starts
+the same first cleric order at (5,14) → (5,13). The board topology, objectives,
+number of orders and terminal hashes are unchanged by **this** deployment edit.
+Other opening decisions can have different reach; these are witnesses, not an
+equivalence proof for every possible command.
 
 | Choice | Campaign opening | Orders | Conclusion |
 |---|---|---:|---|
-| `steady-advance` | `8c0a68af` | 66 | Primary victory on turn 6, `9fd4f02b` |
-| `rush-north-hill` | `d6728785` | 57 | Primary victory on turn 5, `8b381e50` |
-| `steady-advance` lower crossing | `8c0a68af` | 54 | Primary victory on turn 5, `6d8f1b3d` |
+| `steady-advance` | `718d7ce6` | 66 | Primary victory on turn 6, `1f4984d7` |
+| `rush-north-hill` | `6b1e5f20` | 57 | Primary victory on turn 5, `89d4567a` |
+| `steady-advance` lower crossing | `718d7ce6` | 54 | Primary victory on turn 5, `4a633d0f` |
+
+## Historical notes on earlier route changes
 
 The rush witness keeps the first 41 original orders exactly. At order index
 41, the newly corrected AI evaluates the actual recipient of an intercepted

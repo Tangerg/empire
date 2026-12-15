@@ -55,9 +55,9 @@ public partial class C01HudProfileChecks : Node
             var c01 = new GrayFlagSession(new(engine, presentation, new JsonArray()), opening);
             var c01Profile = TacticalHudPresentation.Resolve(TerrainChecks.Scene(opening));
             var c01Scene = TerrainChecks.Scene(opening);
-            Require(c01Profile.PartyAlignedReceipts && c01Profile.TerrainContext, "The western fantasy opening opts into the new contextual HUD.");
+            Require(c01Profile.PartyAlignedReceipts && c01Profile.TerrainContext && c01Profile.InlaidChrome, "The western fantasy opening opts into the new contextual HUD.");
             foreach (var id in new[] { "c02-sector-1", "c03-northern-road" })
-                Require(TacticalHudPresentation.Resolve(AuthoredScene.Load($"res://data/scenes/{id}.json")) is { PartyAlignedReceipts: false, TerrainContext: false },
+                Require(TacticalHudPresentation.Resolve(AuthoredScene.Load($"res://data/scenes/{id}.json")) is { PartyAlignedReceipts: false, TerrainContext: false, InlaidChrome: false },
                     "The paused scripts retain their existing chrome.");
             var c01Art = TacticalHudArt.Load(AssetCatalog.Load(actorArtPath: c01Scene.ActorArtPath),
                 PortraitCatalogResources.Load(), c01Profile.IconOverridesPath);
@@ -113,6 +113,12 @@ public partial class C01HudProfileChecks : Node
                 Require(!toggle.ButtonPressed && toggle.HasFocus(), "Collapse retains keyboard disclosure focus");
                 CheckBounds(hud, size);
                 var members = rows.Party!.ToArray();
+                foreach (var member in members)
+                {
+                    var name = hud.GetNode<Label>($"PartyStrip/PartyUnit_{member.Id}/Content/NamePlate/Name");
+                    Require(name.GetThemeFont("font").GetStringSize(name.Text, fontSize: name.GetThemeFontSize("font_size")).X <= name.Size.X,
+                        $"Party label {member.Name} must fit at {size} without truncation.");
+                }
                 var first = members[0];
                 var card = hud.GetNode<HBoxContainer>("PartyStrip").GetNode<Button>($"PartyUnit_{first.Id}");
                 members[0] = first with { Ready = false, Selected = true, Health = new(first.Health.Value - 1, first.Health.Maximum) };
@@ -121,6 +127,9 @@ public partial class C01HudProfileChecks : Node
                 await Frames();
                 Require(ReferenceEquals(card, hud.GetNode<HBoxContainer>("PartyStrip").GetNode<Button>($"PartyUnit_{first.Id}"))
                     && !card.Disabled, "A spent unit retains its native inspectable card across projection updates");
+                var corners = card.GetNode<Control>("Content/Portrait/SelectedCorners");
+                Require(corners.IsVisibleInTree() && corners.MouseFilter == Control.MouseFilterEnum.Ignore,
+                    "A selected spent portrait keeps its focus cue without intercepting clicks.");
                 var health = card.GetNode<ProgressBar>("Content/Health");
                 Require(health.Value == members[0].Health.Value && card.GetNode<Label>("Content/Portrait/ActionState/Mark").Text == "✓",
                     "The retained card projects current HP and spent state");
@@ -170,24 +179,30 @@ public partial class C01HudProfileChecks : Node
             }
             // Mount the real screen, not a detached label: receipts must respect both the
             // party strip and the separate artwork notice while keeping the map interactive.
+            GetWindow().Size = new Vector2I(1920, 1080);
             var screen = new BattleScreen();
             AddChild(screen);
             var rendering = BoardSceneRendering.Load(c01Scene, opening, c01.Snapshot()["map"]!.AsObject());
             screen.BindSession(new(text, presentation.Battle, PortraitCatalogResources.Load(), c01,
                 new(AssetCatalog.Load(actorArtPath: c01Scene.ActorArtPath), EnvironmentCatalog.Load(),
-                    engine.Grids.Get("square4"), engine.Catalog, rendering.Plane)), opening, c01Scene);
+                    engine.Grids.Get("square4"), engine.Catalog, rendering.Plane)), opening, c01Scene, "第 1 回合 · 灰旗军 开始行动");
             screen.ConfigureGround(rendering.Ground);
-            screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopLeft);
             var receipt = (Label)screen.FindChild("BattleEventLog", true, false);
             var notice = (Label)screen.FindChild("ArtworkNotice", true, false);
             var party = (Control)screen.FindChild("PartyStrip", true, false);
+            var objectivesPlate = (Control)screen.FindChild("objectivesPlate", true, false);
+            await Frames();
+            Require(receipt.GetGlobalRect().Position.X > party.GetGlobalRect().End.X
+                && receipt.GetGlobalRect().End.X < objectivesPlate.GetGlobalRect().Position.X,
+                $"The first event must fit before a resize: party={party.GetGlobalRect()} receipt={receipt.GetGlobalRect()} goals={objectivesPlate.GetGlobalRect()}.");
+            screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopLeft);
             foreach (var size in new[] { new Vector2(960, 640), new Vector2(1499, 900), new Vector2(1500, 900), new Vector2(1920, 1080), new Vector2(960, 640) })
             {
                 screen.Size = size;
                 screen.AppendMessage("莱娅的指挥官回合收入：指挥点加一，中央村落状态已经更新。");
                 await Frames();
                 var rect = receipt.GetGlobalRect();
-                Require(!rect.Intersects(party.GetGlobalRect()) && rect.End.Y <= notice.GetGlobalRect().Position.Y
+                Require(!rect.Intersects(party.GetGlobalRect()) && !rect.Intersects(objectivesPlate.GetGlobalRect()) && rect.End.Y <= notice.GetGlobalRect().Position.Y
                     && screen.GetGlobalRect().Encloses(rect) && receipt.GetLineCount() == receipt.GetVisibleLineCount(),
                     "The two-line C01 journal remains readable and outside party and notice bounds, even when resized across the large layout breakpoint.");
                 Require(receipt.GetThemeStylebox("normal") is StyleBoxFlat surface && surface.BgColor.A >= .9f

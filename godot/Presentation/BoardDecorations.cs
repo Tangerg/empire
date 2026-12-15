@@ -23,6 +23,7 @@ public sealed class BoardDecorationDocument
     }
     public Dictionary<string, string> Spots { get; init; } = new(StringComparer.Ordinal);
     public Dictionary<string, string> Rings { get; init; } = new(StringComparer.Ordinal);
+    public bool UprightRings { get; set; }
     public DecorationDrop ActionDrop { get; init; } = new();
     public DecorationDrop RouteDrop { get; init; } = new();
     public float MarkerOpacity
@@ -41,6 +42,7 @@ public sealed class BoardDecorationDocument
                 document.Spots[role] = markup;
             foreach (var (role, markup) in appearance.Rings)
                 document.Rings[role] = markup;
+            document.UprightRings = appearance.UprightRings;
             if (appearance.PathTemplate.Length > 0) document.PathTemplate = appearance.PathTemplate;
             if (appearance.ArrowTemplate.Length > 0) document.ArrowTemplate = appearance.ArrowTemplate;
         }
@@ -158,6 +160,7 @@ internal sealed class BoardDecorations : IDisposable
 
     internal bool HasSpot(string role) => document.Spots.ContainsKey(role);
     internal Drawing Spot(string role) => Static("spot:" + role, document.Spots[role]);
+    internal bool UprightRings => document.UprightRings;
     internal Drawing Ring(string role) => Static("ring:" + role, document.Rings[role]);
     private Drawing Static(string key, string markup)
     {

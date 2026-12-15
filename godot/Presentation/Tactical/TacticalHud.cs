@@ -24,7 +24,7 @@ public partial class TacticalHud : Control
         if (presentation == value)
             return;
         presentation = value;
-        Theme = value.PlainSurfaces ? TacticalHudStyle.CreatePlain(value.PixelChrome) : TacticalHudStyle.Create();
+        Theme = value.PlainSurfaces ? TacticalHudStyle.CreatePlain(value) : TacticalHudStyle.Create();
         detailPopup?.AddThemeStyleboxOverride("panel", DossierSurface());
         pendingOrder = null;
         current = null;
@@ -296,17 +296,17 @@ public partial class TacticalHud : Control
         var unitTextLeft = presentation.PixelChrome ? 132 : presentation.PlainSurfaces ? 100 : 120;
         if (!retainedSections.Contains("unit") && projection.Sections.Any(section => section.Key == "unit"))
         {
-            var portraitTray = TacticalHudStyle.CommandTray(presentation.PlainSurfaces, presentation.PixelChrome);
+            var portraitTray = TacticalHudStyle.CommandTray(presentation);
             portraitTray.Name = "PortraitTray";
             AddChild(portraitTray);
-            Place(portraitTray, 0, 1, 0, 1, 14, presentation.PixelChrome ? -152 : -126, portraitRight, -8);
+            Place(portraitTray, 0, 1, 0, 1, 14, presentation.InlaidChrome ? -156 : presentation.PixelChrome ? -152 : -126, portraitRight, -8);
         }
         var actionCount = mainActions?.Key == "target" ? forecast is null ? 2 : 0 : mainActions?.Rows.Count(row => row.Key != "cancel") ?? 0;
         const int maximumActionSlots = 4;
         var actionSlots = Math.Max(2, Math.Min(maximumActionSlots, actionCount));
         if (actionCount > 0 && !preserveActions)
         {
-            var actionTray = TacticalHudStyle.CommandTray(presentation.PlainSurfaces, presentation.PixelChrome);
+            var actionTray = TacticalHudStyle.CommandTray(presentation);
             actionTray.Name = "OrderTray";
             AddChild(actionTray);
             Place(actionTray, 0, 1, 0, 1, orderLeft, -126, orderLeft + actionSlots * 106 + 28, -8);
@@ -436,7 +436,7 @@ public partial class TacticalHud : Control
                 if (projection.Portrait is { } portrait && art is not null)
                 {
                     var portraitPlate = new PanelContainer { Name = "PortraitMedallion" };
-                    var rim = presentation.PixelChrome ? TacticalHudStyle.PixelPanel("#242a27", 3, "#a89a7e") : presentation.PlainSurfaces
+                    var rim = presentation.InlaidChrome ? TacticalHudStyle.PixelPanel("#192a40", 3, "#caa879") : presentation.PixelChrome ? TacticalHudStyle.PixelPanel("#242a27", 3, "#a89a7e") : presentation.PlainSurfaces
                         ? TacticalHudStyle.Panel("#293e36", 3, "#c8ae74")
                         : TacticalHudStyle.Panel("#37382b", 3, "#b29862");
                     if (!presentation.PixelChrome)
@@ -445,7 +445,7 @@ public partial class TacticalHud : Control
                     portraitPlate.AddThemeStyleboxOverride("panel", rim);
                     AddChild(portraitPlate);
                     var portraitSize = presentation.PixelChrome ? 100 : presentation.PlainSurfaces ? 68 : 80;
-                    var portraitBottom = presentation.PixelChrome ? -43 : -64;
+                    var portraitBottom = presentation.InlaidChrome ? -46 : presentation.PixelChrome ? -43 : -64;
                     var portraitLeft = presentation.PixelChrome ? 22 : 28;
                     Place(portraitPlate, 0, 1, 0, 1, portraitLeft, portraitBottom - portraitSize, portraitLeft + portraitSize, portraitBottom);
                     portraitPlate.AddChild(new TextureRect
@@ -556,7 +556,7 @@ public partial class TacticalHud : Control
                             button.AddThemeConstantOverride("icon_max_width", 18);
                         else if (presentation.PixelChrome)
                             button.AddThemeConstantOverride("icon_max_width", 32);
-                        TacticalHudStyle.OrderBadge(button, plain: presentation.PlainSurfaces, pixel: presentation.PixelChrome);
+                        TacticalHudStyle.OrderBadge(button, presentation);
                         commandGrid.AddChild(button);
                     }
                     else
@@ -601,7 +601,10 @@ public partial class TacticalHud : Control
             dossier.Text = dossierTitle;
             // Newly mounted portrait trays must remain behind a retained interactive opener.
             MoveChild(dossier, -1);
-            Place(dossier, 0, 1, 0, 1, 28, -34, projection.Portrait is null ? 148 : portraitRight - 10, -9);
+            // Keep the actual button minimum inside the brass sill, including the
+            // font's ascent/descent, instead of allowing it to grow off the tray.
+            var dossierTop = presentation.InlaidChrome ? -42 : -34;
+            Place(dossier, 0, 1, 0, 1, 28, dossierTop, projection.Portrait is null ? 148 : portraitRight - 10, -9);
         }
         if (!preserveInstruction)
         {
@@ -624,7 +627,7 @@ public partial class TacticalHud : Control
                 var hintSlots = mainActions is null ? maximumActionSlots : actionSlots;
                 if (mainActions is null && hint.Visible)
                 {
-                    var instructionTray = TacticalHudStyle.CommandTray(presentation.PlainSurfaces, presentation.PixelChrome);
+                    var instructionTray = TacticalHudStyle.CommandTray(presentation);
                     instructionTray.Name = "InstructionTray";
                     AddChild(instructionTray);
                     Place(instructionTray, 0, 1, 0, 1, orderLeft, -50, orderLeft + hintSlots * 106 + 28, -8);
@@ -933,7 +936,7 @@ public partial class TacticalHud : Control
             && first.Zip(second).All(pair => pair.First.Id == pair.Second.Id && pair.First.Portrait == pair.Second.Portrait
                 && pair.First.Name == pair.Second.Name);
 
-    private static void RefreshPartyStrip(HBoxContainer strip, TacticalHudProjection projection, TacticalHudProjection? previous = null)
+    private void RefreshPartyStrip(HBoxContainer strip, TacticalHudProjection projection, TacticalHudProjection? previous = null)
     {
         if (projection.Party is not { } party) return;
         foreach (var member in party)
@@ -943,31 +946,25 @@ public partial class TacticalHud : Control
             var button = strip.GetNode<Button>($"PartyUnit_{member.Id}");
             button.Disabled = !member.CanInspect || projection.Busy;
             button.TooltipText = $"{member.Name}  {member.Health.Value:0}/{member.Health.Maximum:0}";
-            var rim = member.Selected ? "#ffd575" : "#bba27f";
-            var face = member.Selected ? "#615036" : "#423b31";
-            button.AddThemeStyleboxOverride("normal", TacticalHudStyle.PixelFrame(face, 4, rim));
-            button.AddThemeStyleboxOverride("hover", TacticalHudStyle.PixelFrame(
-                member.Selected ? "#725a34" : "#514638", 4, rim));
-            button.AddThemeStyleboxOverride("pressed", TacticalHudStyle.PixelFrame(face, 4, rim, pressed: true));
-            button.AddThemeStyleboxOverride("hover_pressed", TacticalHudStyle.PixelFrame(face, 4, rim, pressed: true));
-            var namePlate = button.GetNode<Panel>("Content/NamePlate");
-            namePlate.AddThemeStyleboxOverride("panel", TacticalHudStyle.PixelPanel(
-                member.Selected ? "#bb8637" : "#302c27", 0, member.Selected ? "#e8bd64" : "#514637"));
-            namePlate.GetNode<Label>("Name").AddThemeColorOverride("font_color",
-                new Color(member.Selected ? "#211b14" : "#f0debd"));
+            var inlaid = presentation.InlaidChrome;
+            TacticalHudStyle.PartyCard(button, presentation, member.Selected);
             var portrait = button.GetNode<TextureRect>("Content/Portrait");
-            portrait.Modulate = member.Ready ? Colors.White : new Color(.72f,.72f,.69f);
+            portrait.Modulate = member.Ready ? Colors.White : inlaid ? new Color(.65f, .72f, .82f) : new Color(.72f,.72f,.69f);
             var status = portrait.GetNode<Panel>("ActionState");
-            status.AddThemeStyleboxOverride("panel", TacticalHudStyle.PixelPanel(member.Ready ? "#2e5a3d" : "#474d43", 0,
-                member.Ready ? "#a4d475" : "#8a8c78"));
+            var badge = inlaid
+                ? TacticalHudStyle.PixelPanel(member.Ready ? "#1b4753" : "#223145", 0, member.Ready ? "#8ed8d0" : "#90a6b5")
+                : TacticalHudStyle.PixelPanel(member.Ready ? "#2e5a3d" : "#474d43", 0, member.Ready ? "#a4d475" : "#8a8c78");
+            status.AddThemeStyleboxOverride("panel", badge);
             var mark = status.GetNode<Label>("Mark");
             mark.Text = member.Ready ? "◆" : "✓";
-            mark.AddThemeColorOverride("font_color", new Color(member.Ready ? "#d6f7a3" : "#d5d4bf"));
+            mark.AddThemeColorOverride("font_color", new Color(inlaid ? "#e1fff1" : member.Ready ? "#d6f7a3" : "#d5d4bf"));
+            if (inlaid)
+                portrait.GetNode<Control>("SelectedCorners").Visible = member.Selected;
             var hp = button.GetNode<ProgressBar>("Content/Health");
             hp.MaxValue = member.Health.Maximum;
             hp.Value = member.Health.Value;
             hp.GetNode<Label>("Amount").Text = $"{member.Health.Value:0}/{member.Health.Maximum:0}";
-            TacticalHudStyle.PixelHealthBar(hp, member.Health.Value, member.Health.Maximum);
+            TacticalHudStyle.PixelHealthBar(hp, presentation, roster: true);
         }
     }
 
@@ -978,7 +975,7 @@ public partial class TacticalHud : Control
         if (panel is null)
         {
             panel = new PanelContainer { Name = "TerrainContext", MouseFilter = MouseFilterEnum.Ignore };
-            panel.AddThemeStyleboxOverride("panel", TacticalHudStyle.PixelPanel("#292820ed", 7, "#9a8462"));
+            panel.AddThemeStyleboxOverride("panel", TacticalHudStyle.ReceiptPlate(presentation, 7));
             AddChild(panel);
             var content = new VBoxContainer { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
             content.AddThemeConstantOverride("separation", 1);
@@ -1009,9 +1006,7 @@ public partial class TacticalHud : Control
                 var top = header.End.Y + 6;
                 Place(panel, 0, 0, 0, 0, header.Position.X, top, header.End.X, top + 52);
             }
-            crown.Resized += Fit;
-            panel.TreeExiting += () => crown.Resized -= Fit;
-            Fit();
+            FollowSize(panel, crown, Fit);
         }
         string Fact(string key) => tile.Rows.Single(row => row.Key == key).Label;
         var nameLabel = panel.GetNode<Label>("Content/Heading/TerrainName");
@@ -1025,7 +1020,23 @@ public partial class TacticalHud : Control
         if (factsLabel.Text != factsText) factsLabel.Text = factsText;
     }
 
-    internal static int PartyStripBottom(float viewportWidth) => viewportWidth >= 1500 ? 124 : 104;
+    private static Rect2 PartyBounds(float width, int count) =>
+        new(260, 8, Math.Clamp(width - 580, count * 60, count * 94), width >= 1500 ? 116 : 96);
+
+    private static float ObjectiveWidth(float width) => Math.Clamp(width - 720, 240, 288);
+
+    // Use the gap between the real party and objective columns if it fits.
+    // Never let a transient report cover a portrait or push a command target.
+    internal Rect2 ReceiptBounds(float width)
+    {
+        const int reportWidth = 380;
+        var party = PartyBounds(width, current?.Party?.Count ?? 0);
+        var edge = width - 14 - ObjectiveWidth(width);
+        var gap = edge - party.End.X;
+        return gap >= reportWidth + 16
+            ? new Rect2(party.End.X + Mathf.Floor((gap - reportWidth) / 2), party.Position.Y, reportWidth, 34)
+            : new Rect2((width - reportWidth) / 2, party.End.Y + 8, reportWidth, 34);
+    }
 
     private void MountPartyStrip(TacticalHudProjection projection, string? focusKey)
     {
@@ -1037,19 +1048,17 @@ public partial class TacticalHud : Control
         void Fit()
         {
             if (!GodotObject.IsInstanceValid(strip) || !strip.IsInsideTree()) return;
-            var width = Math.Clamp(Size.X - 580, party.Count * 60, party.Count * 94);
-            Place(strip, 0, 0, 0, 0, 260, 8, 260 + width, PartyStripBottom(Size.X));
+            var rect = PartyBounds(Size.X, party.Count);
+            Place(strip, 0, 0, 0, 0, rect.Position.X, rect.Position.Y, rect.End.X, rect.End.Y);
         }
-        Resized += Fit;
-        strip.TreeExiting += () => Resized -= Fit;
-        Fit();
+        FollowSize(strip, this, Fit);
         foreach (var member in party)
         {
             var button = new Button { Name = $"PartyUnit_{member.Id}", CustomMinimumSize = new Vector2(56,96),
                 SizeFlagsHorizontal = SizeFlags.ExpandFill };
             var key = $"party/{member.Id}";
             button.SetMeta("hud_key", key);
-            TacticalHudStyle.PlainButton(button, 4, pixel: true);
+            TacticalHudStyle.PlainButton(button, presentation, 4);
             strip.AddChild(button);
             var content = new VBoxContainer { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
             content.AddThemeConstantOverride("separation", 1);
@@ -1064,6 +1073,24 @@ public partial class TacticalHud : Control
                 MouseFilter = MouseFilterEnum.Ignore
             };
             content.AddChild(portrait);
+            if (presentation.InlaidChrome)
+            {
+                var corners = new Control { Name = "SelectedCorners", MouseFilter = MouseFilterEnum.Ignore };
+                portrait.AddChild(corners);
+                corners.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+                corners.Draw += () =>
+                {
+                    var gold = new Color("#ffdb8c");
+                    foreach (var position in new[] { Vector2.Zero, new Vector2(0, corners.Size.Y - 2),
+                        new Vector2(corners.Size.X - 2, corners.Size.Y - 2) })
+                    {
+                        var bottom = position.Y > 0;
+                        var right = position.X > 0;
+                        corners.DrawRect(new Rect2(position + Vector2.Left * (right ? 8 : 0), new Vector2(10, 2)), gold);
+                        corners.DrawRect(new Rect2(position + Vector2.Up * (bottom ? 8 : 0), new Vector2(2, 10)), gold);
+                    }
+                };
+            }
             var status = new Panel { Name = "ActionState", MouseFilter = MouseFilterEnum.Ignore };
             portrait.AddChild(status);
             Place(status, 1,0,1,0,-17,0,0,17);
@@ -1080,8 +1107,25 @@ public partial class TacticalHud : Control
             name.AddThemeFontSizeOverride("font_size", 13);
             namePlate.AddChild(name);
             name.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            name.OffsetLeft = 2;
-            name.OffsetRight = -2;
+            if (presentation.InlaidChrome)
+            {
+                // The minimum strip leaves 46 px for four CJK glyphs. Measure
+                // the bundled face, not character counts or an OS fallback.
+                void FitName()
+                {
+                    var width = name.GetThemeFont("font").GetStringSize(name.Text, fontSize: 13).X;
+                    var size = width <= name.Size.X ? 13 : 11;
+                    if (name.GetThemeFontSize("font_size") != size)
+                        name.AddThemeFontSizeOverride("font_size", size);
+                }
+                name.Resized += FitName;
+                FitName();
+            }
+            else
+            {
+                name.OffsetLeft = 2;
+                name.OffsetRight = -2;
+            }
             var hp = new ProgressBar
             {
                 Name = "Health", ShowPercentage = false,
@@ -1094,8 +1138,10 @@ public partial class TacticalHud : Control
             amount.AddThemeFontSizeOverride("font_size", 11);
             amount.AddThemeColorOverride("font_color", new Color("#fff4d7"));
             amount.AddThemeColorOverride("font_outline_color", new Color("#2f2619"));
-            amount.AddThemeConstantOverride("outline_size", 3);
-            hp.AddChild(amount); amount.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            amount.AddThemeConstantOverride("outline_size", presentation.InlaidChrome ? 0 : 3);
+            hp.AddChild(amount);
+            amount.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            if (presentation.InlaidChrome) amount.OffsetTop = -5;
             bool CanActivate() => GodotObject.IsInstanceValid(button) && button.IsInsideTree() && !button.Disabled
                 && current is { Busy: false } live && live.Party?.Any(item => item.Id == member.Id && item.CanInspect) == true;
             button.Pressed += () =>
@@ -1115,6 +1161,20 @@ public partial class TacticalHud : Control
                 Callable.From(() => { if (CanActivate()) button.GrabFocus(); }).CallDeferred();
         }
         RefreshPartyStrip(strip, projection);
+    }
+
+    // Screen removal is reversible. Restore the same layout binding on re-entry,
+    // and detach it once per exit, including when a projection replaces the child.
+    private static void FollowSize(Control child, Control source, Action fit)
+    {
+        void Attach()
+        {
+            source.Resized += fit;
+            fit();
+        }
+        child.TreeEntered += Attach;
+        child.TreeExiting += () => source.Resized -= fit;
+        if (child.IsInsideTree()) Attach();
     }
 
     private static void Place(Control control, float left, float top, float right, float bottom, float x1, float y1, float x2, float y2)
@@ -1152,17 +1212,15 @@ public partial class TacticalHud : Control
             void FitWidth()
             {
                 if (!GodotObject.IsInstanceValid(panel) || !panel.IsInsideTree()) return;
-                panel.OffsetLeft = -14 - Math.Clamp(Size.X - 720, 240, 288);
+                panel.OffsetLeft = -14 - ObjectiveWidth(Size.X);
             }
-            Resized += FitWidth;
-            panel.TreeExiting += () => Resized -= FitWidth;
-            FitWidth();
+            FollowSize(panel, this, FitWidth);
         }
         var compact = presentation.CompactHeaders && (content.Name == "crown" || content.Name == "objectives");
-        Control plate = presentation.PlainSurfaces ? TacticalHudStyle.SlatePlate(presentation.PixelChrome) : compact ? CompactHeaderPlate() : content.Name == "crown"
+        Control plate = presentation.PlainSurfaces ? TacticalHudStyle.SlatePlate(presentation) : compact ? CompactHeaderPlate() : content.Name == "crown"
             ? TacticalHudStyle.PaintedImage("battle-banner-v1.png", new Rect2(20, 180, 1960, 415))
             : paper ? TacticalHudStyle.PaintedImage("objectives-paper-v1.png", new Rect2(20, 46, 2120, 605))
-            : TacticalHudStyle.CommandTray(presentation.PlainSurfaces, presentation.PixelChrome);
+            : TacticalHudStyle.CommandTray(presentation);
         plate.MouseFilter = MouseFilterEnum.Ignore;
         panel.AddChild(plate);
         plate.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -1199,6 +1257,8 @@ public partial class TacticalHud : Control
         destination.AddChild(line);
         if (row.Selected)
             label.AddThemeColorOverride("font_color", Accent);
+        else if (presentation.InlaidChrome && row.Key.StartsWith("failure:", StringComparison.Ordinal))
+            label.AddThemeColorOverride("font_color", new Color("#ffb9a2"));
         if (row.Gauge is { } gauge)
         {
             var bar = new ProgressBar
@@ -1209,7 +1269,7 @@ public partial class TacticalHud : Control
                 ShowPercentage = false,
                 CustomMinimumSize = new Vector2(0, 6)
             };
-            if (presentation.PixelChrome) TacticalHudStyle.PixelHealthBar(bar, gauge.Value, gauge.Maximum);
+            if (presentation.PixelChrome) TacticalHudStyle.PixelHealthBar(bar, presentation);
             else if (gauge.Maximum > 0 && gauge.Value / gauge.Maximum <= .3)
                 bar.AddThemeStyleboxOverride("fill", TacticalHudStyle.Panel("#cc926f", 0, "#cc926f"));
             destination.AddChild(bar);
@@ -1222,7 +1282,7 @@ public partial class TacticalHud : Control
         button.AddThemeFontSizeOverride("font_size", 13);
         if (presentation.PlainSurfaces)
         {
-            TacticalHudStyle.PlainButton(button, 4, pixel: presentation.PixelChrome);
+            TacticalHudStyle.PlainButton(button, presentation, 4);
             return;
         }
         button.AddThemeStyleboxOverride("normal", TacticalHudStyle.Panel("#30291e", 4, "#756344"));

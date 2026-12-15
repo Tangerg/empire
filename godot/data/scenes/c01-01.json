@@ -12,6 +12,10 @@
     10
   ],
   "openingZoom": 2.5,
+  "openingSpan": {
+    "x": 560,
+    "y": 256
+  },
   "zoomLimit": 3,
   "pixelGroundPath": "res://data/ruins-c01-ground.json",
   "actorArtPath": "res://data/ruins-c01-actors.json",
@@ -35,10 +39,10 @@
     },
     {
       "id": "ruins-c01-watchpost",
-      "x": 24.8,
-      "y": 6.7,
+      "x": 23.63,
+      "y": 4.78,
       "layer": "under-units",
-      "scale": 0.8,
+      "scale": 0.79,
       "flip": false,
       "standingShadow": true
     },
@@ -61,11 +65,11 @@
       "standingShadow": false
     },
     {
-      "id": "ruins-c01-ruin-workbench",
-      "x": 11.55,
-      "y": 11.4,
+      "id": "ruins-c01-supply-cache",
+      "x": 11.85,
+      "y": 11.15,
       "layer": "under-units",
-      "scale": 0.9,
+      "scale": 0.74,
       "flip": false,
       "standingShadow": false
     },
@@ -98,10 +102,10 @@
     },
     {
       "id": "ruins-c01-ruin-wall",
-      "x": 18.5,
-      "y": 5.2,
+      "x": 18.66,
+      "y": 4.9,
       "layer": "under-units",
-      "scale": 0.85,
+      "scale": 0.64,
       "flip": false,
       "standingShadow": false
     },
@@ -116,19 +120,19 @@
     },
     {
       "id": "ruins-c01-pillar",
-      "x": 24.2,
-      "y": 5.5,
+      "x": 24.57,
+      "y": 4.44,
       "layer": "under-units",
-      "scale": 0.75,
+      "scale": 0.73,
       "flip": true,
       "standingShadow": false
     },
     {
       "id": "ruins-c01-spring-birch",
-      "x": 22.5,
-      "y": 5.2,
+      "x": 22.32,
+      "y": 2.57,
       "layer": "under-units",
-      "scale": 0.9,
+      "scale": 0.85,
       "flip": false,
       "standingShadow": false
     },
@@ -143,19 +147,19 @@
     },
     {
       "id": "ruins-c01-coral-shrub",
-      "x": 20.2,
-      "y": 9.5,
+      "x": 20.9,
+      "y": 10.75,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.69,
       "flip": false,
       "standingShadow": false
     },
     {
       "id": "ruins-c01-cliff-rock",
-      "x": 21.2,
-      "y": 7.65,
+      "x": 19.55,
+      "y": 3.35,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.88,
       "flip": false,
       "standingShadow": false
     },
@@ -188,37 +192,37 @@
     },
     {
       "id": "ruins-c01-oak",
-      "x": 8.1,
-      "y": 7.6,
+      "x": 8.45,
+      "y": 7.13,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.82,
       "flip": true,
       "standingShadow": false
     },
     {
-      "id": "ruins-c01-boulders",
-      "x": 8.1,
-      "y": 13.65,
+      "id": "ruins-c01-ferns",
+      "x": 8.78,
+      "y": 13.1,
       "layer": "under-units",
-      "scale": 0.8,
+      "scale": 0.76,
       "flip": true,
       "standingShadow": false
     },
     {
       "id": "ruins-c01-wildflower-cluster",
-      "x": 8.2,
-      "y": 12.65,
+      "x": 8.58,
+      "y": 12.3,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.78,
       "flip": false,
       "standingShadow": false
     },
     {
       "id": "ruins-c01-coral-shrub",
-      "x": 7.5,
-      "y": 16.4,
+      "x": 7.16,
+      "y": 16.82,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.78,
       "flip": true,
       "standingShadow": false
     },
@@ -251,10 +255,10 @@
     },
     {
       "id": "ruins-c01-spires",
-      "x": 17.4,
-      "y": 6.2,
+      "x": 27.45,
+      "y": 2.28,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.83,
       "flip": false,
       "standingShadow": false
     },
@@ -295,11 +299,11 @@
       "standingShadow": false
     },
     {
-      "id": "ruins-c01-pillar",
-      "x": 11.4,
-      "y": 16.2,
+      "id": "ruins-c01-ferns",
+      "x": 11.2,
+      "y": 16.77,
       "layer": "under-units",
-      "scale": 1,
+      "scale": 0.8,
       "flip": false,
       "standingShadow": false
     },
@@ -395,10 +399,10 @@
     },
     {
       "id": "ruins-c01-ruin-wall",
-      "x": 23.3,
-      "y": 5.3,
+      "x": 22.73,
+      "y": 4.86,
       "layer": "under-units",
-      "scale": 0.85,
+      "scale": 0.7,
       "flip": false,
       "standingShadow": false
     },
@@ -422,19 +426,19 @@
     },
     {
       "id": "ruins-c01-roadside-altar",
-      "x": 24.3,
-      "y": 8.3,
+      "x": 25.48,
+      "y": 8.53,
       "layer": "under-units",
-      "scale": 0.75,
+      "scale": 0.8,
       "flip": false,
       "standingShadow": true
     },
     {
       "id": "ruins-c01-crates",
-      "x": 20.45,
-      "y": 8.25,
+      "x": 20.6,
+      "y": 7.49,
       "layer": "under-units",
-      "scale": 0.68,
+      "scale": 0.83,
       "flip": false,
       "standingShadow": false
     },
@@ -476,10 +480,10 @@
     },
     {
       "id": "ruins-c01-boulders",
-      "x": 19.0,
-      "y": 20.8,
+      "x": 19.83,
+      "y": 20.86,
       "layer": "under-units",
-      "scale": 0.85,
+      "scale": 0.68,
       "flip": false,
       "standingShadow": false
     },
@@ -493,11 +497,11 @@
       "standingShadow": false
     },
     {
-      "id": "ruins-c01-ferns",
-      "x": 16.2,
-      "y": 2.5,
+      "id": "ruins-c01-pillar",
+      "x": 16.48,
+      "y": 2.6,
       "layer": "under-units",
-      "scale": 0.8,
+      "scale": 0.76,
       "flip": false,
       "standingShadow": false
     },
@@ -741,10 +745,10 @@
     },
     {
       "id": "ruins-c01-red-maple",
-      "x": 30.1,
-      "y": 15.5,
+      "x": 30.25,
+      "y": 18.4,
       "layer": "under-units",
-      "scale": 0.855,
+      "scale": 0.84,
       "flip": false,
       "opacity": 1,
       "standingShadow": true
@@ -1128,10 +1132,10 @@
     },
     {
       "id": "ruins-c01-vine-wall",
-      "x": 26.3,
-      "y": 6.3,
+      "x": 27.71,
+      "y": 5.53,
       "layer": "under-units",
-      "scale": 0.8,
+      "scale": 0.69,
       "flip": false,
       "opacity": 1,
       "standingShadow": false
@@ -1177,11 +1181,11 @@
       "standingShadow": false
     },
     {
-      "id": "ruins-c01-supply-cache",
-      "x": 3.25,
-      "y": 17.5,
+      "id": "ruins-c01-ruin-workbench",
+      "x": 10.49,
+      "y": 2.56,
       "layer": "under-units",
-      "scale": 0.7,
+      "scale": 0.8,
       "flip": false,
       "standingShadow": true
     },
@@ -1202,6 +1206,24 @@
       "scale": 0.82,
       "flip": true,
       "standingShadow": true
+    },
+    {
+      "id": "ruins-c01-ruin-wall",
+      "x": 28.52,
+      "y": 5.56,
+      "layer": "under-units",
+      "scale": 0.8,
+      "flip": true,
+      "standingShadow": false
+    },
+    {
+      "id": "ruins-c01-vine-wall",
+      "x": 14.59,
+      "y": 3.53,
+      "layer": "under-units",
+      "scale": 0.78,
+      "flip": false,
+      "standingShadow": false
     }
   ],
   "framePlacements": [],

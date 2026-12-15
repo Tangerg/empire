@@ -641,14 +641,15 @@ public partial class AnimationChecks
             "Applying an actor frame updates crop, anchor, contact, scale magnitude, filter and art identity while preserving facing.");
     }
 
-    private void CheckClipShadow(Sprite2D sprite)
+    private void CheckClipShadow(Sprite2D sprite, CanvasItem.TextureFilterEnum filter = CanvasItem.TextureFilterEnum.Linear)
     {
         var shadow = sprite.GetNode<SpriteShadows>("SourceSpriteShadows");
-        var nativePixel = sprite.Texture is AtlasTexture atlas && atlas.Atlas.ResourcePath.StartsWith("res://assets/ruins-c01/", StringComparison.Ordinal);
-        var expectedDensity = nativePixel ? 1 : 2;
+        // Both the standard sheet and the half-scale pixel sheet resolve two
+        // texels per world unit. Verify the filter explicitly, not by folder.
+        const int expectedDensity = 2;
         Require(shadow.GetMeta("source_texture").AsUInt64() == sprite.Texture!.GetInstanceId()
             && (shadow.Scale * sprite.Scale.Abs()).IsEqualApprox(Vector2.One / expectedDensity)
-            && (!nativePixel || shadow.TextureFilter == CanvasItem.TextureFilterEnum.Nearest)
+            && shadow.TextureFilter == filter
             && shadow.GetMeta("composition_inputs").AsInt32() == 3 && sprite.SelfModulate.A == 0,
             "The composited figure follows the exact clip texture and compensates its new scale without drawing a second body.");
     }
