@@ -43,11 +43,11 @@
         "key": "level.c01_01.description"
       },
       "signals": {
-        "ferry_lit": {
-          "key": "battle.signal.ferry_lit"
+        "mill_gate_open": {
+          "key": "battle.signal.mill_gate_open"
         },
-        "ferry_answered": {
-          "key": "battle.signal.ferry_answered"
+        "mill_workers_clear": {
+          "key": "battle.signal.mill_workers_clear"
         }
       },
       "actors": {
@@ -56,20 +56,20 @@
       },
       "scenarioHints": [
         {
-          "trigger": "light-ferry",
-          "zone": "ferry-landing",
+          "trigger": "unbar-mill-gate",
+          "zone": "mill-relief-gate",
           "owner": 1,
           "title": {
-            "key": "battle.hint.c01_01.ferry.title"
+            "key": "battle.hint.c01_01.mill_gate.title"
           },
           "instruction": {
-            "key": "battle.hint.c01_01.ferry.instruction"
+            "key": "battle.hint.c01_01.mill_gate.instruction"
           },
           "waitLabel": {
-            "key": "battle.hint.c01_01.ferry.wait"
+            "key": "battle.hint.c01_01.mill_gate.wait"
           },
           "completed": {
-            "key": "battle.signal.ferry_lit"
+            "key": "battle.signal.mill_gate_open"
           }
         }
       ]

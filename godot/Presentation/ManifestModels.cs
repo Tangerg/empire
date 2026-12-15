@@ -377,7 +377,7 @@ public sealed class AuthoredScene
     public string? BackdropPath { get; init; }
     public bool OccludedMovePins { get; init; }
     public string? StageLensPath { get; init; }
-    public string? LanternTrigger { get; init; }
+    public string? MillGateTrigger { get; init; }
     public int[]? BackdropRegion { get; init; }
     public string? ActorArtPath { get; init; }
     public string? BoardDecorationPath { get; init; }

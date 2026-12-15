@@ -62,19 +62,22 @@ public partial class NativeCapture : Node
             var sceneArgument = OS.GetCmdlineUserArgs().SingleOrDefault(value => value.StartsWith("--capture-scene=", StringComparison.Ordinal));
             var review = OS.GetCmdlineUserArgs().Contains("--capture-c01-review");
             var epilogue = OS.GetCmdlineUserArgs().Contains("--capture-c01-epilogue");
-            var opening = epilogue || review || OS.GetCmdlineUserArgs().Contains("--capture-c01-opening");
+            var gate = OS.GetCmdlineUserArgs().Contains("--capture-mill-gate");
+            var opening = gate || epilogue || review || OS.GetCmdlineUserArgs().Contains("--capture-c01-opening");
             var scenePath = sceneArgument is null ? "res://Scenes/GrayFlagGame.tscn" : sceneArgument["--capture-scene=".Length..];
             if (opening)
             {
                 if (sceneArgument is not null || OS.GetCmdlineUserArgs().Contains("--level-entry-fixture"))
                     throw new InvalidOperationException("C01 opening capture requires the normal game entry and no entry fixture.");
                 PackageChecks.RequireFreshTemporaryData(allowShaderCache: true);
-                if (epilogue)
+                if (epilogue || gate)
                 {
                     var engine = new BattleEngine(PresentationJson.Load<System.Text.Json.Nodes.JsonArray>("res://data/content-packs.json"));
                     C01MissionChecks.CheckCampaignRoutes(engine, (definition, settlement) =>
-                        CampaignSlotStorage.Save(definition, settlement, ProjectSettings.GlobalizePath(GrayFlagGame.CampaignSavePath)),
-                        litWitness: !OS.GetCmdlineUserArgs().Contains("--unlit-landing"));
+                    {
+                        if (gate) SaveFile.WriteDocument(ProjectSettings.GlobalizePath(GrayFlagGame.SavePath), settlement);
+                        else CampaignSlotStorage.Save(definition, settlement, ProjectSettings.GlobalizePath(GrayFlagGame.CampaignSavePath));
+                    }, reliefWitness: !OS.GetCmdlineUserArgs().Contains("--closed-relief-gate"), beforeGate: gate);
                 }
             }
             if (!scenePath.StartsWith("res://Scenes/", StringComparison.Ordinal) || !scenePath.EndsWith(".tscn", StringComparison.Ordinal))
@@ -117,13 +120,24 @@ public partial class NativeCapture : Node
                     GetTree().Quit(0);
                     return;
                 }
+                if (gate)
+                {
+                    await EnterC01Opening(game);
+                    var first = FindBattleScreen(game);
+                    await PressReviewKey(Key.F9);
+                    if (FindBattleScreen(game) == first)
+                        throw new InvalidOperationException("The manual mid-battle witness was not loaded by the real game.");
+                    await CaptureMillGate(game);
+                    GetTree().Quit(0);
+                    return;
+                }
                 await EnterC01Opening(game);
                 if (review)
                 {
                     if (contactCheck || OS.GetCmdlineUserArgs().Contains("--capture-c01-contact"))
                         await CaptureC01Contact(game, !contactCheck);
-                    else if (OS.GetCmdlineUserArgs().Contains("--capture-ferry"))
-                        await CaptureFerry(game);
+                    else if (OS.GetCmdlineUserArgs().Contains("--capture-mill-plate"))
+                        await CaptureMillPlate(game);
                     else
                         await CaptureC01Review(game);
                     GetTree().Quit(0);
@@ -143,7 +157,7 @@ public partial class NativeCapture : Node
 
     private async Task EnterC01Opening(GrayFlagGame game)
     {
-        var storyReview = OS.GetCmdlineUserArgs().Contains("--capture-ferry-story");
+        var storyReview = OS.GetCmdlineUserArgs().Contains("--capture-mill-story");
         async Task Plate(string name)
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -210,17 +224,14 @@ public partial class NativeCapture : Node
             throw new InvalidOperationException("The real party card did not select Torren.");
         await Record("unit-selected", 0, TacticalSelectionKind.Unit);
         GetViewport().GuiReleaseFocus();
-        await PressReviewKey(Key.W);
-        await PressReviewKey(Key.W);
-        await PressReviewKey(Key.Enter);
-        if (battle.Selection?.Destination != new BoardCell(7, 11)
-            || battle.Selection.Path.Count < 3
+        var stop = new BoardCell(11, 12);
+        await ClickCell(battle, stop);
+        if (battle.Selection?.Destination != stop || battle.Selection.Path.Count < 3
             || battle.FindChild("TerrainContext", true, false) is not Control { Visible: true })
-            throw new InvalidOperationException("Expected Torren's real highland movement preview and visible terrain context.");
+            throw new InvalidOperationException($"Expected Torren's route toward the sole stone bridge, got {battle.Selection?.Destination}.");
         await Record("move-preview", 0, TacticalSelectionKind.Destination);
         await PressReviewKey(Key.W);
-        for (var frame = 0; battle.IsPresenting && frame < 600; frame++)
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await WaitForMillInput(battle, 1);
         await Record("move-committed", 1, TacticalSelectionKind.Idle);
 
         async Task Record(string stage, long revision, TacticalSelectionKind kind)
@@ -245,12 +256,8 @@ public partial class NativeCapture : Node
             if (index > 0) await PressOpeningButton(game, "StoryPrimary");
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            var lit = !OS.GetCmdlineUserArgs().Contains("--unlit-landing");
-            var expected = text.Format($"story.c01.aftermath-01.beat.{key}.{(lit ? "reply" : "text")}");
-            var backdrop = (TextureRect)screen.FindChild("CampaignBackdrop", true, false);
-            if (backdrop.Material is not ShaderMaterial material
-                || material.GetShaderParameter("beacon").AsBool() != lit || !material.GetShaderParameter("evening").AsBool())
-                throw new InvalidOperationException("The post-battle plate must restore the actual beacon at dusk.");
+            var open = !OS.GetCmdlineUserArgs().Contains("--closed-relief-gate");
+            var expected = text.Format($"story.c01.aftermath-01.beat.{key}.{(open ? "reply" : "text")}");
             if (screen.PresentedId != "c01/aftermath-01" || screen.BeatIndex != index
                 || screen.PresentedStory?.Text != expected || !screen.IsVisibleInTree())
                 throw new InvalidOperationException("The resumed campaign must acknowledge the real crossing.");
@@ -259,129 +266,133 @@ public partial class NativeCapture : Node
         }
     }
 
-    private async Task CaptureFerry(GrayFlagGame game)
+    private async Task CaptureMillPlate(GrayFlagGame game)
     {
-        var battle = FindBattleScreen(game) ?? throw new InvalidOperationException("The C01 battle screen is not mounted.");
+        var battle = FindBattleScreen(game) ?? throw new InvalidOperationException("No active mill battlefield.");
+        foreach (var overlay in battle.GetChildren().OfType<Control>().Where(
+            child => child.Name != "Backdrop" && child.Name != "LandscapeBackdrop" && !child.IsAncestorOf(battle.Board)))
+            overlay.Hide();
+        foreach (var figure in battle.Board.ProjectedActors.Where(node => node is not MillReliefGate))
+            figure.Hide();
+        await MillFrame("mill-field-plate");
+        var target = Path.Combine(_directory, "mill-field-plate.webp");
+        if (GetViewport().GetTexture().GetImage().SaveWebp(target, true, .94f) != Error.Ok)
+            throw new InvalidOperationException("Cannot bake the authored first level's narrative plate.");
+
+    }
+
+    private async Task CaptureMillGate(GrayFlagGame game)
+    {
+        for (var i = 0; i < 200 && FindBattleScreen(game) is not { DisplayedRevision: not null }; ++i)
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var battle = FindBattleScreen(game) ?? throw new InvalidOperationException("The real C01 battle did not resume.");
         var board = battle.Board;
-        FerryLantern Beacon() => board.FindChild("FerryLantern", true, false) as FerryLantern
-            ?? throw new InvalidOperationException("The ferry landing must have a signal lantern.");
-        async Task Settle(long minimumRevision)
-        {
-            for (var frame = 0; frame < 720; frame++)
+        var revision = battle.DisplayedRevision ?? throw new InvalidOperationException("Missing C01 revision.");
+        await WaitForMillInput(battle, revision);
+        var count = board.ProjectionUnitCount;
+        MillReliefGate Gate() => board.FindChild("MillReliefGate", true, false) as MillReliefGate
+            ?? throw new InvalidOperationException("Missing mill gate projected from the scenario.");
+        var text = GodotTextCatalog.LoadSimplifiedChinese();
+        var clear = text.Format("battle.signal.mill_gate_open");
+        bool HudAnnouncesGate() => battle.FindChildren("*", "Control", true, false).OfType<Control>()
+            .Any(control => control.IsVisibleInTree() && (control switch
             {
-                if (!battle.IsInputBlocked && !board.IsPresenting && battle.DisplayedRevision >= minimumRevision
-                    && battle.FindChild("EndTurn", true, false) is Button { Disabled: false }
-                    && battle.Selection?.Kind == TacticalSelectionKind.Idle) return;
-                if (board.IsPresenting) board.AdvancePresentation(.25);
+                Label label => label.Text == clear,
+                RichTextLabel rich => rich.Text.Contains(clear, StringComparison.Ordinal),
+                _ => false
+            }));
+        await PressOpeningButton(game, "PartyUnit_2");
+        CheckGate(battle.SelectedUnitId == 2 && !Gate().Clear && !HudAnnouncesGate(), "The living Torren must be ready at the unopened gate.");
+        GetViewport().GuiReleaseFocus();
+        await ClickCell(battle, new BoardCell(20, 9));
+        CheckGate(battle.Selection?.Destination == new BoardCell(20, 9), $"Pointer must resolve the real gate cell, got {battle.Selection?.Destination}.");
+        CheckGate(battle.FindChildren("*", "Button", true, false).OfType<Button>().Any(button => button.IsVisibleInTree()
+            && !button.Disabled && button.Text == text.Format("battle.hint.c01_01.mill_gate.wait")
+            && button.Icon?.ResourcePath == "res://assets/ruins-c01/hud-mill-gate.svg"), "The actual order must announce evacuation before committing.");
+        await MillFrame("gate-order");
+        var automatic = board.AdvanceAnimationsAutomatically;
+        var began = false;
+        var opened = false;
+        var withdrew = false;
+        board.AdvanceAnimationsAutomatically = false;
+        try
+        {
+            await PressReviewKey(Key.W);
+            for (var i = 0; i < 180 && board.IsPresenting; i++)
+            {
+                board.AdvancePresentation(.025);
+                if (!began && !Gate().Clear)
+                {
+                    CheckGate(!HudAnnouncesGate(), "The HUD announced an unopened gate.");
+                    await MillFrame("gate-opening");
+                    began = true;
+                }
+                if (!opened && Gate().Clear)
+                {
+                    CheckGate(HudAnnouncesGate(), "The projected order plate must wait for visible clearance.");
+                    await MillFrame("gate-open");
+                    opened = true;
+                }
+                if (!withdrew && board.FindChild("MillGuardCloth", true, false) is Polygon2D cloth
+                    && cloth.Scale.X > .6f && cloth.Modulate.A > .55f)
+                {
+                    await MillFrame("guard-withdraws");
+                    withdrew = true;
+                }
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
-            throw new InvalidOperationException($"Player input failed to return after revision {minimumRevision}, actual {battle.DisplayedRevision}.");
         }
-        async Task Record(string stage)
-        {
-            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-{stage}.png"), checkOpeningSize: true);
-            GD.Print($"C01_REVIEW_READY stage={stage} revision={battle.DisplayedRevision} lit={Beacon().Lit} actors={board.RenderedUnitCount}");
-        }
-        async Task Approach(BoardCell stop, params Key[] route)
-        {
-            await PressOpeningButton(game, "PartyUnit_3");
-            if (battle.SelectedUnitId != 3)
-                throw new InvalidOperationException("The real party card did not select Elin.");
-            GetViewport().GuiReleaseFocus();
-            foreach (var key in route) await PressReviewKey(key);
-            await PressReviewKey(Key.Enter);
-            if (battle.Selection?.Destination != stop || Beacon().Lit)
-                throw new InvalidOperationException($"Expected the unlit lamp and Elin's destination preview at {stop}, actual {battle.Selection?.Destination}.");
-        }
-
-        await Approach(new BoardCell(9, 15), Key.W, Key.D, Key.D);
-        await PressReviewKey(Key.W);
-        await Settle(1);
-        if (Beacon().Lit) throw new InvalidOperationException("The bridge is not the east landing.");
-        await PressOpeningButton(game, "EndTurn");
-        await Settle(3);
-        await Approach(new BoardCell(11, 15), Key.D, Key.D);
-        var revision = battle.DisplayedRevision ?? throw new InvalidOperationException("Missing C01 revision.");
-        var actors = board.ProjectionUnitCount;
-        var action = GodotTextCatalog.LoadSimplifiedChinese().Format("battle.hint.c01_01.ferry.wait");
-        if (!battle.FindChildren("*", "Button", true, false).OfType<Button>()
-            .Any(b => b.IsVisibleInTree() && !b.Disabled && b.Text == action
-                && b.Icon?.ResourcePath == "res://assets/ruins-c01/hud-ferry.svg"))
-            throw new InvalidOperationException("The signal must be readable before committing the stop.");
-        await Record("ferry-preview");
-        if (OS.GetCmdlineUserArgs().Contains("--capture-ferry-animation"))
-        {
-            var automatic = board.AdvanceAnimationsAutomatically;
-            var litFrame = false;
-            var answerFrame = false;
-            var crossingFrame = false;
-            Vector2? elinContact = null;
-            void Contact(int id, Vector2 at) { if (id == 3) elinContact = at; }
-            var litLabel = GodotTextCatalog.LoadSimplifiedChinese().Format("battle.signal.ferry_lit");
-            bool HudAnnouncesFire() => battle.FindChildren("*", "Control", true, false).OfType<Control>()
-                .Any(control => control.IsVisibleInTree() && (control switch
-                {
-                    Label label => label.Text == litLabel,
-                    RichTextLabel rich => rich.Text.Contains(litLabel, StringComparison.Ordinal),
-                    _ => false
-                }));
-            board.ActorContactPresented += Contact;
-            board.AdvanceAnimationsAutomatically = false;
-            try
-            {
-                await PressReviewKey(Key.W);
-                for (var frame = 0; frame < 160 && board.IsPresenting; frame++)
-                {
-                    board.AdvancePresentation(.025);
-                    if (!crossingFrame && !Beacon().Lit && elinContact is { } contact
-                        && contact.X / BoardProjection.TileSize is > 10.05f and < 10.86f)
-                    {
-                        if (HudAnnouncesFire())
-                            throw new InvalidOperationException("The objective plate revealed the lit beacon while Elin was still on the bridge.");
-                        await Record("ferry-crossing");
-                        crossingFrame = true;
-                    }
-                    if (!litFrame && Beacon().Lit && board.RenderedUnitCount == actors)
-                    {
-                        if (!HudAnnouncesFire())
-                            throw new InvalidOperationException("The objective plate did not acknowledge the visible lamp reveal.");
-                        await Record("ferry-kindled");
-                        litFrame = true;
-                    }
-                    if (!answerFrame && board.FindChild("FerryAnswerCloth", true, false) is Polygon2D cloth
-                        && cloth.Scale.X > .58f && cloth.Modulate.A > .6f)
-                    {
-                        await Record("ferry-lowers-bow");
-                        answerFrame = true;
-                    }
-                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-                }
-            }
-            finally
-            {
-                board.ActorContactPresented -= Contact;
-                board.AdvanceAnimationsAutomatically = automatic;
-            }
-            if (!crossingFrame || !litFrame || !answerFrame)
-                throw new InvalidOperationException("Capture must see Elin cross, the HUD and lamp reveal together, and the living archer answer.");
-            GD.Print("C01_FERRY_REVEAL_OK own-state authoritative; visible objective waits for the visible lantern");
-        }
-        else await PressReviewKey(Key.W);
-        await Settle(revision + 1);
-        if (!Beacon().Lit || board.ProjectionUnitCount != actors - 1 || board.RenderedUnitCount != board.ProjectionUnitCount)
-            throw new InvalidOperationException("The lantern should be lit and the sentry should lay down his bow.");
-        await Record("ferry-answered");
-        var feedback = battle.GetNode<PanelContainer>("FeedbackPanel");
-        if (feedback.IsVisibleInTree() && battle.FindChild("OrderTray", true, false) is Control tray
-            && feedback.GetGlobalRect().Intersects(tray.GetGlobalRect()))
-            throw new InvalidOperationException("The action receipt obscures the command tray.");
+        finally { board.AdvanceAnimationsAutomatically = automatic; }
+        CheckGate(began && opened && withdrew, $"Expected travel, opening, and living guard action: {began} {opened} {withdrew}");
+        await WaitForMillInput(battle, revision + 1);
+        CheckGate(Gate().Clear && board.ProjectionUnitCount == count - 1 && board.RenderedUnitCount == count - 1,
+            "The committed gate order must settle the living guard's withdrawal.");
+        await MillFrame("evacuated");
         await PressOpeningButton(game, "Undo");
-        await Settle(revision + 2);
-        if (Beacon().Lit || board.ProjectionUnitCount != actors)
-            throw new InvalidOperationException("Undo should restore the sentry and extinguish the lantern.");
-        await Record("ferry-restored");
+        await WaitForMillInput(battle, revision + 2);
+        CheckGate(!Gate().Clear && !HudAnnouncesGate() && board.ProjectionUnitCount == count,
+            "Undo must restore the closed gate, sentry and pending order.");
+        GD.Print("C01_MILL_GATE_OK state, visible gate, objective, guard departure, undo");
+    }
+
+    private static void CheckGate(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+
+    private async Task WaitForMillInput(BattleScreen battle, long revision)
+    {
+        for (var i=0; i<720; i++)
+        {
+            if (!battle.IsInputBlocked && !battle.Board.IsPresenting && battle.DisplayedRevision >= revision
+                && battle.Selection?.Kind == TacticalSelectionKind.Idle) return;
+            if (battle.Board.IsPresenting) battle.Board.AdvancePresentation(.25);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        throw new InvalidOperationException($"C01 input did not settle by {revision}: {battle.DisplayedRevision}.");
+    }
+
+    private async Task ClickCell(BattleScreen battle, BoardCell cell)
+    {
+        var viewportPoint = battle.Board.GetGlobalTransformWithCanvas()
+            * battle.Board.Projection.CellCenter(new Empire.Core.Geometry.Coord(cell.X, cell.Y));
+        using (var motion = new InputEventMouseMotion { Position = viewportPoint, GlobalPosition = viewportPoint })
+            GetViewport().PushInput(motion, true);
+        foreach (var pressed in new[] { true, false })
+        {
+            using var pointer = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = pressed,
+                Position = viewportPoint, GlobalPosition = viewportPoint };
+            GetViewport().PushInput(pointer, true);
+        }
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private async Task MillFrame(string name)
+    {
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-{name}.png"), checkOpeningSize: true);
     }
 
     private async Task PressReviewKey(Key key)

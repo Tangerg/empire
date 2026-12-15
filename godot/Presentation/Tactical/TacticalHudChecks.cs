@@ -728,11 +728,11 @@ public partial class TacticalHudChecks : Node
         Require(checklist.Select(row => row.Key).ToHashSet().SetEquals(
             new[] { "primary", "failure:primary", "village-control", "break-vanguard" }),
             "C01 projects its aggregate summary, failure warning and exactly two named tasks.");
-        var landing = openingRows.Single(row => row.Key == "scenario-hint:light-ferry");
+        var landing = openingRows.Single(row => row.Key == "scenario-hint:unbar-mill-gate");
         Require(openingRows.Count == 6 && landing.Intent?.Kind == TacticalHudIntentKind.FocusObjective
-            && landing.TargetCells is { Count: 1 } && landing.TargetCells[0] == new BoardCell(11,15)
+            && landing.TargetCells is { Count: 1 } && landing.TargetCells[0] == new BoardCell(20,9)
             && openingRows.Single(row => row.Key == landing.Key + ":instruction").Label == landing.Hint,
-            "The lantern adds one map link and a matching explanation, never a third mandatory goal.");
+            "The relief gate adds one map link and a matching explanation, never a third mandatory goal.");
         var summary = openingRows.Single(row => row.Key == "primary");
         Require(summary.Label == presentation.Battle.ObjectiveProgress(openingObjectives.Single())
             && summary.Hint == presentation.Battle.ObjectiveDescription("c01-01", viewer, openingObjectives.Single()),

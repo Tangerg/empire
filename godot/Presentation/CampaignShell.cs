@@ -47,18 +47,6 @@ public partial class CampaignShell : Control
         {
             var backdrop = Picture(art);
             backdrop.Name = "CampaignBackdrop";
-            if (view.Art.Lantern is { } lantern)
-            {
-                var light = new ShaderMaterial
-                {
-                    Shader = GD.Load<Shader>(lantern.ShaderPath)
-                        ?? throw new InvalidOperationException("The crossing has no evening light shader.")
-                };
-                light.SetShaderParameter("window_uv", new Vector4(lantern.X, lantern.Y, lantern.HalfWidth, lantern.HalfHeight));
-                light.SetShaderParameter("evening", view.Dusk);
-                light.SetShaderParameter("beacon", view.LanternLit);
-                backdrop.Material = light;
-            }
             backdrop.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             AddChild(backdrop);
             if (!FieldStage)

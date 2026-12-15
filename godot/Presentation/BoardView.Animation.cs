@@ -23,7 +23,7 @@ public partial class BoardView
         {
             get; set;
         }
-        internal bool FerryCalled { get; set; }
+        internal bool MillGateReleased { get; set; }
         internal Dictionary<Node2D, float[]> ActorDepths { get; } = new();
     }
     private Playback? _playback;
@@ -34,8 +34,8 @@ public partial class BoardView
     internal object? PresentationIdentity => _playback;
     public event Action? PresentationRepaintRequested;
     public event Action? SceneRevealPresented;
-    internal bool IsSceneRevealPending(string trigger) => _scene?.LanternTrigger == trigger
-        && CurrentStanding().Any(entry => entry.Node is FerryLantern { Lit: false });
+    internal bool IsSceneRevealPending(string trigger) => _scene?.MillGateTrigger == trigger
+        && CurrentStanding().Any(entry => entry.Node is MillReliefGate { Clear: false });
     public event Action<BattlePresentationTransition, int>? EventPresented;
     public event Action<int, Vector2>? ActorContactPresented;
     public event Action<ActorPoseSample>? ActorPosePresented;
@@ -249,11 +249,11 @@ public partial class BoardView
                 PresentationRepaintRequested?.Invoke();
                 return await AnimateSpawn(playback, Integer(item, "unit"));
             case "scenarioSignal":
-                return _scene?.LanternTrigger is null || await AnimateFerryCall(playback, Text(item, "signal"));
+                return _scene?.MillGateTrigger is null || await AnimateMillGate(playback, Text(item, "signal"));
             case "unitSurrendered":
                 // Other departures deliberately carry no dedicated animation.
-                // Do not read C01's receipt fields when no ferry was called.
-                return !playback.FerryCalled || await AnimateFerryAnswer(playback, Integer(item, "unit"));
+                // Do not read C01's receipt fields when no mill gate was opened.
+                return !playback.MillGateReleased || await AnimateMillGuardDeparture(playback, Integer(item, "unit"));
             case "capture":
                 // Source capture refreshes map ownership, not the entire actor set.
                 // The settled snapshot remains the sole owner of every captured cell.
@@ -277,17 +277,19 @@ public partial class BoardView
         }
     }
 
-    private async Task<bool> AnimateFerryCall(Playback playback, string signal)
+    private async Task<bool> AnimateMillGate(Playback playback, string signal)
     {
-        var lantern = _standing.Select(entry => entry.Node).OfType<FerryLantern>().SingleOrDefault();
-        if (lantern is null || !lantern.PresentSignal(signal)) return true;
-        playback.FerryCalled = true;
-        _terrain?.LightSource(lantern.Foot);
-        SceneRevealPresented?.Invoke();
-        return await playback.Clock.TweenAsync(440, t => lantern.Ignite((float)(Math.Sin(t * Math.PI) * (1 - .25 * t))));
+        var gate = _standing.Select(entry => entry.Node).OfType<MillReliefGate>().SingleOrDefault();
+        if (gate is null || !gate.Recognizes(signal)) return true;
+        playback.MillGateReleased = true;
+        return await playback.Clock.TweenAsync(760, t =>
+        {
+            if (gate.Present(Mathf.SmoothStep(0, 1, (float)t)))
+                SceneRevealPresented?.Invoke();
+        });
     }
 
-    private async Task<bool> AnimateFerryAnswer(Playback playback, int id)
+    private async Task<bool> AnimateMillGuardDeparture(Playback playback, int id)
     {
         if (!WasVisible(playback, id) || DrawnUnit(id) is not { } actor)
             return true;
@@ -297,7 +299,7 @@ public partial class BoardView
         var angle = painted.Rotation;
         var truce = new Polygon2D
         {
-            Name = "FerryAnswerCloth",
+            Name = "MillGuardCloth",
             Color = new Color("#e9ddbd"),
             Position = actor.Position + new Vector2(direction * 8, -25),
             Polygon = [new(0,-4), new(6,-3), new(9,-5), new(8,1), new(4,2), new(0,1)]

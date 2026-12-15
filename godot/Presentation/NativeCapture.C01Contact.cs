@@ -14,11 +14,16 @@ public partial class NativeCapture
 {
     private async Task CaptureC01Contact(GrayFlagGame game, bool capture)
     {
-        var battle = FindBattleScreen(game) ?? throw new InvalidOperationException("Missing mounted C01 opening.");
+        var initial = FindBattleScreen(game) ?? throw new InvalidOperationException("Missing mounted C01 opening.");
+        var engine = new Empire.Core.Engine.BattleEngine(PresentationJson.Load<JsonArray>("res://data/content-packs.json"));
+        var (save, attack, defender) = C01MissionChecks.MillContactWitness(engine);
+        SaveFile.WriteDocument(ProjectSettings.GlobalizePath(GrayFlagGame.SavePath), save);
+        await PressReviewKey(Key.F9);
+        var battle = FindBattleScreen(game) ?? throw new InvalidOperationException("The formal game did not reopen the contact witness.");
+        if (battle == initial) throw new InvalidOperationException("The formal game's F9 load did not change the battle.");
         var board = battle.Board;
         var hud = battle.GetNode<TacticalHud>("TacticalHud");
         var viewport = GetViewport();
-        var actions = PresentationJson.Load<JsonObject>("res://tests/native/c01-lower-victory.json")["actions"]!.AsArray();
         viewport.NotifyMouseEntered();
 
         async Task Frames(int count = 2)
@@ -96,24 +101,13 @@ public partial class NativeCapture
             await Frames();
         }
 
-        await Record("opening");
-        foreach (var order in actions.Take(7))
-        {
-            var next = battle.DisplayedRevision!.Value + 1;
-            await PlaceOrder(order!.AsObject());
-            await PressReviewKey(Key.W);
-            await Settle(next);
-        }
-        var firstEnemy = battle.DisplayedRevision!.Value;
-        await PressOpeningButton(game, "EndTurn");
-        await Settle(firstEnemy + 2);
-        var attack = actions[17]!.AsObject();
+        await Record("mill-bridge-contact");
         await PlaceOrder(attack);
         await PressReviewKey(Key.A);
         var at = Cell(attack["command"]!["target"]!);
-        var hit = TacticalHit.Unit(at, 10);
+        var hit = TacticalHit.Unit(at, defender);
         var point = CampaignNavigationPointer.Find(battle, hit)
-            ?? throw new InvalidOperationException("An actual pixel of the C01 opposing archer is not targetable.");
+            ?? throw new InvalidOperationException("An actual pixel of the C01 defender is not targetable.");
         var revision = battle.DisplayedRevision!.Value;
         Move(point);
         await Frames();

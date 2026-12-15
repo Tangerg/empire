@@ -82,7 +82,7 @@ public partial class GrayFlagGame : Node
             applicationWindow!.MinSize = inheritedWindowMinimum;
         applicationWindow = null;
     }
-    private const string SavePath = "user://grayflag-campaign-save.json";
+    internal const string SavePath = "user://grayflag-campaign-save.json";
     internal const string CampaignSavePath = "user://grayflag-campaign-autosave.json";
 
     public override void _Ready()

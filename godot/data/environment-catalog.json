@@ -5211,6 +5211,162 @@
       "textureFilter": "linear"
     },
     {
+      "id": "ruins-c01-mill-waterhouse",
+      "resourcePath": "res://assets/ruins-c01/mill-waterhouse.svg",
+      "png": "mill-waterhouse.svg",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 112,
+      "cellHeight": 88,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-mill-waterhouse",
+          "anchor": [
+            56,
+            84
+          ],
+          "groundFront": [
+            56,
+            87
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-mill-wheel",
+      "resourcePath": "res://assets/ruins-c01/mill-wheel.svg",
+      "png": "mill-wheel.svg",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 62,
+      "cellHeight": 49,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-mill-wheel",
+          "anchor": [
+            33,
+            44
+          ],
+          "groundFront": [
+            33,
+            48
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-mill-granary",
+      "resourcePath": "res://assets/ruins-c01/mill-granary.svg",
+      "png": "mill-granary.svg",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 92,
+      "cellHeight": 69,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-mill-granary",
+          "anchor": [
+            44,
+            65
+          ],
+          "groundFront": [
+            44,
+            68
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-mill-service-wall",
+      "resourcePath": "res://assets/ruins-c01/mill-service-wall.svg",
+      "png": "mill-service-wall.svg",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 78,
+      "cellHeight": 39,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-mill-service-wall",
+          "anchor": [
+            40,
+            35
+          ],
+          "groundFront": [
+            40,
+            38
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-mill-office",
+      "resourcePath": "res://assets/ruins-c01/mill-office.svg",
+      "png": "mill-office.svg",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 55,
+      "cellHeight": 38,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-mill-office",
+          "anchor": [
+            26,
+            35
+          ],
+          "groundFront": [
+            26,
+            37
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
+      "id": "ruins-c01-mill-supply",
+      "resourcePath": "res://assets/ruins-c01/mill-supply.svg",
+      "png": "mill-supply.svg",
+      "pixelDensity": 2,
+      "columns": 1,
+      "rows": 1,
+      "cellWidth": 26,
+      "cellHeight": 15,
+      "componentCount": 1,
+      "cells": [
+        {
+          "id": "ruins-c01-mill-supply",
+          "anchor": [
+            13,
+            13
+          ],
+          "groundFront": [
+            13,
+            14
+          ],
+          "presentationScale": 1
+        }
+      ],
+      "textureFilter": "nearest"
+    },
+    {
       "id": "ruins-c01-gatehouse",
       "resourcePath": "res://assets/ruins-c01/gatehouse.png",
       "png": "gatehouse.png",

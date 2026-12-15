@@ -81,7 +81,7 @@ public partial class BoardView : Node2D
         get
         {
             foreach (var entry in _standing)
-                if (entry.UnitId is not null || entry.Node is FerryLantern) yield return entry.Node;
+                if (entry.UnitId is not null || entry.Node is MillReliefGate) yield return entry.Node;
         }
     }
 
@@ -338,12 +338,11 @@ public partial class BoardView : Node2D
                 entries.AddRange(_terrain.DepthEntries.Select((entry, index) =>
                     new StandingEntry(entry.Node, entry.LogicalContact, entry.Layer, index + _authoredStanding.Count, entry.Visual, entry.SelectionCell)));
                 diagnostics.AddRange(_terrain.Diagnostics);
-                var lantern = FerryLantern.Read(canonicalState, _scene?.LanternTrigger, Projection);
-                _terrain.LightSource(lantern is { Lit: true } ? lantern.Foot : null);
-                if (lantern is not null)
+                var gate = MillReliefGate.Read(canonicalState, _scene?.MillGateTrigger, Projection);
+                if (gate is not null)
                 {
-                    staging.AddChild(lantern);
-                    entries.Add(new(lantern, lantern.Foot, 2, entries.Count));
+                    staging.AddChild(gate);
+                    entries.Add(new(gate, gate.Foot, 2, entries.Count));
                 }
                 foreach (var site in _terrain.Sites)
                 {
