@@ -32,7 +32,7 @@ public sealed record BoardSceneRendering(BoardPlaneFactory Plane, BoardGroundFac
             if (scene.CartoonGroundPath is not null || scene.MiniatureScenePath is not null || scene.PaintedGroundPath is not null || scene.AssembledGroundPath is not null)
                 throw new System.InvalidOperationException("A scene must select exactly one ground renderer.");
             var pixel = PresentationJson.Load<PixelGroundDocument>(pixelPath);
-            return new(PixelGroundView.Plane, PixelGroundView.Factory(pixel));
+            return new(pixel.CreatePlane, PixelGroundView.Factory(pixel));
         }
         if (scene.CartoonGroundPath is { } cartoonPath)
         {

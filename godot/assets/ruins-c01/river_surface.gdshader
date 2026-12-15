@@ -7,7 +7,10 @@ uniform sampler2D water_mask : filter_nearest, repeat_disable;
 uniform sampler2D river_course : filter_linear, repeat_disable;
 uniform bool has_course = false;
 uniform vec2 mirror_axis;
-uniform float plane_y;
+uniform vec2 plane_origin;
+uniform vec2 plane_axis_x;
+uniform vec2 plane_axis_y;
+uniform vec2 plane_tangent;
 uniform vec2 lantern = vec2(-500.,-500.);
 uniform bool under_bridge = false;
 varying float height;
@@ -17,9 +20,9 @@ void vertex() {
     // The terrain draw is partitioned at actors' feet. Reconstruct each cut
     // vertex in the same oblique world, not by guessing its tile or screen row.
     vec2 logical = UV * logical_size;
-    height = plane_y + (logical.x + logical.y) * 0.25 - VERTEX.y;
-    float bend = VERTEX.x - (logical.x - logical.y) * 0.5 - logical_size.y * 0.5;
-    point = logical + vec2(bend, -bend);
+    vec2 base = plane_origin + vec2(dot(plane_axis_x, logical), dot(plane_axis_y, logical));
+    height = base.y - VERTEX.y;
+    point = logical + plane_tangent * (VERTEX.x - base.x);
 }
 
 float shelter(vec2 uv, float h) {
@@ -43,7 +46,7 @@ vec3 pasture(vec3 base, vec2 p, float altitude, float sun, float occlusion) {
 
 vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float contact, float sun, vec2 course) {
     float t = floor(TIME * 9.0) / 9.0;
-    vec2 screen = vec2((p.x - p.y) * .5, (p.x + p.y) * .25);
+    vec2 screen = vec2(dot(plane_axis_x, p), dot(plane_axis_y, p));
     // The scalar is distance to the river mouth, so +time moves each crest
     // toward the mouth. A same-direction fine ripple rides on larger waves.
     float march = has_course ? course.r * 255.0 : -screen.y / 8.0;

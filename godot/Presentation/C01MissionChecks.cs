@@ -26,8 +26,7 @@ public partial class C01MissionChecks : Node
     }
     // The capture harness resumes the same verified, settled campaign through
     // the public menu. It never edits history or injects a made-up story response.
-    internal static void CheckCampaignRoutes(BattleEngine engine, Action<JsonObject, JsonObject>? witnessSlot = null,
-        bool reliefWitness = true, bool beforeGate = false)
+    internal static void CheckCampaignRoutes(BattleEngine engine, Action<JsonObject, JsonObject>? witnessSlot = null, bool litWitness = true)
     {
         var text = GodotTextCatalog.LoadSimplifiedChinese();
         var presentation = BattleTextChecks.Session(engine, text);
@@ -38,138 +37,233 @@ public partial class C01MissionChecks : Node
         var aftermath = story.Stories.Single(s => s.Id == "c01/aftermath-01");
         var portraits = PortraitCatalogResources.Load();
         var art = NarrativePresentationDocument.Load(text, portraits);
-        foreach (var (file, relief) in new[] { ("c01-steady-victory", false), ("c01-north-relief-victory", true) })
+        foreach (var (file, answer) in new[] { ("c01-steady-victory", false), ("c01-rush-victory", false),
+            ("c01-lower-victory", false), ("c01-lower-victory", true) })
         {
-            if (witnessSlot is not null && relief != reliefWitness) continue;
+            if (witnessSlot is not null && (file != "c01-lower-victory" || answer != litWitness)) continue;
             var route = PresentationJson.Load<JsonObject>($"res://tests/native/{file}.json");
             var choice = route["choice"]!.GetValue<string>();
             var campaign = new GrayFlagCampaign(rules, definition, levels);
             ReachOpening(campaign, choice, route["levelId"]!.GetValue<string>());
             campaign.BeginBattle();
             Check(StateDigest.Hash(campaign.Battle!.Snapshot()) == route["initialStateHash"]!.GetValue<string>(),
-                "The recorded deployment must belong to the current mill battlefield.");
-            var openingHealth = campaign.OpeningRosterHealth();
+                $"{choice} must start from the authored C01 deployment and campaign funds.");
             var actions = route["actions"]!.AsArray();
-            var reliefOrders = 0;
-            var bridgeDeck = new HashSet<Coord>();
-            var dike = new HashSet<Coord>();
-            for (var i = 0; i < actions.Count; ++i)
+            if (answer)
+            {
+                // The same opponent, opening and orders. Stop on shore instead of on
+                // the deck; the two attacks on a surrendering unit become waits.
+                actions[15]!["path"]!.AsArray().Add(new JsonObject { ["x"] = 11, ["y"] = 15 });
+                foreach (var index in new[] { 17, 18 })
+                    actions[index]!["command"] = new JsonObject { ["ability"] = "wait" };
+                actions[33]!["path"]!.AsArray().RemoveAt(0);
+            }
+            for (var index = 0; index < actions.Count; index++)
             {
                 var battle = campaign.Battle!;
-                var command = actions[i]!.AsObject();
-                Check(!battle.IsConcluded, $"Route {file} ended before order {i}.");
+                var action = actions[index]!.AsObject();
+                Check(!battle.IsConcluded, $"{choice} cannot finish before recorded order {index}.");
+                if (file == "c01-steady-victory" && index == 44)
+                {
+                    var defenseRoute = new GrayFlagCampaign(rules, definition, levels);
+                    defenseRoute.Load(campaign.Save());
+                    CheckOptionalDefense(engine, text, defenseRoute, actions);
+                }
+                if (file == "c01-rush-victory" && index == actions.Count - 1)
+                {
+                    var supportRoute = new GrayFlagCampaign(rules, definition, levels);
+                    supportRoute.Load(campaign.Save());
+                    CheckOptionalSupport(supportRoute, action);
+                }
                 if (battle.IsComputerTurn)
                 {
-                    Check(EcmaJson.DeepEquals(engine.Ai.ChooseAction(battle.Snapshot()), command)
-                        && battle.AdvanceComputerStep() is { Committed: true }, $"Live opponent diverged at {file} order {i}.");
+                    Check(EcmaJson.DeepEquals(engine.Ai.ChooseAction(battle.Snapshot()), action),
+                        $"{choice} recorded order {index} must match the live opponent.");
+                    Check(battle.AdvanceComputerStep() is { Committed: true }, $"AI order {index} failed to commit.");
                 }
                 else
                 {
-                    var path = command["path"] is JsonArray movement
-                        ? movement.OfType<JsonObject>().Select(TacticalQueries.Position).ToArray() : [];
-                    var gateOrder = path.Length > 0 && path[^1] == new Coord(20, 9);
-                    var throughMill = path.Any(cell => cell == new Coord(20, 10));
-                    if (beforeGate && gateOrder)
+                    var beforeLamp = answer && index == 15 ? battle.Snapshot() : null;
+                    var result = battle.Dispatch(EcmaJson.ToElement(action), battle.Revision);
+                    Check(result.Accepted, $"{choice} order {index} was rejected: {result.Message}");
+                    if (beforeLamp is not null)
                     {
-                        witnessSlot?.Invoke(definition, campaign.Save());
-                        return;
-                    }
-                    if (path.Length > 0 && command["unit"]!.GetValue<int>() == 2)
-                    {
-                        foreach (var tile in path.Where(cell => cell.Y == 12 && cell.X is 13 or 14)) bridgeDeck.Add(tile);
-                        foreach (var tile in path.Where(cell => cell.Y == 3 && cell.X is >= 14 and <= 21)) dike.Add(tile);
-                    }
-                    var before = gateOrder ? battle.Snapshot() : null;
-                    if (throughMill) Check(relief && reliefOrders > 0, "The closed mill passage is not a movement stop.");
-                    var accepted = battle.Dispatch(EcmaJson.ToElement(command), battle.Revision);
-                    Check(accepted.Accepted, $"Recorded {file} order {i} refused: {accepted.Message}");
-                    if (before is not null)
-                    {
-                        ++reliefOrders;
-                        var after = battle.Snapshot();
-                        Check(MillPassage(before) == "wall" && MillPassage(after) == "road",
-                            "Cranking the gate must replace the actual blocking cell with a walkable road.");
-                        Check(after["markers"]!.AsArray().OfType<JsonObject>().Any(marker =>
-                            marker["kind"]?.GetValue<string>() == "surrendered"
-                            && marker["fallenUnit"]?["key"]?.GetValue<string>() == "vanguard-archer"),
-                            "The living guard must escort the workers out without being counted as a death.");
-                        Check(battle.GetTacticalQueries(1).InteractiveCells.Contains(new BoardCell(20, 10)),
-                            "The open rear route remains a canonical board cell.");
-                        Check(battle.Undo(battle.Revision).Accepted && EcmaJson.DeepEquals(before, battle.Snapshot()),
-                            "Undo must restore wall, guard and one-shot trigger state together.");
-                        Check(battle.Dispatch(EcmaJson.ToElement(command), battle.Revision).Accepted
-                            && EcmaJson.DeepEquals(after, battle.Snapshot()), "The same order after undo must reproduce the same release.");
+                        var lit = battle.Snapshot();
+                        Check(lit["markers"]!.AsArray().OfType<JsonObject>().Any(m => m["kind"]!.GetValue<string>() == "surrendered"
+                            && m["fallenUnit"]?["key"]?.GetValue<string>() == "vanguard-archer"),
+                            "A living ferryman must lay down his bow, not leave a corpse.");
+                        Check(battle.Undo(battle.Revision).Accepted && EcmaJson.DeepEquals(beforeLamp, battle.Snapshot()),
+                            "Undo must restore the sentry, lamp, and one-shot trigger ledger.");
+                        Check(battle.Dispatch(EcmaJson.ToElement(action), battle.Revision).Accepted
+                            && EcmaJson.DeepEquals(lit, battle.Snapshot()), "Re-lighting must reproduce the same settlement.");
                     }
                 }
-                if (i == actions.Count / 2)
+
+                if (index == actions.Count / 2)
                 {
-                    var restored = new GrayFlagCampaign(rules, definition, levels);
-                    restored.Load(campaign.Save());
-                    Check(EcmaJson.DeepEquals(battle.Snapshot(), restored.Battle!.Snapshot()), "Midpoint manual save must reproduce the exact battle.");
-                    campaign = restored;
+                    var reloaded = new GrayFlagCampaign(rules, definition, levels);
+                    reloaded.Load(campaign.Save());
+                    Check(EcmaJson.DeepEquals(battle.Snapshot(), reloaded.Battle!.Snapshot()),
+                        $"{choice} midpoint save must preserve the complete battle.");
+                    campaign = reloaded;
                 }
             }
+
+            if (file == "c01-lower-victory")
+            {
+                Check(actions.OfType<JsonObject>().Where(order => order["kind"]!.GetValue<string>() == "command"
+                    && order["unit"]!.GetValue<int>() == 3)
+                    .Select(order => order["path"]!.AsArray().OfType<JsonObject>().Select(TacticalQueries.Position).ToArray())
+                    .Any(path => path.Zip(path.Skip(1)).Any(edge => edge.First == new Coord(9, 15)
+                        && edge.Second == new Coord(10, 15))),
+                    "The optional lower approach includes Elin's actual river crossing.");
+            }
             var state = campaign.Battle!.Snapshot();
-            Check(StateDigest.Hash(state) == route["finalStateHash"]!.GetValue<string>()
+            Check(StateDigest.Hash(state) == (answer ? "e8776f39" : route["finalStateHash"]!.GetValue<string>())
                 && state["conclusion"]?["objective"]?.GetValue<string>() == "primary"
-                && campaign.BattleSummary().Outcome == "victory", "The mill operation must actually complete the victory objective.");
-            Check(relief ? dike.Count == 8 && bridgeDeck.Count == 0 && reliefOrders == 1 && MillPassage(state) == "road"
-                : bridgeDeck.Count == 2 && dike.Count == 0 && reliefOrders == 0 && MillPassage(state) == "wall",
-                "The bridge and dry dike must be distinct real paths, not cosmetic labels on a shared trace.");
+                && campaign.BattleSummary().Outcome == "victory", $"{choice} must win by the authored primary objective.");
+            var openingHealth = campaign.OpeningRosterHealth();
             campaign.FinishBattle();
-            var result = CampaignRosterResult.Create(text, presentation.IdentityNameKeys, openingHealth, EcmaJson.ToElement(campaign.Snapshot()));
-            Check(result.Rows.Select(row => row.Id).SequenceEqual(new[] { "laiya", "torren", "elin" }),
-                "Result carries the deployed party, not extras from the board.");
-            Check(campaign.Node()["id"]!.GetValue<string>() == "aftermath-01", "The result must enter the next narrative scene.");
+            var roster = CampaignRosterResult.Create(text, presentation.IdentityNameKeys, openingHealth, EcmaJson.ToElement(campaign.Snapshot()));
+            Check(roster.Rows.Select(row => row.Id).SequenceEqual(new[] { "laiya", "torren", "elin" }),
+                "Battle result includes only the three deployed persistent characters, never the story guest or reserve.");
+            var survivor = roster.Rows.Single(row => row.Id == (file == "c01-rush-victory" ? "torren" : "laiya"));
+            var expectedOpening = file == "c01-rush-victory" ? 73 : 100;
+            var expectedSettled = file == "c01-lower-victory" ? 100 : 51;
+            var unit = campaign.Snapshot()["roster"]![survivor.Id]!;
+            Check(survivor.Opening == text.Format("ui.result.roster_opening", expectedOpening)
+                && survivor.Settled == text.Format("ui.staging.available_status", expectedSettled, EcmaJson.ToElement(unit).GetProperty("rank").GetDouble()),
+                $"{choice} result must expose actual carried health and rank, not the raw marker list.");
+            GD.Print($"C01_ROSTER_RESULT {choice}: {string.Join("; ", roster.Rows.Select(row => $"{row.Name}: {row.Opening} -> {row.Settled}"))}");
+            Check(campaign.Node()["id"]!.GetValue<string>() == "aftermath-01", $"{choice} must reach the matching-orders aftermath.");
             var context = NarrativeContext.FromCampaign(text, portraits, art, campaign.Snapshot());
             var line = NarrativeProjection.Story(aftermath, story.IdentityNameKeys, context, 0, false);
+            Check((context.LastBattleSignals?.Count(id => id == "ferry_answered") ?? 0) == (answer ? 1 : 0)
+                && line.Text == text.Format(answer ? "story.c01.aftermath-01.beat.opposing-border-orders.reply"
+                    : "story.c01.aftermath-01.beat.opposing-border-orders.text"),
+                "Settled history must answer the lamp exactly once, not for merely walking past it.");
             var reply = NarrativeProjection.Story(aftermath, story.IdentityNameKeys, context, 1, false);
-            var suffix = relief ? "reply" : "text";
-            Check((context.LastBattleSignals?.Count(id => id == "mill_workers_clear") ?? 0) == (relief ? 1 : 0)
-                && line.Text == text.Format($"story.c01.aftermath-01.beat.opposing-border-orders.{suffix}")
-                && reply.Text == text.Format($"story.c01.aftermath-01.beat.evidence-and-decision.{suffix}"),
-                "The grain ledger must acknowledge the actual evacuation exactly once, never by crossing the bank alone.");
+            Check(reply.Text == text.Format(answer ? "story.c01.aftermath-01.beat.evidence-and-decision.reply"
+                : "story.c01.aftermath-01.beat.evidence-and-decision.text"),
+                "The captain's roll call must match the actual witness in the first line.");
+            Check(line.Shell.Dusk && reply.Shell.Dusk && line.Shell.LanternLit == answer && reply.Shell.LanternLit == answer,
+                "The field lamp and the illustrated landing must agree through both roll-call beats.");
             witnessSlot?.Invoke(definition, campaign.Snapshot());
+            GD.Print($"C01_FERRY_RESULT answer={answer} line={line.Text}");
             ReachOpening(campaign, "accept-truce", "c01-02");
             campaign.BeginBattle();
-            Check(campaign.Battle!.Snapshot()["levelId"]!.GetValue<string>() == "c01-02", "Both actual outcomes must continue to the unchanged next level.");
-            GD.Print($"C01_MILL_ROUTE_OK route={file} relief={relief} orders={actions.Count} turn={state["turn"]} carry=c01-02 hash={StateDigest.Hash(state)}");
-        }
-
-        static string MillPassage(JsonObject state)
-        {
-            var map = state["map"]!.AsObject();
-            return map["tiles"]![10 * map["width"]!.GetValue<int>() + 20]!.GetValue<string>();
+            Check(campaign.Battle!.Snapshot()["levelId"]!.GetValue<string>() == "c01-02", $"{choice} must carry into C02.");
+            GD.Print($"C01_CAMPAIGN_ROUTE_OK choice={choice} orders={actions.Count} turn={state["turn"]} hash={StateDigest.Hash(state)}");
         }
     }
 
-    internal static (JsonObject Save, JsonObject Order, int Defender) MillContactWitness(BattleEngine engine)
+    private static void CheckOptionalDefense(BattleEngine engine, GameText text, GrayFlagCampaign campaign, JsonArray orders)
     {
-        var gameText = GodotTextCatalog.LoadSimplifiedChinese();
-        var presentation = BattleTextChecks.Session(engine, gameText);
-        var levels = PresentationJson.Load<JsonArray>("res://data/grayflag-campaign-levels.json");
-        var definition = PresentationJson.Load<JsonObject>("res://data/grayflag-campaign.json");
-        var route = PresentationJson.Load<JsonObject>("res://tests/native/c01-steady-victory.json");
-        var campaign = new GrayFlagCampaign(new CampaignApplicationRules(engine, presentation), definition, levels);
-        ReachOpening(campaign, route["choice"]!.GetValue<string>(), "c01-01");
-        campaign.BeginBattle();
+        const string tactic = "c01.opening-hold-line";
+        const string commander = "laiya-command";
+        const string protection = "c01.opening-guarded";
         var battle = campaign.Battle!;
-        foreach (var order in route["actions"]!.AsArray().OfType<JsonObject>())
+        var before = battle.Snapshot();
+        var plan = engine.Support.PlanTactic(before, commander, tactic, new Coord(9, 9))!;
+        Check(plan.AlliedUnitIds.SequenceEqual(new[] { 1, 3 }) && plan.ChangedUnitIds.SequenceEqual(plan.AlliedUnitIds),
+            "The actual steady-route defensive choice protects Laiya and Elin.");
+        var queries = battle.GetTacticalQueries(1);
+        var control = new TacticalSelectionController(queries);
+        Check(control.ChooseTactic(control.Stamp, commander + ":" + tactic).Status == TacticalInputStatus.Ready,
+            "The defensive tactic is affordable and available through the same player controls.");
+        var empty = engine.Support.TacticPlans(before, commander).First(candidate =>
+            candidate.Tactic.Id == tactic && candidate.ChangedUnitIds.Count == 0
+            && control.InteractiveCells.Contains(new(candidate.Target.X, candidate.Target.Y)));
+        control.Hover(control.Stamp, TacticalHit.Ground(new(empty.Target.X, empty.Target.Y)));
+        var emptyHud = battle.ProjectHud(control.Stamp, control.Selection, control.CursorHit, control.InspectId, control.Busy);
+        Check(emptyHud.Sections.Single(section => section.Key == "forecast").Rows.Single(row => row.Key == "tactic-changes").Label
+            == text.Format("ui.hud.tactic.no_change"), "An actual empty legal center warns before spending points.");
+        var center = TacticalHit.Ground(new(plan.Target.X, plan.Target.Y));
+        control.Hover(control.Stamp, center);
+        var hud = battle.ProjectHud(control.Stamp, control.Selection, control.CursorHit, control.InspectId, control.Busy);
+        var forecast = hud.Sections.Single(section => section.Key == "forecast");
+        Check(forecast.Rows.Single(row => row.Key == "tactic-changes").Label == text.Format("ui.hud.tactic.changed", 2, 2)
+            && forecast.Rows.Single(row => row.Key == "tactic-effects").Label.Contains(text.Format("ui.hud.tactic.defense_bonus", "+15"), StringComparison.Ordinal)
+            && EcmaJson.DeepEquals(before, battle.Snapshot()), "Selection discloses actual recipients and authored defense bonus without committing.");
+        var request = control.Click(control.Stamp, center).Request
+            ?? throw new InvalidOperationException("Legal defensive center did not generate a tactic order.");
+        Check(battle.Dispatch(request.Action!.Value, battle.Revision).Accepted, "Explicit defensive tactic dispatch failed.");
+        var guarded = battle.Snapshot();
+        double Points(JsonObject state) => EcmaJson.ToElement(TacticalQueries.Player(state, 1)["resources"]!["command_points"]!["current"]).GetDouble();
+        Check(Points(before) - Points(guarded) == 2 && plan.ChangedUnitIds.All(id =>
+            TacticalQueries.RequireUnit(guarded, id)["statuses"]!.AsArray().Any(status => status!["id"]!.GetValue<string>() == protection)),
+            "Committed order spends two points and grants the predicted protection.");
+
+        for (var index = 45; index < 52; index++)
+            CommitRecorded(orders[index]!.AsObject());
+        var enemy = orders[52]!.AsObject();
+        before = battle.Snapshot();
+        var destination = TacticalQueries.Position(enemy["path"]!.AsArray()[^1]!.AsObject());
+        var target = TacticalQueries.Position(enemy["command"]!["target"]!.AsObject());
+        var weapon = enemy["command"]!["weapon"]!.GetValue<string>();
+        var attacker = enemy["unit"]!.GetValue<int>();
+        var protectedForecast = engine.Combat.PreviewAttack(before, attacker, destination, target, weapon).PrimaryUnit!;
+        var unprotected = before.DeepClone().AsObject();
+        Check(engine.Combat.Effects.RemoveStatus(TacticalQueries.RequireUnit(unprotected, 1), protection, null),
+            "The actual later attack still finds Laiya under protection.");
+        var unprotectedForecast = engine.Combat.PreviewAttack(unprotected, attacker, destination, target, weapon).PrimaryUnit!;
+        Check(protectedForecast.DamageRecipient == 1 && unprotectedForecast.DamageRecipient == 1
+            && protectedForecast.Strike.Damage == 54 && unprotectedForecast.Strike.Damage == 65,
+            "Detached same-state comparison isolates the authored status's direct damage benefit.");
+        var eventOffset = battle.Events.Count;
+        CommitRecorded(enemy);
+        Check(battle.Events.Skip(eventOffset).Any(value => value["type"]!.GetValue<string>() == "attack"
+            && value["defender"]!.GetValue<int>() == 1 && EcmaJson.ToElement(value["damage"]).GetDouble() == protectedForecast.Strike.Damage),
+            "Actual live enemy attack consumes the same canonical forecast.");
+
+        for (var step = 0; !battle.IsConcluded && step < 400; step++)
+            CommitRecorded(engine.Ai.ChooseAction(battle.Snapshot()));
+        var final = battle.Snapshot();
+        Check(battle.IsConcluded && campaign.BattleSummary().Outcome == "victory"
+            && final["conclusion"]?["objective"]?.GetValue<string>() == "primary", "Defensive alternative must also permit a legal primary victory.");
+        GD.Print($"C01_OPTIONAL_DEFENSE_OK: same-state direct damage 65 -> 54; victory turn={final["turn"]}, hash={StateDigest.Hash(final)}");
+
+        void CommitRecorded(JsonObject order)
         {
-            if (!battle.IsComputerTurn && order["command"]?["ability"]?.GetValue<string>() == "attack")
-            {
-                var target = TacticalQueries.Position(order["command"]!["target"]!.AsObject());
-                var defender = battle.Snapshot()["units"]!.AsArray().OfType<JsonObject>()
-                    .Single(unit => TacticalQueries.Position(unit) == target)["id"]!.GetValue<int>();
-                return (campaign.Save(), order, defender);
-            }
             if (battle.IsComputerTurn)
                 Check(EcmaJson.DeepEquals(engine.Ai.ChooseAction(battle.Snapshot()), order)
-                    && battle.AdvanceComputerStep() is { Committed: true }, "Native contact witness opponent diverged.");
-            else Check(battle.Dispatch(EcmaJson.ToElement(order), battle.Revision).Accepted,
-                "Native contact witness approach was refused.");
+                    && battle.AdvanceComputerStep() is { Committed: true }, "Defensive branch must use the live opponent.");
+            else
+                Check(battle.Dispatch(EcmaJson.ToElement(order), battle.Revision).Accepted, "Defensive branch rejected a legal player order.");
         }
-        throw new InvalidOperationException("The actual mill bridge witness contained no human attack.");
+    }
+
+    private static void CheckOptionalSupport(GrayFlagCampaign campaign, JsonObject finalOrder)
+    {
+        var battle = campaign.Battle!;
+        var queries = battle.GetTacticalQueries(1);
+        var selection = new TacticalSelectionController(queries);
+        var healer = queries.Unit(4)!;
+        selection.Click(queries.Stamp, TacticalHit.Unit(healer.At, healer.Id));
+
+        var option = queries.MoveStops(healer.Id)
+            .SelectMany(at => queries.CommandsAt(healer.Id, at).Where(command => command.Ability == "heal")
+                .SelectMany(command => command.TargetSubjects.Select(target => (At: at, Target: target))))
+            .First(candidate => candidate.Target.UnitId == 7);
+        var before = battle.Snapshot();
+        var recipient = TacticalQueries.RequireUnit(before, 7);
+        Check(recipient["key"]!.GetValue<string>() == "ridge-guard" && recipient["hp"]!.GetValue<double>() == 52,
+            "Rush support branch must reach the real wounded guard.");
+        selection.Hover(queries.Stamp, TacticalHit.Ground(option.At));
+        Check(selection.Overlay().Helpful.Contains(option.Target.Cell), "Movement hover previews the real wounded ally.");
+        selection.Click(queries.Stamp, TacticalHit.Ground(option.At));
+        Check(selection.Overlay().Helpful.Contains(option.Target.Cell) && EcmaJson.DeepEquals(before, battle.Snapshot()),
+            "Pinned support preview must remain accurate without spending the actor's turn.");
+
+        var order = selection.ChooseCommand(queries.Stamp, "heal").Request
+            ?? throw new InvalidOperationException("The sole legal support recipient should dispatch only after explicit choice.");
+        Check(battle.Dispatch(order.Action!.Value, battle.Revision).Accepted
+            && TacticalQueries.RequireUnit(battle.Snapshot(), 7)["hp"]!.GetValue<double>() == 82,
+            "The optional support action must actually restore 30 HP.");
+        Check(battle.Dispatch(EcmaJson.ToElement(finalOrder), battle.Revision).Accepted
+            && campaign.BattleSummary().Outcome == "victory",
+            "One extra legal support action must still permit the original capture victory.");
+        GD.Print("C01_OPTIONAL_SUPPORT_OK: wounded guard 52 -> 82 HP; original capture victory remains viable.");
     }
 
     private static void ReachOpening(GrayFlagCampaign campaign, string choice, string levelId)

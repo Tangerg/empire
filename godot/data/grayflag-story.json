@@ -88,7 +88,7 @@
           "id": "opposing-border-orders",
           "textKey": "story.c01.aftermath-01.beat.opposing-border-orders.text",
           "reply": {
-            "signal": "mill_workers_clear",
+            "signal": "ferry_answered",
             "textKey": "story.c01.aftermath-01.beat.opposing-border-orders.reply"
           }
         },
@@ -97,7 +97,7 @@
           "id": "evidence-and-decision",
           "textKey": "story.c01.aftermath-01.beat.evidence-and-decision.text",
           "reply": {
-            "signal": "mill_workers_clear",
+            "signal": "ferry_answered",
             "textKey": "story.c01.aftermath-01.beat.evidence-and-decision.reply"
           }
         }

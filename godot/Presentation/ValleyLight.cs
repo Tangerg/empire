@@ -50,7 +50,11 @@ internal sealed class ValleyLight
         }
         BindTerrain(shader);
         shader.SetShaderParameter("mirror_axis", field.mirrorAxis);
-        shader.SetShaderParameter("plane_y", projection.FlatGroundTransform.Origin.Y);
+        var plane = projection.FlatGroundTransform;
+        shader.SetShaderParameter("plane_origin", plane.Origin);
+        shader.SetShaderParameter("plane_axis_x", new Vector2(plane.X.X, plane.Y.X));
+        shader.SetShaderParameter("plane_axis_y", new Vector2(plane.X.Y, plane.Y.Y));
+        shader.SetShaderParameter("plane_tangent", field.horizontal);
         if (standing is null) return;
         BindTerrain(standing);
         standing.SetShaderParameter("horizontal_axis", field.horizontal);

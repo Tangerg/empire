@@ -7,75 +7,237 @@
   "water": "res://assets/ruins-c01/water.png",
   "bridge": "res://assets/ruins-c01/bridge-deck.png",
   "siteArt": {
-    "village": "ruins-c01-mill-office",
-    "c01.outpost": "ruins-c01-mill-supply"
+    "village": "ruins-c01-capture-shrine",
+    "c01.outpost": "ruins-c01-supply-station"
   },
   "weatheredTracks": true,
   "trails": [
     {
-      "width": 19,
+      "width": 20,
       "points": [
         [
-          5.5,
-          19.2
+          4.5,
+          16.5
+        ],
+        [
+          4.85,
+          17.4
         ],
         [
           5.5,
-          20.3
-        ],
-        [
-          6.45,
-          21.4
-        ],
-        [
-          7.5,
-          22.75
-        ]
-      ]
-    },
-    {
-      "width": 17,
-      "points": [
-        [
-          10.5,
-          3.4
-        ],
-        [
-          10.5,
-          2.55
-        ],
-        [
-          10.59,
-          1.45
-        ],
-        [
-          10.55,
-          0.45
+          18.5
         ]
       ]
     },
     {
       "width": 19,
       "points": [
+        [
+          19.5,
+          6.5
+        ],
+        [
+          19.2,
+          7.5
+        ],
+        [
+          19.25,
+          8.5
+        ],
+        [
+          19.5,
+          9.5
+        ],
+        [
+          19.5,
+          10.5
+        ],
+        [
+          20.4,
+          10.5
+        ],
         [
           21.5,
-          3.55
-        ],
-        [
-          21.55,
-          2.55
+          10.5
         ],
         [
           22.5,
-          2.55
+          10.5
+        ]
+      ]
+    },
+    {
+      "width": 20,
+      "points": [
+        [
+          12.5,
+          20.5
         ],
         [
-          23.6,
-          1.4
+          12.4,
+          21.55
+        ],
+        [
+          12.75,
+          22.8
+        ],
+        [
+          12.5,
+          24.5
+        ]
+      ]
+    },
+    {
+      "width": 19,
+      "points": [
+        [
+          23.5,
+          17.5
+        ],
+        [
+          22.7,
+          18.45
+        ],
+        [
+          22.2,
+          19.5
+        ],
+        [
+          22.5,
+          20.5
+        ]
+      ]
+    },
+    {
+      "width": 18,
+      "points": [
+        [
+          7.5,
+          15.5
+        ],
+        [
+          7.5,
+          14.5
+        ],
+        [
+          7.5,
+          13.5
+        ],
+        [
+          7.2,
+          12.5
+        ],
+        [
+          7.4,
+          11.5
+        ],
+        [
+          8.5,
+          10.5
+        ],
+        [
+          9.5,
+          10.5
+        ]
+      ]
+    },
+    {
+      "width": 20,
+      "points": [
+        [
+          12.5,
+          15.5
+        ],
+        [
+          12.6,
+          16.4
+        ],
+        [
+          12.5,
+          17.45
+        ],
+        [
+          12.5,
+          18.5
+        ],
+        [
+          12.5,
+          19.5
+        ],
+        [
+          13.6,
+          19.5
+        ],
+        [
+          14.6,
+          19.5
+        ],
+        [
+          15.5,
+          19.5
+        ],
+        [
+          16.5,
+          19.5
+        ]
+      ]
+    },
+    {
+      "width": 20,
+      "points": [
+        [
+          17.5,
+          19.5
+        ],
+        [
+          18.5,
+          19.5
+        ],
+        [
+          19.4,
+          19.5
+        ],
+        [
+          20.5,
+          19.5
+        ]
+      ]
+    },
+    {
+      "width": 20,
+      "points": [
+        [
+          23.5,
+          8.5
         ],
         [
           24.5,
-          0.45
+          8.5
+        ],
+        [
+          25.45,
+          8.5
+        ],
+        [
+          26.5,
+          8.5
+        ]
+      ]
+    },
+    {
+      "width": 18,
+      "points": [
+        [
+          28.5,
+          8.5
+        ],
+        [
+          28.5,
+          9.5
+        ],
+        [
+          28.5,
+          10.5
         ]
       ]
     },
@@ -84,51 +246,180 @@
       "points": [
         [
           23.5,
-          17.1
+          11.5
         ],
         [
           23.5,
-          18.5
+          12.5
         ],
         [
-          23.25,
-          19.45
+          23.5,
+          13.5
         ],
         [
-          22.25,
-          20.35
+          24.5,
+          13.5
         ],
         [
-          21.5,
-          22.5
+          24.5,
+          14.5
+        ]
+      ]
+    },
+    {
+      "width": 18,
+      "points": [
+        [
+          14.5,
+          26.5
+        ],
+        [
+          13.6,
+          26.5
+        ],
+        [
+          13.5,
+          27.5
+        ],
+        [
+          13.5,
+          28.5
+        ]
+      ]
+    },
+    {
+      "width": 19,
+      "points": [
+        [
+          7.5,
+          15.5
+        ],
+        [
+          8.35,
+          15.58
+        ],
+        [
+          9.5,
+          15.5
+        ]
+      ]
+    },
+    {
+      "width": 19,
+      "points": [
+        [
+          10.5,
+          15.5
+        ],
+        [
+          11.45,
+          15.42
+        ],
+        [
+          12.5,
+          15.5
+        ]
+      ]
+    },
+    {
+      "width": 18,
+      "points": [
+        [
+          22.5,
+          7.5
+        ],
+        [
+          22.45,
+          8.5
+        ],
+        [
+          22.5,
+          9.5
+        ]
+      ]
+    },
+    {
+      "width": 19,
+      "points": [
+        [
+          23.5,
+          13.5
+        ],
+        [
+          24.4,
+          13.45
+        ],
+        [
+          25.5,
+          13.3
+        ],
+        [
+          26.5,
+          13.55
+        ],
+        [
+          27.5,
+          13.6
+        ],
+        [
+          28.5,
+          13.5
+        ]
+      ]
+    },
+    {
+      "width": 18,
+      "points": [
+        [
+          3.5,
+          12.5
+        ],
+        [
+          3.55,
+          13.5
+        ],
+        [
+          3.5,
+          14.5
         ]
       ]
     }
   ],
   "scenicTerrain": [
-    "ffffgggfgfpgfgfggggggfggfpgff",
-    "ggffffffgppfgggfgggggffppgfgg",
-    "gfgggff________________pfffff",
-    "gffffg__________________fgfff",
-    "ffffg___________________ffffg",
-    "ggfff____________________fggg",
-    "fffg_____________________fgff",
-    "fffg______________________fgf",
-    "ggf_______________________fff",
-    "ggf_______________________fff",
-    "fff_______________________ggg",
-    "ffg_______________________fgg",
-    "fgg_______________________ffg",
-    "fff_______________________gff",
-    "ff________________________fff",
-    "ff_______________________ffgf",
-    "gg_______________________ggff",
-    "gfg______________________gfff",
-    "ffff____________________fffgf",
-    "ffggg___________________gffgf",
-    "ggffgf________________fggffgf",
-    "ffgffffpgwwwgffgggfgpgfffffgg",
-    "ggfffgfpgwwwffffggfgpgfffffff"
+    "ffffffffffggpppggfffffffffffffffffffff",
+    "fffffffffffg___gfwwfffffffffffffffffff",
+    "ffffwwffffg_____fwgfffffffffffffffffff",
+    "fffffwfffg________fffffffffffgffffffff",
+    "fffffwffgff____fg_ffgfffgfffgfffffffff",
+    "fffff__gff__________ff___ffgffffffffff",
+    "fffff___ff____________________ffffffff",
+    "fffffg________________________ffffffff",
+    "ffffg_________________________ffffffff",
+    "fffgf_________________________ffffffff",
+    "f___g_________________________gfffffff",
+    "f___g__________________________fffffff",
+    "f___g__________________________fffffff",
+    "fg_____________________________fffffff",
+    "fg_____________________________fffffff",
+    "fg_________________________w___fffffff",
+    "fg________________________ww___fffffff",
+    "fg________________________wwwwffffffff",
+    "fg_______________________wwwwwffffffff",
+    "ffg______________________wwwwfffffffff",
+    "fffg_____________________wwwffffffffff",
+    "ffff___________________wwwwwffffffffff",
+    "fffff________________wwwwgffffffffffff",
+    "ffffff_____________wwwgfffffffffffffff",
+    "ffffffff_________wwwwgffffffffffffffff",
+    "ffffffffww______wwwwgfffffffffffffffff",
+    "fffffffffw______wwwwgfffffffffffffffff",
+    "fffffffffwgg___gwwwgffffffffffffffffff",
+    "fffffffffwgg___gwwwgffffffffffffffffff",
+    "fffffffffwggppggwwwwgfffffffffffffffff",
+    "fffffffffwggppgggwwwwgffffffffffffffff",
+    "fffffffffwggppgggwwwgfffffffffffffffff",
+    "ffffffffwwggppgggwwwgfffffffffffffffff",
+    "fffffff_wwggppgggwwwffffffffffffffffff"
   ],
   "cliffLipArt": [
     "ruins-c01-cliff-lip",
@@ -173,82 +464,72 @@
   "stairs": [
     {
       "lower": [
-        5,
-        17
+        6,
+        12
       ],
       "upper": [
-        5,
+        6,
+        11
+      ]
+    },
+    {
+      "lower": [
+        12,
+        8
+      ],
+      "upper": [
+        12,
+        7
+      ]
+    },
+    {
+      "lower": [
+        12,
+        15
+      ],
+      "upper": [
+        12,
+        14
+      ]
+    },
+    {
+      "lower": [
+        18,
+        10
+      ],
+      "upper": [
+        19,
+        10
+      ]
+    },
+    {
+      "lower": [
+        22,
+        11
+      ],
+      "upper": [
+        22,
+        10
+      ]
+    },
+    {
+      "lower": [
+        24,
         16
-      ]
-    },
-    {
-      "lower": [
-        8,
-        9
       ],
       "upper": [
-        8,
-        8
+        24,
+        15
       ]
     },
     {
       "lower": [
-        9,
-        5
+        28,
+        11
       ],
       "upper": [
-        9,
-        4
-      ]
-    },
-    {
-      "lower": [
-        20,
-        9
-      ],
-      "upper": [
-        20,
-        8
-      ]
-    },
-    {
-      "lower": [
-        23,
-        13
-      ],
-      "upper": [
-        22,
-        13
-      ]
-    },
-    {
-      "lower": [
-        21,
-        9
-      ],
-      "upper": [
-        21,
-        8
-      ]
-    },
-    {
-      "lower": [
-        23,
+        28,
         10
-      ],
-      "upper": [
-        22,
-        10
-      ]
-    },
-    {
-      "lower": [
-        21,
-        5
-      ],
-      "upper": [
-        21,
-        4
       ]
     }
   ],
@@ -256,62 +537,42 @@
   "waterfalls": [
     {
       "lower": [
-        14,
-        10
+        5,
+        4
       ],
       "upper": [
-        14,
-        9
+        5,
+        3
       ]
     },
     {
       "lower": [
-        15,
-        10
+        5,
+        5
       ],
       "upper": [
-        15,
-        9
+        5,
+        4
       ]
     },
     {
       "lower": [
-        16,
-        10
+        17,
+        2
       ],
       "upper": [
-        16,
-        9
+        17,
+        1
       ]
     },
     {
       "lower": [
-        14,
-        11
+        17,
+        3
       ],
       "upper": [
-        14,
-        10
-      ]
-    },
-    {
-      "lower": [
-        15,
-        11
-      ],
-      "upper": [
-        15,
-        10
-      ]
-    },
-    {
-      "lower": [
-        16,
-        11
-      ],
-      "upper": [
-        16,
-        10
+        17,
+        2
       ]
     }
   ],
@@ -319,23 +580,9 @@
   "shoreContourAmplitude": 4,
   "horizontalBridges": {
     "2": {
-      "structure": "res://assets/ruins-c01/bridge-structure.png",
-      "front": "res://assets/ruins-c01/bridge-front.png"
+      "structure": "res://assets/ruins-c01/twin-cartway.svg",
+      "front": "res://assets/ruins-c01/twin-cartway-front.svg"
     }
   },
-  "bridgeVariants": [
-    {
-      "starts": [
-        [
-          13,
-          12
-        ]
-      ],
-      "art": {
-        "structure": "res://assets/ruins-c01/c01-cartway-arch.svg",
-        "front": "res://assets/ruins-c01/c01-cartway-front.svg",
-        "deck": "res://assets/ruins-c01/stone.png"
-      }
-    }
-  ]
+  "groundDepth": 0.21
 }

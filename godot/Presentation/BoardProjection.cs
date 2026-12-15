@@ -26,6 +26,7 @@ public sealed record BoardSurfaceHit(Coord? Cell, float Depth, int DrawDepth);
 
 internal sealed record BoardBridgeSpan(Coord Start, int Length, int WaterElevation);
 internal sealed record BoardShoreContour(float Amplitude, IReadOnlySet<string> Edges);
+internal sealed record BoardStairTread(Vector2[] Projected, Vector2[] Logical, Coord Lower, Coord Upper, float Depth);
 
 public sealed record BoardFacePatch(int Depth, IReadOnlyList<BoardSurfaceVertex> Vertices);
 
@@ -91,6 +92,7 @@ public sealed class BoardProjection
     private readonly Vector2 _logicalSize;
     private readonly HashSet<int> _fixedDepthCuts = new();
     private int[] _partitionCuts = [];
+    private IReadOnlyList<BoardStairTread> _stairTreads = [];
     public event Action? DepthPartitionsChanged;
 
     public Vector2 Size
@@ -439,6 +441,8 @@ public sealed class BoardProjection
         return new(ground.X, ground.Y, height);
     }
 
+    internal void SetStairTreads(IReadOnlyList<BoardStairTread> treads) => _stairTreads = treads;
+
     public BoardSurfaceHit? Pick(Vector2 projectedPixel)
     {
         RequireFinite(projectedPixel);
@@ -478,7 +482,29 @@ public sealed class BoardProjection
                 nearestDepth = depth;
             }
         }
-        return float.IsNegativeInfinity(nearestDepth) ? null : new BoardSurfaceHit(nearest, nearestDepth, SurfaceDrawDepth(nearestDepth));
+        var drawDepth = float.IsNegativeInfinity(nearestDepth) ? int.MinValue : SurfaceDrawDepth(nearestDepth);
+        foreach (var tread in _stairTreads)
+        {
+            // Treads draw after terrain in a shared absolute depth partition.
+            // Their raised visible polygons are selectable; the smooth ramp
+            // underneath remains the movement/elevation source for other pixels.
+            var candidate = SurfaceDrawDepth(tread.Depth);
+            if (candidate < drawDepth) continue;
+            var p = tread.Projected;
+            var w = tread.Logical;
+            Vector2 logical;
+            if (TryWeights(projectedPixel, p[0], p[1], p[2], out var weights))
+                logical = Blend(w[0], w[1], w[2], weights);
+            else if (TryWeights(projectedPixel, p[0], p[2], p[3], out weights))
+                logical = Blend(w[0], w[2], w[3], weights);
+            else continue;
+            var cell = _grid.CellAt(new TilePoint(logical.X / TileSize, logical.Y / TileSize));
+            if ((cell != tread.Lower && cell != tread.Upper) || !_playable.Contains(cell)) continue;
+            nearest = cell;
+            nearestDepth = tread.Depth;
+            drawDepth = candidate;
+        }
+        return drawDepth == int.MinValue ? null : new BoardSurfaceHit(nearest, nearestDepth, drawDepth);
     }
 
     internal int SurfaceDrawDepth(float depth)

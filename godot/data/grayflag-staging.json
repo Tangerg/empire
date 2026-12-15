@@ -43,10 +43,19 @@
   },
   "storyScenes": {
     "C01-CH01-S01": {
-      "source": "Empire original Godot pixel battlefield, White River Mill; 1920\u00d71080 native field plate",
-      "resourcePath": "res://assets/ruins-c01/mill-story-plate.webp",
-      "sha256": "6ab79041d1e6f660ccea3b975e908db0f18e6f11583ae451549556f5296d24f0",
-      "cast": "twin-hills"
+      "source": "original Twin Hills ferry landing",
+      "resourcePath": "res://assets/ruins-c01/ferry-oath.png",
+      "sha256": "e79bff024922213e29cb730979fa06696e3415e983f9a5b757b140ca70df1e15",
+      "cast": "twin-hills",
+      "lantern": {
+        "aftermath": "c01/aftermath-01",
+        "signal": "ferry_lit",
+        "shaderPath": "res://assets/ruins-c01/ferry_dusk.gdshader",
+        "x": 0.726,
+        "y": 0.294,
+        "halfWidth": 0.029,
+        "halfHeight": 0.046
+      }
     },
     "C01-CH01-S02": {
       "source": "/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s02.png",
