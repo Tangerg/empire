@@ -68,14 +68,15 @@ vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float co
                    sin(march * 4.3 + t * 3.2 + screen.x * 0.097);
     float islands = sin(screen.x * 0.23 + screen.y * 0.04 + t * 0.64) + sin(p.x * 0.43 + p.y * 0.27);
     float light = dot(painted, vec3(0.17,0.67,0.16));
-    vec3 current = mix(vec3(0.038,0.17,0.265),vec3(0.19,0.59,0.61),smoothstep(0.10,0.6,light));
+    // Compress the source albedo response so bright water does not expose the ground patches below.
+    vec3 current = mix(vec3(.052,.146,.200),vec3(.128,.365,.383),smoothstep(.08,.69,light));
     if (under_bridge) return current * vec3(0.54,0.61,0.74);
     vec2 warp = ripple * vec2(1.9,2.7) + vec2(islands, -islands);
     float bank = smoothstep(1.7, 8.0, texture(relief, mirror + warp / (logical_size + light_border * 2.0)).g * 255.0 - h);
     vec3 sky = vec3(0.42,0.73,0.84) + vec3(.31,.15,.05) * smoothstep(-0.3,0.9, sin(p.x * 0.017 - p.y * 0.016));
     vec3 reflected = mix(sky,vec3(.028,.126,.202),bank);
-    vec3 water = mix(current,reflected,0.41);
-    water = mix(water,vec3(0.26,0.80,0.72),shallows * (0.39 + 0.19 * sun));
+    vec3 water = mix(current,reflected * vec3(.86,.85,.82),.23);
+    water = mix(water,vec3(.196,.55,.50),shallows * (.32 + .15 * sun));
     water *= mix(vec3(.61,.74,.82),vec3(1.04,1.02,.96),sun);
     // Only the source PNG supplies the silhouette of the white water.
     // Route phase transports the art while existing elevation/lighting determine intensity.
@@ -83,7 +84,7 @@ vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float co
     vec3 foam = flowing_foam(foam_uv);
     vec3 bank_foam = flowing_foam(foam_uv * vec2(1.0, .76) + vec2(.31, .22));
     float bank_gate = clamp(shallows * 1.6 - .45, 0.0, 1.0) * (1.0 - contact);
-    water += (foam * (.60 + .65 * course.g) + bank_foam * bank_gate * .48)
+    water += (foam * (.36 + .89 * course.g) + bank_foam * bank_gate * .48)
         * (.17 + .79 * sun);
     return mix(water,vec3(.035,.124,.161),contact * .76);
 }
