@@ -193,6 +193,16 @@ public partial class NativeCapture : Node
                 {
                     if (screen.FindChild("MissionBrief", true, false) is not Control { Visible: true })
                         throw new InvalidOperationException("The last beat must open the mission orders.");
+                    if (OS.GetCmdlineUserArgs().Contains("--check-c01-crossing-brief"))
+                    {
+                        CheckCrossingDialogueChrome(screen);
+                        if (screen.PresentedStory?.Mission is not { } terms
+                            || !terms.Objective.Contains("击退三名前锋", StringComparison.Ordinal)
+                            || !terms.Lesson.Contains("选「停步点灯」", StringComparison.Ordinal)
+                            || !terms.Lesson.Contains("仍在场才会回应", StringComparison.Ordinal))
+                            throw new InvalidOperationException("The orders must distinguish the actual victory conditions from the optional named move.");
+                        GD.Print("C01_CROSSING_BRIEF_MATCHES_BOARD_OK");
+                    }
                     await CapturePlate("orders");
                 }
             }
@@ -221,6 +231,15 @@ public partial class NativeCapture : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         throw new InvalidOperationException("The genuine C01 battle never became ready for capture.");
+    }
+
+    private static void CheckCrossingDialogueChrome(StoryScreen screen)
+    {
+        if (screen.FindChild("NarrativeCard", true, false) is not PanelContainer panel
+            || panel.GetThemeStylebox("panel") is not StyleBoxFlat { BgColor.A: > .60f and < .82f, BorderWidthTop: 0, BorderWidthBottom: 0 }
+            || screen.FindChild("StoryPrimary", true, false) is not Button primary
+            || primary.GetThemeStylebox("focus") is not StyleBoxFlat { BorderWidthBottom: 2 })
+            throw new InvalidOperationException("Crossing narrative chrome must reveal the illustration while retaining native keyboard focus.");
     }
 
     private async Task CaptureC01Review(GrayFlagGame game)

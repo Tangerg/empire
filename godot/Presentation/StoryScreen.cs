@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Empire.Presentation.Tactical;
 
 namespace Empire.Presentation;
 
@@ -9,6 +10,7 @@ namespace Empire.Presentation;
 public partial class StoryScreen : Control
 {
     private CampaignShell shell = null!;
+    private bool CrossingDialogue => PresentedId is "c01/brief-01" or "c01/aftermath-01";
     private StoryEntry? story;
     private IReadOnlyDictionary<string, string> speakers = null!;
     private NarrativeContext context = null!;
@@ -170,11 +172,12 @@ public partial class StoryScreen : Control
             dialogue.AddChild(portrait);
         }
         var copyPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        copyPanel.AddThemeStyleboxOverride("panel", shell.FieldStage
-            ? CampaignUiStyle.FieldFrame(12)
+        copyPanel.AddThemeStyleboxOverride("panel", CrossingDialogue
+            ? new StyleBoxEmpty { ContentMarginTop = 7, ContentMarginBottom = 4 }
+            : shell.FieldStage ? CampaignUiStyle.FieldFrame(12)
             : CampaignShell.Panel(new Color(.03f, .027f, .024f, .7f), 18));
         dialogue.AddChild(copyPanel);
-        var copy = new VBoxContainer { CustomMinimumSize = new Vector2(0, shell.FieldStage ? 81 : 100) };
+        var copy = new VBoxContainer { CustomMinimumSize = new Vector2(0, CrossingDialogue ? 62 : shell.FieldStage ? 81 : 100) };
         copy.AddThemeConstantOverride("separation", 9);
         copyPanel.AddChild(copy);
         copy.AddChild(CampaignShell.Text(view.Speaker, shell.FieldStage ? 18 : 16, "#e7bd68", "StorySpeaker"));
@@ -182,7 +185,8 @@ public partial class StoryScreen : Control
         actionGrid = new GridContainer { Name = "StoryActions", Columns = 2, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         actionGrid.AddThemeConstantOverride("v_separation", 16);
         var actionSurface = new PanelContainer { Name = "StoryActionSurface", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        actionSurface.AddThemeStyleboxOverride("panel", shell.FieldStage ? CampaignUiStyle.FieldFrame(9)
+        actionSurface.AddThemeStyleboxOverride("panel", CrossingDialogue ? TacticalHudStyle.FieldVeil("#11191f9e", 7)
+            : shell.FieldStage ? CampaignUiStyle.FieldFrame(9)
             : Empire.Presentation.Tactical.TacticalHudStyle.Panel("#30291f", 16));
         shell.Footer.AddChild(actionSurface);
         actionSurface.AddChild(actionGrid);
@@ -273,7 +277,8 @@ public partial class StoryScreen : Control
         shell = new CampaignShell();
         AddChild(shell);
         var binding = generation;
-        shell.Show(view, () => { if (binding == generation && IsInsideTree() && shell.IsInsideTree()) Submit(onExit); });
+        shell.Show(view, () => { if (binding == generation && IsInsideTree() && shell.IsInsideTree()) Submit(onExit); },
+            lightChrome: CrossingDialogue);
         shell.Scroll.ScrollVertical = 0;
     }
     private void Submit(Action callback)
@@ -296,14 +301,20 @@ public partial class StoryScreen : Control
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             CustomMinimumSize = new Vector2(160, 48)
         };
-        if (shell.FieldStage) CampaignUiStyle.FieldAction(button, primary: name == "StoryPrimary");
+        if (CrossingDialogue) TacticalHudStyle.FieldVeilButton(button, 10, prominent: name == "StoryPrimary");
+        else if (shell.FieldStage) CampaignUiStyle.FieldAction(button, primary: name == "StoryPrimary");
         CampaignButtonActivation.Connect(this, button, () => !submitted && binding == generation, callback);
         buttons.Add(button);
         return button;
     }
     private VBoxContainer Card()
     {
-        var panel = new DispatchPanel { FieldStage = shell.FieldStage, Name = "NarrativeCard", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var panel = CrossingDialogue
+            ? new PanelContainer()
+            : new DispatchPanel { FieldStage = shell.FieldStage };
+        panel.Name = "NarrativeCard";
+        panel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        if (CrossingDialogue) panel.AddThemeStyleboxOverride("panel", TacticalHudStyle.FieldVeil("#10191fbc", 16));
         shell.Body.AddChild(panel);
         var body = new VBoxContainer();
         body.AddThemeConstantOverride("separation", shell.FieldStage ? 7 : 18);

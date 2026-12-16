@@ -366,19 +366,24 @@ public static class TacticalHudStyle
         }
     }
 
+    internal static void FieldVeilButton(Button button, int padding, bool prominent = false)
+    {
+        foreach (var (state, face) in new[] { ("normal", prominent ? "#32665dcd" : "#1b262b84"),
+            ("hover", prominent ? "#4c8276e8" : "#3a5058cc"), ("pressed", "#2b5851e6"),
+            ("hover_pressed", "#356d62ed"), ("disabled", "#1d272c55") })
+            button.AddThemeStyleboxOverride(state, FieldVeil(face, padding));
+        // A transient underline is deliberately the only hard edge: keyboard focus.
+        var focusCue = FieldVeil("#00000000", 0);
+        focusCue.BorderColor = new Color("#c2e4d5");
+        focusCue.BorderWidthBottom = 2;
+        button.AddThemeStyleboxOverride("focus", focusCue);
+    }
+
     public static void PlainButton(Button button, TacticalHudPresentation profile, int padding = 9, bool prominent = false)
     {
         if (profile.TranslucentFieldChrome)
         {
-            foreach (var (state, face) in new[] { ("normal", prominent ? "#32665dcd" : "#1b262b84"),
-                ("hover", prominent ? "#4c8276e8" : "#3a5058cc"), ("pressed", "#2b5851e6"),
-                ("hover_pressed", "#356d62ed"), ("disabled", "#1d272c55") })
-                button.AddThemeStyleboxOverride(state, FieldVeil(face, padding));
-            // A transient underline is deliberately the only hard edge: keyboard focus.
-            var focusCue = FieldVeil("#00000000", 0);
-            focusCue.BorderColor = new Color("#c2e4d5");
-            focusCue.BorderWidthBottom = 2;
-            button.AddThemeStyleboxOverride("focus", focusCue);
+            FieldVeilButton(button, padding, prominent);
             return;
         }
         var pixel = profile.PixelChrome;

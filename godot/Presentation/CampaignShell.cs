@@ -1,3 +1,4 @@
+using Empire.Presentation.Tactical;
 using System;
 using System.Collections.Generic;
 using Godot;
@@ -26,7 +27,7 @@ public partial class CampaignShell : Control
         get; private set;
     }
 
-    public void Show(CampaignShellView view, Action onExit)
+    public void Show(CampaignShellView view, Action onExit, bool lightChrome = false)
     {
         var binding = ++generation;
         Theme = CampaignUiStyle.Create();
@@ -79,7 +80,8 @@ public partial class CampaignShell : Control
         header.AddThemeConstantOverride("separation", 12);
         topbar.AddChild(header);
         var pennant = new PanelContainer { CustomMinimumSize = new Vector2(300, 0) };
-        pennant.AddThemeStyleboxOverride("panel", FieldStage ? CampaignUiStyle.FieldFrame(9)
+        pennant.AddThemeStyleboxOverride("panel", lightChrome ? TacticalHudStyle.FieldVeil("#11191fa6", 8)
+            : FieldStage ? CampaignUiStyle.FieldFrame(9)
             : Empire.Presentation.Tactical.TacticalHudStyle.Panel("#29333c", 10, "#716247"));
         header.AddChild(pennant);
         var headingContent = new HBoxContainer();
@@ -92,7 +94,8 @@ public partial class CampaignShell : Control
             TooltipText = view.ExitLabel,
             CustomMinimumSize = new Vector2(44, 44)
         };
-        if (FieldStage) CampaignUiStyle.FieldAction(exit);
+        if (lightChrome) TacticalHudStyle.FieldVeilButton(exit, 8);
+        else if (FieldStage) CampaignUiStyle.FieldAction(exit);
         exitButton = exit;
         exit.AccessibilityName = view.ExitLabel;
         CampaignButtonActivation.Connect(this, exit, () => binding == generation, () =>
@@ -114,6 +117,7 @@ public partial class CampaignShell : Control
             Completed = view.CompletedBattles,
             Total = view.BattleTotal,
             FieldStage = FieldStage,
+            LightChrome = lightChrome,
             Caption = view.ProgressLabel
         };
         progress.AccessibilityName = view.ProgressLabel;
@@ -254,6 +258,7 @@ public partial class CampaignShell : Control
 public partial class CampaignProgress : Control
 {
     public bool FieldStage { get; init; }
+    public bool LightChrome { get; init; }
     private StyleBox progressSurface = null!;
     public string Caption { get; init; } = "";
     public int Completed
@@ -266,7 +271,8 @@ public partial class CampaignProgress : Control
     }
     public override void _Ready()
     {
-        progressSurface = FieldStage ? CampaignUiStyle.FieldFrame(8)
+        progressSurface = LightChrome ? TacticalHudStyle.FieldVeil("#11191fa6", 8)
+            : FieldStage ? CampaignUiStyle.FieldFrame(8)
             : Empire.Presentation.Tactical.TacticalHudStyle.Panel("#30291f", 8);
         MouseFilter = MouseFilterEnum.Ignore;
         var row = new HBoxContainer();

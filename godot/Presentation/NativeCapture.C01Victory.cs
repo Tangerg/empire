@@ -226,8 +226,15 @@ public partial class NativeCapture
         await PressOpeningButton(game, "Settle");
         await CapturePlate("victory-report");
         await PressOpeningButton(game, "Proceed");
-        if (game.GetChildren().OfType<StoryScreen>().SingleOrDefault() is not { PresentedId: "c01/aftermath-01" })
+        if (game.GetChildren().OfType<StoryScreen>().SingleOrDefault() is not { PresentedId: "c01/aftermath-01" } aftermath)
             throw new InvalidOperationException("The settled victory did not advance to C01 roll call.");
+        if (OS.GetCmdlineUserArgs().Contains("--check-c01-crossing-brief"))
+        {
+            CheckCrossingDialogueChrome(aftermath);
+            if (aftermath.FindChild("StoryBeat", true, false) is not Label beat || !beat.Text.Contains("温恩", StringComparison.Ordinal))
+                throw new InvalidOperationException("The actual lit-ferry route must preserve the payoff of hearing the ferryman's name.");
+            GD.Print("C01_CROSSING_WEN_PAYOFF_OK");
+        }
         await CapturePlate("roll-call");
         GD.Print("C01_LIVE_SUMMARY_AND_ROLL_CALL_OK");
 
