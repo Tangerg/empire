@@ -178,7 +178,12 @@ public partial class BattleScreen : Control
         if (!_built)
             return;
         RefreshApplicationActions();
-        if (_bound) _lens.Focus(_board);
+        if (_bound)
+        {
+            Vector2? Contact(BoardCell? cell) => cell is { } at ? _board.Projection.CellContact(new(at.X, at.Y)) : null;
+            var action = _tactical?.Selection;
+            _lens.Focus(_board, Contact(action?.Destination), Contact(action?.PreviewTarget?.Cell));
+        }
         if (_bound && _feedbackSeconds > 0 && !IsInputBlocked && !HasVisibleWindow && _feedbackPanel.IsVisibleInTree())
         {
             _feedbackSeconds = Math.Max(0, _feedbackSeconds - delta);

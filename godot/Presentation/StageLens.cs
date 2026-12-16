@@ -12,6 +12,7 @@ internal partial class StageLens : ColorRect
     private readonly Vector2[] _positions = new Vector2[16];
     private int _count = -1;
     private float _scale;
+    private Vector4 _actionFrame;
 
     public StageLens()
     {
@@ -31,7 +32,7 @@ internal partial class StageLens : ColorRect
         Visible = Material is not null;
     }
 
-    internal void Focus(BoardView board)
+    internal void Focus(BoardView board, Vector2? landing, Vector2? target)
     {
         if (Material is not ShaderMaterial lens) return;
         var count = 0;
@@ -53,12 +54,19 @@ internal partial class StageLens : ColorRect
             count++;
         }
         Visible = count > 0;
-        var scale = board.GetGlobalTransformWithCanvas().X.Length();
-        if (count != _count || changed || _scale != scale)
+        var plane = board.GetGlobalTransformWithCanvas();
+        var scale = plane.X.Length();
+        var outside = new Vector2(-100000f, -100000f);
+        var land = landing is { } foot ? plane * foot : outside;
+        var aim = target is { } strike ? plane * strike : outside;
+        var actionFrame = new Vector4(land.X, land.Y, aim.X, aim.Y);
+        if (count != _count || changed || _scale != scale || _actionFrame != actionFrame)
         {
             lens.SetShaderParameter("stage_scale", Math.Max(.5f, scale));
             lens.SetShaderParameter("subjects", _positions);
             lens.SetShaderParameter("subject_count", count);
+            lens.SetShaderParameter("action_frame", actionFrame);
+            _actionFrame = actionFrame;
             _scale = scale;
             _count = count;
         }

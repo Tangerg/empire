@@ -259,6 +259,16 @@ public partial class NativeCapture : Node
             || battle.FindChild("TerrainContext", true, false) is not Control { Visible: true })
             throw new InvalidOperationException("Expected Torren's real highland movement preview and visible terrain context.");
         await Record("move-preview", 0, TacticalSelectionKind.Destination);
+        if (OS.GetCmdlineUserArgs().Contains("--check-c01-action-plane"))
+        {
+            var foot = battle.Board.Projection.CellContact(new Empire.Core.Geometry.Coord(7, 11));
+            var view = battle.Board.GetGlobalTransformWithCanvas() * foot;
+            var lens = (ColorRect)battle.FindChild("StageLens", true, false);
+            var frame = ((ShaderMaterial)lens.Material).GetShaderParameter("action_frame").AsVector4();
+            if (!new Vector2(frame.X, frame.Y).IsEqualApprox(view) || frame.Z > -50000f || battle.DisplayedRevision != 0)
+                throw new InvalidOperationException("The action lens must follow the actual uncommitted rendered foothold.");
+            GD.Print("C01_ACTION_PLANE_TRACKS_REAL_FOOT_WITHOUT_COMMIT_OK");
+        }
         await PressReviewKey(Key.W);
         for (var frame = 0; battle.IsPresenting && frame < 600; frame++)
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
