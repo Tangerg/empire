@@ -227,6 +227,8 @@ public partial class NativeCapture : Node
     {
         var battle = FindBattleScreen(game) ?? throw new InvalidOperationException("The C01 battle screen is not mounted.");
         await Record("opening", 0, TacticalSelectionKind.Idle);
+        if (OS.GetCmdlineUserArgs().Contains("--check-c01-underbridge-flow"))
+            await CheckC01UnderbridgeFlow(battle);
         await PressOpeningButton(game, "PartyUnit_2");
         if (battle.SelectedUnitId != 2)
             throw new InvalidOperationException("The real party card did not select Torren.");
@@ -436,6 +438,61 @@ public partial class NativeCapture : Node
             SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-{stage}.png"), checkOpeningSize: true);
             GD.Print($"C01_REVIEW_READY stage={stage} revision={revision} selection={kind}");
         }
+    }
+
+    private async Task CheckC01UnderbridgeFlow(BattleScreen battle)
+    {
+        var board = battle.Board;
+        var composition = board.FindChild("PixelComposition", true, false) as Node2D
+            ?? throw new InvalidOperationException("Missing normal C01 pixel composition.");
+        var ground = (Node)composition.GetNode("ProjectedGround");
+        static System.Collections.Generic.IEnumerable<Node> Descendants(Node node) =>
+            node.GetChildren().SelectMany(child => new[] { child }.Concat(Descendants(child)));
+        var current = Descendants(ground).OfType<CanvasItem>().Select(item => item.Material).OfType<ShaderMaterial>()
+            .First(material => material.GetShaderParameter("has_course").AsBool());
+        var route = current.GetShaderParameter("river_course").As<Texture2D>();
+        var foam = current.GetShaderParameter("river_foam").As<Texture2D>();
+        var water = composition.GetChildren().OfType<Polygon2D>()
+            .Where(item => item.Name.ToString().StartsWith("BridgeWater_", StringComparison.Ordinal)).ToArray();
+        if (route is null || foam is null || water.Length != 4)
+            throw new InvalidOperationException("All four bridge openings must share the active field river and authored foam.");
+        var masks = new System.Collections.Generic.List<Vector2[]>();
+        foreach (var bridge in water)
+        {
+            if (bridge.Material is not ShaderMaterial material || !material.GetShaderParameter("under_bridge").AsBool()
+                || !material.GetShaderParameter("has_course").AsBool()
+                || material.GetShaderParameter("river_course").As<Texture2D>().GetInstanceId() != route.GetInstanceId()
+                || material.GetShaderParameter("river_foam").As<Texture2D>().GetInstanceId() != foam.GetInstanceId()
+                || material.GetShaderParameter("plane_axis_x").AsVector2() != current.GetShaderParameter("plane_axis_x").AsVector2())
+                throw new InvalidOperationException("Bridge and river must sample the identical world phase and source art.");
+            var transform = bridge.GetGlobalTransformWithCanvas();
+            masks.Add(bridge.Polygon.Select(point => transform * point).ToArray());
+        }
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var first = GetViewport().GetTexture().GetImage();
+        var changes = 0;
+        for (var i = 0; i < 8; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var second = GetViewport().GetTexture().GetImage();
+        foreach (var shape in masks)
+        {
+            var left = Math.Max(0, (int)Mathf.Floor(shape.Min(point => point.X)));
+            var right = Math.Min(first.GetWidth(), (int)Mathf.Ceil(shape.Max(point => point.X)));
+            var top = Math.Max(0, (int)Mathf.Floor(shape.Min(point => point.Y)));
+            var bottom = Math.Min(first.GetHeight(), (int)Mathf.Ceil(shape.Max(point => point.Y)));
+            for (var y = top; y < bottom; y++)
+            for (var x = left; x < right; x++)
+            {
+                if (!Geometry2D.IsPointInPolygon(new Vector2(x + .5f, y + .5f), shape)) continue;
+                var a = first.GetPixel(x, y);
+                var b = second.GetPixel(x, y);
+                if (a.R <= .14f && b.R <= .14f && a.B > a.R + .07f && b.B > b.R + .07f
+                    && Mathf.Abs(a.B - b.B) > .009f) changes++;
+            }
+        }
+        if (changes < 10 || battle.DisplayedRevision != 0)
+            throw new InvalidOperationException($"The shaded bridge apertures should show real changing water texels without a new action, observed {changes}.");
+        SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-shadow-water.png"), checkOpeningSize: true);
+        GD.Print($"C01_UNDERBRIDGE_SHARED_FLOW_OK bridges={water.Length} waterTexelsChanged={changes}");
     }
 
     private async Task CaptureC01Stair(GrayFlagGame game)

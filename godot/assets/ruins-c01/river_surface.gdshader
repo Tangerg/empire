@@ -70,7 +70,11 @@ vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float co
     float light = dot(painted, vec3(0.17,0.67,0.16));
     // Compress the source albedo response so bright water does not expose the ground patches below.
     vec3 current = mix(vec3(.052,.146,.200),vec3(.128,.365,.383),smoothstep(.08,.69,light));
-    if (under_bridge) return current * vec3(0.54,0.61,0.74);
+    vec2 foam_uv = vec2(screen.x / 61.0 + 0.05 * sin(p.y * .025), march / 5.8 + t * .24);
+    vec3 foam = flowing_foam(foam_uv);
+    if (under_bridge) {
+        return current * vec3(.54, .61, .74) + foam * vec3(.062, .10, .13);
+    }
     vec2 warp = ripple * vec2(1.9,2.7) + vec2(islands, -islands);
     float bank = smoothstep(1.7, 8.0, texture(relief, mirror + warp / (logical_size + light_border * 2.0)).g * 255.0 - h);
     vec3 sky = vec3(0.42,0.73,0.84) + vec3(.31,.15,.05) * smoothstep(-0.3,0.9, sin(p.x * 0.017 - p.y * 0.016));
@@ -80,8 +84,6 @@ vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float co
     water *= mix(vec3(.61,.74,.82),vec3(1.04,1.02,.96),sun);
     // Only the source PNG supplies the silhouette of the white water.
     // Route phase transports the art while existing elevation/lighting determine intensity.
-    vec2 foam_uv = vec2(screen.x / 61.0 + 0.05 * sin(p.y * .025), march / 5.8 + t * .24);
-    vec3 foam = flowing_foam(foam_uv);
     vec3 bank_foam = flowing_foam(foam_uv * vec2(1.0, .76) + vec2(.31, .22));
     float bank_gate = clamp(shallows * 1.6 - .45, 0.0, 1.0) * (1.0 - contact);
     water += (foam * (.36 + .89 * course.g) + bank_foam * bank_gate * .48)
@@ -106,7 +108,9 @@ void fragment() {
     if (COLOR.a > 0.0) {
         vec3 base = COLOR.rgb / COLOR.a;
         if (under_bridge) {
-            COLOR.rgb = stream(base, UV / TEXTURE_PIXEL_SIZE * .5, vec2(0.0),0.,0.,0.,0.,vec2(0.0)) * COLOR.a;
+            vec2 bridge_point = floor(UV / TEXTURE_PIXEL_SIZE * .5);
+            vec2 course = has_course ? texture(river_course, bridge_point / logical_size).rg : vec2(0.0);
+            COLOR.rgb = stream(base, bridge_point, vec2(0.0), 0., 0., 0., 0., course) * COLOR.a;
         } else {
             vec3 mask = texture(water_mask, UV).rgb;
             vec2 texel = 1.0 / (logical_size + 2.0 * light_border);

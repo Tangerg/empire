@@ -304,7 +304,7 @@ public partial class PixelGroundView : BoardGroundView
             : null;
         var surface = ProjectedGround.Create(new(projection, cliff), field, size, waterSurface,
             pixelArt: true, sunCasters: river is null ? null : _casters, standing: _standing, course: course,
-            foam: _art.FoamArt is { } foamArt ? GD.Load<Texture2D>(foamArt) : null);
+            foam: _art.FoamArt is { } foamArt ? GD.Load<Texture2D>(foamArt) : null, underBridge: underBridge);
         _surface = surface;
         next.AddChild(surface);
         if (_authoredGround is { } ground)

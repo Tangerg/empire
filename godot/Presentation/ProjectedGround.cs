@@ -32,7 +32,8 @@ internal partial class ProjectedGround : Node2D
     private readonly Dictionary<(Vector2 Logical, Vector2 Projected), Color> _shades = new();
 
     internal static ProjectedGround Create(GroundSurfaceRules rules, Node2D logicalGround, Vector2I size, (Node2D Mask, Shader Shader)? waterSurface = null, bool pixelArt = false,
-        IReadOnlyList<SunCaster>? sunCasters = null, ShaderMaterial? standing = null, Texture2D? course = null, Texture2D? foam = null)
+        IReadOnlyList<SunCaster>? sunCasters = null, ShaderMaterial? standing = null, Texture2D? course = null, Texture2D? foam = null,
+        ShaderMaterial? underBridge = null)
     {
         var projection = rules.Projection;
         var result = new ProjectedGround { Name = "ProjectedGround", _cliff = rules.Cliff, _projection = projection, _pixelArt = pixelArt };
@@ -69,13 +70,20 @@ internal partial class ProjectedGround : Node2D
                     Shader = water.Shader
                 };
                 result._waterMaterial.SetShaderParameter("water_mask", result._waterMask.GetTexture());
-                if (course is not null)
+                BindWaterFlow(result._waterMaterial);
+                if (underBridge is not null)
                 {
-                    result._waterMaterial.SetShaderParameter("river_course", course);
-                    result._waterMaterial.SetShaderParameter("has_course", true);
+                    BindWaterFlow(underBridge);
+                    ValleyLight.BindPlaneAxes(underBridge, projection);
                 }
-                if (foam is not null)
-                    result._waterMaterial.SetShaderParameter("river_foam", foam);
+
+                void BindWaterFlow(ShaderMaterial material)
+                {
+                    material.SetShaderParameter("logical_size", (Vector2)size * BoardProjection.TileSize);
+                    material.SetShaderParameter("has_course", course is not null);
+                    if (course is not null) material.SetShaderParameter("river_course", course);
+                    if (foam is not null) material.SetShaderParameter("river_foam", foam);
+                }
                 if (sunCasters is not null)
                     ValleyLight.Bind(result._waterMaterial, projection, size, sunCasters, standing);
             }
