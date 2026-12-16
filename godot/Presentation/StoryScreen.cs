@@ -10,7 +10,7 @@ namespace Empire.Presentation;
 public partial class StoryScreen : Control
 {
     private CampaignShell shell = null!;
-    private bool CrossingDialogue => PresentedId is "c01/brief-01" or "c01/choice-first-command" or "c01/aftermath-01";
+    private bool CrossingDialogue => PresentedId is "c01/prologue" or "c01/brief-01" or "c01/choice-first-command" or "c01/aftermath-01";
     private StoryEntry? story;
     private IReadOnlyDictionary<string, string> speakers = null!;
     private NarrativeContext context = null!;

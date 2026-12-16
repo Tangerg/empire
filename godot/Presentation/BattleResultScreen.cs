@@ -2,6 +2,7 @@
 using System;
 using Godot;
 using Empire.Presentation.Feedback;
+using Empire.Presentation.Tactical;
 using Empire.Localization;
 
 namespace Empire.Presentation;
@@ -12,6 +13,7 @@ public partial class BattleResultScreen : Control
     private int generation;
     private bool handled;
     private bool fieldArt;
+    private bool lightReport;
     private BoxContainer actions = null!;
     private CampaignShell? shell;
     private ConfirmationDialog? campConfirmation;
@@ -113,6 +115,7 @@ public partial class BattleResultScreen : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         shell = null;
         readingScroll = null;
+        lightReport = compact;
         if (shellView is not null)
         {
             ArgumentNullException.ThrowIfNull(onExit);
@@ -129,8 +132,11 @@ public partial class BattleResultScreen : Control
                 handled = true;
                 shell.DisableNavigation();
                 onExit();
-            });
-            var summaryCard = new DispatchPanel { FieldStage = fieldArt, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            }, lightChrome: compact);
+            PanelContainer summaryCard = compact
+                ? new PanelContainer { Name = "ResultSummary", SizeFlagsHorizontal = SizeFlags.ExpandFill }
+                : new DispatchPanel { FieldStage = fieldArt, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            if (compact) summaryCard.AddThemeStyleboxOverride("panel", TacticalHudStyle.FieldVeil("#10191fbf", 22));
             shell.Body.AddChild(summaryCard);
             var content = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
             content.AddThemeConstantOverride("separation", 18);
@@ -177,7 +183,8 @@ public partial class BattleResultScreen : Control
             SizeFlagsHorizontal = compact ? SizeFlags.ShrinkEnd : SizeFlags.ExpandFill,
             CustomMinimumSize = compact ? new Vector2(280, 0) : Vector2.Zero
         };
-        surface.AddThemeStyleboxOverride("panel", fieldArt ? CampaignUiStyle.FieldFrame(16) : Empire.Presentation.Tactical.TacticalHudStyle.Panel("#30291f", 16));
+        surface.AddThemeStyleboxOverride("panel", compact ? TacticalHudStyle.FieldVeil("#11191f9e", 9)
+            : fieldArt ? CampaignUiStyle.FieldFrame(16) : TacticalHudStyle.Panel("#30291f", 16));
         parent.AddChild(surface);
         var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         row.AddThemeConstantOverride("separation", 12);
@@ -197,7 +204,8 @@ public partial class BattleResultScreen : Control
     {
         var token = generation;
         var button = new Button { Name = name, Text = text, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 48) };
-        if (fieldArt) CampaignUiStyle.FieldAction(button, name is "Settle" or "Proceed");
+        if (lightReport) TacticalHudStyle.FieldVeilButton(button, 10, prominent: name == "Proceed");
+        else if (fieldArt) CampaignUiStyle.FieldAction(button, name is "Settle" or "Proceed");
         bool Current() => !handled && token == generation && IsInsideTree()
             && GodotObject.IsInstanceValid(button) && button.IsInsideTree() && campConfirmation is null;
         void Commit()
@@ -299,7 +307,9 @@ public partial class BattleResultScreen : Control
         sections.AddThemeConstantOverride("separation", 18);
         column.AddChild(sections);
         var evidence = new VBoxContainer();
-        Panel(sections, evidence);
+        sections.AddChild(evidence);
+        evidence.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        evidence.AddThemeConstantOverride("separation", 7);
         evidence.AddChild(CampaignShell.Text(summary.SignalsLabel, 19, "#e8c685"));
         foreach (var text in summary.Signals.Count > 0 ? summary.Signals : new[] { summary.SignalsText })
             evidence.AddChild(CampaignShell.Text(text, 18, "#f3e6cc"));
@@ -308,7 +318,9 @@ public partial class BattleResultScreen : Control
         if (roster is { Rows.Count: > 0 })
         {
             var people = new VBoxContainer { Name = "SettledRoster" };
-            Panel(sections, people);
+            sections.AddChild(people);
+            people.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            people.AddThemeConstantOverride("separation", 7);
             people.AddChild(CampaignShell.Text(roster.Heading, 19, "#e8c685"));
             foreach (var unit in roster.Rows)
             {
@@ -321,15 +333,6 @@ public partial class BattleResultScreen : Control
                 row.AddChild(name);
                 row.AddChild(CampaignShell.Text(unit.Opening + "  →  " + unit.Settled, 17, "#bdcad2"));
             }
-        }
-
-        static void Panel(HBoxContainer parent, VBoxContainer content)
-        {
-            var frame = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            frame.AddThemeStyleboxOverride("panel", CampaignUiStyle.FieldFrame(13));
-            parent.AddChild(frame);
-            frame.AddChild(content);
-            content.AddThemeConstantOverride("separation", 7);
         }
     }
 
