@@ -202,10 +202,13 @@ msgid "battle.hint.c01_01.ferry.title"
 msgstr "渡灯 · 可选"
 
 msgid "battle.hint.c01_01.ferry.instruction"
-msgstr "弓手还在时，停在下桥东岸可劝降"
+msgstr "在下桥东岸停步点灯；弓手在场才会回应。"
+
+msgid "battle.hint.c01_01.ferry.arrival"
+msgstr "在此结束行动即点灯；弓手在场才会回应。"
 
 msgid "battle.hint.c01_01.ferry.wait"
-msgstr "点亮渡灯"
+msgstr "停步点灯"
 
 msgid "battle.signal.ferry_lit"
 msgstr "下桥东岸 · 渡灯已亮"

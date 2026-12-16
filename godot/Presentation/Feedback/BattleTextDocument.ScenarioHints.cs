@@ -6,12 +6,12 @@ namespace Empire.Presentation.Feedback;
 
 /// <summary>Read-only instructions for an existing one-shot zone trigger, never an objective or state owner.</summary>
 public sealed record ScenarioHintProjection(string Trigger, string Title, string Instruction, string Completed,
-    bool IsCompleted, IReadOnlyList<Coord> Cells, string? WaitLabel = null);
+    bool IsCompleted, IReadOnlyList<Coord> Cells, string? WaitLabel = null, string? ArrivalInstruction = null);
 
 public sealed partial class BattleTextDocument
 {
     private sealed record ScenarioHintEntry(string Trigger, int Owner,
-        TextEntry Title, TextEntry Instruction, TextEntry Completed, TextEntry? WaitLabel);
+        TextEntry Title, TextEntry Instruction, TextEntry Completed, TextEntry? WaitLabel, TextEntry? ArrivalInstruction);
 
     private static IReadOnlyList<ScenarioHintEntry> ParseScenarioHints(JsonNode? raw, JsonObject level)
     {
@@ -25,6 +25,8 @@ public sealed partial class BattleTextDocument
             var fields = Properties(item, "scenario hint");
             var waitLabel = fields.Remove("waitLabel", out var wait)
                 ? Entry(wait, "arrival command label", allowGenerated: false) : null;
+            var arrival = fields.Remove("arrivalInstruction", out var detail)
+                ? Entry(detail, "arrival instruction", allowGenerated: false) : null;
             RequireSameKeys(new[] { "trigger", "zone", "owner", "title", "instruction", "completed" }, fields.Keys, "scenario hint");
             var triggerId = RequiredString(fields["trigger"], "scenario hint trigger");
             var zoneId = RequiredString(fields["zone"], "scenario hint zone");
@@ -48,7 +50,7 @@ public sealed partial class BattleTextDocument
             result.Add(new(triggerId, owner,
                 Entry(fields["title"], "hint title", allowGenerated: false),
                 Entry(fields["instruction"], "hint instruction", allowGenerated: false),
-                Entry(fields["completed"], "hint completed", allowGenerated: false), waitLabel));
+                Entry(fields["completed"], "hint completed", allowGenerated: false), waitLabel, arrival));
         }
         return result.AsReadOnly();
     }
@@ -64,7 +66,8 @@ public sealed partial class BattleTextDocument
         {
             if (ZoneStop.Read(scenario, hint.Trigger) is not { } stop || stop.Owner != viewer) continue;
             projected.Add(new(hint.Trigger, hint.Title.Resolve(text)!, hint.Instruction.Resolve(text)!,
-                hint.Completed.Resolve(text)!, stop.Fired, stop.Cells, hint.WaitLabel?.Resolve(text)));
+                hint.Completed.Resolve(text)!, stop.Fired, stop.Cells, hint.WaitLabel?.Resolve(text),
+                hint.ArrivalInstruction?.Resolve(text)));
         }
         return projected.AsReadOnly();
     }

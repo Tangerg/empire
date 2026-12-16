@@ -68,6 +68,9 @@
           "waitLabel": {
             "key": "battle.hint.c01_01.ferry.wait"
           },
+          "arrivalInstruction": {
+            "key": "battle.hint.c01_01.ferry.arrival"
+          },
           "completed": {
             "key": "battle.signal.ferry_lit"
           }

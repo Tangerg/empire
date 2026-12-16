@@ -417,6 +417,15 @@ public partial class NativeCapture : Node
             .Any(b => b.IsVisibleInTree() && !b.Disabled && b.Text == action
                 && b.Icon?.ResourcePath == "res://assets/ruins-c01/imagegen/ferry-hud.png"))
             throw new InvalidOperationException("The signal must be readable before committing the stop.");
+        if (OS.GetCmdlineUserArgs().Contains("--check-c01-ferry-arrival-guide"))
+        {
+            var phrase = GodotTextCatalog.LoadSimplifiedChinese().Format("battle.hint.c01_01.ferry.arrival");
+            var hud = battle.GetNode<Empire.Presentation.Tactical.TacticalHud>("TacticalHud");
+            if (Beacon().Lit || hud.Projection?.Hint != phrase ||
+                hud.FindChild("SelectionHint", true, false) is not Label { Visible: true } cue || cue.Text != phrase)
+                throw new InvalidOperationException("The uncommitted landing must explain the real trigger before lighting the lamp.");
+            GD.Print("C01_FERRY_ARRIVAL_GUIDE_PREVIEW_WITHOUT_LIGHT_OK");
+        }
         await Record("ferry-preview");
         if (checkoutCrossing)
             await CommitCrossingLeg("bridge-to-east", revision + 1);

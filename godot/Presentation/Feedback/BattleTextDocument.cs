@@ -161,7 +161,7 @@ public sealed partial class BattleTextDocument
                 .SelectMany(objective => objective.Failure is { } failure
                     ? new[] { objective.Description, failure } : new[] { objective.Description }).Prepend(player.Name))
             .Concat(level.Signals.Values)
-            .Concat(level.ScenarioHints.SelectMany(hint => new[] { hint.Title, hint.Instruction, hint.Completed, hint.WaitLabel }
+            .Concat(level.ScenarioHints.SelectMany(hint => new[] { hint.Title, hint.Instruction, hint.Completed, hint.WaitLabel, hint.ArrivalInstruction }
                 .OfType<TextEntry>())).Append(level.Title).Append(level.Description)).ToArray();
         text.ValidateKeys(entries.Where(entry => entry.Key is not null).Select(entry => entry.Key!));
         foreach (var entry in entries.Where(entry => !entry.Generated))

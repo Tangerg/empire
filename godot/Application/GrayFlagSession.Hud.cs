@@ -209,9 +209,10 @@ public sealed partial class GrayFlagSession
             }
         }
         var stops = battleText.ScenarioHints(state, Viewer(state));
-        var landing = selection is { Kind: TacticalSelectionKind.Destination, Destination: { } stop }
+        var landing = selection is { Kind: TacticalSelectionKind.Destination or TacticalSelectionKind.Target, Destination: { } stop }
             ? stops.FirstOrDefault(h => !h.IsCompleted && h.WaitLabel is not null && h.Cells.Contains(new Coord(stop.X, stop.Y)))
             : null;
+        var arrivalInstruction = landing?.ArrivalInstruction ?? landing?.Instruction;
         IEnumerable<TacticalHudRow> ScenarioHintRows()
         {
             foreach (var hint in stops)
@@ -306,7 +307,7 @@ public sealed partial class GrayFlagSession
                     if (landing?.WaitLabel is { } arrival)
                     {
                         label = arrival;
-                        hint = landing.Instruction + "\n" + hint;
+                        hint = arrivalInstruction + "\n" + hint;
                     }
                     if (recovery > 0) hint += "\n" + text.Format("ui.hud.site_recovery_preview", F(recovery));
                 }
@@ -841,7 +842,7 @@ public sealed partial class GrayFlagSession
             && CanOpenAnyRecruitment(stamp.Binding);
         var selectionHint = S(state, "phase") == "over"
             ? text.Format("ui.hud.battle_over")
-            : !human ? text.Format("ui.hud.computer_thinking") : landing?.Instruction ?? SelectionHint(selection.Kind, canOpenRecruitment);
+            : !human ? text.Format("ui.hud.computer_thinking") : arrivalInstruction ?? SelectionHint(selection.Kind, canOpenRecruitment);
         if (human && S(state, "phase") == "playing" && selection.Kind is TacticalSelectionKind.Target or TacticalSelectionKind.Tactic
             && selection.PreviewTarget is not null && (cursorHit is null
                 || !selection.TargetSubjects.Any(subject => subject.Accepts(cursorHit))
