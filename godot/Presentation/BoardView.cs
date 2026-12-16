@@ -49,6 +49,12 @@ public partial class BoardView : Node2D
         "Environment catalog is marked runtimeReady=false in the source document." and not
         "No authored ground outline: canonical rectangular field is rendered; generic perimeter backdrop remains unmigrated.");
     public Vector2 FieldSize => Projection.Size;
+    internal IReadOnlyList<Vector2> RenderedUnitFeet() =>
+        _projection is null ? [] : _projection.GetChildren().OfType<Node2D>()
+            .Where(actor => actor.HasMeta("unit_id"))
+            .Select(actor => actor.GetGlobalTransformWithCanvas().Origin)
+            .ToArray();
+
     public int RenderedUnitCount
     {
         get; private set;

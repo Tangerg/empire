@@ -9,18 +9,40 @@ public partial class TacticalHud
     private void MountExchange(VBoxContainer group, TacticalHudSection section)
     {
         var pair = new HBoxContainer { Name = "Exchange", SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-        pair.AddThemeConstantOverride("separation", 6);
-        group.AddChild(pair);
+        pair.AddThemeConstantOverride("separation", UsesSplitExchange ? 20 : 6);
+        Control parent = group;
+        Control? slot = null;
+        if (UsesSplitExchange)
+        {
+            slot = new Control { Name = "DuelExchangeSlot", SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+            group.AddChild(slot);
+            parent = slot;
+        }
+        parent.AddChild(pair);
 
         MountForecastContact(pair, section, "attacker", "counter", "#1c3443", "#719eac", "#83d2c1");
-        var vector = Label("→", 21, Accent);
+        var vector = Label("→", UsesSplitExchange ? 29 : 21, Accent);
         vector.Name = "ActionVector";
         vector.AutowrapMode = TextServer.AutowrapMode.Off;
         vector.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         vector.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         vector.MouseFilter = MouseFilterEnum.Ignore;
+        if (UsesSplitExchange)
+        {
+            vector.CustomMinimumSize = new Vector2(134, 26);
+            vector.HorizontalAlignment = HorizontalAlignment.Center;
+        }
         pair.AddChild(vector);
         MountForecastContact(pair, section, "recipient", "strike", "#362a32", "#a77a6c", "#ecaa88");
+        if (slot is not null)
+        {
+            var height = pair.GetCombinedMinimumSize().Y;
+            slot.CustomMinimumSize = new Vector2(0, height);
+            void FitExchange() => pair.Size = new Vector2(slot.Size.X, height);
+            slot.Resized += FitExchange;
+            pair.SortChildren += QueueDuelLayout;
+            FitExchange();
+        }
     }
 
     private void ForecastMetric(Container line, string nodeName, string value, int size, Color ink, bool numbers = false)
@@ -49,10 +71,10 @@ public partial class TacticalHud
             Name = key,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsStretchRatio = 1,
-            MouseFilter = MouseFilterEnum.Ignore
+            MouseFilter = UsesSplitExchange ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore
         };
         card.AddThemeStyleboxOverride("panel", presentation.TranslucentFieldChrome
-            ? TacticalHudStyle.FieldVeil(background + "78", 7)
+            ? TacticalHudStyle.FieldVeil(background + (UsesSplitExchange ? "a5" : "78"), UsesSplitExchange ? 11 : 7)
             : TacticalHudStyle.PixelPanel(background, 7, border));
         parent.AddChild(card);
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -70,11 +92,11 @@ public partial class TacticalHud
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
                 TextureFilter = presentation.NativeHud ? TextureFilterEnum.Linear : TextureFilterEnum.Nearest,
-                CustomMinimumSize = new Vector2(36, 36),
+                CustomMinimumSize = Vector2.One * (UsesSplitExchange ? 61 : 36),
                 MouseFilter = MouseFilterEnum.Ignore
             });
         }
-        var name = Label(identity.Label, 16, TacticalHudStyle.Ink);
+        var name = Label(identity.Label, UsesSplitExchange ? 22 : 16, TacticalHudStyle.Ink);
         name.Name = "CallSign";
         name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         name.AutowrapMode = TextServer.AutowrapMode.Off;
@@ -89,7 +111,7 @@ public partial class TacticalHud
             column.AddChild(readout);
             ForecastMetric(readout, "ImpactCaption", result.Caption, 13, new Color("#e5d8ca"));
             if (result.Magnitude is not null)
-                ForecastMetric(readout, "ImpactValue", result.Magnitude, impact == "strike" ? 30 : 26,
+                ForecastMetric(readout, "ImpactValue", result.Magnitude, UsesSplitExchange ? impact == "strike" ? 36 : 30 : impact == "strike" ? 30 : 26,
                     new Color(impact switch { "heal-preview" => "#b6f2cd", "strike" => "#ffbc9b", _ => "#ffd9bc" }), numbers: true);
             var vitality = new HBoxContainer { Name = "ProjectedHealth", MouseFilter = MouseFilterEnum.Ignore };
             vitality.AddThemeConstantOverride("separation", 6);

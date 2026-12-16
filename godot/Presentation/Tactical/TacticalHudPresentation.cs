@@ -21,6 +21,7 @@ public sealed record TacticalHudPresentation
     public bool NativeHud { get; init; }
     public bool TranslucentFieldChrome { get; init; }
     public bool PortraitStage { get; init; }
+    public bool SplitExchange { get; init; }
     public string? NumericFontPath { get; init; }
     public bool InlaidChrome { get; init; }
     public bool PartyAlignedReceipts { get; init; }
@@ -42,6 +43,8 @@ public sealed record TacticalHudPresentation
             throw new InvalidOperationException("The contextual pixel HUD requires the pixel chrome.");
         if (document.InlaidChrome && !(document.PixelChrome && document.PlainSurfaces))
             throw new InvalidOperationException("Inlaid plates require plain pixel chrome.");
+        if (document.SplitExchange && !document.PortraitStage)
+            throw new InvalidOperationException("A split exchange requires the portrait stage.");
         if (document.PortraitStage && !document.TranslucentFieldChrome)
             throw new InvalidOperationException("The portrait stage requires the translucent field HUD.");
         if (document.TranslucentFieldChrome && !(document.InlaidChrome && document.NativeHud))

@@ -18,6 +18,75 @@ public partial class TacticalHud : Control
     private Color Accent => presentation.PixelChrome ? new Color("#ffda82") : presentation.PlainSurfaces ? new Color("#ffe0a0") : TacticalHudStyle.Gold;
     private Color MutedInk => presentation.PixelChrome ? new Color("#c1c4ae") : presentation.PlainSurfaces ? new Color("#b8d6c4") : TacticalHudStyle.Muted;
     private TacticalHudPresentation presentation = TacticalHudPresentation.Default;
+    private Callable? pendingDuelLayout;
+    private Vector2? duelFocus;
+    private IReadOnlyList<Vector2> duelFeet = [];
+    internal bool UsesSplitExchange => presentation.SplitExchange;
+
+    internal void PositionSplitExchange(Vector2? point, IReadOnlyList<Vector2> feet)
+    {
+        if (!UsesSplitExchange)
+            return;
+        duelFocus = point;
+        duelFeet = feet;
+        QueueDuelLayout();
+    }
+
+    private void QueueDuelLayout()
+    {
+        if (pendingDuelLayout.HasValue || !IsInsideTree() || DisplayServer.GetName() == "headless")
+            return;
+        var callback = Callable.From(() =>
+        {
+            pendingDuelLayout = null;
+            if (IsInsideTree()) PlaceDuelExchange();
+        });
+        pendingDuelLayout = callback;
+        RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePreDraw, callback, (uint)ConnectFlags.OneShot);
+    }
+
+    private void PlaceDuelExchange()
+    {
+        var card = GetNodeOrNull<Control>("forecastPlate");
+        if (card?.FindChild("DuelExchangeSlot", true, false) is not Control slot ||
+            slot.GetNodeOrNull<Control>("Exchange") is not { } pair ||
+            pair.GetNodeOrNull<Control>("attacker") is not { } left ||
+            pair.GetNodeOrNull<Control>("recipient") is not { } right)
+            return;
+
+        var restingOrigin = slot.GetGlobalRect().Position;
+        var restingLeft = new Rect2(restingOrigin + left.Position, left.Size);
+        var restingRight = new Rect2(restingOrigin + right.Position, right.Size);
+        if (duelFocus is not { } focus || restingLeft.Size.Y <= 0 || restingRight.Size.Y <= 0)
+            return;
+
+        // Only the readouts move. Reserve the lower row in the layout, so
+        // Cancel/Confirm do not jump and keep their existing focus order.
+        var subject = new Rect2(focus - new Vector2(58, 110), new Vector2(116, 146));
+        if (!restingLeft.Intersects(subject) && !restingRight.Intersects(subject))
+        {
+            pair.Position = Vector2.Zero;
+            return;
+        }
+        var firstRowY = Math.Min(restingLeft.Position.Y, restingRight.Position.Y);
+        var lastRowY = Math.Max(restingLeft.End.Y, restingRight.End.Y);
+        var available = new[] { 96f, 164f, 236f, 310f, subject.Position.Y - (lastRowY - firstRowY) - 16 };
+        var offset = available.Where(top => top >= 92 && top < firstRowY)
+            .Select(top => new Vector2(0, top - firstRowY))
+            .Where(shift => !Move(restingLeft, shift).Intersects(subject) && !Move(restingRight, shift).Intersects(subject))
+            .OrderBy(shift => duelFeet.Sum(foot =>
+            {
+                var silhouette = new Rect2(foot - new Vector2(44, 92), new Vector2(88, 108));
+                return Move(restingLeft, shift).Intersection(silhouette).Area
+                     + Move(restingRight, shift).Intersection(silhouette).Area;
+            }))
+            .ThenBy(shift => Math.Abs(shift.Y))
+            .Select(shift => (Vector2?)shift).FirstOrDefault();
+        pair.Position = offset ?? Vector2.Zero;
+
+        static Rect2 Move(Rect2 box, Vector2 shift) => new(box.Position + shift, box.Size);
+    }
+
     private Font? numericFont;
     public void ConfigurePresentation(TacticalHudPresentation value)
     {
@@ -70,6 +139,11 @@ public partial class TacticalHud : Control
     }
     public override void _ExitTree()
     {
+        if (pendingDuelLayout is { } callback)
+        {
+            RenderingServer.Singleton.Disconnect(RenderingServer.SignalName.FramePreDraw, callback);
+            pendingDuelLayout = null;
+        }
         generation++;
         pendingOrder = null;
         current = null;
@@ -311,18 +385,19 @@ public partial class TacticalHud : Control
             };
         }
         var composed = presentation.PortraitStage;
-        var portraitRight = composed ? 398 : presentation.PixelChrome ? 268 : presentation.PlainSurfaces ? 232 : 274;
-        var orderLeft = composed ? 422 : portraitRight + 4;
+        var portraitRight = UsesSplitExchange ? 446 : composed ? 398 : presentation.PixelChrome ? 268 : presentation.PlainSurfaces ? 232 : 274;
+        var orderLeft = UsesSplitExchange ? 486 : composed ? 422 : portraitRight + 4;
         var actionFloor = composed ? -92 : -8;
         var orderContentLeft = orderLeft + (composed ? 8 : 14);
-        var unitTextLeft = composed ? 219 : presentation.PixelChrome ? 132 : presentation.PlainSurfaces ? 100 : 120;
+        var unitTextLeft = UsesSplitExchange ? 236 : composed ? 219 : presentation.PixelChrome ? 132 : presentation.PlainSurfaces ? 100 : 120;
         if (!retainedSections.Contains("unit") && projection.Sections.Any(section => section.Key == "unit"))
         {
             var portraitTray = TacticalHudStyle.CommandTray(presentation);
             portraitTray.Name = "PortraitTray";
             AddChild(portraitTray);
             if (composed)
-                Place(portraitTray, 0, 1, 0, 1, 174, -158, portraitRight, -20);
+                Place(portraitTray, 0, 1, 0, 1, UsesSplitExchange ? 151 : 174,
+                    -158, portraitRight, -20);
             else
                 Place(portraitTray, 0, 1, 0, 1, 14, presentation.InlaidChrome ? -156 : presentation.PixelChrome ? -152 : -126, portraitRight, -8);
         }
@@ -365,9 +440,11 @@ public partial class TacticalHud : Control
             {
                 if (composed)
                 {
-                    var forecastWidth = recoveryForecast ? 352f : 510f;
+                    var forecastWidth = UsesSplitExchange ? recoveryForecast ? 430f : 1050f
+                        : recoveryForecast ? 352f : 510f;
                     var forecastLeft = (Size.X - forecastWidth) * .5f;
-                    MountPlate(group, false, 0, 1, 0, 1, forecastLeft, actionFloor - 122, forecastLeft + forecastWidth, actionFloor);
+                    var forecastTop = UsesSplitExchange ? actionFloor - 152 : actionFloor - 122;
+                    MountPlate(group, false, 0, 1, 0, 1, forecastLeft, forecastTop, forecastLeft + forecastWidth, actionFloor);
                 }
                 else
                     MountPlate(group, false, 0, 1, 0, 1, orderLeft, -126, orderLeft + (presentation.InlaidChrome ? 472 : 388), -8);
@@ -483,7 +560,7 @@ public partial class TacticalHud : Control
             {
                 if (projection.Portrait is { } portrait && art is not null)
                 {
-                    var portraitPlate = new PanelContainer { Name = "PortraitMedallion", MouseFilter = MouseFilterEnum.Stop };
+                    var portraitPlate = new PanelContainer { Name = "PortraitMedallion", MouseFilter = UsesSplitExchange ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop };
                     var rim = presentation.TranslucentFieldChrome ? TacticalHudStyle.FieldVeil("#17242b9e", 0)
                         : presentation.InlaidChrome ? TacticalHudStyle.PixelPanel("#192a40", 3, "#caa879") : presentation.PixelChrome ? TacticalHudStyle.PixelPanel("#242a27", 3, "#a89a7e") : presentation.PlainSurfaces
                         ? TacticalHudStyle.Panel("#293e36", 3, "#c8ae74")
@@ -494,8 +571,8 @@ public partial class TacticalHud : Control
                         rim.BorderWidthLeft = rim.BorderWidthRight = rim.BorderWidthTop = rim.BorderWidthBottom = 2;
                     portraitPlate.AddThemeStyleboxOverride("panel", composed ? new StyleBoxEmpty() : rim);
                     AddChild(portraitPlate);
-                    var portraitSize = composed ? 202 : presentation.PixelChrome ? 100 : presentation.PlainSurfaces ? 68 : 80;
-                    var portraitBottom = composed ? -14 : presentation.InlaidChrome ? -46 : presentation.PixelChrome ? -43 : -64;
+                    var portraitSize = UsesSplitExchange ? 218 : composed ? 202 : presentation.PixelChrome ? 100 : presentation.PlainSurfaces ? 68 : 80;
+                    var portraitBottom = UsesSplitExchange ? -19 : composed ? -14 : presentation.InlaidChrome ? -46 : presentation.PixelChrome ? -43 : -64;
                     var portraitLeft = composed ? 10 : presentation.PixelChrome ? 22 : 28;
                     Place(portraitPlate, 0, 1, 0, 1, portraitLeft, portraitBottom - portraitSize, portraitLeft + portraitSize, portraitBottom);
                     portraitPlate.AddChild(new TextureRect
@@ -646,7 +723,8 @@ public partial class TacticalHud : Control
                 }
             if (section.Key == "forecast" && presentation.InlaidChrome && !projection.Busy && target is not null)
             {
-                var decisions = new HBoxContainer { Name = "ForecastOrders", Alignment = BoxContainer.AlignmentMode.End };
+                var decisions = new HBoxContainer { Name = "ForecastOrders", Alignment = UsesSplitExchange
+                    ? BoxContainer.AlignmentMode.Center : BoxContainer.AlignmentMode.End };
                 decisions.AddThemeConstantOverride("separation", 8);
                 foreach (var row in target.Rows.OrderBy(row => row.Key == "confirm-preview"))
                 {
@@ -1150,7 +1228,10 @@ public partial class TacticalHud : Control
         if (factsLabel.Text != factsText) factsLabel.Text = factsText;
     }
 
-    private Rect2 PartyBounds(float width, int count) => presentation.PortraitStage
+    private Rect2 PartyBounds(float width, int count) => UsesSplitExchange
+        ? new(Math.Max(454, (width - count * 71) * .5f - 80), Size.Y - 76, count * 71, 70)
+
+        : presentation.PortraitStage
         ? new(Math.Max(410, (width - count * 69) * .5f), Size.Y - 76, count * 69, 70)
         : presentation.TranslucentFieldChrome
         ? new(260, 8, Math.Clamp(width - 580, count * 62, count * 80), 88)
@@ -1344,7 +1425,9 @@ public partial class TacticalHud : Control
 
     private void MountPlate(VBoxContainer content, bool paper, float left, float top, float right, float bottom, float x1, float y1, float x2, float y2)
     {
-        var panel = new Control { Name = content.Name + "Plate", MouseFilter = MouseFilterEnum.Stop, GrowVertical = bottom == 1 ? GrowDirection.Begin : GrowDirection.End };
+        var duel = UsesSplitExchange && content.Name == "forecast";
+        var panel = new Control { Name = content.Name + "Plate", MouseFilter = duel ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop,
+            GrowVertical = bottom == 1 ? GrowDirection.Begin : GrowDirection.End };
         AddChild(panel);
         Place(panel, left, top, right, bottom, x1, y1, x2, y2);
         if (presentation.PixelChrome && content.Name == "objectives")
@@ -1357,7 +1440,7 @@ public partial class TacticalHud : Control
             FollowSize(panel, this, FitWidth);
         }
         var compact = presentation.CompactHeaders && (content.Name == "crown" || content.Name == "objectives");
-        Control plate = presentation.PlainSurfaces ? TacticalHudStyle.SlatePlate(presentation) : compact ? CompactHeaderPlate() : content.Name == "crown"
+        Control plate = duel ? new Control() : presentation.PlainSurfaces ? TacticalHudStyle.SlatePlate(presentation) : compact ? CompactHeaderPlate() : content.Name == "crown"
             ? TacticalHudStyle.PaintedImage("battle-banner-v1.png", new Rect2(20, 180, 1960, 415))
             : paper ? TacticalHudStyle.PaintedImage("objectives-paper-v1.png", new Rect2(20, 46, 2120, 605))
             : TacticalHudStyle.CommandTray(presentation);

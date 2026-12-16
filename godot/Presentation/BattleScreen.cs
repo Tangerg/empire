@@ -1090,6 +1090,7 @@ public partial class BattleScreen : Control
         // hover suppression while capture is active.
         if (_gestures?.ActivePointerId is null && _pointerMapPosition is { } pointer)
             HoverField(ProjectMapPoint(pointer));
+        PositionSplitExchange();
     }
 
     private void QueueZoom(double delta)

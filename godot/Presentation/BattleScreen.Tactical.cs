@@ -41,6 +41,18 @@ public partial class BattleScreen
     private (TacticalStamp Stamp, bool Busy)? _globalOrderBinding;
     private string? _focusedObjective;
 
+    private void PositionSplitExchange()
+    {
+        if (!_hud.UsesSplitExchange || _tactical is null || _snapshot is null)
+            return;
+        var selection = _tactical.Selection;
+        var cell = selection.PreviewTarget?.Cell ?? selection.Destination;
+        var point = cell is { } at
+            ? _board.GetGlobalTransformWithCanvas() * _board.Projection.CellContact(new Empire.Core.Geometry.Coord(at.X, at.Y))
+            : (Vector2?)null;
+        _hud.PositionSplitExchange(point, point.HasValue ? _board.RenderedUnitFeet() : []);
+    }
+
     private void UpdateTactical()
     {
         if (_tactical is null || _session is null || !Current(_tactical.Stamp, true))
@@ -51,6 +63,7 @@ public partial class BattleScreen
         var projection = _session.ProjectHud(stamp, _tactical.Selection, _tactical.CursorHit, _tactical.InspectId, IsInputBlocked,
             _hudProfile.PortraitStage ? _tactical.PlannedMove : null, routeCaption: _hudProfile.PortraitStage);
         _hud.Apply(projection);
+        PositionSplitExchange();
         if (_feedbackSeconds > 0 && _hudProfile.InlaidChrome) PlaceAcknowledgement();
         var objectiveCells = !IsInputBlocked && _focusedObjective is not null
             ? projection.Sections.FirstOrDefault(section => section.Key == "objectives")?.Rows
