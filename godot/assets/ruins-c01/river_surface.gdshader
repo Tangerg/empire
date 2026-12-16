@@ -3,6 +3,8 @@ render_mode blend_premul_alpha;
 
 #include "res://assets/ruins-c01/valley_light.gdshaderinc"
 
+#include "res://assets/ruins-c01/pixel_coverage.gdshaderinc"
+
 uniform sampler2D water_mask : filter_nearest, repeat_disable;
 uniform sampler2D river_course : filter_linear, repeat_disable;
 uniform sampler2D river_foam : source_color, filter_nearest, repeat_enable;
@@ -75,6 +77,19 @@ vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float co
     return mix(water,vec3(.035,.124,.161),contact * .76);
 }
 
+float water_coverage(vec2 uv) {
+    // R is the wet boundary; G and B remain discrete material data. Resolve
+    // the wet/dry join without smearing depth, reflection, foam, or the deck.
+    vec2 size = vec2(textureSize(water_mask, 0));
+    vec2 q = uv * size - .5;
+    vec2 p = (floor(q) + .5) / size;
+    vec2 dx = vec2(1. / size.x, 0.);
+    vec2 dy = vec2(0., 1. / size.y);
+    vec2 t = coverage_weight(q);
+    return mix(mix(texture(water_mask, p).r, texture(water_mask, p + dx).r, t.x),
+               mix(texture(water_mask, p + dy).r, texture(water_mask, p + dx + dy).r, t.x), t.y);
+}
+
 void fragment() {
     if (COLOR.a > 0.0) {
         vec3 base = COLOR.rgb / COLOR.a;
@@ -91,15 +106,18 @@ void fragment() {
                           + shelter(centre + vec2(step_uv.x,-step_uv.y), encoded)
                           + shelter(centre - vec2(step_uv.x,-step_uv.y), encoded);
             float sun = sunshine(point, cast);
-            if (mask.r > 0.5) {
+            float wet = water_coverage(UV);
+            vec3 dry = mask.r > .5 || mask.b >= .5
+                ? base * mix(vec3(.58,.69,.88),vec3(1.08,1.01,.92),sun)
+                : pasture(base,point,mask.g,sun,alcove * .25);
+            if (wet > 0.) {
                 vec2 mirror = centre + mirror_axis * height * texel;
                 vec2 course = has_course ? texture(river_course, floor(point) / logical_size).rg : vec2(0.0);
-                COLOR.rgb = stream(base, floor(point), mirror, encoded, mask.g, mask.b, sun, course) * COLOR.a;
-            } else if (mask.b < 0.5) {
-                COLOR.rgb = pasture(base,point,mask.g,sun,alcove * .25) * COLOR.a;
-            } else {
-                COLOR.rgb *= mix(vec3(.58,.69,.88),vec3(1.08,1.01,.92),sun);
+                vec2 contact = mask.r > .5 ? mask.gb : vec2(0.);
+                vec3 flowing = stream(base, floor(point), mirror, encoded, contact.x, contact.y, sun, course);
+                dry = mix(dry, flowing, wet);
             }
+            COLOR.rgb = dry * COLOR.a;
             vec2 lamp = point - lantern;
             float radius2 = dot(lamp,lamp);
             if (radius2 < 2304.) {
@@ -107,7 +125,7 @@ void fragment() {
                 float falloff = 1.0 - smoothstep(0., 47., sqrt(radius2));
                 float waterlight = .7 + .32 * sin(floor(point.x + point.y) * 1.23 + TIME * 2.6);
                 COLOR.rgb += vec3(1.,.55,.16) * pulse * falloff * falloff
-                    * mix(.49,waterlight,mask.r) * COLOR.a;
+                    * mix(.49,waterlight,wet) * COLOR.a;
             }
         }
     }

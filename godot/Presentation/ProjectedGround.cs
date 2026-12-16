@@ -11,7 +11,7 @@ namespace Empire.Presentation;
 public sealed record TerrainDepthEntry(Node2D Node, Vector2 LogicalContact, int Layer, StandingVisual? Visual = null, Coord? SelectionCell = null);
 
 /// <summary>Owns the logical ground viewport; projected polygons only borrow its texture.</summary>
-internal sealed record CliffSurfaceMaterial(Texture2D Texture, Vector2 Period, IReadOnlySet<Coord> FieldTopCells);
+internal sealed record CliffSurfaceMaterial(Texture2D Texture, Vector2 Period, IReadOnlySet<Coord> FieldTopCells, ShaderMaterial? Material = null);
 internal sealed record GroundSurfaceRules(BoardProjection Projection, CliffSurfaceMaterial? Cliff);
 
 internal partial class ProjectedGround : Node2D
@@ -233,6 +233,7 @@ internal partial class ProjectedGround : Node2D
                     polygon.Polygons = indices;
                     polygon.UV = uv.ToArray();
                     polygon.Texture = cliff.Texture;
+                    polygon.Material = cliff.Material;
                     polygon.VertexColors = colors.ToArray();
                     polygon.TextureRepeat = CanvasItem.TextureRepeatEnum.Enabled;
                     polygon.TextureFilter = SurfaceFilter;

@@ -23,6 +23,7 @@ public sealed class PixelGroundDocument
     public Dictionary<int, PixelBridgeArt> HorizontalBridges { get; init; } = [];
     public string? WaterShader { get; init; }
     public string? StandingShader { get; init; }
+    public string? SurfaceCoverageShader { get; init; }
     public string? FoamArt { get; init; }
     public string? StairArt { get; init; }
     public bool OrganicSeams { get; init; } = true;
@@ -227,8 +228,14 @@ public partial class PixelGroundView : BoardGroundView
         var field = new PixelField { Art = _art, Roles = roles, MapSize = size, Elevation = elevation.ToArray() };
         string Material(Coord cell) => _art.MaterialRole(roles[cell.Y * size.X + cell.X], cell.X, cell.Y);
         bool NaturalTop(Coord cell) => Material(cell) is "plain" or "forest";
+        var coverageShader = _art.SurfaceCoverageShader is { } coveragePath
+            ? GD.Load<Shader>(coveragePath) ?? throw new InvalidOperationException($"Missing surface coverage shader: {coveragePath}")
+            : null;
+        var cutoutCoverage = coverageShader is null ? null : new ShaderMaterial { Shader = coverageShader };
+        var stoneCoverage = coverageShader is null ? null : new ShaderMaterial { Shader = coverageShader };
+        stoneCoverage?.SetShaderParameter("opaque_stone", true);
         var cliff = new CliffSurfaceMaterial(GD.Load<Texture2D>(_art.Cliff), new Vector2(224, 48),
-            projection.Faces.Select(face => face.HigherCell).Where(cell => _art.OrganicSeams && NaturalTop(cell)).ToHashSet());
+            projection.Faces.Select(face => face.HigherCell).Where(cell => _art.OrganicSeams && NaturalTop(cell)).ToHashSet(), stoneCoverage);
         var next = new Node2D { Name = "PixelComposition" };
         var river = _art.WaterShader is { } shader && roles.Contains("water") ? GD.Load<Shader>(shader) : null;
         var course = river is not null && _art.Waterfalls.Length > 0
@@ -280,7 +287,7 @@ public partial class PixelGroundView : BoardGroundView
                     UV = [Vector2.Zero, new Vector2(BoardProjection.TileSize, 0) * scale,
                         new Vector2(BoardProjection.TileSize, rise) * scale, new Vector2(0, rise) * scale],
                     VertexColors = [top, top, foot, foot],
-                    Texture = cliff.Texture, TextureFilter = TextureFilterEnum.Nearest,
+                    Texture = cliff.Texture, TextureFilter = TextureFilterEnum.Nearest, Material = cliff.Material,
                     ZAsRelative = false, ZIndex = underpass.ZIndex + 1
                 });
             }
@@ -442,6 +449,10 @@ public partial class PixelGroundView : BoardGroundView
                 new SpriteStandingVisual(sprite), cell));
             _sites.Add(new($"pixel-site-{cell.X}-{cell.Y}", cell, true));
         }
+        if (cutoutCoverage is not null)
+            foreach (var entry in _depth)
+                if (entry.Node is Sprite2D { Material: null } sprite)
+                    sprite.Material = cutoutCoverage;
         if (_composition is { } old)
         {
             RemoveChild(old);

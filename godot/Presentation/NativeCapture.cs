@@ -261,6 +261,34 @@ public partial class NativeCapture : Node
         for (var frame = 0; battle.IsPresenting && frame < 600; frame++)
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await Record("move-committed", 1, TacticalSelectionKind.Idle);
+        if (OS.GetCmdlineUserArgs().Contains("--c01-edge-motion"))
+        {
+            var view = GetViewport();
+            var board = battle.Board;
+            var original = board.GetGlobalTransformWithCanvas();
+            var pointer = new Vector2(920, 520);
+            using (var down = new InputEventMouseButton { ButtonIndex = MouseButton.Middle,
+                Position = pointer, GlobalPosition = pointer, Pressed = true })
+                view.PushInput(down, true);
+            foreach (var offset in new[] { new Vector2(23, -11), new Vector2(63, -31), new Vector2(104, -47) })
+            {
+                var destination = pointer + offset;
+                using var drag = new InputEventMouseMotion { Position = destination, GlobalPosition = destination,
+                    ButtonMask = MouseButtonMask.Middle };
+                view.PushInput(drag, true);
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-pan-{offset.X}.png"), checkOpeningSize: true);
+            }
+            var release = pointer + new Vector2(104, -47);
+            using (var up = new InputEventMouseButton { ButtonIndex = MouseButton.Middle,
+                Position = release, GlobalPosition = release, Pressed = false })
+                view.PushInput(up, true);
+            if (board.GetGlobalTransformWithCanvas().IsEqualApprox(original) || battle.DisplayedRevision != 1
+                || battle.Selection?.Kind != TacticalSelectionKind.Idle)
+                throw new InvalidOperationException("Native panning should move only the camera, not command or selection state.");
+            GD.Print("C01_EDGE_MOTION_OK translated real camera, battle revision unchanged");
+        }
+
 
         async Task Record(string stage, long revision, TacticalSelectionKind kind)
         {

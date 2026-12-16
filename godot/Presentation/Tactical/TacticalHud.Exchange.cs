@@ -49,7 +49,7 @@ public partial class TacticalHud
                     Texture = art.Portrait(subject),
                     ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                     StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                    TextureFilter = TextureFilterEnum.Nearest,
+                    TextureFilter = presentation.NativeHud ? TextureFilterEnum.Linear : TextureFilterEnum.Nearest,
                     CustomMinimumSize = new Vector2(36, 36),
                     MouseFilter = MouseFilterEnum.Ignore
                 });
@@ -60,7 +60,7 @@ public partial class TacticalHud
             name.AutowrapMode = TextServer.AutowrapMode.Off;
             name.MouseFilter = MouseFilterEnum.Ignore;
             headline.AddChild(name);
-            var forecast = Label(damage.Label, 12, new Color("#ecdfca"));
+            var forecast = Label(damage.Label, presentation.NativeHud ? 15 : 12, new Color("#ecdfca"));
             forecast.Name = impact;
             forecast.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             forecast.AutowrapMode = TextServer.AutowrapMode.Off;

@@ -18,6 +18,7 @@ public sealed record TacticalHudPresentation
         get; init;
     }
     public bool PixelChrome { get; init; }
+    public bool NativeHud { get; init; }
     public bool InlaidChrome { get; init; }
     public bool PartyAlignedReceipts { get; init; }
     public bool TerrainContext { get; init; }

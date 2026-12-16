@@ -24,6 +24,7 @@ public partial class TacticalHud : Control
         if (presentation == value)
             return;
         presentation = value;
+        TextureFilter = value.NativeHud ? TextureFilterEnum.Linear : TextureFilterEnum.ParentNode;
         Theme = value.PlainSurfaces ? TacticalHudStyle.CreatePlain(value) : TacticalHudStyle.Create();
         detailPopup?.AddThemeStyleboxOverride("panel", DossierSurface());
         pendingOrder = null;
@@ -570,12 +571,12 @@ public partial class TacticalHud : Control
                     {
                         var dense = section.Rows.Count(value => value.Key != "cancel") > 4;
                         button.CustomMinimumSize = new Vector2(98, dense ? 30 : presentation.PixelChrome ? 64 : 54);
-                        button.AddThemeFontSizeOverride("font_size", dense || presentation.PixelChrome ? 12 : 14);
+                        button.AddThemeFontSizeOverride("font_size", presentation.NativeHud ? (dense ? 15 : 16) : (dense || presentation.PixelChrome ? 12 : 14));
                         button.Alignment = HorizontalAlignment.Center;
                         button.IconAlignment = dense ? HorizontalAlignment.Left : HorizontalAlignment.Center;
                         button.VerticalIconAlignment = dense ? VerticalAlignment.Center : VerticalAlignment.Top;
                         if (dense)
-                            button.AddThemeConstantOverride("icon_max_width", 18);
+                            button.AddThemeConstantOverride("icon_max_width", presentation.NativeHud ? 20 : 18);
                         else if (presentation.PixelChrome)
                             button.AddThemeConstantOverride("icon_max_width", 32);
                         TacticalHudStyle.OrderBadge(button, presentation);
@@ -611,7 +612,8 @@ public partial class TacticalHud : Control
                 foreach (var row in target.Rows.OrderBy(row => row.Key == "confirm-preview"))
                 {
                     var button = Order(row, target.Key, compact: true);
-                    button.CustomMinimumSize = new Vector2(row.Key == "confirm-preview" ? 116 : 78, 32);
+                    button.CustomMinimumSize = new Vector2(row.Key == "confirm-preview" ? 116 : 78, presentation.NativeHud ? 38 : 32);
+                    if (presentation.NativeHud) button.AddThemeFontSizeOverride("font_size", 16);
                     if (row.Key == "confirm-preview")
                         TacticalHudStyle.OrderBadge(button, presentation, prominent: true);
                     decisions.AddChild(button);
@@ -652,7 +654,7 @@ public partial class TacticalHud : Control
         }
         else if (!preserveInstruction)
         {
-            var hint = Label(projection.Hint, 13, Accent);
+            var hint = Label(projection.Hint, presentation.NativeHud ? 15 : 13, Accent);
             hint.Name = "SelectionHint";
             hint.Visible = showInstruction;
             hint.TooltipText = projection.Hint;
@@ -1272,7 +1274,7 @@ public partial class TacticalHud : Control
         panel.AddChild(plate);
         plate.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var pass = presentation.InlaidChrome && content.Name == "crown";
-        if (pass && presentation.PassBadgeArtPath is { } badge) TacticalHudStyle.MountPassBadge(plate, badge);
+        if (pass && presentation.PassBadgeArtPath is { } badge) TacticalHudStyle.MountPassBadge(plate, badge, presentation.NativeHud);
         var inset = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         inset.AddThemeConstantOverride("margin_left", pass ? 41 : compact ? 10 : content.Name == "crown" ? 32 : 20);
         inset.AddThemeConstantOverride("margin_right", compact ? 10 : content.Name == "crown" ? 42 : 18);

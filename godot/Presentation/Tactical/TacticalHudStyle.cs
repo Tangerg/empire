@@ -85,6 +85,14 @@ public static class TacticalHudStyle
 
     public static void OrderBadge(Button button, TacticalHudPresentation? profile = null, bool prominent = false)
     {
+        if (prominent && profile is { NativeHud: true })
+        {
+            // Native focus/press semantics; the branded face comes from the
+            // existing generated campaign artwork, not the battlefield pass.
+            PlainButton(button, profile, 10, prominent: true);
+            CampaignUiStyle.FieldAction(button, primary: true);
+            return;
+        }
         if (profile is { PlainSurfaces: true })
         {
             PlainButton(button, profile, 10, prominent);
@@ -281,7 +289,7 @@ public static class TacticalHudStyle
         return panel;
     }
 
-    internal static void MountPassBadge(Control title, string asset)
+    internal static void MountPassBadge(Control title, string asset, bool nativeHud)
     {
         var badge = new TextureRect
         {
@@ -290,7 +298,7 @@ public static class TacticalHudStyle
             Texture = GD.Load<Texture2D>(asset) ?? throw new System.InvalidOperationException("Missing authored pass badge."),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            TextureFilter = CanvasItem.TextureFilterEnum.Nearest
+            TextureFilter = nativeHud ? CanvasItem.TextureFilterEnum.Linear : CanvasItem.TextureFilterEnum.Nearest
         };
         title.AddChild(badge);
     }

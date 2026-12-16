@@ -2,20 +2,32 @@ shader_type canvas_item;
 
 #include "res://assets/ruins-c01/valley_light.gdshaderinc"
 
+#include "res://assets/ruins-c01/pixel_coverage.gdshaderinc"
+
 uniform vec2 horizontal_axis;
 instance uniform vec4 foot;
 instance uniform vec2 source_scale;
 varying vec3 location;
 varying vec2 planar;
 varying float is_actor;
+varying vec4 vertex_tint;
 
 void vertex() {
+    vertex_tint = COLOR;
     planar = VERTEX * source_scale;
     location = vec3(foot.xy + horizontal_axis * planar.x, foot.z - planar.y);
     is_actor = foot.w;
 }
 
 void fragment() {
+    vec2 texel = TEXTURE_PIXEL_SIZE;
+    vec2 q = UV / texel - .5;
+    vec2 p = (floor(q) + .5) * texel;
+    vec2 dx = vec2(texel.x, 0.);
+    vec2 dy = vec2(0., texel.y);
+    COLOR = cutout_coverage(texture(TEXTURE, UV), texture(TEXTURE, p),
+        texture(TEXTURE, p + dx), texture(TEXTURE, p + dy), texture(TEXTURE, p + dx + dy),
+        coverage_weight(q)) * vertex_tint;
     if (COLOR.a > .02) {
         // Receive the same moving sunlight as the ground. Vertical cut-outs
         // use their true projected footprint; no camera-relative colour wash.
