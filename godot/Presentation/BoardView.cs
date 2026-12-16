@@ -28,6 +28,7 @@ public partial class BoardView : Node2D
     private BoardGroundView? _terrain;
     private DynamicStateView? _dynamicState;
     private AuthoredScene? _scene;
+    private FerryLantern.Skin? _ferrySkin;
     private EnvironmentCatalog? _environment;
     private ITacticalGrid? _grid;
     private ReadOnlyContent? _content;
@@ -146,6 +147,7 @@ public partial class BoardView : Node2D
         if (catalog.LogicalTileSize != environment.LogicalTileSize || catalog.LogicalTileSize != 32)
             throw new InvalidOperationException("This exported GrayFlag presentation requires the declared 32-unit square layout.");
 
+        var ferrySkin = FerryLantern.Skin.Load(scene);
         var cartoonArt = scene.CartoonGroundPath is { } cartoonPath
             ? PresentationJson.Load<CartoonGroundDocument>(cartoonPath) : null;
         var staging = new Node2D { Name = "AuthoredScene" };
@@ -274,6 +276,7 @@ public partial class BoardView : Node2D
         _levelId = levelId;
         _mapSize = new Vector2I(width, height);
         _scene = scene;
+        _ferrySkin = ferrySkin;
         _environment = environment;
         _grid = rules.Grid;
         _content = rules.Content;
@@ -338,7 +341,7 @@ public partial class BoardView : Node2D
                 entries.AddRange(_terrain.DepthEntries.Select((entry, index) =>
                     new StandingEntry(entry.Node, entry.LogicalContact, entry.Layer, index + _authoredStanding.Count, entry.Visual, entry.SelectionCell)));
                 diagnostics.AddRange(_terrain.Diagnostics);
-                var lantern = FerryLantern.Read(canonicalState, _scene, Projection);
+                var lantern = FerryLantern.Read(canonicalState, _ferrySkin, Projection);
                 _terrain.LightSource(lantern is { Lit: true } ? lantern.Foot : null);
                 if (lantern is not null)
                 {

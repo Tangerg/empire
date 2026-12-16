@@ -521,6 +521,20 @@ public partial class NativeCapture : Node
         var board = battle.Board;
         FerryLantern Beacon() => board.FindChild("FerryLantern", true, false) as FerryLantern
             ?? throw new InvalidOperationException("The ferry landing must have a signal lantern.");
+        var checkLifetime = OS.GetCmdlineUserArgs().Contains("--check-c01-ferry-texture-lifetime");
+        (ulong Lamp, ulong Glow, ulong Cloth) Textures()
+        {
+            var beacon = Beacon();
+            return (beacon.GetNode<Sprite2D>("AuthoredLantern").Texture.GetInstanceId(),
+                beacon.GetNode<Sprite2D>("AuthoredIgnition").Texture.GetInstanceId(), beacon.AnswerCloth.GetInstanceId());
+        }
+        var stock = checkLifetime ? Textures() : default;
+        void CollectManaged()
+        {
+            if (!checkLifetime) return;
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
         async Task Settle(long minimumRevision)
         {
             for (var frame = 0; frame < 720; frame++)
@@ -626,6 +640,9 @@ public partial class NativeCapture : Node
             GD.Print("C01_FERRY_ARRIVAL_GUIDE_PREVIEW_WITHOUT_LIGHT_OK");
         }
         CheckOutcome(false);
+        if (checkLifetime && Textures() != stock)
+            throw new InvalidOperationException("Unlit art changed identity during actual crossing receipts.");
+        CollectManaged();
         await Record("ferry-preview");
         if (checkoutCrossing)
             await CommitCrossingLeg("bridge-to-east", revision + 1);
@@ -664,6 +681,10 @@ public partial class NativeCapture : Node
         if (!Beacon().Lit || board.ProjectionUnitCount != actors - 1 || board.RenderedUnitCount != board.ProjectionUnitCount)
             throw new InvalidOperationException("The lantern should be lit and the sentry should lay down his bow.");
         CheckOutcome(true);
+        var litStock = checkLifetime ? Textures() : default;
+        if (checkLifetime && (litStock.Lamp == stock.Lamp || litStock.Glow != stock.Glow || litStock.Cloth != stock.Cloth))
+            throw new InvalidOperationException("Lighting the ferry must switch only the lamp frame.");
+        CollectManaged();
         await Record("ferry-answered");
         var feedback = battle.GetNode<PanelContainer>("FeedbackPanel");
         if (feedback.IsVisibleInTree() && battle.FindChild("OrderTray", true, false) is Control tray
@@ -675,6 +696,18 @@ public partial class NativeCapture : Node
             throw new InvalidOperationException("Undo should restore the sentry and extinguish the lantern.");
         CheckOutcome(false);
         await Record("ferry-restored");
+        if (checkLifetime)
+        {
+            if (Textures() != stock) throw new InvalidOperationException("Undo must restore the same unlit frame.");
+            CollectManaged();
+            await Approach(new BoardCell(11, 15), Key.D, Key.D);
+            await PressReviewKey(Key.W);
+            await Settle(revision + 3);
+            if (!Beacon().Lit || Textures() != litStock || board.ProjectionUnitCount != actors - 1)
+                throw new InvalidOperationException("Lighting again must use the same authored resources and canonical response.");
+            await Record("ferry-relit");
+            GD.Print("C01_FERRY_RESOURCES_STABLE_THROUGH_REPROJECT_COLLECT_UNDO_RELIGHT");
+        }
     }
 
     private async Task PressReviewKey(Key key)
