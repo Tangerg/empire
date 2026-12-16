@@ -13,6 +13,27 @@ namespace Empire.Application;
 public sealed partial class GrayFlagSession
 {
     private (long Revision, bool Available)? recruitmentAvailability;
+    private (long Revision, JsonObject State)? observedCombat;
+
+    private JsonObject PlayerCombatState(long readRevision, JsonObject state, IReadOnlySet<int> visible)
+    {
+        if (readRevision != revision)
+            throw new DomainInvariantException("Player combat observation belongs to a stale session revision.");
+        if (visible.Count == state["units"]!.AsArray().Count)
+            return state;
+        if (observedCombat is { } observation && observation.Revision == readRevision)
+            return observation.State;
+
+        // Freeze knowledge before any hypothetical relocation. Running the same rules
+        // on known occupants excludes hidden interventions from both targets and forecasts.
+        var observed = state.DeepClone().AsObject();
+        var units = observed["units"]!.AsArray();
+        for (var i = units.Count - 1; i >= 0; i--)
+            if (!visible.Contains(units[i]!["id"]!.GetValue<int>()))
+                units.RemoveAt(i);
+        observedCombat = (readRevision, observed);
+        return observed;
+    }
 
     public ITacticalSelectionQueries GetTacticalQueries(long binding) => new SelectionQueries(this, binding);
 
@@ -135,24 +156,31 @@ public sealed partial class GrayFlagSession
             return Indices(session.engine.Space.ThreatTiles(state, actor, MovementField(unit)));
         });
         public IReadOnlyList<BoardCell> ControlZone(int unit) => Read(() => Indices(session.engine.Space.HostileControlZone(state, RequireVisible(unit))));
-        public IReadOnlyList<TacticalCommand> CommandsAt(int unit, BoardCell at) => Read(() => Freeze(
-            session.engine.CommandsAt(state, RequireVisible(unit), Coord(at)).Select(option =>
-                new TacticalCommand(option.Key, option.Ability, option.Weapon, option.SelfTargeted, option.Engagement is not null, Freeze(option.Targets.Select(target => TargetSubject(option.TargetKind, target)))))));
-        private TacticalTarget TargetSubject(AbilityTargetKind kind, Coord at)
+        public IReadOnlyList<TacticalCommand> CommandsAt(int unit, BoardCell at) => Read(() =>
+        {
+            RequireVisible(unit);
+            var observed = session.PlayerCombatState(stamp.Revision, state, visible);
+            return Freeze(session.engine.CommandsAt(observed, TacticalQueries.RequireUnit(observed, unit), Coord(at)).Select(option =>
+                new TacticalCommand(option.Key, option.Ability, option.Weapon, option.SelfTargeted, option.Engagement is not null,
+                    Freeze(option.Targets.Select(target => TargetSubject(observed, option.TargetKind, target))))));
+        });
+        private static TacticalTarget TargetSubject(JsonObject observed, AbilityTargetKind kind, Coord at)
         {
             if (kind is AbilityTargetKind.Self or AbilityTargetKind.Cell)
                 return TacticalTarget.AtCell(Cell(at));
-            var unit = TacticalQueries.UnitAt(state, at);
+            var unit = TacticalQueries.UnitAt(observed, at);
             if (unit is not null)
                 return TacticalTarget.Unit(Cell(at), Integer(unit, "id"));
-            if (kind == AbilityTargetKind.UnitOrStructure && TacticalQueries.StructureAt(state, at) is not null)
+            if (kind == AbilityTargetKind.UnitOrStructure && TacticalQueries.StructureAt(observed, at) is not null)
                 return TacticalTarget.Object(Cell(at));
             throw new DomainInvariantException("Command target does not have its declared canonical subject.");
         }
 
         public TacticalAttack Attack(int unit, BoardCell target, BoardCell from, string weapon) => Read(() =>
         {
-            var plan = session.engine.Combat.PreviewAttack(state, Integer(RequireVisible(unit), "id"), Coord(from), Coord(target), weapon);
+            RequireVisible(unit);
+            var observed = session.PlayerCombatState(stamp.Revision, state, visible);
+            var plan = session.engine.Combat.PreviewAttack(observed, unit, Coord(from), Coord(target), weapon);
             var index = session.engine.Space.Board(state).IndexOf(Coord(from));
             var terrainId = Text(state["map"]!["tiles"]![index], "terrain");
             var definition = session.engine.Catalog.Definition("terrains", terrainId)

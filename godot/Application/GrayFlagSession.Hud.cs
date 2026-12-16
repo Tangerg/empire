@@ -285,7 +285,8 @@ public sealed partial class GrayFlagSession
 
         IEnumerable<TacticalHudRow> Commands(JsonObject actor, Coord at)
         {
-            foreach (var command in engine.CommandsAt(state, actor, at))
+            var observed = PlayerCombatState(stamp.Revision, state, visible);
+            foreach (var command in engine.CommandsAt(observed, TacticalQueries.RequireUnit(observed, N(actor, "id")), at))
             {
                 var label = contentText.CommandName(command);
                 var hint = contentText.CommandHint(command);
@@ -394,7 +395,8 @@ public sealed partial class GrayFlagSession
         {
             var target = targetHit.Cell;
             var defender = forecastUnit;
-            var plan = engine.Combat.PreviewAttack(state, N(selected, "id"), new(from.X, from.Y), new(target.X, target.Y), weapon);
+            var observed = PlayerCombatState(stamp.Revision, state, visible);
+            var plan = engine.Combat.PreviewAttack(observed, N(selected, "id"), new(from.X, from.Y), new(target.X, target.Y), weapon);
             void AddCollateral(List<TacticalHudRow> rows)
             {
                 var units = plan.UnitHits.Count(hit => visible.Contains(hit.Target)

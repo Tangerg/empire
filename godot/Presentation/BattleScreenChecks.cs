@@ -37,6 +37,7 @@ public partial class BattleScreenChecks : Node
             BattleScreenMovementQueryChecks.Check();
             BattleScreenRecruitmentQueryChecks.Check();
             CheckMovedAttackForecast();
+            BattleScreenFogCombatChecks.Check();
             CheckContextualKeyRepeat();
             CheckUndoKeyRepeat();
             await Check();
