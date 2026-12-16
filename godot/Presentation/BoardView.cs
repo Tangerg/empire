@@ -511,6 +511,8 @@ public partial class BoardView : Node2D
     {
         if (_scene?.OccludedMovePins == true)
             ShowMovePins(selection);
+        if (_scene?.ContextualOcclusionCues == true)
+            UpdateOcclusionCueFocus(selection);
         foreach (var entry in _standing.Where(entry => entry.UnitId is not null))
         {
             var focused = entry.SelectionCell is { } cell

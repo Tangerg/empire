@@ -72,7 +72,22 @@ public partial class BoardView
     private readonly Dictionary<string, OcclusionLayout> _occlusionPoses = new(StringComparer.Ordinal);
     private readonly Queue<string> _occlusionPoseOrder = new();
     private Transform2D? _occlusionPoseTransform;
-    private readonly List<(Node2D Marker, Coord Cell, int UnitId)> _unitCues = new();
+    private readonly List<(Node2D Marker, Line2D Leader, Coord Cell, int UnitId)> _unitCues = new();
+    private (BoardCell? Selected, BoardCell? Cursor, BoardCell? Preview) _unitCueFocus;
+    private void UpdateOcclusionCueFocus(TacticalSelectionOverlay selection)
+    {
+        _unitCueFocus = (selection.Selected, selection.Cursor, selection.HoverTarget);
+        foreach (var (marker, leader, cell, _) in _unitCues)
+            StyleOcclusionCue(marker, leader, cell);
+    }
+
+    private void StyleOcclusionCue(Node2D marker, Line2D leader, Coord cell)
+    {
+        var point = new BoardCell(cell.X, cell.Y);
+        var focused = point == _unitCueFocus.Selected || point == _unitCueFocus.Cursor || point == _unitCueFocus.Preview;
+        marker.Modulate = new Color(marker.Modulate, focused ? 1f : .78f);
+        leader.Modulate = new Color(1, 1, 1, focused ? 1f : .28f);
+    }
     private Node2D? _cueLayer;
     private IReadOnlyDictionary<int, Color>? _occlusionColors;
     private IReadOnlyList<string> _projectionDiagnostics = Array.Empty<string>();
@@ -198,7 +213,9 @@ public partial class BoardView
             };
             _cueLayer.AddChild(leader);
             _cueLayer.AddChild(marker);
-            _unitCues.Add((marker, cue.Cell, cue.UnitId));
+            _unitCues.Add((marker, leader, cue.Cell, cue.UnitId));
+            if (_scene?.ContextualOcclusionCues == true)
+                StyleOcclusionCue(marker, leader, cue.Cell);
         }
     }
 
@@ -260,7 +277,7 @@ public partial class BoardView
         if (_unitCues.Count == 0 || IsPresenting || _cueLayer is null || !_cueLayer.IsVisibleInTree())
             return null;
         var global = ToGlobal(fieldPoint);
-        foreach (var (marker, cell, id) in _unitCues)
+        foreach (var (marker, _, cell, id) in _unitCues)
             if (marker.IsVisibleInTree() && Geometry2D.IsPointInPolygon(_cueLayer.ToLocal(global) - marker.Position, UnitCueHit))
                 return CueBlocked(global) ? null : TacticalHit.Unit(new(cell.X, cell.Y), id);
         return null;

@@ -107,6 +107,38 @@ public partial class NativeCapture
         var firstEnemy = battle.DisplayedRevision!.Value;
         await PressOpeningButton(game, "EndTurn");
         await Settle(firstEnemy + 2);
+        if (OS.GetCmdlineUserArgs().Contains("--check-c01-contextual-occlusion"))
+        {
+            var revisionBeforeCues = battle.DisplayedRevision;
+            Move(new(480, 100));
+            await Frames();
+            var layer = board.FindChild("OccludedUnitCues", true, false) as Node2D
+                ?? throw new InvalidOperationException("The actual post-enemy-turn C01 board needs an occlusion cue layer.");
+            var activeCue = layer.GetChildren().OfType<Sprite2D>()
+                .Where(item => item.Name.ToString().StartsWith("UnitCue_", StringComparison.Ordinal))
+                .FirstOrDefault(item => board.Pick(board.ToLocal(item.GlobalPosition)) is { Kind: TacticalHitKind.Unit })
+                ?? throw new InvalidOperationException("At least one naturally obscured, visible actor must have a real marker hit.");
+            var cueId = int.Parse(activeCue.Name.ToString()["UnitCue_".Length..], System.Globalization.CultureInfo.InvariantCulture);
+            var cuePoint = activeCue.GetGlobalTransformWithCanvas().Origin;
+            var quietLeader = layer.GetNode<Line2D>($"UnitCueLeader_{cueId}");
+            if (!Mathf.IsEqualApprox(activeCue.Modulate.A, .78f) || !Mathf.IsEqualApprox(quietLeader.Modulate.A, .28f))
+                throw new InvalidOperationException("An unselected occluded marker remains findable, with a quiet connector.");
+            await Record("occluded-cue-passive");
+            Move(cuePoint);
+            await Frames();
+            layer = (Node2D)board.FindChild("OccludedUnitCues", true, false);
+            var focused = layer.GetNode<Sprite2D>($"UnitCue_{cueId}");
+            var leader = layer.GetNode<Line2D>($"UnitCueLeader_{cueId}");
+            if (!Mathf.IsEqualApprox(focused.Modulate.A, 1) || !Mathf.IsEqualApprox(leader.Modulate.A, 1)
+                || board.Pick(board.ToLocal(focused.GlobalPosition))?.UnitId != cueId || battle.DisplayedRevision != revisionBeforeCues)
+                throw new InvalidOperationException("Hover should strengthen the same real actor cue but never alter its hit or issue an order.");
+            await Record("occluded-cue-focused");
+            await Click(focused.GetGlobalTransformWithCanvas().Origin);
+            if (battle.DisplayedRevision != revisionBeforeCues)
+                throw new InvalidOperationException("Inspecting a cue at rest must not issue a tactical order.");
+            GD.Print($"C01_OCCLUDED_CUE_CONTEXT_AND_PICK_OK unit={cueId}");
+            viewport.GuiReleaseFocus();
+        }
         var attack = actions[17]!.AsObject();
         await PlaceOrder(attack);
         await PressReviewKey(Key.A);

@@ -383,6 +383,7 @@ public sealed class AuthoredScene
     public string? BackdropPath { get; init; }
     public bool OccludedMovePins { get; init; }
     public bool ProjectedMoveStops { get; init; }
+    public bool ContextualOcclusionCues { get; init; }
     public string? StageLensPath { get; init; }
     public string? LanternTrigger { get; init; }
     public FerrySceneArt? FerryArt { get; init; }
