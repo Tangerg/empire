@@ -29,6 +29,7 @@ public partial class BoardView : Node2D
     private DynamicStateView? _dynamicState;
     private AuthoredScene? _scene;
     private FerryLantern.Skin? _ferrySkin;
+    private BoardAudio? _audio;
     private EnvironmentCatalog? _environment;
     private ITacticalGrid? _grid;
     private ReadOnlyContent? _content;
@@ -164,8 +165,10 @@ public partial class BoardView : Node2D
         var diagnostics = new List<string>();
         var rendered = 0;
         var perimeter = 0;
+        BoardAudio? audio;
         try
         {
+            audio = BoardAudio.Mount(staging, scene.AudioScenePath);
             for (var index = 0; index < scene.Placements.Count; index++)
             {
                 var placement = scene.Placements[index];
@@ -277,6 +280,7 @@ public partial class BoardView : Node2D
         _mapSize = new Vector2I(width, height);
         _scene = scene;
         _ferrySkin = ferrySkin;
+        _audio = audio;
         _environment = environment;
         _grid = rules.Grid;
         _content = rules.Content;

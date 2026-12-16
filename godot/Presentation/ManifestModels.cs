@@ -385,6 +385,7 @@ public sealed class AuthoredScene
     public bool ProjectedMoveStops { get; init; }
     public bool ContextualOcclusionCues { get; init; }
     public string? StageLensPath { get; init; }
+    public string? AudioScenePath { get; init; }
     public string? LanternTrigger { get; init; }
     public FerrySceneArt? FerryArt { get; init; }
     public BattleSceneArt? BattleArt { get; init; }

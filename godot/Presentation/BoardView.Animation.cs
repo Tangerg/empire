@@ -70,6 +70,7 @@ public partial class BoardView
         if (playback is null)
             return;
         _playback = null;
+        _audio?.CancelAction();
         // Resolving a waiter may synchronously start another playback. Finish this
         // playback's cleanup and settlement before handing control back to it.
         try
@@ -280,6 +281,7 @@ public partial class BoardView
         if (lantern is null || !lantern.PresentSignal(signal)) return true;
         playback.FerryCalled = true;
         _terrain?.LightSource(lantern.Foot);
+        _audio?.Kindle();
         return await playback.Clock.TweenAsync(360, t => lantern.Ignite((float)Math.Sin(t * Math.PI)));
     }
 
@@ -302,6 +304,7 @@ public partial class BoardView
         // Keep the living unit at his real contact. A brief lowered posture and
         // the cloth precede the settled departure marker, never a death pose.
         playback.Effects.AddChild(truce);
+        _audio?.LowerBow();
         if (!await playback.Clock.TweenAsync(460, t =>
         {
             var lowered = Mathf.SmoothStep(0, .45f, (float)t);

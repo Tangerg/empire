@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/twin-hills/ferry-wick.wav" id="1_wick"]
+[ext_resource type="AudioStream" path="res://assets/audio/twin-hills/ferry-cloth.wav" id="2_cloth"]
+
+[node name="TwinHillsAudio" type="Node"]
+
+[node name="FerryWick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("1_wick")
+
+[node name="FerryCloth" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_cloth")
