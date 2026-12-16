@@ -143,6 +143,7 @@ public partial class GrayFlagGame : Node
                 screen = null;
                 SetView(result);
                 var state = expectedSession.Snapshot();
+                var twinHills = state["levelId"]!.GetValue<string>() == "c01-01";
                 var headingKey = state["conclusion"]!["team"] is null
                     ? "battle.result.draw"
                     : report.Outcome == "victory" ? "battle.result.victory" : "battle.result.defeat";
@@ -161,8 +162,8 @@ public partial class GrayFlagGame : Node
                         var stateAfter = campaign.Snapshot();
                         var rosterResult = CampaignRosterResult.Create(text, presentationText.IdentityNameKeys,
                             openingHealth, Empire.Core.Determinism.EcmaJson.ToElement(stateAfter));
-                        var summaryShell = CampaignShellView.Create(new NarrativeContext(text, portraits, narrative,
-                            stateAfter["battleHistory"]!.AsArray().Count, stateAfter["status"]!.GetValue<string>() == "active"), report.Summary.Chapter);
+                        var summaryShell = BattleResultScreen.SummaryShell(
+                            NarrativeContext.FromCampaign(text, portraits, narrative, stateAfter), report.Summary.Chapter, twinHills);
                         summary.ShowResult("victory", report.Summary,
                             () =>
                             {
@@ -175,7 +176,7 @@ public partial class GrayFlagGame : Node
                                 if (ReferenceEquals(view, summary))
                                     ShowMenu();
                             },
-                            rosterResult);
+                            rosterResult, field: twinHills);
                         if (!saved)
                             Notify(text.Format("error.campaign.settlement_save_failed"));
                     },
@@ -192,7 +193,7 @@ public partial class GrayFlagGame : Node
                         if (ReferenceEquals(session, expectedSession)
                             && ReferenceEquals(view, result))
                             ExitBattle();
-                    }, journal);
+                    }, journal, field: twinHills);
                 resultOffered = true;
             }
             return;
@@ -306,7 +307,7 @@ public partial class GrayFlagGame : Node
                 return;
             }
             var dialog = new ConfirmationDialog { Title = text.Format("ui.menu.restart"), DialogText = projection.ReplacePrompt };
-            CampaignUiStyle.ConfigureDialog(dialog, text.Format("ui.menu.confirm_restart"));
+            CampaignUiStyle.ConfigureDialog(dialog, text.Format("ui.menu.confirm_restart"), field: true);
             dialog.GetCancelButton().Text = text.Format("ui.common.cancel");
             var handled = false;
             dialog.Confirmed += () =>

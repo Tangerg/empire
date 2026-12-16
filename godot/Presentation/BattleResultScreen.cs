@@ -11,6 +11,7 @@ public partial class BattleResultScreen : Control
 {
     private int generation;
     private bool handled;
+    private bool fieldArt;
     private BoxContainer actions = null!;
     private CampaignShell? shell;
     private ConfirmationDialog? campConfirmation;
@@ -23,8 +24,9 @@ public partial class BattleResultScreen : Control
     }
 
     public void ShowCompletion(GameText text, string heading, string reason, bool victory, Action settle, Action retry, Action exit,
-        System.Collections.Generic.IReadOnlyList<string>? journal = null)
+        System.Collections.Generic.IReadOnlyList<string>? journal = null, bool field = false)
     {
+        fieldArt = field;
         var column = Begin(readingHint: text.Format("ui.campaign.reading_hint"));
         Line(column, heading, 36);
         Line(column, reason);
@@ -57,6 +59,7 @@ public partial class BattleResultScreen : Control
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             FocusMode = FocusModeEnum.None
         };
+        if (fieldArt) CampaignUiStyle.FieldAction(button);
         column.AddChild(button);
         column.AddChild(body);
         CampaignButtonActivation.Connect(this, button,
@@ -85,7 +88,7 @@ public partial class BattleResultScreen : Control
             DialogText = text.Format("ui.battle.camp_warning"),
             CancelButtonText = text.Format("ui.common.cancel")
         };
-        CampaignUiStyle.ConfigureDialog(dialog, text.Format("ui.battle.camp_confirm"));
+        CampaignUiStyle.ConfigureDialog(dialog, text.Format("ui.battle.camp_confirm"), fieldArt);
         campConfirmation = dialog;
         CampaignUiStyle.OpenConfirmation(this, dialog,
             () => !handled && token == generation && IsInsideTree() && (campConfirmation is null || ReferenceEquals(campConfirmation, dialog)), commit,
@@ -127,7 +130,7 @@ public partial class BattleResultScreen : Control
                 shell.DisableNavigation();
                 onExit();
             });
-            var summaryCard = new DispatchPanel { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            var summaryCard = new DispatchPanel { FieldStage = fieldArt, SizeFlagsHorizontal = SizeFlags.ExpandFill };
             shell.Body.AddChild(summaryCard);
             var content = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
             content.AddThemeConstantOverride("separation", 18);
@@ -156,7 +159,7 @@ public partial class BattleResultScreen : Control
         layout.AddChild(scroll);
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         column.AddThemeConstantOverride("separation", 22);
-        var card = new DispatchPanel { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        var card = new DispatchPanel { FieldStage = fieldArt, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         scroll.AddChild(card);
         card.AddChild(column);
         layout.AddChild(scroll.CreateReadingHint(readingHint));
@@ -164,10 +167,10 @@ public partial class BattleResultScreen : Control
         return column;
     }
 
-    private static BoxContainer ActionRail(Node parent)
+    private BoxContainer ActionRail(Node parent)
     {
         var surface = new PanelContainer { Name = "ResultActions", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        surface.AddThemeStyleboxOverride("panel", Empire.Presentation.Tactical.TacticalHudStyle.Panel("#30291f", 16));
+        surface.AddThemeStyleboxOverride("panel", fieldArt ? CampaignUiStyle.FieldFrame(16) : Empire.Presentation.Tactical.TacticalHudStyle.Panel("#30291f", 16));
         parent.AddChild(surface);
         var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         row.AddThemeConstantOverride("separation", 12);
@@ -187,6 +190,7 @@ public partial class BattleResultScreen : Control
     {
         var token = generation;
         var button = new Button { Name = name, Text = text, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 48) };
+        if (fieldArt) CampaignUiStyle.FieldAction(button, name is "Settle" or "Proceed");
         bool Current() => !handled && token == generation && IsInsideTree()
             && GodotObject.IsInstanceValid(button) && button.IsInsideTree() && campConfirmation is null;
         void Commit()
@@ -214,11 +218,20 @@ public partial class BattleResultScreen : Control
         return button;
     }
 
+    internal static CampaignShellView SummaryShell(NarrativeContext context, int chapter, bool twinHills)
+    {
+        var view = CampaignShellView.Create(context, chapter, twinHills ? "C01-CH01-S01" : null);
+        return twinHills
+            ? view with { Dusk = true, LanternLit = context.LastBattleSignals?.Contains("ferry_answered") == true }
+            : view;
+    }
+
     public void ShowResult(string outcome, CampaignBattleSummary summary, Action proceed, CampaignShellView? shellView = null, Action? onExit = null,
-        CampaignRosterResult? roster = null)
+        CampaignRosterResult? roster = null, bool field = false)
     {
         if (outcome != "victory")
             throw new ArgumentException("Only committed victories have a campaign result summary.", nameof(outcome));
+        fieldArt = field;
         var column = Begin(shellView, onExit, summary.ReadingHint);
         void Line(string text, int size = 20) => BattleResultScreen.Line(column, text, size);
         Line(summary.Heading, 24);

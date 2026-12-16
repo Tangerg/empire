@@ -552,7 +552,7 @@ public partial class TacticalHud : Control
                         button.AddThemeFontSizeOverride("font_size", 12);
                         button.AutowrapMode = TextServer.AutowrapMode.Off;
                         button.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-                        if (fieldCard) TacticalHudStyle.MapOrder(button, row.Key.StartsWith("scenario-hint:", StringComparison.Ordinal));
+                        if (fieldCard) TacticalHudStyle.MapOrder(button, row.Key.StartsWith("scenario-hint:", StringComparison.Ordinal), presentation);
                     }
                     if (section.Key == "objectives" && !presentation.CompactHeaders)
                     {

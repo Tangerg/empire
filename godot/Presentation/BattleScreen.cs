@@ -265,6 +265,7 @@ public partial class BattleScreen : Control
         _text = text;
         _battleText = battleText;
         AutoTranslateMode = AutoTranslateModeEnum.Disabled;
+        _hudProfile = TacticalHudPresentation.Resolve(authoredScene);
         BuildInterface();
         _landscapeBackdrop.Texture = BoardSceneRendering.LoadBackdrop(authoredScene);
         _landscapeBackdrop.Visible = _landscapeBackdrop.Texture is not null;
@@ -307,8 +308,7 @@ public partial class BattleScreen : Control
         }
         _world.Visible = _miniature is null;
         _viewportFeedback.Visible = _miniature is null;
-        _overlay.ConfigureDecorations(authoredScene.BoardDecorationPath);
-        _hudProfile = TacticalHudPresentation.Resolve(authoredScene);
+        _overlay.ConfigureDecorations(authoredScene.BoardDecorationPath, authoredScene.BattleArt?.Markers?.Objective);
         _hud.ConfigureArt(TacticalHudArt.Load(rules.Board.Assets, rules.Portraits, _hudProfile.IconOverridesPath));
         _hud.ConfigurePresentation(_hudProfile);
         // Match the objective column and bottom tray. A deeper inset covered
@@ -438,7 +438,7 @@ public partial class BattleScreen : Control
                     DialogText = _text.Format("ui.battle.camp_warning"),
                     CancelButtonText = _text.Format("ui.common.cancel")
                 };
-                CampaignUiStyle.ConfigureDialog(dialog, _text.Format("ui.battle.camp_confirm"));
+                CampaignUiStyle.ConfigureDialog(dialog, _text.Format("ui.battle.camp_confirm"), _hudProfile.FrameArtPath is not null);
                 _campConfirmation = dialog;
                 CampaignUiStyle.OpenConfirmation(this, dialog,
                     () => Current() && !IsInputBlocked && (_campConfirmation is null || ReferenceEquals(_campConfirmation, dialog)), onExit,
@@ -814,7 +814,7 @@ public partial class BattleScreen : Control
             OkButtonText = _text.Format("ui.common.close"),
             MinSize = new Vector2I(360, 160)
         };
-        CampaignUiStyle.ConfigureDialog(_battleLogDialog, _text.Format("ui.common.close"));
+        CampaignUiStyle.ConfigureDialog(_battleLogDialog, _text.Format("ui.common.close"), _hudProfile.FrameArtPath is not null);
         AddChild(_battleLogDialog);
         _battleLogDialog.VisibilityChanged += RefreshFeedbackVisibility;
         _battleLogDialog.VisibilityChanged += () =>
@@ -862,7 +862,7 @@ public partial class BattleScreen : Control
         logEntry.Name = "BattleLogButton";
         logEntry.CustomMinimumSize = new Vector2(72, 38);
         heading.AddChild(logEntry);
-        var systemPanel = new DispatchPanel { CustomMinimumSize = new Vector2(350, 0) };
+        var systemPanel = new DispatchPanel { FieldStage = _hudProfile.FrameArtPath is not null, CustomMinimumSize = new Vector2(350, 0) };
         _systemMenu.AddChild(systemPanel);
         var systemBody = new VBoxContainer();
         systemBody.AddThemeConstantOverride("separation", 14);
@@ -900,7 +900,7 @@ public partial class BattleScreen : Control
             OkButtonText = _text.Format("ui.battle.restart"),
             CancelButtonText = _text.Format("ui.common.cancel")
         };
-        CampaignUiStyle.ConfigureDialog(_restartConfirmation, _text.Format("ui.battle.restart"));
+        CampaignUiStyle.ConfigureDialog(_restartConfirmation, _text.Format("ui.battle.restart"), _hudProfile.FrameArtPath is not null);
         _restartConfirmation.Confirmed += () =>
         {
             var request = _restartRequest;

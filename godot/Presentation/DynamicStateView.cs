@@ -16,7 +16,7 @@ public sealed record DynamicStanding(Node2D Node, int Layer, int Index, Standing
 public sealed record DynamicStateProjection(Node2D Root, IReadOnlyList<DynamicStanding> Standing,
     IReadOnlyList<string> Diagnostics, int Structures, int Markers);
 
-public sealed record DynamicStateRules(AssetCatalog Assets, ReadOnlyContent Content, ShadowCache? Shadows);
+public sealed record DynamicStateRules(AssetCatalog Assets, ReadOnlyContent Content, ShadowCache? Shadows, BattleSceneArt? SceneArt = null);
 
 /// <summary>Read-only, replaceable view of live field objects. Authored scenery is never a state owner.</summary>
 public sealed class DynamicStateView
@@ -25,6 +25,7 @@ public sealed class DynamicStateView
     private readonly float markerOpacity = BoardDecorationDocument.Load().MarkerOpacity;
     private readonly ShadowCache? shadows;
     private readonly ReadOnlyContent content;
+    private readonly BattleSceneArt? sceneArt;
     private const string Ink = "#28231f";
     private const string Neutral = "#918b7d";
 
@@ -33,6 +34,7 @@ public sealed class DynamicStateView
         assets = rules.Assets;
         content = rules.Content;
         shadows = rules.Shadows;
+        sceneArt = rules.SceneArt;
     }
 
     public Node2D CreateUnitBadges(string type, double hp, bool done, double capture, double captureThreshold,
@@ -48,7 +50,9 @@ public sealed class DynamicStateView
             if (directionVector is { } direction)
             {
                 var angle = Math.Atan2(direction.Y, direction.X);
-                var facing = Svg(direction == Vector2.Zero
+                var facing = sceneArt?.Markers is { } glyphs && direction != Vector2.Zero
+                    ? Raster(glyphs.Facing, "FacingPip", new Vector2(MathF.Cos((float)angle) * 11, -1.5f + MathF.Sin((float)angle) * 2.25f), 4.7f, (float)angle)
+                    : Svg(direction == Vector2.Zero
                     ? $"<circle cx=\"16\" cy=\"29.5\" r=\"1.5\" fill=\"{Ink}\" opacity=\"0.8\"/>"
                     : $"<g transform=\"translate({F(16 + Math.Cos(angle) * 11)} {F(29.5 + Math.Sin(angle) * 2.25)}) rotate({F(angle * 180 / Math.PI)})\"><path d=\"M2.1 0 -1.8 -1.9 -1.8 1.9z\" fill=\"#efe6d0\" stroke=\"{Ink}\" stroke-width=\"0.55\" stroke-linejoin=\"round\" opacity=\"0.62\"/></g>", "FacingPip", new Rect2(0, 0, 32, 36));
                 facing.SetMeta("direction", direction);
@@ -65,7 +69,9 @@ public sealed class DynamicStateView
                 result.AddChild(gauge);
             }
             if (done)
-                result.AddChild(Svg($"<circle cx=\"26\" cy=\"24\" r=\"4.5\" fill=\"{Ink}\" opacity=\"0.85\"/><path d=\"M23.5 24 L25.3 25.8 L28.6 22.2\" fill=\"none\" stroke=\"#c4cbb7\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "DoneIndicator"));
+                result.AddChild(sceneArt?.Markers is { } status
+                    ? Raster(status.Done, "DoneIndicator", new Vector2(10, -7), 9)
+                    : Svg($"<circle cx=\"26\" cy=\"24\" r=\"4.5\" fill=\"{Ink}\" opacity=\"0.85\"/><path d=\"M23.5 24 L25.3 25.8 L28.6 22.2\" fill=\"none\" stroke=\"#c4cbb7\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "DoneIndicator"));
             return result;
         }
         catch { result.Free(); throw; }
@@ -113,7 +119,7 @@ public sealed class DynamicStateView
                     if (!surface)
                         node.AddChild(BoardLighting.CreateStructureContact(new(asset!.FrameWidth, asset.FrameHeight), asset.PresentationScale, shadows));
                     if (active && color is not null)
-                        node.AddChild(surface ? CreateSurfaceOwnerMark(color) : CreateOwnerBanner(color, shadows));
+                        node.AddChild(surface ? CreateSurfaceOwnerMark(color) : CreateOwnerBanner(color, shadows, sceneArt?.OwnerStandard));
                 }
                 else
                 {
@@ -170,8 +176,25 @@ public sealed class DynamicStateView
                 }
                 catch (MissingArtResourceException error)
                 {
-                    diagnostics.Add($"Marker {marker["id"]}: {error.Message}; using source rule-derived drawing.");
-                    node.AddChild(Svg(MarkerMarkup(marker, color), "RuleDerivedMarker"));
+                    if (sceneArt?.Markers is { } art)
+                    {
+                        diagnostics.Add($"Marker {marker["id"]}: {error.Message}; using authored marker fallback.");
+                        var path = topic switch
+                        {
+                            "C01-BPROP-AFTERMATH-2" => art.Fallen,
+                            "C01-BPROP-AFTERMATH-3" => art.Transport,
+                            _ => art.Evidence
+                        };
+                        var image = Raster(path, "AuthoredMarker", new Vector2(0, -3), 30);
+                        image.Modulate = new Color(1, 1, 1, markerOpacity);
+                        image.SetMeta("topic_id", topic);
+                        node.AddChild(image);
+                    }
+                    else
+                    {
+                        diagnostics.Add($"Marker {marker["id"]}: {error.Message}; using source rule-derived drawing.");
+                        node.AddChild(Svg(MarkerMarkup(marker, color), "RuleDerivedMarker"));
+                    }
                 }
                 node.SetMeta("marker_id", (int)Number(marker, "id"));
                 node.SetMeta("marker_kind", kind);
@@ -181,6 +204,17 @@ public sealed class DynamicStateView
             return new(root, standing.AsReadOnly(), diagnostics.AsReadOnly(), structureCount, markerCount);
         }
         catch { root.Free(); throw; }
+    }
+
+    private static Sprite2D Raster(string path, string name, Vector2 position, float span, float rotation = 0)
+    {
+        var texture = GD.Load<Texture2D>(path) ?? throw new InvalidOperationException($"Missing battlefield marker: {path}");
+        return new Sprite2D
+        {
+            Name = name, Texture = texture, Position = position, Rotation = rotation,
+            Scale = Vector2.One * (span / Math.Max(texture.GetWidth(), texture.GetHeight())),
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest
+        };
     }
 
     public static Node2D CreateGauge(double current, double maximum)

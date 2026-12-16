@@ -62,6 +62,7 @@ public partial class NativeCapture : Node
             var sceneArgument = OS.GetCmdlineUserArgs().SingleOrDefault(value => value.StartsWith("--capture-scene=", StringComparison.Ordinal));
             var review = OS.GetCmdlineUserArgs().Contains("--capture-c01-review");
             var epilogue = OS.GetCmdlineUserArgs().Contains("--capture-c01-epilogue");
+            BattleResultScreen? resultEvidence = null;
             var opening = epilogue || review || OS.GetCmdlineUserArgs().Contains("--capture-c01-opening");
             var scenePath = sceneArgument is null ? "res://Scenes/GrayFlagGame.tscn" : sceneArgument["--capture-scene=".Length..];
             if (opening)
@@ -74,7 +75,14 @@ public partial class NativeCapture : Node
                     var engine = new BattleEngine(PresentationJson.Load<System.Text.Json.Nodes.JsonArray>("res://data/content-packs.json"));
                     C01MissionChecks.CheckCampaignRoutes(engine, (definition, settlement) =>
                         CampaignSlotStorage.Save(definition, settlement, ProjectSettings.GlobalizePath(GrayFlagGame.CampaignSavePath)),
-                        litWitness: !OS.GetCmdlineUserArgs().Contains("--unlit-landing"));
+                        litWitness: !OS.GetCmdlineUserArgs().Contains("--unlit-landing"),
+                        resultWitness: !OS.GetCmdlineUserArgs().Contains("--capture-c01-settlement") ? null :
+                            (summary, shell, roster) =>
+                            {
+                                resultEvidence = new BattleResultScreen();
+                                AddChild(resultEvidence);
+                                resultEvidence.ShowResult("victory", summary, () => { }, shell, () => { }, roster, field: true);
+                            });
                 }
             }
             if (!scenePath.StartsWith("res://Scenes/", StringComparison.Ordinal) || !scenePath.EndsWith(".tscn", StringComparison.Ordinal))
@@ -113,10 +121,19 @@ public partial class NativeCapture : Node
                     throw new InvalidOperationException("Expected the formal game scene.");
                 if (epilogue)
                 {
+                    if (resultEvidence is { } view)
+                    {
+                        MoveChild(view, GetChildCount() - 1);
+                        await CapturePlate("settlement-replay");
+                        RemoveChild(view);
+                        view.QueueFree();
+                    }
                     await CaptureEpilogue(game);
                     GetTree().Quit(0);
                     return;
                 }
+                if (OS.GetCmdlineUserArgs().Contains("--capture-c01-menu"))
+                    await CapturePlate("campaign-menu");
                 await EnterC01Opening(game);
                 if (review)
                 {
@@ -141,15 +158,16 @@ public partial class NativeCapture : Node
         }
     }
 
+    private async Task CapturePlate(string name)
+    {
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-{name}.png"), checkOpeningSize: true);
+    }
+
     private async Task EnterC01Opening(GrayFlagGame game)
     {
         var storyReview = OS.GetCmdlineUserArgs().Contains("--capture-ferry-story");
-        async Task Plate(string name)
-        {
-            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-{name}.png"), checkOpeningSize: true);
-        }
         await PressOpeningButton(game, "NewCampaign");
         for (var beat = 0; game.FindChild("Choice_steady-advance", true, false) is not Button; beat++)
         {
@@ -158,10 +176,10 @@ public partial class NativeCapture : Node
             if (storyReview)
             {
                 var screen = game.GetChildren().OfType<StoryScreen>().Single();
-                if (screen is { PresentedId: "c01/prologue", BeatIndex: 1 }) await Plate("prologue");
+                if (screen is { PresentedId: "c01/prologue", BeatIndex: 1 }) await CapturePlate("prologue");
                 if (screen is { PresentedId: "c01/brief-01", BeatIndex: 1 })
                 {
-                    await Plate("briefing");
+                    await CapturePlate("briefing");
                     await PressOpeningButton(game, "MissionDisclosure");
                     if (screen.BeatIndex != 1 || screen.FindChild("MissionBrief", true, false) is not Control { Visible: true })
                         throw new InvalidOperationException("Reading the dispatch must not consume a dialogue beat.");
@@ -171,17 +189,17 @@ public partial class NativeCapture : Node
                 {
                     if (screen.FindChild("MissionBrief", true, false) is not Control { Visible: true })
                         throw new InvalidOperationException("The last beat must open the mission orders.");
-                    await Plate("orders");
+                    await CapturePlate("orders");
                 }
             }
             await PressOpeningButton(game, "StoryPrimary");
         }
-        if (storyReview) await Plate("command");
+        if (storyReview) await CapturePlate("command");
         await PressOpeningButton(game, "Choice_steady-advance");
         var staging = game.GetChildren().OfType<CampaignStagingScreen>().SingleOrDefault();
         if (staging?.Presented?.LevelId != "c01-01")
             throw new InvalidOperationException("Expected the actual C01 first-level staging screen.");
-        if (storyReview) await Plate("staging");
+        if (storyReview) await CapturePlate("staging");
         await PressOpeningButton(game, "StartBattle");
         for (var frame = 0; frame < 120; frame++)
         {

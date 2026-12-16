@@ -26,7 +26,7 @@ public partial class C01MissionChecks : Node
     }
     // The capture harness resumes the same verified, settled campaign through
     // the public menu. It never edits history or injects a made-up story response.
-    internal static void CheckCampaignRoutes(BattleEngine engine, Action<JsonObject, JsonObject>? witnessSlot = null, bool litWitness = true)
+    internal static void CheckCampaignRoutes(BattleEngine engine, Action<JsonObject, JsonObject>? witnessSlot = null, bool litWitness = true, Action<CampaignBattleSummary, CampaignShellView, CampaignRosterResult>? resultWitness = null)
     {
         var text = GodotTextCatalog.LoadSimplifiedChinese();
         var presentation = BattleTextChecks.Session(engine, text);
@@ -122,6 +122,7 @@ public partial class C01MissionChecks : Node
             Check(StateDigest.Hash(state) == (answer ? "e8776f39" : route["finalStateHash"]!.GetValue<string>())
                 && state["conclusion"]?["objective"]?.GetValue<string>() == "primary"
                 && campaign.BattleSummary().Outcome == "victory", $"{choice} must win by the authored primary objective.");
+            var summary = campaign.BattleSummary().Summary;
             var openingHealth = campaign.OpeningRosterHealth();
             campaign.FinishBattle();
             var roster = CampaignRosterResult.Create(text, presentation.IdentityNameKeys, openingHealth, EcmaJson.ToElement(campaign.Snapshot()));
@@ -149,6 +150,7 @@ public partial class C01MissionChecks : Node
             Check(line.Shell.Dusk && reply.Shell.Dusk && line.Shell.LanternLit == answer && reply.Shell.LanternLit == answer,
                 "The field lamp and the illustrated landing must agree through both roll-call beats.");
             witnessSlot?.Invoke(definition, campaign.Snapshot());
+            resultWitness?.Invoke(summary, BattleResultScreen.SummaryShell(context, summary.Chapter, twinHills: true), roster);
             GD.Print($"C01_FERRY_RESULT answer={answer} line={line.Text}");
             ReachOpening(campaign, "accept-truce", "c01-02");
             campaign.BeginBattle();

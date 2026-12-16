@@ -127,7 +127,7 @@ public partial class BoardView : Node2D
 
     public void ConfigureDynamicState()
     {
-        _dynamicState = new DynamicStateView(new(_assets ?? throw new InvalidOperationException("Configure the board before its dynamic state."), _content ?? throw new InvalidOperationException("Configure the canonical content before dynamic state."), _shadows));
+        _dynamicState = new DynamicStateView(new(_assets ?? throw new InvalidOperationException("Configure the board before its dynamic state."), _content ?? throw new InvalidOperationException("Configure the canonical content before dynamic state."), _shadows, _scene?.BattleArt));
     }
 
     public void Configure(BoardViewRules rules, JsonObject level, AuthoredScene scene)

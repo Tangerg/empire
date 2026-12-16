@@ -295,13 +295,19 @@ public static class TacticalHudStyle
         title.AddChild(badge);
     }
 
-    internal static void MapOrder(Button button, bool secondary)
+    internal static void MapOrder(Button button, bool secondary, TacticalHudPresentation profile)
     {
         var ink = secondary ? "#bcdad2" : "#fff0c6";
         var accent = secondary ? "#48877d" : "#c49355";
         button.CustomMinimumSize = new Vector2(0,25);
         button.AddThemeFontSizeOverride("font_size", 13);
         button.AddThemeColorOverride("font_color", new Color(ink));
+        if (profile.FrameArtPath is not null)
+        {
+            CampaignUiStyle.FieldAction(button, primary: !secondary, order: true);
+            button.AddThemeColorOverride("font_color", new Color(ink));
+            return;
+        }
         foreach (var (state, face) in new[] {
             ("normal", secondary ? "#1d343e" : "#323f4c"), ("hover","#485e68"),
             ("pressed","#142535"), ("disabled","#1b283b") })

@@ -430,7 +430,7 @@
     {
       "id": "ruins-c01-boulders",
       "x": 27.0,
-      "y": 11.7,
+      "y": 11.45,
       "layer": "under-units",
       "scale": 0.9,
       "flip": false,
@@ -712,7 +712,7 @@
     {
       "id": "ruins-c01-boulders",
       "x": 30.6,
-      "y": 14.1,
+      "y": 13.85,
       "layer": "under-units",
       "scale": 1,
       "flip": false,
@@ -1208,6 +1208,14 @@
     "slash": "res://assets/ruins-c01/imagegen/action-slash.png",
     "impact": "res://assets/ruins-c01/imagegen/hit-spark.png",
     "healing": "res://assets/ruins-c01/imagegen/healing-motes.png",
-    "ownerStandard": "res://assets/ruins-c01/imagegen/owner-standard.png"
+    "ownerStandard": "res://assets/ruins-c01/imagegen/owner-standard.png",
+    "markers": {
+      "done": "res://assets/ruins-c01/imagegen/marker-done.png",
+      "facing": "res://assets/ruins-c01/imagegen/marker-facing.png",
+      "objective": "res://assets/ruins-c01/imagegen/marker-objective.png",
+      "evidence": "res://assets/ruins-c01/imagegen/marker-evidence.png",
+      "fallen": "res://assets/ruins-c01/imagegen/marker-fallen.png",
+      "transport": "res://assets/ruins-c01/imagegen/marker-transport.png"
+    }
   }
 }

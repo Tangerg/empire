@@ -18,6 +18,7 @@ public partial class BoardOverlay : Node2D
     private KeyValuePair<BoardCell, double>[] _incoming = [];
     private FrozenSet<BoardCell> _interactiveCells = FrozenSet<BoardCell>.Empty;
     private BoardDecorations? _resources;
+    private Texture2D? _objectivePin;
     private string? _decorationPath;
     private readonly List<BoardRangePlane> _ranges = new();
     private readonly Dictionary<int, BoardSurfacePatch[]> _rangePatches = new();
@@ -35,8 +36,10 @@ public partial class BoardOverlay : Node2D
             _projection.DepthPartitionsChanged += RebuildRangePlanes;
         RebuildRangePlanes();
     }
-    public void ConfigureDecorations(string? path)
+    public void ConfigureDecorations(string? path, string? objectivePin = null)
     {
+        _objectivePin = objectivePin is null ? null
+            : GD.Load<Texture2D>(objectivePin) ?? throw new System.InvalidOperationException($"Missing objective pin: {objectivePin}");
         if (_decorationPath == path)
             return;
         _decorationPath = path;
@@ -249,10 +252,15 @@ public partial class BoardOverlay : Node2D
         {
             var cell = _objective[0];
             var point = _projection.CellContact(new(cell.X, cell.Y)) + new Vector2(0, -45);
-            DrawColoredPolygon([point + new Vector2(-6, -9), point + new Vector2(6, -9),
-                point + new Vector2(0, 0)], new Color("#402d19"));
-            DrawColoredPolygon([point + new Vector2(-4, -7), point + new Vector2(4, -7),
-                point + new Vector2(0, -2)], new Color("#ffe39a"));
+            if (_objectivePin is { } pin)
+                DrawTextureRect(pin, new Rect2(point + new Vector2(-7, -14), new Vector2(14, 14)), false);
+            else
+            {
+                DrawColoredPolygon([point + new Vector2(-6, -9), point + new Vector2(6, -9),
+                    point + new Vector2(0, 0)], new Color("#402d19"));
+                DrawColoredPolygon([point + new Vector2(-4, -7), point + new Vector2(4, -7),
+                    point + new Vector2(0, -2)], new Color("#ffe39a"));
+            }
         }
         if (_tactical?.Selected is { } selected && Contains(selected))
             DrawRing("selection", selected);

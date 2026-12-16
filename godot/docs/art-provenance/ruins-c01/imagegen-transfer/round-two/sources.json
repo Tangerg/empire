@@ -1,0 +1,113 @@
+{
+  "r12ui": {
+    "generation": "OpenAI ImageGen",
+    "brief": "古铜角、灰蓝底、按键常态与按下、关闭字样、圆角任务铜牌。",
+    "width": 1536,
+    "height": 1024,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "tool_png_sha256": "ecc83848225add41c033edc13b1adf530d4f6d6530b1abbd52234b846ef841f5",
+    "archived_pixel_png_sha256": "6aebcf01013737061fdc4b02b94e51e2155bd9ed188d8affc10ef393b19cc018",
+    "derived": {
+      "campaign-blue-button.png": "6b4ca6aff30e58dfb1ed380b97491e62db1545dbd0d8de05624fed0128438d7f",
+      "campaign-close.png": "5de7e12254a10946bc219dd2dd4b9eb1ce994663870e6464ff1e2e730c1f29a2",
+      "campaign-gold-button.png": "152ecee210ad3effdd2de0f954f48407dde2d6b4112470972ba60c3d692854e0",
+      "campaign-order-plate.png": "64c1d5d8fcd286553d844c7da2785210f6c92995313e59ae40c91a7532c8b2ad",
+      "campaign-pressed-button.png": "97497430fcac7db48e4f83cbe5b6fdcaa603cac3e788b525db639e772e32a949",
+      "campaign-slate-panel.png": "59870482baaca7ee1096e24935dde1fac1e91abe4820caf7d8e397f2ebbbb092"
+    }
+  },
+  "r12pins": {
+    "generation": "OpenAI ImageGen",
+    "brief": "完成、朝向、目标及缺资源时使用的替代地面标志。",
+    "width": 1536,
+    "height": 1024,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "tool_png_sha256": "2e334d79ad62b13979698629e66797a925feddb0c5865d889be01d782226f098",
+    "archived_pixel_png_sha256": "6a99155dc80fd528163a6117874a46fa56f9c275dc51eccf28ca3281dcaa836d",
+    "derived": {
+      "marker-done.png": "0e55c3af0e244996544c7a1398af6cd5ef2a3a11f21343bcbb63f79ec079389c",
+      "marker-evidence.png": "3aceefd9d26d89a83c42d28a38e6f9e3549e6bcd645d39318f063011bec10815",
+      "marker-facing.png": "8aadccf7ca081666af88c88090676a6f7b0e6565ea034dd211e7369a45682ed4",
+      "marker-fallen.png": "dca174e522695522d6e75cc94f80802a8489132627b804903fb29ff24c8007d9",
+      "marker-objective.png": "c9e487d79ba05e5066a58cb783881fabbdf1c09926b8e2fd78b3721bd35f3472",
+      "marker-transport.png": "78918bf2158e0349c43324a6a24eaec9ed835e7a5a505ff27c4aabb0b9aed5d8"
+    }
+  },
+  "r12scenery": {
+    "generation": "OpenAI ImageGen",
+    "brief": "两种岩石、香蒲、灌木、红枫和橡树。",
+    "width": 1536,
+    "height": 1024,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "tool_png_sha256": "9ac00cde96fbcdf0f7e66eff53ba81e524617b042693b81d3a7ac1629086d765",
+    "archived_pixel_png_sha256": "6779ecf6ceea15cebfd509483f3511da8430b31ff94bacf14947f28cab7d95c3",
+    "derived": {
+      "scenery-boulders.png": "c5b7a20a03bf96c76230d090cfe4687b3fa920c9586137a86214d3739ebe017d",
+      "scenery-cattails.png": "0a9354e59827bec64376c36755580d90fbca44b442b62515cd6ddd7f7e455a04",
+      "scenery-cliff-rock.png": "4dcec7e767e9c1bf200e2394e903eaa078f5502002570267b1a68b8b6e8ccc9e",
+      "scenery-coral-shrub.png": "d0a467f16d13452fd5f1817fba29025b4e71e2cc3db7420023172b9ed03ae603",
+      "scenery-oak.png": "6fe71175cc2fb25defe39be567a6b9dbdc6d77405851934047d3534fc27f28a8",
+      "scenery-red-maple.png": "14556121c9d217feaaeaf5f301260c859b97b38ae03d9f10495dad98bf2ef164"
+    }
+  },
+  "r12hud": {
+    "generation": "OpenAI ImageGen",
+    "brief": "12 枚统一的西幻古铜蓝底战棋用途图标。",
+    "width": 1536,
+    "height": 1024,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "tool_png_sha256": "0f6c5126f1780fddd109ccb605663ffbece17573ab1f3844ca3c29fbbb5692e2",
+    "archived_pixel_png_sha256": "d5ec41c1a3cd043c190bd0bdd059af8ac23d5d342a61ee990bbe57a991b67076",
+    "derived": {
+      "icon-attack.png": "4247145105760ef5a68a22a2300f6771bcde7f839eb894cd99f9d738f12ca966",
+      "icon-bow.png": "0d8573f5946a30b1085e64167d2dfde195accad324cc8f9b199cf67b9234d0b3",
+      "icon-capture.png": "0e7414150d7a035b15e0723a73b8c31b34e6436881dbba4062a2617e446ed1b6",
+      "icon-heal.png": "bc668708e3841d06195e947f3cf648b7bf94d857e2eeccdb322c210b501715ae",
+      "icon-hold-line.png": "952b858c1e3dd1f7b8d5c79174e7fd8f8d4b723d0c46882fc3c29ece586a69ba",
+      "icon-rally.png": "e48608e64f908925c771aded64cfea2ace8d4fc716293205954b37e75e52fa0c",
+      "icon-shield.png": "022d4442cbbbc1ea32d5b192d45b1ac83399ec0333cc61b5f0855be51e564f21",
+      "icon-soul-flame.png": "06baa0833564b83d6224ef8298ac60abd16f4a9f798fdde251dff6730b3457f1",
+      "icon-spear.png": "e5b6e44547ccff8c4da71882bc44d36ba50d5eec20eb64e99627155313f2a6e2",
+      "icon-staff.png": "cebde6d47c974bfc60c8c823f1c3673e37e6f1261b0835c13a99fbfe1edd3d4d",
+      "icon-sword.png": "c4fee2430aa8b5f9c3dbb8b9596765174ceafcc7eece4ee2031e1ae236aa1678",
+      "icon-wait.png": "f0cd36dd299b68e0db25f0d5edace2101b4abc7e4e0748889dbf3698a32a5e10"
+    }
+  },
+  "r12title": {
+    "generation": "OpenAI ImageGen",
+    "brief": "只进入战役主菜单的双子丘陵黎明图。",
+    "width": 1672,
+    "height": 941,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "tool_png_sha256": "29679974fd98b03201387e69fd1d64a5879745fb2f949d30ef7932ce09050a38",
+    "archived_pixel_png_sha256": "e94f77f433fcc5474801aed464db1ee20558d4178059ffbd857164a0b5725e7d",
+    "derived": {
+      "twin-hills-title.jpg": "358ea96e06430aca5ce5a2749b6fa1ecbd84d9530c5ca2251727331ff9da33b1"
+    }
+  }
+}

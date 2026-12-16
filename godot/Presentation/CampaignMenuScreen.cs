@@ -68,7 +68,7 @@ public partial class CampaignMenuScreen : Control
         }
         else
             diagnostics.Add($"Original title art is unavailable: {view.ArtResourcePath ?? view.ArtSource}");
-        var shade = new ColorRect { Color = new Color(0.025f, 0.028f, 0.02f, 0.38f), MouseFilter = MouseFilterEnum.Ignore };
+        var shade = new ColorRect { Color = new Color(0.025f, 0.028f, 0.02f, 0.12f), MouseFilter = MouseFilterEnum.Ignore };
         shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(shade);
         var margin = new MarginContainer();
@@ -111,6 +111,7 @@ public partial class CampaignMenuScreen : Control
             column.AddChild(row);
             var button = new Button { Name = name, Text = label, CustomMinimumSize = new Vector2(240, 54) };
             button.AddThemeColorOverride("font_color", new Color(primary ? "#f1daa0" : "#d9dfd6"));
+            CampaignUiStyle.FieldAction(button, primary);
             buttons.Add(button);
             row.AddChild(button);
             if (primary)

@@ -169,7 +169,7 @@ public partial class StoryScreen : Control
         }
         var copyPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         copyPanel.AddThemeStyleboxOverride("panel", shell.FieldStage
-            ? Empire.Presentation.Tactical.TacticalHudStyle.PixelFrame("#0c1c2bf4", 12, "#506883", inlaid: true)
+            ? CampaignUiStyle.FieldFrame(12)
             : CampaignShell.Panel(new Color(.03f, .027f, .024f, .7f), 18));
         dialogue.AddChild(copyPanel);
         var copy = new VBoxContainer { CustomMinimumSize = new Vector2(0, shell.FieldStage ? 81 : 100) };

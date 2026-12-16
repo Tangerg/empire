@@ -6,16 +6,32 @@ namespace Empire.Presentation;
 /// <summary>Shared campaign materials and native control states, alongside the tactical command rail.</summary>
 public static class CampaignUiStyle
 {
-    public static StyleBoxTexture FieldFrame(int padding) =>
-        TacticalHudStyle.PixelFrame("#15273cf6", padding, "#cca363", inlaid: true);
+    private const string FieldArt = "res://assets/ruins-c01/imagegen/";
+    public static StyleBoxTexture FieldFrame(int padding) => FieldBox("campaign-slate-panel", padding, 13);
 
-    public static void FieldAction(Button button, bool primary = false)
+    private static Texture2D FieldTexture(string name) => GD.Load<Texture2D>(FieldArt + name + ".png")
+        ?? throw new InvalidOperationException($"Missing Twin Hills campaign art: {name}");
+
+    private static StyleBoxTexture FieldBox(string name, int padding, int corner = 8) => new()
     {
-        button.AddThemeStyleboxOverride("normal", TacticalHudStyle.PixelFrame(primary ? "#804425" : "#263f56",
-            8, primary ? "#f8c77d" : "#9cb1bf", inlaid: true));
-        button.AddThemeStyleboxOverride("hover", TacticalHudStyle.PixelFrame(primary ? "#a75930" : "#385874",
-            8, "#f7ce82", inlaid: true));
-        var pressed = TacticalHudStyle.PixelFrame("#62452f", 8, "#ffdf95", pressed: true, inlaid: true);
+        Texture = FieldTexture(name),
+        TextureMarginLeft = corner, TextureMarginRight = corner,
+        TextureMarginTop = corner, TextureMarginBottom = corner,
+        ContentMarginLeft = padding, ContentMarginRight = padding,
+        ContentMarginTop = padding, ContentMarginBottom = padding
+    };
+
+    public static void FieldAction(Button button, bool primary = false, bool order = false)
+    {
+        var face = order ? "campaign-order-plate" : primary ? "campaign-gold-button" : "campaign-blue-button";
+        button.AddThemeStyleboxOverride("normal", FieldBox(face, 8));
+        var hover = FieldBox(face, 8);
+        hover.ModulateColor = new Color(1.16f, 1.16f, 1.16f);
+        button.AddThemeStyleboxOverride("hover", hover);
+        var pressed = FieldBox("campaign-pressed-button", 8);
+        var disabled = FieldBox(face, 8);
+        disabled.ModulateColor = new Color(.64f, .64f, .64f);
+        button.AddThemeStyleboxOverride("disabled", disabled);
         button.AddThemeStyleboxOverride("pressed", pressed);
         button.AddThemeStyleboxOverride("hover_pressed", pressed);
         button.AddThemeColorOverride("font_color", new Color("#fff1d2"));
@@ -30,25 +46,29 @@ public static class CampaignUiStyle
     }
 
     /// <summary>Existing notices and destructive confirmations share readable, bounded native chrome.</summary>
-    public static void ConfigureDialog(AcceptDialog dialog, string closeText)
+    public static void ConfigureDialog(AcceptDialog dialog, string closeText, bool field = false)
     {
         var theme = Create();
-        var frame = TacticalHudStyle.Panel("#30291f", 8, "#ad9160");
-        frame.ExpandMarginTop = 34;
-        frame.ShadowColor = new Color("#080a0866");
-        frame.ShadowSize = 8;
-        frame.ShadowOffset = new Vector2(0, 3);
+        StyleBox frame = field ? FieldFrame(8) : TacticalHudStyle.Panel("#30291f", 8, "#ad9160");
+        if (frame is StyleBoxTexture textureFrame) textureFrame.ExpandMarginTop = 34;
+        if (frame is StyleBoxFlat flat)
+        {
+            flat.ExpandMarginTop = 34;
+            flat.ShadowColor = new Color("#080a0866");
+            flat.ShadowSize = 8;
+            flat.ShadowOffset = new Vector2(0, 3);
+        }
         theme.SetStylebox("embedded_border", "Window", frame);
-        var unfocused = (StyleBoxFlat)frame.Duplicate();
-        unfocused.BorderColor = TacticalHudStyle.Line;
+        var unfocused = (StyleBox)frame.Duplicate();
+        if (unfocused is StyleBoxFlat dimmed) dimmed.BorderColor = TacticalHudStyle.Line;
         theme.SetStylebox("embedded_unfocused_border", "Window", unfocused);
         theme.SetConstant("title_height", "Window", 34);
         theme.SetConstant("close_h_offset", "Window", 32);
         theme.SetConstant("close_v_offset", "Window", 29);
         theme.SetFontSize("title_font_size", "Window", 18);
         theme.SetColor("title_color", "Window", TacticalHudStyle.Gold);
-        theme.SetIcon("close", "Window", CloseGlyph(false));
-        theme.SetIcon("close_pressed", "Window", CloseGlyph(true));
+        theme.SetIcon("close", "Window", field ? FieldTexture("campaign-close") : CloseGlyph(false));
+        theme.SetIcon("close_pressed", "Window", field ? FieldTexture("campaign-close") : CloseGlyph(true));
         theme.SetStylebox("panel", "AcceptDialog", new StyleBoxEmpty
         {
             ContentMarginLeft = 24,
@@ -59,7 +79,7 @@ public static class CampaignUiStyle
         dialog.Theme = theme;
         dialog.TransparentBg = true;
         var surfaceLayer = new CanvasLayer { Name = "DialogSurfaceLayer", Layer = -1 };
-        var surface = new DispatchPanel { Name = "DialogSurface", MouseFilter = Control.MouseFilterEnum.Ignore };
+        var surface = new DispatchPanel { Name = "DialogSurface", FieldStage = field, MouseFilter = Control.MouseFilterEnum.Ignore };
         dialog.AddChild(surfaceLayer);
         surfaceLayer.AddChild(surface);
         void FitSurface()
@@ -70,7 +90,13 @@ public static class CampaignUiStyle
         dialog.SizeChanged += FitSurface;
         surface.Ready += FitSurface;
         InstallBackdrop(dialog);
-        if (dialog is ConfirmationDialog confirmation)
+        if (field)
+        {
+            FieldAction(dialog.GetOkButton(), dialog is not ConfirmationDialog);
+            if (dialog is ConfirmationDialog choice)
+                FieldAction(choice.GetCancelButton());
+        }
+        else if (dialog is ConfirmationDialog confirmation)
         {
             var destructive = confirmation.GetOkButton();
             destructive.AddThemeStyleboxOverride("normal", TacticalHudStyle.Panel("#382923", 9, "#795844"));

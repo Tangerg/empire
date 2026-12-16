@@ -22,3 +22,6 @@
 | 其余正式关、原型 | data/scenes/c01-02.json 到 c01-16.json 的实际路径；c02-sector-1、c03-northern-road；art-provenance 与独立渲染候选 | 正式路径多数为 assembledGroundPath，部分旧绘景和像素引擎共用，有部件级来源记录但不等于每个文件有生成凭证。通用 DynamicStateView、HUD、战斗 FX 路径仍在，不能用 C01 的专项整改给其他关背书。其他剧本和原型不纳入本次替换。 |
 
 证据优先顺序：当前正式资源绑定 → 可见绘图入口 → 原始生图记录/哈希 → 实机。仅在代码或截图出现的程序形状不应当作合规；没有找到原图归档也不擅自断言一定由程序画。
+
+
+阶段二的现行装载与余项见 [R12 全画面复核](round-two/SCREEN-AUDIT.zh-CN.md)；本表是改造前的历史快照。
