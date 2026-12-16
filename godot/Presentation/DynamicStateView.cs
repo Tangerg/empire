@@ -201,9 +201,17 @@ public sealed class DynamicStateView
         return mark;
     }
 
-    public static Sprite2D CreateOwnerBanner(string color, ShadowCache? shadows = null)
+    public static Sprite2D CreateOwnerBanner(string color, ShadowCache? shadows = null, string? artwork = null)
     {
-        var banner = Svg(OwnerBanner(color), "OwnerBanner", new Rect2(-24, -8, 80, 60), shadows);
+        var banner = artwork is null
+            ? Svg(OwnerBanner(color), "OwnerBanner", new Rect2(-24, -8, 80, 60), shadows)
+            : new Sprite2D
+            {
+                Name = "OwnerBanner", Centered = false,
+                Texture = GD.Load<Texture2D>(artwork) ?? throw new InvalidOperationException("Missing authored site standard."),
+                TextureFilter = CanvasItem.TextureFilterEnum.Nearest, Offset = new(-20, -56), Scale = new(.42f, .42f),
+                Modulate = new Color(color).Lerp(Colors.White, .32f)
+            };
         banner.SetMeta("owner_color", color);
         if (shadows is not null)
             banner.AddChild(SpriteShadows.Create(banner, ShadowKind.OwnerBanner, 2, shadows));

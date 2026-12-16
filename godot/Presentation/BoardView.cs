@@ -338,7 +338,7 @@ public partial class BoardView : Node2D
                 entries.AddRange(_terrain.DepthEntries.Select((entry, index) =>
                     new StandingEntry(entry.Node, entry.LogicalContact, entry.Layer, index + _authoredStanding.Count, entry.Visual, entry.SelectionCell)));
                 diagnostics.AddRange(_terrain.Diagnostics);
-                var lantern = FerryLantern.Read(canonicalState, _scene?.LanternTrigger, Projection);
+                var lantern = FerryLantern.Read(canonicalState, _scene, Projection);
                 _terrain.LightSource(lantern is { Lit: true } ? lantern.Foot : null);
                 if (lantern is not null)
                 {
@@ -351,7 +351,7 @@ public partial class BoardView : Node2D
                     var owner = snapshot.Owners[cell.Y * _mapSize.X + cell.X];
                     if (owner == 0)
                         continue;
-                    var banner = DynamicStateView.CreateOwnerBanner("#" + snapshot.Colors[owner].ToHtml(false), _shadows);
+                    var banner = DynamicStateView.CreateOwnerBanner("#" + snapshot.Colors[owner].ToHtml(false), _shadows, _scene?.BattleArt?.OwnerStandard);
                     banner.Position = Projection.CellContact(cell);
                     staging.AddChild(banner);
                     entries.Add(new(banner, Projection.LogicalCellContact(cell), 3, entries.Count));

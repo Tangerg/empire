@@ -370,6 +370,10 @@ public sealed record StructureArtBinding
     };
 }
 
+public sealed record FerrySceneArt(float[] Foot, string Unlit, string Lit, string Glow, string AnswerCloth);
+
+public sealed record BattleSceneArt(string Slash, string Impact, string Healing, string OwnerStandard);
+
 public sealed class AuthoredScene
 {
     public string? CartoonGroundPath { get; init; }
@@ -378,6 +382,8 @@ public sealed class AuthoredScene
     public bool OccludedMovePins { get; init; }
     public string? StageLensPath { get; init; }
     public string? LanternTrigger { get; init; }
+    public FerrySceneArt? FerryArt { get; init; }
+    public BattleSceneArt? BattleArt { get; init; }
     public int[]? BackdropRegion { get; init; }
     public string? ActorArtPath { get; init; }
     public string? BoardDecorationPath { get; init; }

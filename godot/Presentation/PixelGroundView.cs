@@ -23,6 +23,8 @@ public sealed class PixelGroundDocument
     public Dictionary<int, PixelBridgeArt> HorizontalBridges { get; init; } = [];
     public string? WaterShader { get; init; }
     public string? StandingShader { get; init; }
+    public string? FoamArt { get; init; }
+    public string? StairArt { get; init; }
     public bool OrganicSeams { get; init; } = true;
     public bool OpenBridgeSpans { get; init; }
 
@@ -293,7 +295,8 @@ public partial class PixelGroundView : BoardGroundView
             ? new ShaderMaterial { Shader = GD.Load<Shader>(path) ?? throw new InvalidOperationException($"Missing relief shader: {path}") }
             : null;
         var surface = ProjectedGround.Create(new(projection, cliff), field, size, waterSurface,
-            pixelArt: true, sunCasters: river is null ? null : _casters, standing: _standing, course: course);
+            pixelArt: true, sunCasters: river is null ? null : _casters, standing: _standing, course: course,
+            foam: _art.FoamArt is { } foamArt ? GD.Load<Texture2D>(foamArt) : null);
         _surface = surface;
         next.AddChild(surface);
         if (_authoredGround is { } ground)
@@ -504,7 +507,7 @@ public partial class PixelGroundView : BoardGroundView
         var treads = new List<BoardStairTread>(_art.Stairs.Length * 4);
         projection.SetStairTreads(treads);
         if (_art.Stairs.Length == 0) return;
-        var stone = GD.Load<Texture2D>(_art.Stone);
+        var stone = GD.Load<Texture2D>(_art.StairArt ?? _art.Stone);
         var known = new HashSet<string>(StringComparer.Ordinal);
         foreach (var stair in _art.Stairs)
         {

@@ -32,7 +32,7 @@ internal partial class ProjectedGround : Node2D
     private readonly Dictionary<(Vector2 Logical, Vector2 Projected), Color> _shades = new();
 
     internal static ProjectedGround Create(GroundSurfaceRules rules, Node2D logicalGround, Vector2I size, (Node2D Mask, Shader Shader)? waterSurface = null, bool pixelArt = false,
-        IReadOnlyList<SunCaster>? sunCasters = null, ShaderMaterial? standing = null, Texture2D? course = null)
+        IReadOnlyList<SunCaster>? sunCasters = null, ShaderMaterial? standing = null, Texture2D? course = null, Texture2D? foam = null)
     {
         var projection = rules.Projection;
         var result = new ProjectedGround { Name = "ProjectedGround", _cliff = rules.Cliff, _projection = projection, _pixelArt = pixelArt };
@@ -74,6 +74,8 @@ internal partial class ProjectedGround : Node2D
                     result._waterMaterial.SetShaderParameter("river_course", course);
                     result._waterMaterial.SetShaderParameter("has_course", true);
                 }
+                if (foam is not null)
+                    result._waterMaterial.SetShaderParameter("river_foam", foam);
                 if (sunCasters is not null)
                     ValleyLight.Bind(result._waterMaterial, projection, size, sunCasters, standing);
             }

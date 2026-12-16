@@ -291,12 +291,13 @@ public partial class BoardView
         var painted = actor.GetNode<Sprite2D>("AuthoredSprite");
         var direction = painted.FlipH ? -1 : 1;
         var angle = painted.Rotation;
-        var truce = new Polygon2D
+        if (_standing.Select(entry => entry.Node).OfType<FerryLantern>().SingleOrDefault() is not { } lantern)
+            throw new InvalidOperationException("The ferry answer requires the same authored signal presentation.");
+        var truce = new Sprite2D
         {
-            Name = "FerryAnswerCloth",
-            Color = new Color("#e9ddbd"),
-            Position = actor.Position + new Vector2(direction * 8, -25),
-            Polygon = [new(0,-4), new(6,-3), new(9,-5), new(8,1), new(4,2), new(0,1)]
+            Name = "FerryAnswerCloth", Texture = lantern.AnswerCloth,
+            Position = actor.Position + new Vector2(direction * 10, -25),
+            FlipH = direction < 0, TextureFilter = TextureFilterEnum.Nearest
         };
         // Keep the living unit at his real contact. A brief lowered posture and
         // the cloth precede the settled departure marker, never a death pose.
@@ -305,7 +306,7 @@ public partial class BoardView
         {
             var lowered = Mathf.SmoothStep(0, .45f, (float)t);
             painted.Rotation = angle + direction * lowered * .16f;
-            truce.Scale = new Vector2(Mathf.Lerp(.25f, 1, lowered), 1);
+            truce.Scale = new Vector2(Mathf.Lerp(.14f, .5f, lowered), .5f);
             truce.Modulate = new Color(1, 1, 1, 1 - Mathf.SmoothStep(.59f, 1, (float)t));
             actor.Modulate = new Color(1, 1, 1, 1 - Mathf.SmoothStep(.56f, 1, (float)t));
         })) return false;
@@ -489,7 +490,10 @@ public partial class BoardView
                 Position = new Vector2(0, -16),
                 ZIndex = 1
             };
-            accent.Configure(policy.Motion, direction);
+            accent.Configure(policy.Motion, direction, _scene?.BattleArt is { } art
+                ? GD.Load<Texture2D>(policy.Motion == ActorMotion.Lunge ? art.Slash : art.Impact)
+                    ?? throw new InvalidOperationException("The configured clip has no authored accent artwork.")
+                : null);
             actor.AddChild(accent);
         }
         var actorFinished = false;
@@ -775,7 +779,7 @@ public partial class BoardView
             if (owner != 0)
             {
                 var player = Objects(playback.After, "players").Single(value => Integer(value, "id") == owner);
-                site.AddChild(DynamicStateView.CreateOwnerBanner(Text(player, "color"), _shadows));
+                site.AddChild(DynamicStateView.CreateOwnerBanner(Text(player, "color"), _shadows, _scene?.BattleArt?.OwnerStandard));
             }
         }
     }

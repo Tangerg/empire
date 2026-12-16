@@ -5,6 +5,7 @@ render_mode blend_premul_alpha;
 
 uniform sampler2D water_mask : filter_nearest, repeat_disable;
 uniform sampler2D river_course : filter_linear, repeat_disable;
+uniform sampler2D river_foam : source_color, filter_nearest, repeat_enable;
 uniform bool has_course = false;
 uniform vec2 mirror_axis;
 uniform vec2 plane_origin;
@@ -63,14 +64,14 @@ vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float co
     vec3 water = mix(current,reflected,0.41);
     water = mix(water,vec3(0.26,0.80,0.72),shallows * (0.39 + 0.19 * sun));
     water *= mix(vec3(.61,.74,.82),vec3(1.04,1.02,.96),sun);
-    float fleck = smoothstep(1.06,1.78,ripple) * smoothstep(-0.35,0.96,islands);
-    float riffle = sin(p.x * .49 + p.y * .67 + t * .81);
-    float silver = smoothstep(1.43,1.90,ripple) * smoothstep(.27,1.18,islands + riffle * .25);
-    float edge = smoothstep(0.53,0.93,shallows) * (1.0-contact);
-    water += vec3(.78,.91,.87) * (edge * (.18 + .064 * ripple) + (0.23 * fleck + .68 * silver) * (.13 + .87 * sun));
-    // Oxygenated water only spreads at a real cascade's receiving surface.
-    float churn = smoothstep(.60, 1.23, islands + ripple * .45);
-    water += vec3(.36,.53,.55) * course.g * churn * (1.0-contact) * (.24 + sun * .66);
+    // Only the source PNG supplies the silhouette of the white water.
+    // Route phase transports the art while existing elevation/lighting determine intensity.
+    vec2 foam_uv = vec2(screen.x / 61.0 + 0.05 * sin(p.y * .025), march / 5.8 + t * .24);
+    vec4 foam = texture(river_foam, foam_uv);
+    vec4 bank_foam = texture(river_foam, foam_uv * vec2(1.0, .76) + vec2(.31, .22));
+    float bank_gate = clamp(shallows * 1.6 - .45, 0.0, 1.0) * (1.0 - contact);
+    water += (foam.rgb * foam.a * (.60 + .65 * course.g) + bank_foam.rgb * bank_foam.a * bank_gate * .48)
+        * (.17 + .79 * sun);
     return mix(water,vec3(.035,.124,.161),contact * .76);
 }
 

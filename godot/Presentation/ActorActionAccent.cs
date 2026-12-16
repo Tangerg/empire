@@ -12,11 +12,15 @@ public partial class ActorActionAccent : Node2D
     private float strength;
     private float progress;
     private bool recovering;
+    private Sprite2D? artwork;
 
-    public void Configure(ActorMotion actionMotion, Vector2 aim)
+    public void Configure(ActorMotion actionMotion, Vector2 aim, Texture2D? texture = null)
     {
         motion = actionMotion;
         direction = aim.IsZeroApprox() ? 0 : aim.Angle();
+        if (texture is null) return;
+        artwork = new Sprite2D { Texture = texture, TextureFilter = TextureFilterEnum.Nearest };
+        AddChild(artwork);
     }
 
     public void Sample(double elapsed, double release, double length)
@@ -29,11 +33,17 @@ public partial class ActorActionAccent : Node2D
             ? direction + (recovering ? phase * .65f : (phase - 1) * .65f)
             : 0;
         Visible = elapsed < length && strength > 0;
-        QueueRedraw();
+        if (artwork is not null)
+        {
+            artwork.Scale = Vector2.One * (.46f + progress * .12f);
+            artwork.Modulate = new Color(1, 1, 1, strength);
+        }
+        else QueueRedraw();
     }
 
     public override void _Draw()
     {
+        if (artwork is not null) return;
         var ink = new Color("#243644", strength * 0.8f);
         var light = new Color("#fff0ce", strength);
         if (motion == ActorMotion.Lunge)

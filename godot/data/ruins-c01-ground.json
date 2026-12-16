@@ -3,9 +3,9 @@
   "forest": "res://assets/ruins-c01/forest.png",
   "stone": "res://assets/ruins-c01/stone.png",
   "earth": "res://assets/ruins-c01/earth.png",
-  "cliff": "res://assets/ruins-c01/cliff.png",
-  "water": "res://assets/ruins-c01/water.png",
-  "bridge": "res://assets/ruins-c01/bridge-deck.png",
+  "cliff": "res://assets/ruins-c01/imagegen/cliff-face.png",
+  "water": "res://assets/ruins-c01/imagegen/river-bed.png",
+  "bridge": "res://assets/ruins-c01/imagegen/bridge-deck.png",
   "siteArt": {
     "village": "ruins-c01-capture-shrine",
     "c01.outpost": "ruins-c01-supply-station"
@@ -580,9 +580,11 @@
   "shoreContourAmplitude": 4,
   "horizontalBridges": {
     "2": {
-      "structure": "res://assets/ruins-c01/twin-cartway.svg",
-      "front": "res://assets/ruins-c01/twin-cartway-front.svg"
+      "structure": "res://assets/ruins-c01/imagegen/bridge-structure.png",
+      "front": "res://assets/ruins-c01/imagegen/bridge-near-rail.png"
     }
   },
-  "groundDepth": 0.21
+  "groundDepth": 0.21,
+  "foamArt": "res://assets/ruins-c01/imagegen/river-foam.png",
+  "stairArt": "res://assets/ruins-c01/imagegen/stair-stone.png"
 }

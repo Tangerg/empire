@@ -22,6 +22,8 @@ public sealed record TacticalHudPresentation
     public bool PartyAlignedReceipts { get; init; }
     public bool TerrainContext { get; init; }
     public string? IconOverridesPath { get; init; }
+    public string? FrameArtPath { get; init; }
+    public string? PassBadgeArtPath { get; init; }
     public static TacticalHudPresentation Default { get; } = new();
 
     public static TacticalHudPresentation Resolve(AuthoredScene scene)

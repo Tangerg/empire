@@ -27,8 +27,21 @@ public partial class BoardView
                 effect.AddChild(sprite);
             }
             var cartoon = _scene?.CartoonGroundPath is not null;
+            var designed = _scene?.BattleArt;
+            Sprite2D? authored = null;
+            if (designed is not null)
+            {
+                authored = new Sprite2D
+                {
+                    Name = "AuthoredImpactArt",
+                    Texture = GD.Load<Texture2D>(healing ? designed.Healing : designed.Impact)
+                        ?? throw new InvalidOperationException("The configured clip has no authored impact artwork."),
+                    Position = new(0, healing ? -8 : -12), TextureFilter = TextureFilterEnum.Nearest
+                };
+                effect.AddChild(authored);
+            }
             HealingAura? aura = null;
-            if (healing)
+            if (healing && authored is null)
             {
                 aura = new HealingAura { Name = "Aura", Painted = cartoon };
                 effect.AddChild(aura);
@@ -39,7 +52,7 @@ public partial class BoardView
             effect.AddChild(number);
             ImpactPulse? pulse = null;
             Polygon2D? burst = null;
-            if (!healing)
+            if (!healing && authored is null)
             {
                 pulse = new ImpactPulse { Name = "Pulse", Position = new Vector2(0, -12), Painted = cartoon };
                 effect.AddChild(pulse);
@@ -62,6 +75,11 @@ public partial class BoardView
                     SetFrame(sprite, art!, StripFrame(art!, t * duration));
                 aura?.Sample(t);
                 pulse?.Sample(t);
+                if (authored is not null)
+                {
+                    authored.Scale = Vector2.One * (.45f + (float)t * .24f);
+                    authored.Modulate = new Color(1, 1, 1, healing ? Mathf.Sin(Mathf.Pi * (float)t) : (float)(1 - t));
+                }
                 number.Position = origin + new Vector2(0, (float)(-(healing ? 16 : 14) * t));
                 var fade = Math.Max(0, (t - .5) * 2);
                 number.Modulate = new Color(1, 1, 1, (float)(1 - fade * fade));

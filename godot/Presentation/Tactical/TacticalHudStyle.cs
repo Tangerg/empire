@@ -127,8 +127,26 @@ public static class TacticalHudStyle
     private static readonly Dictionary<(string Fill, string Edge, bool Pressed, bool Inlaid), ImageTexture> Frames = new();
 
     /// <summary>A native nine-slice metal frame: one pixel geometry for every state.</summary>
-    public static StyleBoxTexture PixelFrame(string fill, int padding, string edge, bool pressed = false, bool inlaid = false)
+    public static StyleBoxTexture PixelFrame(string fill, int padding, string edge, bool pressed = false, bool inlaid = false, string? artwork = null)
     {
+        if (artwork is not null)
+        {
+            var image = GD.Load<Texture2D>(artwork)
+                ?? throw new System.InvalidOperationException("Missing authored HUD frame: " + artwork);
+            var face = new Color(fill);
+            var warm = face.R > face.B * 1.15f;
+            var value = face.R * .16f + face.G * .67f + face.B * .17f;
+            var level = Mathf.Clamp(.66f + value * 1.4f - (pressed ? .1f : 0), .65f, 1.22f);
+            var tint = warm ? new Color(1.28f, 1.05f, .73f) : Colors.White;
+            return new StyleBoxTexture
+            {
+                Texture = image, ModulateColor = new Color(tint.R * level, tint.G * level, tint.B * level, face.A),
+                TextureMarginLeft = 7, TextureMarginRight = 7,
+                TextureMarginTop = 7, TextureMarginBottom = 7,
+                ContentMarginLeft = padding, ContentMarginRight = padding,
+                ContentMarginTop = padding, ContentMarginBottom = padding
+            };
+        }
         var key = (fill, edge, pressed, inlaid);
         if (!Frames.TryGetValue(key, out var texture))
         {
@@ -204,9 +222,9 @@ public static class TacticalHudStyle
             (false, false) => ("#423b31", "#514638", "#bba27f", "#302c27", "#514637")
         };
         var inlaid = profile.InlaidChrome;
-        button.AddThemeStyleboxOverride("normal", PixelFrame(face, 4, rim, inlaid: inlaid));
-        button.AddThemeStyleboxOverride("hover", PixelFrame(hover, 4, rim, inlaid: inlaid));
-        var pressed = PixelFrame(face, 4, rim, pressed: true, inlaid: inlaid);
+        button.AddThemeStyleboxOverride("normal", PixelFrame(face, 4, rim, inlaid: inlaid, artwork: profile.FrameArtPath));
+        button.AddThemeStyleboxOverride("hover", PixelFrame(hover, 4, rim, inlaid: inlaid, artwork: profile.FrameArtPath));
+        var pressed = PixelFrame(face, 4, rim, pressed: true, inlaid: inlaid, artwork: profile.FrameArtPath);
         button.AddThemeStyleboxOverride("pressed", pressed);
         button.AddThemeStyleboxOverride("hover_pressed", pressed);
         var namePlate = button.GetNode<Panel>("Content/NamePlate");
@@ -239,8 +257,8 @@ public static class TacticalHudStyle
     internal static void ReadyBadge(Button button, TacticalHudPresentation profile)
     {
         PlainButton(button, profile, 8);
-        button.AddThemeStyleboxOverride("normal", PixelFrame("#1e414d", 8, "#7dbaa9", inlaid: true));
-        button.AddThemeStyleboxOverride("hover", PixelFrame("#2a5660", 8, "#b8ead7", inlaid: true));
+        button.AddThemeStyleboxOverride("normal", PixelFrame("#1e414d", 8, "#7dbaa9", inlaid: true, artwork: profile.FrameArtPath));
+        button.AddThemeStyleboxOverride("hover", PixelFrame("#2a5660", 8, "#b8ead7", inlaid: true, artwork: profile.FrameArtPath));
     }
 
     public static StyleBoxFlat ReceiptPlate(TacticalHudPresentation profile, int padding) =>
@@ -252,7 +270,7 @@ public static class TacticalHudStyle
         if (profile.PixelChrome)
         {
             panel.AddThemeStyleboxOverride("panel", profile.InlaidChrome
-                ? PixelFrame("#14293bf7", 0, "#a88c5f", inlaid: true) : PixelFrame("#39342bee", 0, "#b9a286"));
+                ? PixelFrame("#14293bf7", 0, "#a88c5f", inlaid: true, artwork: profile.FrameArtPath) : PixelFrame("#39342bee", 0, "#b9a286"));
             return panel;
         }
         var surface = CartoonPanel("#263b35e6", 0, "#34483b");
@@ -263,46 +281,18 @@ public static class TacticalHudStyle
         return panel;
     }
 
-    // Two peaks above the White River. A chapter badge and a matching
-    // signal-pennant, at native integer scale, not characters from a font.
-    internal static void MountPassBadge(Control title)
+    internal static void MountPassBadge(Control title, string asset)
     {
-        var badge = new Control { Name = "PassBadge", MouseFilter = Control.MouseFilterEnum.Ignore,
-            Position = new Vector2(10,4), Size = new Vector2(25,64) };
-        title.AddChild(badge);
-        badge.Draw += () =>
+        var badge = new TextureRect
         {
-            void Cut(int x, int y, int w, int h, Color ink) => badge.DrawRect(new Rect2(x,y,w,h), ink);
-            var shadow = new Color("101324");
-            var brass = new Color("b88347");
-            var gold = new Color("ffe396");
-            var fabric = new Color("893e31");
-            var side = new Color("542838");
-            for (var i = 0; i < 11; i++)
-            {
-                Cut(i, 0, 23 - 2*i, 48 + i, shadow);
-                if (i != 0) Cut(i, 0, 23 - 2*i, 46 + i, brass);
-            }
-            for (var i = 2; i < 11; i++) Cut(i,0,23 - 2*i,43 + i, i == 2 ? side : fabric);
-            Cut(3,1,1,44,new Color("df7f4f"));
-            Cut(19,1,1,44,side);
-            Cut(5,2,1,35,brass);
-            Cut(17,2,1,35,brass);
-            Cut(4,5,15,30,fabric);
-            for (var i = 0; i < 4; i++) Cut(11-i, 13+i, 2*i+1, 7-2*i, gold);
-            Cut(11,10,1,14,gold);
-            Cut(5,16,13,1,brass);
-            Cut(10,15,3,3,Colors.White);
-            for (var i = 0; i < 5; i++)
-            {
-                Cut(8-i,25 + i,2,2,gold);
-                Cut(9+i,25 + i,2,2,brass);
-                Cut(15+i,23 + i,2,2,gold);
-                Cut(14-i,23 + i,2,2,gold);
-            }
-            Cut(4,31,9,2,gold); Cut(11,33,8,2,gold);
-            Cut(9,38,5,1,brass); Cut(10,41,3,3,gold);
+            Name = "PassBadge", MouseFilter = Control.MouseFilterEnum.Ignore,
+            Position = new(10,4), Size = new(25,54),
+            Texture = GD.Load<Texture2D>(asset) ?? throw new System.InvalidOperationException("Missing authored pass badge."),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest
         };
+        title.AddChild(badge);
     }
 
     internal static void MapOrder(Button button, bool secondary)
@@ -355,7 +345,7 @@ public static class TacticalHudStyle
         foreach (var (state, fill, edge) in palette)
         {
             StyleBox surface;
-            if (pixel) surface = PixelFrame(fill, padding, edge, state is "pressed" or "hover_pressed", profile.InlaidChrome);
+            if (pixel) surface = PixelFrame(fill, padding, edge, state is "pressed" or "hover_pressed", profile.InlaidChrome, profile.FrameArtPath);
             else
             {
                 var rounded = CartoonPanel(fill, padding, edge);
@@ -379,8 +369,8 @@ public static class TacticalHudStyle
             theme.SetColor("font_color", type, new Color("#e6e2d3"));
         theme.SetColor("font_hover_color", "Button", new Color("#faf6e8"));
         theme.SetColor("font_pressed_color", "Button", new Color("#faf6e8"));
-        theme.SetStylebox("panel", "TooltipPanel", pixel ? PixelFrame("#292e2b", 10, "#8d8875") : CartoonPanel("#223b3b", 10, "#162c2e"));
-        theme.SetStylebox("panel", "AcceptDialog", pixel ? PixelFrame("#292e2b", 16, "#8d8875") : CartoonPanel("#223b3b", 16, "#162c2e"));
+        theme.SetStylebox("panel", "TooltipPanel", pixel ? PixelFrame("#292e2b", 10, "#8d8875", artwork: profile.FrameArtPath) : CartoonPanel("#223b3b", 10, "#162c2e"));
+        theme.SetStylebox("panel", "AcceptDialog", pixel ? PixelFrame("#292e2b", 16, "#8d8875", artwork: profile.FrameArtPath) : CartoonPanel("#223b3b", 16, "#162c2e"));
         var button = new Button();
         PlainButton(button, profile);
         foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })

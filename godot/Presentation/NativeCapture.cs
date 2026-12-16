@@ -329,7 +329,7 @@ public partial class NativeCapture : Node
         var action = GodotTextCatalog.LoadSimplifiedChinese().Format("battle.hint.c01_01.ferry.wait");
         if (!battle.FindChildren("*", "Button", true, false).OfType<Button>()
             .Any(b => b.IsVisibleInTree() && !b.Disabled && b.Text == action
-                && b.Icon?.ResourcePath == "res://assets/ruins-c01/hud-ferry.svg"))
+                && b.Icon?.ResourcePath == "res://assets/ruins-c01/imagegen/ferry-hud.png"))
             throw new InvalidOperationException("The signal must be readable before committing the stop.");
         await Record("ferry-preview");
         if (OS.GetCmdlineUserArgs().Contains("--capture-ferry-animation"))
@@ -349,8 +349,8 @@ public partial class NativeCapture : Node
                         await Record("ferry-kindled");
                         litFrame = true;
                     }
-                    if (!answerFrame && board.FindChild("FerryAnswerCloth", true, false) is Polygon2D cloth
-                        && cloth.Scale.X > .58f && cloth.Modulate.A > .6f)
+                    if (!answerFrame && board.FindChild("FerryAnswerCloth", true, false) is Sprite2D cloth
+                        && cloth.Texture is not null && cloth.Scale.X > cloth.Scale.Y * .72f && cloth.Modulate.A > .6f)
                     {
                         await Record("ferry-lowers-bow");
                         answerFrame = true;

@@ -1272,7 +1272,7 @@ public partial class TacticalHud : Control
         panel.AddChild(plate);
         plate.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var pass = presentation.InlaidChrome && content.Name == "crown";
-        if (pass) TacticalHudStyle.MountPassBadge(plate);
+        if (pass && presentation.PassBadgeArtPath is { } badge) TacticalHudStyle.MountPassBadge(plate, badge);
         var inset = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         inset.AddThemeConstantOverride("margin_left", pass ? 41 : compact ? 10 : content.Name == "crown" ? 32 : 20);
         inset.AddThemeConstantOverride("margin_right", compact ? 10 : content.Name == "crown" ? 42 : 18);
