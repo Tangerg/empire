@@ -4,6 +4,8 @@ using System.Text.Json.Nodes;
 using Empire.Application;
 using Empire.Core.Determinism;
 using Empire.Core.Engine;
+using Empire.Core.Lifecycle;
+using Empire.Core.Tactics;
 using Empire.Presentation.Feedback;
 using Godot;
 using File = System.IO.File;
@@ -23,15 +25,18 @@ public partial class CampaignPlayedFlowChecks : Node
     {
         var failed = false;
         var deriveOnly = OS.GetCmdlineUserArgs().Contains("--derive-carried-route");
+        var defeatProjectionOnly = OS.GetCmdlineUserArgs().Contains("--defeat-projection-only");
         try
         {
             RequireFreshData();
             var continuation = OS.GetCmdlineUserArgs().SingleOrDefault(argument => argument.StartsWith("--played-continuation=", StringComparison.Ordinal));
+            Require(!defeatProjectionOnly || continuation is null && !deriveOnly,
+                "Defeat-only acceptance starts at a real new campaign, not a continuation or derived carried route.");
             var game = continuation is null ? await CheckPlayedDefeatAndRetry()
                 : await ResumePlayedContinuation(continuation["--played-continuation=".Length..]);
             if (deriveOnly)
                 CheckDerivedRoute(game);
-            else
+            else if (!defeatProjectionOnly)
                 await CheckCarriedOpening(game);
         }
         catch (Exception error)
@@ -92,6 +97,7 @@ public partial class CampaignPlayedFlowChecks : Node
         Require(terminalComputer && driver.BattleSummary().Outcome == "defeat" && checkpoint is not null,
             "The checkpoint must precede a real AI-caused defeat, not a synthetic outcome or a turn-limit draw.");
         var expected = driver.Battle.Snapshot();
+        CheckKnownDefeatReason(driver, rules, expected, orders);
         var expectedAction = driver.Battle.ActionLog.Last();
         SaveFile.WriteDocument(manualPath, checkpoint!);
         var slots = SaveSlots();
@@ -132,10 +138,10 @@ public partial class CampaignPlayedFlowChecks : Node
         Require(presentedOnBattle && presented.SequenceEqual(Enumerable.Range(0, transition.Events.Count))
             && transition.Events.Last().GetProperty("type").GetString() == "gameOver",
             "The result must wait for every terminal event, including gameOver, on the battle screen.");
-        Require(Descendants(completion).OfType<Label>().Any(label => label.Text == "仅剩一个阵营未被击败")
+        Require(Descendants(completion).OfType<Label>().Any(label => label.Text == "莱娅阵亡")
             && transition.EventDescriptions.Last() == "仅剩一个阵营未被击败"
             && campaign.BattleSummary().Summary.Outcome == "仅剩一个阵营未被击败",
-            "Real AI defeat must share neutral last-team wording across completion, gameOver feedback, and campaign summary.");
+            "After a real AI defeat, the screen explains the known failure without relabeling the semantic event or summary.");
         Require(!Field<AiTurnPacer>(game, "computerPacer").IsRunning && completionCount == 1,
             "AI post-playback pacing must finish and create exactly one completion screen.");
         Require(!Descendants(completion).OfType<Button>().Any(button => button.Name.ToString() is "Settle" or "Proceed")
@@ -160,6 +166,38 @@ public partial class CampaignPlayedFlowChecks : Node
         GD.Print($"PLAYED_AI_DEFEAT_OK orders={orders}; terminal={StateDigest.Hash(expected)}; events={transition.Events.Count}; completions={completionCount}; retry={StateDigest.Hash(restarted.Snapshot())}; both slots unchanged");
         game.ChildEnteredTree -= Entered;
         return game;
+    }
+
+    private void CheckKnownDefeatReason(GrayFlagCampaign driver, CampaignApplicationRules rules, JsonObject final, int orders)
+    {
+        var report = driver.BattleSummary();
+        var generic = report.Summary.Outcome;
+        var viewer = driver.RequestSnapshot()!["perspectivePlayer"]!.GetValue<int>();
+        var team = TacticalQueries.TeamOf(final, viewer);
+        var ours = final["units"]!.AsArray().OfType<JsonObject>()
+            .Where(unit => unit["owner"]!.GetValue<int>() == viewer).ToArray();
+        Require(ours.Length > 0 && ours.All(unit => unit["key"]!.GetValue<string>() != "campaign-laiya"),
+            "This must be a commander defeat with other allied units still present, not army elimination.");
+        Require(report.CompletionReason == "莱娅阵亡" && generic == "仅剩一个阵营未被击败",
+            "The detached completion report must explain the known failed guard without changing semantic conclusion text.");
+
+        var reasonRules = new CompletionReasonRules(rules.Engine.Victory, rules.Presentation.Battle);
+        string Reason(JsonObject sample) => GrayFlagCampaign.ProjectCompletionReason(reasonRules, sample, viewer, generic);
+        var hidden = final.DeepClone().AsObject();
+        TacticalQueries.Player(hidden, viewer)["objectiveStates"]!["primary"]!["hidden"] = true;
+        Require(Reason(hidden) == generic, "A hidden failed guard must not reveal itself at completion.");
+        var noKnownGuard = final.DeepClone().AsObject();
+        TacticalQueries.Player(noKnownGuard, viewer)["objectiveStates"]!["primary"]!["status"] = "active";
+        Require(Reason(noKnownGuard) == generic, "Defeat without a visible failed critical guard must keep the generic reason.");
+        var draw = final.DeepClone().AsObject();
+        draw["conclusion"] = BattleConclusion.TurnLimitReached().ToJson();
+        Require(Reason(draw) == generic, "Even an available failure detail must not replace draw text.");
+        var won = final.DeepClone().AsObject();
+        won["conclusion"] = BattleConclusion.LastTeamRemaining(team).ToJson();
+        Require(Reason(won) == generic, "Even an available failure detail must not replace victory text.");
+        Require(EcmaJson.DeepEquals(final, driver.Battle!.Snapshot()),
+            "The completion description is a detached read; it cannot touch the committed battle.");
+        GD.Print($"DEFEAT_REASON_OK orders={orders} round={final["turn"]} survivingAllies={ours.Length}; cause={report.CompletionReason}");
     }
 
     private async Task<GrayFlagGame> ResumePlayedContinuation(string source)

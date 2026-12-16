@@ -160,7 +160,7 @@ public partial class GrayFlagGame : Node
             ? "battle.result.draw"
             : report.Outcome == "victory" ? "battle.result.victory" : "battle.result.defeat";
         result.ShowCompletion(text, text.Format(headingKey),
-            battleText.DescribeConclusion(Empire.Core.Determinism.EcmaJson.ToElement(state)), report.Outcome == "victory",
+            report.CompletionReason, report.Outcome == "victory",
             () =>
             {
                 if (!ReferenceEquals(session, expectedSession) || !ReferenceEquals(view, result))

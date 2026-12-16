@@ -4,11 +4,14 @@ using Empire.Core.Campaign;
 using Empire.Core.Engine;
 using Empire.Core.Combat;
 using Empire.Core.Determinism;
+using Empire.Core.Lifecycle;
+using Empire.Core.Tactics;
 using Empire.Presentation.Feedback;
 
 namespace Empire.Application;
 
 public sealed record CampaignApplicationRules(BattleEngine Engine, SessionPresentationText Presentation);
+internal sealed record CompletionReasonRules(VictorySystem Objectives, BattleText Text);
 
 /// <summary>Owns the campaign/battle lifecycle; request facts are derived from the canonical campaign.</summary>
 public sealed class GrayFlagCampaign
@@ -90,7 +93,7 @@ public sealed class GrayFlagCampaign
         pending = next;
     }
 
-    public (string Outcome, CampaignBattleSummary Summary) BattleSummary()
+    public (string Outcome, CampaignBattleSummary Summary, string CompletionReason) BattleSummary()
     {
         var current = RequireConcludedBattle();
         var state = current.Session.Snapshot();
@@ -100,10 +103,28 @@ public sealed class GrayFlagCampaign
         var chapter = level["extra"]?["chapter"]?.GetValue<int>() ?? 1;
         if (chapter == 0)
             chapter = 1;
-        return (result["outcome"]!.GetValue<string>(), CampaignBattleSummary.Create(
+        var perspective = current.Request["perspectivePlayer"]!.GetValue<int>();
+        var summary = CampaignBattleSummary.Create(
             new CampaignSummaryText(presentation.Messages, presentation.Battle, current.Session.UnitName),
-            chapter, current.Request["perspectivePlayer"]!.GetValue<int>(), EcmaJson.ToElement(state),
-            result["signals"]!.AsArray().Select(signal => signal!.GetValue<string>()), BattleEventFacts.StrikeCount(events)));
+            chapter, perspective, EcmaJson.ToElement(state),
+            result["signals"]!.AsArray().Select(signal => signal!.GetValue<string>()), BattleEventFacts.StrikeCount(events));
+        var reason = ProjectCompletionReason(new(engine.Victory, presentation.Battle), state, perspective, summary.Outcome);
+        return (result["outcome"]!.GetValue<string>(), summary, reason);
+    }
+
+    internal static string ProjectCompletionReason(CompletionReasonRules rules, JsonObject final, int perspective, string genericReason)
+    {
+        if (BattleConclusion.FromState(final)?.Team is not { } winner || winner == TacticalQueries.TeamOf(final, perspective))
+            return genericReason;
+
+        var levelId = final["levelId"]!.GetValue<string>();
+        var reasons = rules.Objectives.Objectives(final, perspective)
+            // A child's loss can propagate through a wrapper without triggering its own guard.
+            .Where(objective => objective is { Role: "critical", Status: "failed" }
+                && objective.Children.All(child => child.Status != "failed"))
+            .Select(objective => rules.Text.ObjectiveFailureDescription(levelId, perspective, objective))
+            .OfType<string>().Distinct(StringComparer.Ordinal).ToArray();
+        return reasons is [var known] ? known : genericReason;
     }
 
     public void FinishBattle()
