@@ -231,9 +231,10 @@ public partial class BoardView
                     var source = Integer(item, "source");
                     var amount = Number(item["amount"], "heal amount");
                     var topic = _assets!.ResolveHealEffect()?.TopicId;
+                    var recipient = DrawnUnit(target);
                     return WasVisible(playback, source) && DrawnUnit(source) is { } actor
-                        ? await AnimateActorAction(playback, actor, _assets.ResolveAbilityAction("heal"), at, amount, true, false, topic)
-                        : await AnimateImpact(playback, Projection.Project(at), amount, true, false, topic);
+                        ? await AnimateActorAction(playback, actor, _assets.ResolveAbilityAction("heal"), at, amount, true, false, topic, recipient)
+                        : await AnimateImpact(playback, Projection.Project(at), amount, true, false, topic, recipient);
                 }
             case "regen":
                 {
@@ -241,7 +242,7 @@ public partial class BoardView
                     var unit = FindUnit(playback.After, id);
                     return unit is null || ImpactOn(id) is not { } at
                         || !BattleEventVisibility.UnitWasAndIsVisible(id, playback.Transition.BeforeVisibleUnitIds, playback.AfterVisible)
-                        || await AnimateImpact(playback, at, Number(item["amount"], "regen amount"), true, false, _assets!.ResolveHealEffect()?.TopicId);
+                        || await AnimateImpact(playback, at, Number(item["amount"], "regen amount"), true, false, _assets!.ResolveHealEffect()?.TopicId, DrawnUnit(id));
                 }
             case "recruit":
                 // A HUD refresh cannot settle unrelated actors ahead of later events.
@@ -549,7 +550,7 @@ public partial class BoardView
         if (recovery.IsFaulted)
             await recovery;
         // A single drawing cannot own both an outgoing pose and a reaction.
-        if (recipient == actor && !await recovery)
+        if (!healing && recipient == actor && !await recovery)
             return false;
         var impact = targetContact is { } at ? AnimateImpact(playback, Projection.Project(at), amount, healing, false, topic, recipient) : Task.FromResult(true);
         // Fail or cancel as soon as either branch does; a broken recipient must

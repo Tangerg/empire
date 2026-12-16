@@ -12,7 +12,7 @@ public partial class BoardView
     private sealed record ImpactVisual(Node2D Node, Action<double> Sample);
     private static double ImpactDuration(bool healing) => healing ? 500.0 : 420.0;
 
-    private ImpactVisual CreateImpactVisual(Playback playback, Vector2 at, double amount, bool healing, string? topic)
+    private ImpactVisual CreateImpactVisual(Playback playback, Vector2 at, double amount, bool healing, string? topic, Node2D? recipient)
     {
         var effect = new Node2D { Name = healing ? "Heal" : "Hit", Position = at };
         try
@@ -38,6 +38,13 @@ public partial class BoardView
                         ?? throw new InvalidOperationException("The configured clip has no authored impact artwork."),
                     Position = new(0, healing ? -8 : -12), TextureFilter = TextureFilterEnum.Nearest
                 };
+                if (healing && recipient is not null)
+                {
+                    // The authored motes are in the scene; the numeric receipt stays
+                    // above it. A nearer unit or wall can occlude only the motes.
+                    authored.ZAsRelative = false;
+                    authored.ZIndex = recipient.ZIndex;
+                }
                 effect.AddChild(authored);
             }
             HealingAura? aura = null;
@@ -115,7 +122,7 @@ public partial class BoardView
         Node2D? recipient = null)
     {
         var reaction = !healing && amount > 0 && recipient is not null ? PrepareActorPose(recipient, "hit") : null;
-        var impact = CreateImpactVisual(playback, at, amount, healing, topic);
+        var impact = CreateImpactVisual(playback, at, amount, healing, topic, recipient);
         var impactDuration = ImpactDuration(healing);
         var duration = Math.Max(impactDuration, reaction?.Clip.Length ?? 0);
         var reactionComplete = false;
