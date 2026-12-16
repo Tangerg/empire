@@ -91,7 +91,12 @@ public partial class C01MissionChecks : Node
                 {
                     var beforeLamp = answer && index == 15 ? battle.Snapshot() : null;
                     if (beforeLamp is not null)
+                    {
                         AssertLocations(beforeLamp, [new(13, 9), new(12, 9), new(13, 10)]);
+                        var late = new GrayFlagCampaign(rules, definition, levels);
+                        late.Load(campaign.Save());
+                        CheckFerryArrival(engine, text, presentation.Battle, battle, late.Battle!);
+                    }
                     var result = battle.Dispatch(EcmaJson.ToElement(action), battle.Revision);
                     Check(result.Accepted, $"{choice} order {index} was rejected: {result.Message}");
                     if (beforeLamp is not null)
@@ -197,6 +202,94 @@ public partial class C01MissionChecks : Node
                 && objective.VisibleUnitTargetCells.SequenceEqual(cells),
                 $"C01 must offer the exact live frontline cells ({string.Join(", ", cells)}).");
         }
+    }
+
+    private static void CheckFerryArrival(BattleEngine engine, GameText text, BattleText battleText, GrayFlagSession early, GrayFlagSession late)
+    {
+        const int elin = 3;
+        const int answeringArcher = 10;
+        const int campArcher = 12;
+        var arrival = new BoardCell(11, 15);
+        var earlyState = early.Snapshot();
+        Check(StateDigest.Hash(earlyState) == "bd25245b" && EcmaJson.DeepEquals(earlyState, late.Snapshot()),
+            "Ferry branches start from the same legal round-two battle.");
+        TacticalRequest Plan(GrayFlagSession session, string variant)
+        {
+            var state = session.Snapshot();
+            var events = session.Events.Count;
+            var revision = session.Revision;
+            var queries = session.GetTacticalQueries(70);
+            var controls = new TacticalSelectionController(queries, ["attack"]);
+            var actor = queries.Unit(elin)!;
+            TacticalHudProjection Read() => session.ProjectHud(controls.Stamp, controls.Selection, controls.CursorHit, controls.InspectId, controls.Busy);
+            var expected = text.Format("battle.hint.c01_01.ferry.arrival." + variant);
+            Check(actor.At == new BoardCell(9, 15) && controls.Click(controls.Stamp, TacticalHit.Unit(actor.At, actor.Id)).Request is null
+                && controls.Hover(controls.Stamp, TacticalHit.Ground(arrival)).Request is null && Read().Hint != expected,
+                "Ordinary hover does not announce a ferry answer.");
+            Check(controls.Click(controls.Stamp, TacticalHit.Ground(arrival)).Request is null && Read().Hint == expected
+                && Read().Sections.Single(section => section.Key == "commands").Rows.Single(row => row.Key == "wait").Hint.StartsWith(expected, StringComparison.Ordinal),
+                "Only the same confirmed landing describes the publicly known outcome actor, including its actual Wait.");
+            controls.Back(controls.Stamp);
+            Check(Read().Hint != expected && controls.Click(controls.Stamp, TacticalHit.Ground(arrival)).Request is null && Read().Hint == expected,
+                "Cancel clears the pending hint; reselecting derives it again.");
+            var request = controls.ChooseCommand(controls.Stamp, "wait").Request;
+            Check(request is not null && EcmaJson.DeepEquals(state, session.Snapshot()) && events == session.Events.Count && revision == session.Revision
+                && !HasSignal(session, "ferry_lit") && !HasSignal(session, "ferry_answered"),
+                "Looking, selecting, or composing a wait must not light the lamp or produce an answer.");
+            return request!;
+        }
+        static bool HasSignal(GrayFlagSession ss, string id) =>
+            ss.Events.Any(value => value["type"]?.GetValue<string>() == "scenarioSignal" && value["signal"]?.GetValue<string>() == id);
+
+        _ = Plan(early, "present");
+        foreach (var raw in new[]
+        {
+            """{"kind":"command","unit":7,"path":[{"x":10,"y":10},{"x":11,"y":10},{"x":12,"y":10}],"command":{"ability":"attack","weapon":"c01.guard-spear","target":{"x":13,"y":10}}}""",
+            """{"kind":"command","unit":6,"path":[{"x":8,"y":10},{"x":9,"y":10},{"x":10,"y":10},{"x":11,"y":10}],"command":{"ability":"attack","weapon":"c01.ranger-bow","target":{"x":13,"y":10}}}"""
+        })
+            Check(late.Dispatch(EcmaJson.ToElement(EcmaJson.Parse(raw)), late.Revision).Accepted, "Actual late-lamp combat order is illegal.");
+        var departed = late.Snapshot();
+        Check(departed["turn"]!.GetValue<int>() == earlyState["turn"]!.GetValue<int>()
+            && TacticalQueries.UnitById(departed, answeringArcher) is null
+            && late.GetTacticalQueries(71).Unit(campArcher) is { Visible: true }
+            && late.Events.Any(value => value["type"]?.GetValue<string>() == "death" && value["unit"]!.GetValue<int>() == answeringArcher),
+            "The actual same-turn branch removed only the answerer, not the other public archer.");
+        var noAnswer = Plan(late, "departed");
+        Check(late.Dispatch(noAnswer.Action!.Value, noAnswer.Stamp.Revision).Accepted && HasSignal(late, "ferry_lit") && !HasSignal(late, "ferry_answered"),
+            "Only the real wait lights the lamp, and a departed actor does not answer.");
+        Check(late.Undo(late.Revision).Accepted && EcmaJson.DeepEquals(departed, late.Snapshot()), "Undoing the lamp must return to the same late preview.");
+        _ = Plan(late, "departed");
+        Check(late.Undo(late.Revision).Accepted && TacticalQueries.UnitById(late.Snapshot(), answeringArcher) is not null,
+            "Undoing the actual departure must restore the actor.");
+        _ = Plan(late, "present");
+
+        var neutral = text.Format("battle.hint.c01_01.ferry.arrival");
+        var fog = earlyState.DeepClone().AsObject();
+        fog["rules"]!["fog"] = true;
+        var seen = engine.Space.VisibleTiles(fog, 1);
+        var board = engine.Space.Board(fog);
+        var hiddenAt = Enumerable.Range(0, fog["map"]!["tiles"]!.AsArray().Count).Where(index => !seen.Contains(index))
+            .Select(board.CoordOf).First(cell => TacticalQueries.UnitAt(fog, cell) is null);
+        var hidden = TacticalQueries.RequireUnit(fog, answeringArcher);
+        hidden["x"] = hiddenAt.X;
+        hidden["y"] = hiddenAt.Y;
+        var missing = fog.DeepClone().AsObject();
+        missing["units"]!.AsArray().Remove(TacticalQueries.RequireUnit(missing, answeringArcher));
+        var fogDeparted = departed.DeepClone().AsObject();
+        fogDeparted["rules"]!["fog"] = true;
+        HashSet<int> Observe(JsonObject s)
+        {
+            var tiles = engine.Space.VisibleTiles(s, 1);
+            return s["units"]!.AsArray().OfType<JsonObject>().Where(unit => engine.Space.IsUnitVisible(s, 1, unit, tiles))
+                .Select(unit => unit["id"]!.GetValue<int>()).ToHashSet();
+        }
+        string? Instruction(JsonObject s) => battleText.ScenarioHints(s, 1, Observe(s)).Single().ArrivalInstruction;
+        Check(!Observe(fog).Contains(answeringArcher) && Observe(fog).SetEquals(Observe(missing))
+            && Instruction(fog) == neutral && Instruction(missing) == neutral && Instruction(fogDeparted) == neutral,
+            "An indistinguishable fog actor, absence, or unproven old marker cannot disclose the answer.");
+        missing["rules"]!["fog"] = false;
+        Check(Instruction(missing) == neutral, "Bare absence, even from an open board, cannot assert a public departure.");
+        GD.Print("C01_FERRY_ARRIVAL_KNOWLEDGE same_round=2 present=early departed=late unknown=neutral lamp_without_answer=1 undo=present");
     }
 
     private static void CheckOptionalDefense(BattleEngine engine, GameText text, GrayFlagCampaign campaign, JsonArray orders)

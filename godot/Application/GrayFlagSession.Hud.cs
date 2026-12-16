@@ -208,7 +208,7 @@ public sealed partial class GrayFlagSession
                         yield return row;
             }
         }
-        var stops = battleText.ScenarioHints(state, Viewer(state));
+        var stops = battleText.ScenarioHints(state, Viewer(state), visible);
         var landing = selection is { Kind: TacticalSelectionKind.Destination or TacticalSelectionKind.Target, Destination: { } stop }
             ? stops.FirstOrDefault(h => !h.IsCompleted && h.WaitLabel is not null && h.Cells.Contains(new Coord(stop.X, stop.Y)))
             : null;

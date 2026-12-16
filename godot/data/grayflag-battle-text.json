@@ -73,6 +73,14 @@
           "arrivalInstruction": {
             "key": "battle.hint.c01_01.ferry.arrival"
           },
+          "arrivalWithObservedActor": {
+            "present": {
+              "key": "battle.hint.c01_01.ferry.arrival.present"
+            },
+            "departed": {
+              "key": "battle.hint.c01_01.ferry.arrival.departed"
+            }
+          },
           "completed": {
             "key": "battle.signal.ferry_lit"
           }
