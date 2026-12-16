@@ -2331,6 +2331,15 @@ msgstr "范围攻击还将波及 {0} 个单位、{1} 个结构"
 msgid "ui.hud.support_damage"
 msgstr "援护攻击预计追加 {0} 点伤害"
 
+msgid "ui.hud.exchange.primary"
+msgstr "受到主击"
+
+msgid "ui.hud.exchange.retaliation"
+msgstr "受到反击"
+
+msgid "ui.hud.exchange.no_retaliation"
+msgstr "不会被反击"
+
 msgid "ui.hud.strike"
 msgstr "主击 {0} · HP {1} → {2}"
 

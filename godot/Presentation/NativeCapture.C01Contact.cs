@@ -143,6 +143,34 @@ public partial class NativeCapture
         if (loss is not { Before: { } hpBefore } || loss.Value >= hpBefore || !forecast.GetGlobalRect().Encloses(button.GetGlobalRect())
             || !new Rect2(Vector2.Zero, _openingSize).Encloses(forecast.GetGlobalRect()))
             throw new InvalidOperationException("The lawful strike and its complete confirmation must be visible inside the viewport.");
+        if (OS.GetCmdlineUserArgs().Contains("--check-c01-exchange-priority"))
+        {
+            var attackerCard = hud.FindChild("attacker", true, false) as Control
+                ?? throw new InvalidOperationException("Missing acting-unit forecast.");
+            var recipientCard = hud.FindChild("recipient", true, false) as Control
+                ?? throw new InvalidOperationException("Missing receiving-unit forecast.");
+            CheckImpact(attackerCard, "受到反击", "−22", "92", "70");
+            CheckImpact(recipientCard, "受到主击", "−34", "60", "26");
+            if (attackerCard.GetGlobalRect().End.X >= recipientCard.GetGlobalRect().Position.X
+                || attackerCard.GetGlobalRect().Intersects(button.GetGlobalRect())
+                || recipientCard.GetGlobalRect().Intersects(button.GetGlobalRect()))
+                throw new InvalidOperationException("Forecast lanes must keep attacker, recipient, and confirmation distinct.");
+            GD.Print("C01_EXCHANGE_PRIORITY_OK counter=−22 hp=92→70 strike=−34 hp=60→26");
+        }
+
+        void CheckImpact(Control card, string caption, string magnitude, string before, string after)
+        {
+            foreach (var (key, expected) in new[]
+            {
+                ("ImpactCaption", caption), ("ImpactValue", magnitude), ("HealthBefore", before), ("HealthAfter", after)
+            })
+            {
+                if (card.FindChild(key, true, false) is not Label label || label.Text != expected || label.GetLineCount() != 1
+                    || !card.GetGlobalRect().Encloses(label.GetGlobalRect()))
+                    throw new InvalidOperationException($"Expected distinct native forecast label '{expected}' in {card.Name}.");
+            }
+        }
+
         await Record("exchange-preview");
         await Click(health.GetGlobalRect().GetCenter());
         if (battle.DisplayedRevision != revision || !GodotObject.IsInstanceValid(button)

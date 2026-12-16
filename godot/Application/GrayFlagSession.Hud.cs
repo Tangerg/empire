@@ -486,13 +486,17 @@ public sealed partial class GrayFlagSession
                         rows.Add(new("support", text.Format("ui.hud.support_damage", support.Damage.Damage)));
                     rows.Add(new("strike",
                         text.Format("ui.hud.strike", exchange.Strike.Damage, D(recipient, "hp"), exchange.RecipientHpAfter),
-                        Gauge: new(exchange.RecipientHpAfter, D(Definition("units", S(recipient, "type")), "maxHp"), D(recipient, "hp"))));
+                        Gauge: new(exchange.RecipientHpAfter, D(Definition("units", S(recipient, "type")), "maxHp"), D(recipient, "hp")),
+                        Impact: new(text.Format("ui.hud.exchange.primary"), Loss(exchange.Strike.Damage))));
                     rows.Add(new("counter",
                         text.Format("ui.hud.counter",
                             exchange.Counter is null ? text.Format("ui.hud.none") : F(exchange.Counter.Damage),
                             D(selected, "hp"),
                             exchange.AttackerHpAfter),
-                        Gauge: new(exchange.AttackerHpAfter, D(Definition("units", S(selected, "type")), "maxHp"), D(selected, "hp"))));
+                        Gauge: new(exchange.AttackerHpAfter, D(Definition("units", S(selected, "type")), "maxHp"), D(selected, "hp")),
+                        Impact: exchange.Counter is { } retaliation
+                            ? new(text.Format("ui.hud.exchange.retaliation"), Loss(retaliation.Damage))
+                            : new(text.Format("ui.hud.exchange.no_retaliation"), null)));
                     rows.Add(new("forecast-scope", text.Format("ui.hud.forecast_scope")));
                     AddHitEffects(rows);
                     rows.Add(new("damage-type",
@@ -914,6 +918,7 @@ public sealed partial class GrayFlagSession
     private static double D(JsonObject value, string key) => Number(value[key]);
     private static double Number(JsonNode? value) => value is null ? 0 : EcmaJson.ToElement(value).GetDouble();
     private static bool B(JsonObject value, string key) => value[key]?.GetValue<bool>() == true;
+    private static string Loss(double damage) => damage > 0 ? "−" + F(damage) : F(damage);
     private static string F(double value) => EcmaJson.Stringify(JsonValue.Create(value));
     private static string Signed(double value) => (value >= 0 ? "+" : "") + F(value);
     private static string Pct(double value) => F(Math.Floor(value * 100 + 0.5)) + "%";

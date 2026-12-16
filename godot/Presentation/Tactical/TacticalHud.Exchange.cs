@@ -22,6 +22,19 @@ public partial class TacticalHud
         pair.AddChild(vector);
         Contact("recipient", "strike", "#362a32", "#a77a6c", "#ecaa88");
 
+        void Metric(Container line, string nodeName, string value, int size, Color ink, bool numbers = false)
+        {
+            var metric = Label(value, size, ink);
+            metric.Name = nodeName;
+            metric.AutowrapMode = TextServer.AutowrapMode.Off;
+            metric.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+            metric.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            metric.MouseFilter = MouseFilterEnum.Ignore;
+            if (numbers && numericFont is not null)
+                metric.AddThemeFontOverride("font", numericFont);
+            line.AddChild(metric);
+        }
+
         void Contact(string key, string impact, string background, string border, string health)
         {
             var identity = section.Rows.Single(row => row.Key == key);
@@ -62,12 +75,33 @@ public partial class TacticalHud
             name.AutowrapMode = TextServer.AutowrapMode.Off;
             name.MouseFilter = MouseFilterEnum.Ignore;
             headline.AddChild(name);
-            var forecast = Label(damage.Label, presentation.NativeHud ? 15 : 12, new Color("#ecdfca"));
-            forecast.Name = impact;
-            forecast.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-            forecast.AutowrapMode = TextServer.AutowrapMode.Off;
-            forecast.MouseFilter = MouseFilterEnum.Ignore;
-            column.AddChild(forecast);
+            if (presentation.PortraitStage && damage.Impact is { } result
+                && damage.Gauge is { Before: { } beforeHp } healthPreview)
+            {
+                var readout = new HBoxContainer { Name = "ImpactReadout", MouseFilter = MouseFilterEnum.Ignore };
+                readout.AddThemeConstantOverride("separation", 8);
+                column.AddChild(readout);
+                Metric(readout, "ImpactCaption", result.Caption, 13, new Color("#e5d8ca"));
+                if (result.Magnitude is not null)
+                    Metric(readout, "ImpactValue", result.Magnitude, impact == "strike" ? 30 : 26,
+                        new Color(impact == "strike" ? "#ffbc9b" : "#ffd9bc"), numbers: true);
+                var vitality = new HBoxContainer { Name = "ProjectedHealth", MouseFilter = MouseFilterEnum.Ignore };
+                vitality.AddThemeConstantOverride("separation", 6);
+                column.AddChild(vitality);
+                Metric(vitality, "HealthCaption", "HP", 12, new Color(health));
+                Metric(vitality, "HealthBefore", beforeHp.ToString("0.##"), 17, new Color("#d0d8d4"), numbers: true);
+                Metric(vitality, "HealthTransition", "→", 13, new Color("#adbbb8"));
+                Metric(vitality, "HealthAfter", healthPreview.Value.ToString("0.##"), 21, TacticalHudStyle.Ink, numbers: true);
+            }
+            else
+            {
+                var forecast = Label(damage.Label, presentation.NativeHud ? 15 : 12, new Color("#ecdfca"));
+                forecast.Name = impact;
+                forecast.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+                forecast.AutowrapMode = TextServer.AutowrapMode.Off;
+                forecast.MouseFilter = MouseFilterEnum.Ignore;
+                column.AddChild(forecast);
+            }
             if (damage.Gauge is not { Maximum: > 0, Before: { } before } meter)
                 return;
             var track = new ColorRect { Name = "HealthTrack", Color = new Color("#101924"), CustomMinimumSize = new Vector2(0, 6), MouseFilter = MouseFilterEnum.Ignore };
