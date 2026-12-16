@@ -49,10 +49,8 @@ public sealed record TacticalSelection
     public IReadOnlyList<BoardCell> Path { get; init; } = Array.Empty<BoardCell>();
     public IReadOnlyList<TacticalTarget> TargetSubjects { get; init; } = Array.Empty<TacticalTarget>();
     public IReadOnlyList<BoardCell> Targets => Array.AsReadOnly(TargetSubjects.Select(target => target.Cell).ToArray());
-    public TacticalHit? PreviewTarget
-    {
-        get; init;
-    }
+    internal (TacticalHit Target, bool IsExplicit)? Preview { get; init; }
+    public TacticalHit? PreviewTarget => Preview?.Target;
     public string? Ability
     {
         get; init;
@@ -189,20 +187,25 @@ public sealed class TacticalSelectionController
         return Action(new JsonObject { ["kind"] = "command", ["unit"] = unit, ["path"] = new JsonArray(path.Select(at => (JsonNode)Cell(at)).ToArray()), ["command"] = order });
     }
 
-    public TacticalInputResult Hover(TacticalStamp expected, TacticalHit? hit)
+    public TacticalInputResult Hover(TacticalStamp expected, TacticalHit? hit) =>
+        Focus(expected, hit, isExplicit: false);
+
+    private TacticalInputResult Focus(TacticalStamp expected, TacticalHit? hit, bool isExplicit)
     {
         if (expected.Binding != stamp.Binding || queries.Stamp.Binding != stamp.Binding)
             return Result(TacticalInputStatus.StaleBinding);
         if (expected.Revision != stamp.Revision || queries.Stamp != stamp)
             return Result(TacticalInputStatus.StaleRevision);
         if (hit is { } candidate && !InteractiveCells.Contains(candidate.Cell))
-            return Leave(expected);
+            return Leave(expected, pointerStillOnField: true);
         CursorHit = hit;
         if (Selection.Kind is TacticalSelectionKind.Target or TacticalSelectionKind.Tactic && hit is not null && AcceptsTarget(Selection, hit))
-            Selection = Selection with
-            {
-                PreviewTarget = hit
-            };
+        {
+            // Moving over the already chosen target is not a new selection. A different
+            // valid pointer target replaces it immediately and uses normal hover lifetime.
+            var retainChoice = Selection.Preview is { IsExplicit: true } chosen && chosen.Target == hit;
+            Selection = Selection with { Preview = (hit, Selection.Kind == TacticalSelectionKind.Target && (isExplicit || retainChoice)) };
+        }
         if (Selection.Kind is TacticalSelectionKind.Site or TacticalSelectionKind.Structure)
             return Result();
         var unit = HitUnit(hit);
@@ -210,18 +213,15 @@ public sealed class TacticalSelectionController
         return Result();
     }
 
-    public TacticalInputResult Leave(TacticalStamp expected)
+    public TacticalInputResult Leave(TacticalStamp expected, bool pointerStillOnField = false)
     {
         if (expected.Binding != stamp.Binding || queries.Stamp.Binding != stamp.Binding)
             return Result(TacticalInputStatus.StaleBinding);
         if (expected.Revision != stamp.Revision || queries.Stamp != stamp)
             return Result(TacticalInputStatus.StaleRevision);
         CursorHit = null;
-        if (Selection.PreviewTarget is not null)
-            Selection = Selection with
-            {
-                PreviewTarget = null
-            };
+        if (Selection.Preview is { } preview && !(pointerStillOnField && preview.IsExplicit))
+            Selection = Selection with { Preview = null };
         return Result();
     }
 
@@ -236,7 +236,7 @@ public sealed class TacticalSelectionController
             return Result(TacticalInputStatus.Busy);
         Selection = Selection.Kind switch
         {
-            TacticalSelectionKind.Target => Selection with { Kind = TacticalSelectionKind.Destination, TargetSubjects = Array.Empty<TacticalTarget>(), Ability = null, Weapon = null, Hostile = false, PreviewTarget = null },
+            TacticalSelectionKind.Target => Selection with { Kind = TacticalSelectionKind.Destination, TargetSubjects = Array.Empty<TacticalTarget>(), Ability = null, Weapon = null, Hostile = false, Preview = null },
             TacticalSelectionKind.Destination => Pick(TacticalSelectionKind.Unit, Selection.UnitId),
             TacticalSelectionKind.DeploymentUnit => Pick(TacticalSelectionKind.Deploying),
             _ => Pick(TacticalSelectionKind.Idle),
@@ -374,7 +374,7 @@ public sealed class TacticalSelectionController
             return false;
         Selection = choice with
         {
-            PreviewTarget = TacticalHit.Unit(target.At, target.Id)
+            Preview = (TacticalHit.Unit(target.At, target.Id), IsExplicit: true)
         };
         return true;
     }
@@ -433,7 +433,7 @@ public sealed class TacticalSelectionController
                 _ => throw new InvalidOperationException("Unknown command subject.")
             };
             CursorHit = hit;
-            Selection = Target(unit, at, path, option) with { PreviewTarget = hit };
+            Selection = Target(unit, at, path, option) with { Preview = (hit, IsExplicit: true) };
             return Result() with { Reveal = target.Cell, CursorFocused = true };
         }
         Selection = Target(unit, at, path, option);
@@ -592,7 +592,7 @@ public sealed class TacticalSelectionController
                     .FirstOrDefault(cell => cell is { } at && InteractiveCells.Contains(at));
                 if (first is not { } initialTarget)
                     return new TacticalInputResult(TacticalInputStatus.Ignored, PreventDefault: true);
-                Hover(expected, KeyboardFocus(initialTarget));
+                Focus(expected, KeyboardFocus(initialTarget), isExplicit: true);
                 return new TacticalInputResult(TacticalInputStatus.Ready, PreventDefault: true, Reveal: initialTarget, CursorFocused: true);
             }
             from ??= InspectId is { } inspect ? queries.Unit(inspect)?.At : null;
@@ -614,7 +614,7 @@ public sealed class TacticalSelectionController
                 reach = score;
             }
             if (best is { } target)
-                Hover(expected, KeyboardFocus(target));
+                Focus(expected, KeyboardFocus(target), isExplicit: true);
             return new TacticalInputResult(TacticalInputStatus.Ready, PreventDefault: true, Reveal: best, CursorFocused: best is not null);
         }
         if (k == "enter")

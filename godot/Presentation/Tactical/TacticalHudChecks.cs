@@ -1977,7 +1977,7 @@ public partial class TacticalHudChecks : Node
             retained.EmitSignal(Button.SignalName.Pressed);
             var hovered = composed with
             {
-                PreviewTarget = TacticalHit.Ground(new(6, 5)),
+                Preview = (TacticalHit.Ground(new(6, 5)), IsExplicit: false),
                 Path = composed.Path.ToArray(),
                 TargetSubjects = composed.TargetSubjects.ToArray()
             };

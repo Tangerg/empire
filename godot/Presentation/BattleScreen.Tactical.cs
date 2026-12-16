@@ -288,7 +288,7 @@ public partial class BattleScreen
         if (hit is not null)
             _tactical.Hover(_tactical.Stamp, hit);
         else
-            _tactical.Leave(_tactical.Stamp);
+            _tactical.Leave(_tactical.Stamp, pointerStillOnField: point is not null);
         if (previous != (_tactical.CursorHit, _tactical.Selection, _tactical.InspectId))
             UpdateTactical();
     }

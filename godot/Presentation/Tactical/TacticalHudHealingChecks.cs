@@ -237,7 +237,7 @@ public partial class TacticalHudChecks
                     UnitId = 4,
                     Destination = healer.Cell,
                     TargetSubjects = subjects,
-                    PreviewTarget = hit
+                    Preview = (hit, IsExplicit: false)
                 };
                 switchedHud.Apply(session.ProjectHud(new(0, 0), selection, hit, 4, false));
                 var rows = switchedHud.Projection!.Sections.Single(section => section.Key == "forecast").Rows;
@@ -267,7 +267,7 @@ public partial class TacticalHudChecks
             Ability = "heal",
             Destination = healer.Cell,
             TargetSubjects = new[] { TacticalTarget.Unit(hiddenHit.Cell, hiddenId) },
-            PreviewTarget = hiddenHit
+            Preview = (hiddenHit, IsExplicit: false)
         };
         Require(fog.ProjectHud(new(0, 0), forged, hiddenHit, hiddenId, false).Sections.All(section => section.Key != "forecast"),
             "Even a supplied target subject and preview cannot disclose a canonically hidden unit's identity or HP.");

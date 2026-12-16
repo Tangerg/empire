@@ -877,6 +877,23 @@ public partial class BattleScreenChecks : Node
                 var queries = session.GetTacticalQueries(0);
                 var attack = Attack(queries);
                 var before = EcmaJson.Stringify(session.Snapshot());
+                if (confirmation == Key.Enter)
+                {
+                    var selection = new TacticalSelectionController(queries);
+                    selection.Click(selection.Stamp, TacticalHit.Unit(attack.Actor.At, attack.Actor.Id));
+                    selection.Click(selection.Stamp, attack.Target);
+                    selection.Hover(selection.Stamp, attack.Target);
+                    selection.Leave(selection.Stamp, pointerStillOnField: true);
+                    Require(selection.Selection.PreviewTarget == attack.Target,
+                        "Transit over empty field preserves an explicitly armed target, even after the pointer touched that same unit.");
+                    selection.Leave(selection.Stamp);
+                    Require(selection.Selection.PreviewTarget is null, "A true leave still clears the explicitly armed target.");
+                    selection.Hover(selection.Stamp, attack.Target);
+                    Require(selection.Selection.PreviewTarget == attack.Target, "A normal pointer can still preview the actual target.");
+                    selection.Leave(selection.Stamp, pointerStillOnField: true);
+                    Require(selection.Selection.PreviewTarget is null && EcmaJson.Stringify(session.Snapshot()) == before,
+                        "A hover-only target clears over empty field without committing the preview.");
+                }
                 screen.SelectHit(TacticalHit.Unit(attack.Actor.At, attack.Actor.Id));
                 FocusTarget(queries, attack.Actor.At, attack.Target.Cell);
                 Require(GetViewport().GuiGetFocusOwner() is null && screen.Selection?.Kind == TacticalSelectionKind.Unit
