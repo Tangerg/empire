@@ -165,6 +165,7 @@ public sealed partial class GrayFlagSession
                 Gauge: new(cast.Progress, 1))));
         var objectivePlayer = state["players"]!.AsArray().OfType<JsonObject>()
             .FirstOrDefault(player => S(player, "controller") == "human") ?? state["players"]![0]!.AsObject();
+        var objectiveOwner = N(objectivePlayer, "id");
         IEnumerable<TacticalHudRow> ObjectiveRows(Empire.Core.Objectives.ObjectiveProgress objective, bool root = true, bool spatialAvailable = true)
         {
             if (objectivePlayer["objectiveStates"]?[objective.Id]?["hidden"]?.GetValue<bool>() == true)
@@ -172,14 +173,17 @@ public sealed partial class GrayFlagSession
             spatialAvailable &= objective.Status == "active";
             var description = battleText.ObjectiveDescription(S(state, "levelId"), Viewer(state), objective);
             var progress = battleText.ObjectiveProgress(objective);
-            var cells = spatialAvailable && objective.TargetCells.Count > 0
-                ? System.Array.AsReadOnly(objective.TargetCells.Select(cell => new BoardCell(cell.X, cell.Y)).ToArray()) : null;
+            var locateUnits = battleText.LocatesVisibleObjectiveUnits(S(state, "levelId"), objectiveOwner, objective.Id);
+            var publicTargets = locateUnits ? objective.VisibleUnitTargetCells : objective.TargetCells;
+            var cells = spatialAvailable && publicTargets.Count > 0 && (!locateUnits || !busy && S(state, "phase") == "playing")
+                ? System.Array.AsReadOnly(publicTargets.Select(cell => new BoardCell(cell.X, cell.Y)).ToArray()) : null;
             TacticalHudRow LocatedRow(string key, string label, bool completed = false) => new(key,
                 cells is null ? label : text.Format("ui.hud.objective_locate_label", label),
                 Hint: cells is null ? "" : text.Format("ui.hud.objective_locate_hint"),
                 Selected: completed,
                 Intent: cells is null ? null : new(stamp, TacticalHudIntentKind.FocusObjective, key),
-                TargetCells: cells);
+                TargetCells: cells,
+                DisclosedOnly: locateUnits);
             if (spatialAvailable && battleText.ObjectiveFailureDescription(S(state, "levelId"), Viewer(state), objective) is { } failure)
                 yield return LocatedRow($"failure:{objective.Id}", text.Format("ui.hud.objective_failure", failure));
             if (objective.Children.Count == 0)
@@ -233,7 +237,7 @@ public sealed partial class GrayFlagSession
         }
         Section("objectives",
             text.Format("battle.objective.heading"),
-            engine.Victory.Objectives(state, N(objectivePlayer, "id")).SelectMany(objective => ObjectiveRows(objective)).Concat(ScenarioHintRows()));
+            engine.Victory.Objectives(state, objectiveOwner, visible).SelectMany(objective => ObjectiveRows(objective)).Concat(ScenarioHintRows()));
         Section("roster",
             text.Format("ui.hud.roster"),
             state["players"]!.AsArray().OfType<JsonObject>().Select(player => new TacticalHudRow($"player:{player["id"]}",

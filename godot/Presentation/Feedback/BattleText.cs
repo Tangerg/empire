@@ -58,6 +58,9 @@ public sealed class BattleText
         return document.ObjectiveFailureDescription(text, levelId, playerId, objective.Id);
     }
 
+    public bool LocatesVisibleObjectiveUnits(string levelId, int playerId, string objectiveId) =>
+        document.LocatesVisibleObjectiveUnits(levelId, playerId, objectiveId);
+
     public string ObjectiveProgress(ObjectiveProgress objective) => objectiveText.Progress(objective);
 
     public string DescribeConclusion(JsonElement state)

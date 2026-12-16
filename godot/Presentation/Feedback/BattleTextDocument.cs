@@ -20,7 +20,7 @@ public sealed partial class BattleTextDocument
         public string? Resolve(GameText text) => Key is { } key ? text.Format(key) : Literal;
     }
 
-    private sealed record ObjectiveEntry(TextEntry Description, TextEntry? Failure);
+    private sealed record ObjectiveEntry(TextEntry Description, TextEntry? Failure, bool LocateVisibleUnits);
 
     private sealed record PlayerEntry(TextEntry Name, IReadOnlyDictionary<string, ObjectiveEntry> Objectives);
 
@@ -190,6 +190,9 @@ public sealed partial class BattleTextDocument
             : throw new LocalizationException($"Missing objective presentation '{levelId}/{playerId}/{objectiveId}'.");
     }
 
+    internal bool LocatesVisibleObjectiveUnits(string levelId, int playerId, string objectiveId) =>
+        Player(levelId, playerId).Objectives.TryGetValue(objectiveId, out var entry) && entry.LocateVisibleUnits;
+
     internal IReadOnlyList<JsonElement> Children(JsonElement definition) => handlers.Children(Object(EcmaJson.Parse(definition.GetRawText()), "objective"))
         .Select(EcmaJson.ToElement).ToArray();
 
@@ -210,10 +213,14 @@ public sealed partial class BattleTextDocument
             throw new LocalizationException(critical
                 ? $"{path} requires a failure description for its critical objective."
                 : $"{path} must not declare a failure description for a noncritical objective.");
+        var locate = false;
+        if (fields.Remove("locateVisibleUnits", out var option)
+            && (option is not JsonValue flag || !flag.TryGetValue(out locate)))
+            throw new LocalizationException($"{path} requires a boolean 'locateVisibleUnits'.");
         var description = new JsonObject(fields.Select(pair =>
             new KeyValuePair<string, JsonNode?>(pair.Key, pair.Value?.DeepClone())));
         return new(Entry(description, path, allowGenerated: true),
-            critical ? Entry(failure, $"failure description for {path}", allowGenerated: false) : null);
+            critical ? Entry(failure, $"failure description for {path}", allowGenerated: false) : null, locate);
     }
 
     private static TextEntry Entry(JsonNode? value, string path, bool allowGenerated)

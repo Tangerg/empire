@@ -21,7 +21,8 @@
               "key": "objective.c01_01.p1.village_control"
             },
             "break-vanguard": {
-              "key": "objective.c01_01.p1.break_vanguard"
+              "key": "objective.c01_01.p1.break_vanguard",
+              "locateVisibleUnits": true
             }
           }
         },

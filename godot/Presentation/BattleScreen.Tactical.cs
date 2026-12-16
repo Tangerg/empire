@@ -65,9 +65,10 @@ public partial class BattleScreen
         _hud.Apply(projection);
         PositionSplitExchange();
         if (_feedbackSeconds > 0 && _hudProfile.InlaidChrome) PlaceAcknowledgement();
-        var objectiveCells = !IsInputBlocked && _focusedObjective is not null
+        var focused = !IsInputBlocked && _focusedObjective is not null
             ? projection.Sections.FirstOrDefault(section => section.Key == "objectives")?.Rows
-                .FirstOrDefault(row => row.Key == _focusedObjective)?.TargetCells : null;
+                .FirstOrDefault(row => row.Key == _focusedObjective) : null;
+        var objectiveCells = focused is { } row && (!row.DisclosedOnly || _hud.IsDisclosed("objectives")) ? row.TargetCells : null;
         if (objectiveCells is not { Count: > 0 })
             _focusedObjective = null;
         _overlay.ShowObjective(objectiveCells ?? Array.Empty<BoardCell>());
@@ -164,8 +165,9 @@ public partial class BattleScreen
         if (intent.Kind == TacticalHudIntentKind.FocusObjective)
         {
             var projection = _session!.ProjectHud(intent.Stamp, _tactical.Selection, _tactical.CursorHit, _tactical.InspectId, false);
-            var cells = projection.Sections.FirstOrDefault(section => section.Key == "objectives")?.Rows
-                .FirstOrDefault(row => row.Key == intent.Key && row.Intent?.Kind == TacticalHudIntentKind.FocusObjective)?.TargetCells;
+            var row = projection.Sections.FirstOrDefault(section => section.Key == "objectives")?.Rows
+                .FirstOrDefault(row => row.Key == intent.Key && row.Intent?.Kind == TacticalHudIntentKind.FocusObjective);
+            var cells = row is not null && (!row.DisclosedOnly || _hud.IsDisclosed("objectives")) ? row.TargetCells : null;
             if (cells is not { Count: > 0 } || cells.Any(cell => !_tactical.InteractiveCells.Contains(cell)))
                 return;
             _focusedObjective = intent.Key;
@@ -321,6 +323,13 @@ public partial class BattleScreen
             if (key.Keycode == Key.Escape)
             {
                 focused.ReleaseFocus();
+                if (_focusedObjective is { } keyToClear && _hud.Projection?.Sections
+                    .FirstOrDefault(section => section.Key == "objectives")?.Rows
+                    .Any(row => row.Key == keyToClear && row.DisclosedOnly) == true)
+                {
+                    _focusedObjective = null;
+                    UpdateTactical();
+                }
                 GetViewport().SetInputAsHandled();
                 return;
             }

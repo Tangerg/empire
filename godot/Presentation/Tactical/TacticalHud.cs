@@ -165,6 +165,8 @@ public partial class TacticalHud : Control
         }
     }
     public event Action? DossierVisibilityChanged;
+    public event Action<string>? DisclosureClosed;
+    public bool IsDisclosed(string section) => expanded.Contains(section);
     public bool DossierVisible => GodotObject.IsInstanceValid(detailPopup) && detailPopup!.IsInsideTree() && detailPopup.Visible;
     public bool OwnsWindowFocus => DossierVisible && detailPopup!.HasFocus();
 
@@ -535,6 +537,8 @@ public partial class TacticalHud : Control
                     content.Visible = open;
                     var liveSection = current.Sections.Single(value => value.Key == section.Key);
                     toggle.Text = (open ? "−  " : "+  ") + DisclosureTitle(liveSection);
+                    if (!open)
+                        DisclosureClosed?.Invoke(section.Key);
                 };
             }
             if (section.Key == "forecast")
@@ -657,7 +661,7 @@ public partial class TacticalHud : Control
                     continue;
                 if (section.Key == "objectives" && row.Hint.Length > 0 && row.Intent is null)
                     continue;
-                var actionableObjective = composed && (row.Intent?.Kind == TacticalHudIntentKind.FocusObjective
+                var actionableObjective = composed && !row.DisclosedOnly && (row.Intent?.Kind == TacticalHudIntentKind.FocusObjective
                     || row.Key.StartsWith("scenario-hint:", StringComparison.Ordinal) && !row.Key.EndsWith(":instruction", StringComparison.Ordinal));
                 var rowParent = section.Key == "objectives" && (actionableObjective || presentation.CompactHeaders
                     && row.Key.StartsWith("failure:", StringComparison.Ordinal)) ? group : rows;
@@ -669,7 +673,7 @@ public partial class TacticalHud : Control
                         button.AddThemeFontSizeOverride("font_size", 12);
                         button.AutowrapMode = TextServer.AutowrapMode.Off;
                         button.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-                        if (fieldCard) TacticalHudStyle.MapOrder(button, row.Key.StartsWith("scenario-hint:", StringComparison.Ordinal), presentation);
+                        if (fieldCard) TacticalHudStyle.MapOrder(button, row.DisclosedOnly || row.Key.StartsWith("scenario-hint:", StringComparison.Ordinal), presentation);
                     }
                     if (section.Key == "objectives" && !presentation.CompactHeaders)
                     {
@@ -947,6 +951,7 @@ public partial class TacticalHud : Control
             bool CanActivate() => GodotObject.IsInstanceValid(this) && !IsQueuedForDeletion() && IsInsideTree()
                 && GodotObject.IsInstanceValid(button) && !button.IsQueuedForDeletion() && button.IsInsideTree()
                 && IsAncestorOf(button) && !submitted && current is { Busy: false } live && !button.Disabled
+                && (!row.DisclosedOnly || button.IsVisibleInTree())
                 && intent.Stamp == live.Stamp && live.Sections.FirstOrDefault(value => value.Key == sectionKey)?.Rows
                     .Any(value => SameRow(value, row) && value.Enabled) == true;
             button.Pressed += () =>

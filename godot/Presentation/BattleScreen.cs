@@ -820,6 +820,11 @@ public partial class BattleScreen : Control
         _hud.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _hud.IntentRequested += HandleHudIntent;
         _hud.DossierVisibilityChanged += RefreshFeedbackVisibility;
+        _hud.DisclosureClosed += section =>
+        {
+            if (section == "objectives" && _focusedObjective is not null)
+                UpdateTactical();
+        };
         AddChild(_hud);
         var heading = new HBoxContainer { ZIndex = 4001 };
         AddChild(heading);
