@@ -99,7 +99,7 @@ public partial class BattleResultScreen : Control
             }, button);
     }
 
-    private VBoxContainer Begin(CampaignShellView? shellView = null, Action? onExit = null, string readingHint = "")
+    private VBoxContainer Begin(CampaignShellView? shellView = null, Action? onExit = null, string readingHint = "", bool compact = false)
     {
         Theme = CampaignUiStyle.Create();
         generation++;
@@ -135,7 +135,7 @@ public partial class BattleResultScreen : Control
             var content = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
             content.AddThemeConstantOverride("separation", 18);
             summaryCard.AddChild(content);
-            actions = ActionRail(shell.Footer);
+            actions = ActionRail(shell.Footer, compact);
             return content;
         }
         var background = new ColorRect { Color = new Color("#25291f"), MouseFilter = MouseFilterEnum.Ignore };
@@ -167,9 +167,16 @@ public partial class BattleResultScreen : Control
         return column;
     }
 
-    private BoxContainer ActionRail(Node parent)
+    private BoxContainer ActionRail(Node parent, bool compact = false)
     {
-        var surface = new PanelContainer { Name = "ResultActions", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        if (compact)
+            parent.AddChild(new Control { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        var surface = new PanelContainer
+        {
+            Name = "ResultActions",
+            SizeFlagsHorizontal = compact ? SizeFlags.ShrinkEnd : SizeFlags.ExpandFill,
+            CustomMinimumSize = compact ? new Vector2(280, 0) : Vector2.Zero
+        };
         surface.AddThemeStyleboxOverride("panel", fieldArt ? CampaignUiStyle.FieldFrame(16) : Empire.Presentation.Tactical.TacticalHudStyle.Panel("#30291f", 16));
         parent.AddChild(surface);
         var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -221,9 +228,7 @@ public partial class BattleResultScreen : Control
     internal static CampaignShellView SummaryShell(NarrativeContext context, int chapter, bool twinHills)
     {
         var view = CampaignShellView.Create(context, chapter, twinHills ? "C01-CH01-S01" : null);
-        return twinHills
-            ? view with { Dusk = true, LanternLit = context.LastBattleSignals?.Contains("ferry_answered") == true }
-            : view;
+        return twinHills ? view.AtAftermath(context) : view;
     }
 
     public void ShowResult(string outcome, CampaignBattleSummary summary, Action proceed, CampaignShellView? shellView = null, Action? onExit = null,
@@ -232,7 +237,14 @@ public partial class BattleResultScreen : Control
         if (outcome != "victory")
             throw new ArgumentException("Only committed victories have a campaign result summary.", nameof(outcome));
         fieldArt = field;
-        var column = Begin(shellView, onExit, summary.ReadingHint);
+        var compact = field && shellView?.Art.Lantern is not null;
+        var column = Begin(shellView, onExit, summary.ReadingHint, compact);
+        if (compact)
+        {
+            ComposeFieldReport(column, summary, roster);
+            ActionButton(actions, "Proceed", summary.ContinueLabel, proceed);
+            return;
+        }
         void Line(string text, int size = 20) => BattleResultScreen.Line(column, text, size);
         Line(summary.Heading, 24);
         Line(summary.Title, 36);
@@ -253,6 +265,71 @@ public partial class BattleResultScreen : Control
         if (roster is { Rows.Count: > 0 })
             AddRoster(column, roster);
         ActionButton(actions, "Proceed", summary.ContinueLabel, proceed);
+    }
+
+    private static void ComposeFieldReport(VBoxContainer column, CampaignBattleSummary summary, CampaignRosterResult? roster)
+    {
+        column.AddThemeConstantOverride("separation", 12);
+        var heading = new HBoxContainer();
+        heading.AddThemeConstantOverride("separation", 18);
+        column.AddChild(heading);
+        var headingText = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        heading.AddChild(headingText);
+        headingText.AddChild(CampaignShell.Text(summary.Heading, 18, "#e8c685", "ResultHeading"));
+        headingText.AddChild(CampaignShell.Text(summary.Title, 34, "#f6ead2", "ResultBattleTitle"));
+        var metrics = new HBoxContainer { Name = "ResultMetrics", SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        metrics.AddThemeConstantOverride("separation", 16);
+        heading.AddChild(metrics);
+        foreach (var metric in summary.Metrics)
+        {
+            var cell = new VBoxContainer { CustomMinimumSize = new Vector2(84, 0) };
+            metrics.AddChild(cell);
+            var value = CampaignShell.Text(metric.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), 29,
+                "#f6ead2");
+            value.HorizontalAlignment = HorizontalAlignment.Center;
+            cell.AddChild(value);
+            var label = CampaignShell.Text(metric.Label, 16, "#bbcbd3");
+            label.HorizontalAlignment = HorizontalAlignment.Center;
+            cell.AddChild(label);
+        }
+        column.AddChild(CampaignShell.Text(summary.Outcome, 19, "#c5d5db", "ResultOutcome"));
+
+        var sections = new HBoxContainer { Name = "ResultEvidence" };
+        sections.AddThemeConstantOverride("separation", 18);
+        column.AddChild(sections);
+        var evidence = new VBoxContainer();
+        Panel(sections, evidence);
+        evidence.AddChild(CampaignShell.Text(summary.SignalsLabel, 19, "#e8c685"));
+        foreach (var text in summary.Signals.Count > 0 ? summary.Signals : new[] { summary.SignalsText })
+            evidence.AddChild(CampaignShell.Text(text, 18, "#f3e6cc"));
+        evidence.AddChild(CampaignShell.Text(summary.FallenLabel + " · " + summary.FallenText, 17, "#bdcad2"));
+
+        if (roster is { Rows.Count: > 0 })
+        {
+            var people = new VBoxContainer { Name = "SettledRoster" };
+            Panel(sections, people);
+            people.AddChild(CampaignShell.Text(roster.Heading, 19, "#e8c685"));
+            foreach (var unit in roster.Rows)
+            {
+                var row = new HBoxContainer { Name = "Settled_" + unit.Id };
+                row.AddThemeConstantOverride("separation", 12);
+                people.AddChild(row);
+                var name = CampaignShell.Text(unit.Name, 18, "#f3e6cc");
+                name.CustomMinimumSize = new Vector2(96, 0);
+                name.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+                row.AddChild(name);
+                row.AddChild(CampaignShell.Text(unit.Opening + "  →  " + unit.Settled, 17, "#bdcad2"));
+            }
+        }
+
+        static void Panel(HBoxContainer parent, VBoxContainer content)
+        {
+            var frame = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            frame.AddThemeStyleboxOverride("panel", CampaignUiStyle.FieldFrame(13));
+            parent.AddChild(frame);
+            frame.AddChild(content);
+            content.AddThemeConstantOverride("separation", 7);
+        }
     }
 
     private static void AddRoster(VBoxContainer column, CampaignRosterResult roster)

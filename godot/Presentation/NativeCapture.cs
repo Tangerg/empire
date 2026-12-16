@@ -137,7 +137,9 @@ public partial class NativeCapture : Node
                 await EnterC01Opening(game);
                 if (review)
                 {
-                    if (contactCheck || OS.GetCmdlineUserArgs().Contains("--capture-c01-contact"))
+                    if (OS.GetCmdlineUserArgs().Contains("--capture-c01-live-victory"))
+                        await CaptureLiveC01Victory(game);
+                    else if (contactCheck || OS.GetCmdlineUserArgs().Contains("--capture-c01-contact"))
                         await CaptureC01Contact(game, !contactCheck);
                     else if (OS.GetCmdlineUserArgs().Contains("--capture-ferry"))
                         await CaptureFerry(game);

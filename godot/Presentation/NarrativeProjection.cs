@@ -95,6 +95,11 @@ public sealed record CampaignShellView(string Title, string ChapterHeading, int 
 {
     public bool Dusk { get; init; }
     public bool LanternLit { get; init; }
+
+    internal CampaignShellView AtAftermath(NarrativeContext context) => Art.Lantern is { } lantern
+        ? this with { Dusk = true, LanternLit = context.LastBattleSignals?.Contains(lantern.Signal, StringComparer.Ordinal) == true }
+        : this;
+
     public string Progress => FormattableString.Invariant($"{CompletedBattles}/{BattleTotal}");
     public double ProgressFraction => BattleTotal == 0 ? 0 : (double)CompletedBattles / BattleTotal;
     public int ProgressSegments => Math.Max(1, BattleTotal);
@@ -143,7 +148,7 @@ public static class NarrativeProjection
         var mission = story.Mission is { } source ? new StoryMissionView(text.Format(source.ObjectiveKey), text.Format(source.DangerKey), text.Format(source.LessonKey)) : null;
         var shell = CampaignShellView.Create(context, story.Chapter, story.Scene);
         if (shell.Art.Lantern is { } lantern && lantern.Aftermath == story.Id)
-            shell = shell with { Dusk = true, LanternLit = context.LastBattleSignals?.Contains(lantern.Signal, StringComparer.Ordinal) == true };
+            shell = shell.AtAftermath(context);
         var portrait = context.Presentation.Portraits.TryGetValue(beat.Speaker, out var portraitId)
             ? context.Presentation.ScenePortrait(shell.Art.Cast, portraitId) ?? context.PortraitCatalog.Resolve(portraitId)
             : null;

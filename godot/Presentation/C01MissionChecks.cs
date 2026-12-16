@@ -24,6 +24,15 @@ public partial class C01MissionChecks : Node
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
     }
+    internal static void UseAnsweringFerryRoute(JsonArray actions)
+    {
+        // The same opening and orders: stop on shore and do not attack the surrendering archer.
+        actions[15]!["path"]!.AsArray().Add(new JsonObject { ["x"] = 11, ["y"] = 15 });
+        foreach (var index in new[] { 17, 18 })
+            actions[index]!["command"] = new JsonObject { ["ability"] = "wait" };
+        actions[33]!["path"]!.AsArray().RemoveAt(0);
+    }
+
     // The capture harness resumes the same verified, settled campaign through
     // the public menu. It never edits history or injects a made-up story response.
     internal static void CheckCampaignRoutes(BattleEngine engine, Action<JsonObject, JsonObject>? witnessSlot = null, bool litWitness = true, Action<CampaignBattleSummary, CampaignShellView, CampaignRosterResult>? resultWitness = null)
@@ -49,15 +58,7 @@ public partial class C01MissionChecks : Node
             Check(StateDigest.Hash(campaign.Battle!.Snapshot()) == route["initialStateHash"]!.GetValue<string>(),
                 $"{choice} must start from the authored C01 deployment and campaign funds.");
             var actions = route["actions"]!.AsArray();
-            if (answer)
-            {
-                // The same opponent, opening and orders. Stop on shore instead of on
-                // the deck; the two attacks on a surrendering unit become waits.
-                actions[15]!["path"]!.AsArray().Add(new JsonObject { ["x"] = 11, ["y"] = 15 });
-                foreach (var index in new[] { 17, 18 })
-                    actions[index]!["command"] = new JsonObject { ["ability"] = "wait" };
-                actions[33]!["path"]!.AsArray().RemoveAt(0);
-            }
+            if (answer) UseAnsweringFerryRoute(actions);
             for (var index = 0; index < actions.Count; index++)
             {
                 var battle = campaign.Battle!;
@@ -149,6 +150,16 @@ public partial class C01MissionChecks : Node
                 "The captain's roll call must match the actual witness in the first line.");
             Check(line.Shell.Dusk && reply.Shell.Dusk && line.Shell.LanternLit == answer && reply.Shell.LanternLit == answer,
                 "The field lamp and the illustrated landing must agree through both roll-call beats.");
+            if (!answer && line.Shell.Art.Lantern is { } lantern)
+            {
+                // Projection-only boundary: the lamp can be lit even if there is no answering archer.
+                var litAlone = context with { LastBattleSignals = [lantern.Signal] };
+                var response = NarrativeProjection.Story(aftermath, story.IdentityNameKeys, litAlone, 0, false);
+                var report = BattleResultScreen.SummaryShell(litAlone, summary.Chapter, twinHills: true);
+                Check(report.Dusk && report.LanternLit && response.Shell.LanternLit && response.Text == line.Text,
+                    "A lit but unanswered ferry must show light in the picture without manufacturing the witness's reply.");
+                GD.Print("C01_LIT_WITHOUT_REPLY_PROJECTS_LIGHT_ONLY");
+            }
             witnessSlot?.Invoke(definition, campaign.Snapshot());
             resultWitness?.Invoke(summary, BattleResultScreen.SummaryShell(context, summary.Chapter, twinHills: true), roster);
             GD.Print($"C01_FERRY_RESULT answer={answer} line={line.Text}");

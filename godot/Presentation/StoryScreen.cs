@@ -160,7 +160,9 @@ public partial class StoryScreen : Control
         if (view.Portrait is { } art && shell.Texture(art, $"portrait for {view.Speaker}") is { } texture)
         {
             portrait = CharacterPortrait.Create(texture);
-            if (shell.FieldStage) portrait.TextureFilter = TextureFilterEnum.Nearest;
+            if (shell.FieldStage)
+                portrait.TextureFilter = shell.Presented?.Art.Cast == "twin-hills"
+                    ? TextureFilterEnum.LinearWithMipmaps : TextureFilterEnum.Nearest;
             portrait.Name = "StoryPortrait";
             portrait.TooltipText = view.Speaker;
             portrait.AccessibilityName = view.Speaker;

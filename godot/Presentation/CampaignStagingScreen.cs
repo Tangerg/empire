@@ -120,7 +120,9 @@ public partial class CampaignStagingScreen : Control
             if (avatar is not null)
             {
                 var picture = CharacterPortrait.Create(avatar);
-                if (shell.FieldStage) picture.TextureFilter = TextureFilterEnum.Nearest;
+                if (shell.FieldStage)
+                    picture.TextureFilter = shell.Presented?.Art.Cast == "twin-hills"
+                        ? TextureFilterEnum.LinearWithMipmaps : TextureFilterEnum.Nearest;
                 picture.Name = "Avatar";
                 picture.CustomMinimumSize = new Vector2(56, 56);
                 row.AddChild(picture);
