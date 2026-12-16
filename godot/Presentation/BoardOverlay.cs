@@ -20,6 +20,7 @@ public partial class BoardOverlay : Node2D
     private BoardDecorations? _resources;
     private Texture2D? _objectivePin;
     private string? _decorationPath;
+    private bool _projectedMoveStops;
     private readonly List<BoardRangePlane> _ranges = new();
     private readonly Dictionary<int, BoardSurfacePatch[]> _rangePatches = new();
     private readonly Dictionary<int, FrozenSet<BoardCell>> _rangeCells = new();
@@ -36,12 +37,17 @@ public partial class BoardOverlay : Node2D
             _projection.DepthPartitionsChanged += RebuildRangePlanes;
         RebuildRangePlanes();
     }
-    public void ConfigureDecorations(string? path, string? objectivePin = null)
+    public void ConfigureDecorations(string? path, string? objectivePin = null, bool projectedMoveStops = false)
     {
+        var footprintChanged = _projectedMoveStops != projectedMoveStops;
+        _projectedMoveStops = projectedMoveStops;
         _objectivePin = objectivePin is null ? null
             : GD.Load<Texture2D>(objectivePin) ?? throw new System.InvalidOperationException($"Missing objective pin: {objectivePin}");
         if (_decorationPath == path)
+        {
+            if (footprintChanged) RedrawPlanes();
             return;
+        }
         _decorationPath = path;
         if (!IsInsideTree())
             return;
@@ -90,12 +96,14 @@ public partial class BoardOverlay : Node2D
     {
         var before = _tactical;
         _tactical = projection;
-        if (before is null || before.Selected != projection.Selected || before.Cursor != projection.Cursor)
+        var pathChanged = before is null || !before.Path.SequenceEqual(projection.Path);
+        if (before is null || before.Selected != projection.Selected || before.Cursor != projection.Cursor
+            || _projectedMoveStops && pathChanged)
             QueueRedraw();
         if (before is null || !before.Move.SequenceEqual(projection.Move)
             || !before.Attack.SequenceEqual(projection.Attack) || !before.Helpful.SequenceEqual(projection.Helpful)
             || !before.Controlled.SequenceEqual(projection.Controlled) || !before.Threat.SequenceEqual(projection.Threat)
-            || !before.Path.SequenceEqual(projection.Path))
+            || pathChanged || _projectedMoveStops && before.Cursor != projection.Cursor)
             foreach (var plane in _ranges)
                 plane.QueueRedraw();
     }
@@ -223,6 +231,57 @@ public partial class BoardOverlay : Node2D
         }
         if (_tactical is { Path.Count: >= 2 } tactical && _resources.Path(tactical.Path) is { } path)
             DrawDecoration(canvas, path, Vector2.Zero);
+        if (OutlinedMoveStop is { } destination && _rangeCells[canvas.ZIndex].Contains(destination))
+            DrawMoveFootprint(canvas, destination);
+    }
+
+    internal BoardCell? OutlinedMoveStop => _projectedMoveStops && _tactical is { Cursor: { } cursor, Path.Count: >= 2 } tactical
+        && cursor == tactical.Path[^1] && Contains(cursor) ? cursor : null;
+
+    private readonly record struct Edge(Vector2 A, Vector2 B, Vector2 LogicalA, Vector2 LogicalB);
+
+    private IEnumerable<Edge> VisiblePerimeter(BoardCell cell)
+    {
+        var edges = _projection!.Triangles.Where(t => t.Cell.X == cell.X && t.Cell.Y == cell.Y)
+            .SelectMany(t => new[]
+            {
+                new Edge(t.ProjectedA, t.ProjectedB, t.LogicalA, t.LogicalB),
+                new Edge(t.ProjectedB, t.ProjectedC, t.LogicalB, t.LogicalC),
+                new Edge(t.ProjectedC, t.ProjectedA, t.LogicalC, t.LogicalA)
+            }).ToArray();
+        return edges.Where(e => edges.Count(other =>
+            other.A == e.A && other.B == e.B || other.A == e.B && other.B == e.A) == 1);
+    }
+
+    private void DrawMoveFootprint(Node2D canvas, BoardCell cell)
+    {
+        var (start, end) = _rangeIntervals[canvas.ZIndex];
+        foreach (var edge in VisiblePerimeter(cell))
+        {
+            var depthA = _projection!.Depth(edge.LogicalA);
+            var depthB = _projection.Depth(edge.LogicalB);
+            var delta = depthB - depthA;
+            float first = 0, last = 1;
+            if (Mathf.IsZeroApprox(delta))
+            {
+                if (depthA < start || depthA >= end) continue;
+            }
+            else
+            {
+                var a = (start - depthA) / delta;
+                var b = (end - depthA) / delta;
+                first = Mathf.Clamp(Math.Min(a, b), 0, 1);
+                last = Mathf.Clamp(Math.Max(a, b), 0, 1);
+                if (last <= first) continue;
+            }
+            // The visible shape is the registered navigable surface: clip each
+            // edge into the same depth bands as the route and actors, not a
+            // screen-space diamond floating above a cliff or an adjacent unit.
+            var from = edge.A.Lerp(edge.B, first);
+            var to = edge.A.Lerp(edge.B, last);
+            canvas.DrawLine(from, to, new Color("#183a40ce"), 1.55f, true);
+            canvas.DrawLine(from, to, new Color("#a8eeed"), .72f, true);
+        }
     }
     public override void _Draw()
     {
@@ -232,15 +291,7 @@ public partial class BoardOverlay : Node2D
         // Use the authored surface triangles, not a second square/isometric projection.
         foreach (var cell in _resources.HasSpot("objective") ? System.Array.Empty<BoardCell>() : _objective.Where(Contains))
         {
-            var triangles = _projection.Triangles.Where(triangle => triangle.Cell.X == cell.X && triangle.Cell.Y == cell.Y);
-            var edges = triangles.SelectMany(triangle => new[]
-            {
-                (A: triangle.ProjectedA, B: triangle.ProjectedB),
-                (A: triangle.ProjectedB, B: triangle.ProjectedC),
-                (A: triangle.ProjectedC, B: triangle.ProjectedA)
-            }).ToArray();
-            foreach (var edge in edges.Where(edge => edges.Count(other =>
-                other.A == edge.A && other.B == edge.B || other.A == edge.B && other.B == edge.A) == 1))
+            foreach (var edge in VisiblePerimeter(cell))
             {
                 DrawLine(edge.A, edge.B, new Color("#30251c"), 4, true);
                 DrawLine(edge.A, edge.B, new Color("#ffe39a"), 2, true);
@@ -264,7 +315,7 @@ public partial class BoardOverlay : Node2D
         }
         if (_tactical?.Selected is { } selected && Contains(selected))
             DrawRing("selection", selected);
-        if (_tactical?.Cursor is { } cursor && Contains(cursor))
+        if (_tactical?.Cursor is { } cursor && Contains(cursor) && OutlinedMoveStop != cursor)
             DrawRing("cursor", cursor);
     }
     private static readonly Vector2 RingFoot = new(16, 31);

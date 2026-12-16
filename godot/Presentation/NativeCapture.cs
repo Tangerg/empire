@@ -260,6 +260,13 @@ public partial class NativeCapture : Node
             || battle.Selection.Path.Count < 3
             || battle.FindChild("TerrainContext", true, false) is not Control { Visible: true })
             throw new InvalidOperationException("Expected Torren's real highland movement preview and visible terrain context.");
+        if (OS.GetCmdlineUserArgs().Contains("--check-c01-move-footprint"))
+        {
+            var overlay = (BoardOverlay)battle.FindChild("LegalTargets", true, false);
+            if (overlay.OutlinedMoveStop != battle.Selection?.Destination || overlay.OutlinedMoveStop != new BoardCell(7, 11))
+                throw new InvalidOperationException("The active field outline must be the exact reachable landing being previewed.");
+            GD.Print("C01_PROJECTED_MOVE_FOOTPRINT_OK");
+        }
         await Record("move-preview", 0, TacticalSelectionKind.Destination);
         if (OS.GetCmdlineUserArgs().Contains("--check-c01-translucent-hud"))
         {

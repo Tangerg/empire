@@ -313,7 +313,8 @@ public partial class BattleScreen : Control
         }
         _world.Visible = _miniature is null;
         _viewportFeedback.Visible = _miniature is null;
-        _overlay.ConfigureDecorations(authoredScene.BoardDecorationPath, authoredScene.BattleArt?.Markers?.Objective);
+        _overlay.ConfigureDecorations(authoredScene.BoardDecorationPath, authoredScene.BattleArt?.Markers?.Objective,
+            authoredScene.ProjectedMoveStops);
         _hud.ConfigureArt(TacticalHudArt.Load(rules.Board.Assets, rules.Portraits, _hudProfile.IconOverridesPath));
         _hud.ConfigurePresentation(_hudProfile);
         // Match the objective column and bottom tray. A deeper inset covered

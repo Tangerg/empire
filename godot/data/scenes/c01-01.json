@@ -24,6 +24,7 @@
   "stageLensPath": "res://assets/ruins-c01/stage_lens.gdshader",
   "lanternTrigger": "light-ferry",
   "occludedMovePins": true,
+  "projectedMoveStops": true,
   "placements": [
     {
       "id": "ruins-c01-gatehouse",
