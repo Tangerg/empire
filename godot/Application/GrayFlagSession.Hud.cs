@@ -379,10 +379,16 @@ public sealed partial class GrayFlagSession
             && selection.TargetSubjects.Any(subject => subject.Accepts(recipientUnitHit)))
         {
             var maximum = D(Definition("units", S(recipientUnit, "type")), "maxHp");
-            Section("forecast", text.Format("ui.hud.choose_target"), new[]
+            var hp = D(recipientUnit, "hp");
+            var confirmedForecast = selection is { Ability: "heal", PreviewTarget: not null };
+            var recovery = confirmedForecast ? engine.HealAmount(recipientUnit) : 0;
+            Section("forecast", text.Format(confirmedForecast ? "ui.hud.forecast" : "ui.hud.choose_target"), new[]
             {
                 new TacticalHudRow("recipient", Name(recipientUnit), UnitIcon: UnitIcon(recipientUnit)),
-                new("hp", text.Format("ui.hud.health", D(recipientUnit, "hp"), maximum), Gauge: new(D(recipientUnit, "hp"), maximum))
+                confirmedForecast
+                    ? new("heal-preview", text.Format("ui.hud.heal_preview", F(hp), F(hp + recovery), F(recovery)),
+                        Gauge: new(hp + recovery, maximum))
+                    : new("hp", text.Format("ui.hud.health", hp, maximum), Gauge: new(hp, maximum))
             });
         }
         if (selection.Kind == TacticalSelectionKind.Target && selected is not null

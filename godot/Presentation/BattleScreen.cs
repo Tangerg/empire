@@ -330,7 +330,7 @@ public partial class BattleScreen : Control
         ConfigureFeedbackLayout();
         _session = session;
         _tactical = new TacticalSelectionController(_session.GetTacticalQueries(_tacticalBinding),
-            _hudProfile.ConfirmSingleTargetAttack);
+            _hudProfile.ConfirmSingleTargetAbilities);
         _applicationBusy = false;
         _bound = true;
         ShowFeedback("");

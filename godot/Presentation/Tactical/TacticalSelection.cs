@@ -86,7 +86,7 @@ public sealed record TacticalSelectionOverlay(BoardCell? Selected, BoardCell? Cu
 public sealed class TacticalSelectionController
 {
     private ITacticalSelectionQueries queries;
-    private readonly bool confirmSingleTargetAttack;
+    private readonly IReadOnlySet<string> confirmSingleTargetAbilities;
     private TacticalStamp stamp;
     public TacticalSelection Selection
     {
@@ -111,10 +111,10 @@ public sealed class TacticalSelectionController
     public BoardCell? HoverTarget => queries.Stamp == stamp && CursorHit is { } hit && AcceptsTarget(Selection, hit) ? hit.Cell : null;
     public bool ShowTactics => !Busy && queries.Stamp == stamp && queries.HumanTurn && Selection.Kind == TacticalSelectionKind.Idle;
 
-    public TacticalSelectionController(ITacticalSelectionQueries queries, bool confirmSingleTargetAttack = false)
+    public TacticalSelectionController(ITacticalSelectionQueries queries, IEnumerable<string>? confirmSingleTargetAbilities = null)
     {
         this.queries = queries;
-        this.confirmSingleTargetAttack = confirmSingleTargetAttack;
+        this.confirmSingleTargetAbilities = new HashSet<string>(confirmSingleTargetAbilities ?? [], StringComparer.Ordinal);
         stamp = queries.Stamp;
         Selection = Resting();
     }
@@ -420,14 +420,14 @@ public sealed class TacticalSelectionController
         if (selected.Kind == TacticalSelectionKind.Destination && option.TargetSubjects.Count == 1)
         {
             var target = option.TargetSubjects[0];
-            if (!(confirmSingleTargetAttack && option.Hostile))
+            if (!confirmSingleTargetAbilities.Contains(option.Ability))
                 return Command(option, unit, path, target.Cell);
             var hit = target.Kind switch
             {
                 TacticalTargetKind.Unit => TacticalHit.Unit(target.Cell, target.UnitId!.Value),
                 TacticalTargetKind.Object => TacticalHit.Object(target.Cell),
                 TacticalTargetKind.Cell => TacticalHit.Ground(target.Cell),
-                _ => throw new InvalidOperationException("Unknown attack subject.")
+                _ => throw new InvalidOperationException("Unknown command subject.")
             };
             CursorHit = hit;
             Selection = Target(unit, at, path, option) with { PreviewTarget = hit };

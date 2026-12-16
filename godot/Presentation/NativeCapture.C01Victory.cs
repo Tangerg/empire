@@ -18,6 +18,15 @@ public partial class NativeCapture
         var orders = PresentationJson.Load<JsonObject>("res://tests/native/c01-lower-victory.json")["actions"]!.AsArray();
         if (OS.GetCmdlineUserArgs().Contains("--c01-live-light-ferry"))
             C01MissionChecks.UseAnsweringFerryRoute(orders);
+        if (OS.GetCmdlineUserArgs().Contains("--capture-c01-healing"))
+        {
+            if (!OS.GetCmdlineUserArgs().Contains("--c01-live-light-ferry"))
+                throw new InvalidOperationException("The healing capture requires the ferry witness route.");
+            orders.Insert(53, JsonNode.Parse("""
+                {"kind":"command","unit":4,"path":[{"x":9,"y":10},{"x":10,"y":10},{"x":11,"y":10},{"x":11,"y":9}],
+                "command":{"ability":"heal","target":{"x":12,"y":9}}}
+                """)!);
+        }
         var useCpu = false;
         await CapturePlate("battle-opening");
         for (var index = 0; index < orders.Count; index++)
@@ -118,6 +127,48 @@ public partial class NativeCapture
                         else if (battle.DisplayedRevision <= before || index == 31 &&
                             OS.GetCmdlineUserArgs().Contains("--check-c01-single-target-attack"))
                             throw new InvalidOperationException("The actual order did not present the required choice: " + weapon);
+                    }
+                    else if (ability == "heal")
+                    {
+                        await CapturePlate("heal-preview");
+                        var automatic = battle.Board.AdvanceAnimationsAutomatically;
+                        battle.Board.AdvanceAnimationsAutomatically = false;
+                        try
+                        {
+                            await PressOrder("commands/heal");
+                            if (battle.DisplayedRevision != before || battle.Selection?.PreviewTarget?.Cell != Cell(command["target"]!))
+                                throw new InvalidOperationException("Choosing the single legal healing recipient must not commit it.");
+                            var healingHud = battle.GetNode<TacticalHud>("TacticalHud");
+                            var estimate = healingHud.Projection!.Sections.Single(section => section.Key == "forecast")
+                                .Rows.Single(row => row.Key == "heal-preview");
+                            if (estimate.Gauge is null) throw new InvalidOperationException("Healing preview must give projected HP.");
+                            GD.Print($"C01_HEAL_FORECAST {estimate.Label}");
+                            await CapturePlate("heal-planned");
+                            await PressReviewKey(Key.Escape);
+                            if (battle.DisplayedRevision != before || battle.Selection?.Kind != TacticalSelectionKind.Destination)
+                                throw new InvalidOperationException("Canceling heal must keep the destination without spending the action.");
+                            await PressOrder("commands/heal");
+                            await PressOrder("target/confirm-preview");
+                            var activeFrames = 0;
+                            for (var frame = 0; frame < 160 && battle.Board.IsPresenting; frame++)
+                            {
+                                battle.Board.AdvancePresentation(.025);
+                                if (battle.Board.FindChild("Heal", true, false) is Node2D heal
+                                    && heal.GetNodeOrNull<Label>("Number") is { } number && ++activeFrames is 1 or 7)
+                                {
+                                    if (!number.Text.StartsWith("+", StringComparison.Ordinal) || number.Text == "+0")
+                                        throw new InvalidOperationException("The heal must show an actual positive amount.");
+                                    var pixels = number.GetGlobalTransformWithCanvas().X.Length();
+                                    if (!Mathf.IsEqualApprox(pixels, 1))
+                                        throw new InvalidOperationException($"Healing glyphs must be screen-sized, got scale {pixels}.");
+                                    GD.Print($"C01_HEAL_FRAME amount={number.Text} screen-scale={pixels}");
+                                    await CapturePlate($"heal-{activeFrames:D2}");
+                                }
+                                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                            }
+                            if (activeFrames < 7) throw new InvalidOperationException("The healing animation did not resolve.");
+                        }
+                        finally { battle.Board.AdvanceAnimationsAutomatically = automatic; }
                     }
                     else if (ability is "wait" or "capture")
                         await PressReviewKey(ability == "wait" ? Key.W : Key.C);
