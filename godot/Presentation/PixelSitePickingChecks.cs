@@ -107,12 +107,25 @@ public partial class PixelSitePickingChecks : Node
         if (prior is not { Kind: TacticalHitKind.Unit } || prior.Cell != actor)
             throw new InvalidOperationException("The rear crossing fixture should begin behind the commander.");
         board.ShowTacticalEmphasis(idle with { Selected = actor, Move = [actor, stop] });
+        if (board.FindChild("MovePin_4_14", true, false) is not Sprite2D { Texture: not null })
+            throw new InvalidOperationException("The first-level occluded stop must display authored art independently of its pick polygon.");
         board.AnimationsEnabled = true;
         for (var frame = 0; frame < 10; frame++)
         {
-            if (board.Pick(at) != TacticalHit.Ground(stop) ||
-                board.Pick(board.Projection.CellCenter(new Coord(5, 15)) - new Vector2(0, 4)) != prior)
-                throw new InvalidOperationException("The marked stop and the acting unit must be separate, stable targets.");
+            var actorNodes = board.FindChildren("Unit_*", "CanvasGroup", true, false).OfType<CanvasGroup>();
+            var figure = actorNodes.Single(node => node.HasMeta("unit_id") && node.GetMeta("unit_id").AsInt32() == prior.UnitId)
+                .GetNode<Sprite2D>("AuthoredSprite");
+            var bounds = figure.GetRect();
+            var directPixels = 0;
+            for (var y = bounds.Position.Y + 2; y < bounds.End.Y; y += 3)
+                for (var x = bounds.Position.X + 2; x < bounds.End.X; x += 3)
+                {
+                    var pixel = new Vector2(x, y);
+                    if (figure.IsPixelOpaque(pixel) && board.Pick(board.ToLocal(figure.ToGlobal(pixel))) == prior)
+                        directPixels++;
+                }
+            if (board.Pick(at) != TacticalHit.Ground(stop) || directPixels < 16)
+                throw new InvalidOperationException($"The marked stop and acting unit must stay separate across frames; picked {board.Pick(at)}; {directPixels} direct actor samples.");
             board.AdvancePresentation(.18);
         }
         board.AnimationsEnabled = false;
@@ -476,6 +489,9 @@ public partial class PixelSitePickingChecks : Node
                         // The bottom visible arch lintel over an open passage is
                         // not a foundation. Both actual pier feet must be supported.
                         if (openGate && sy<image.GetHeight()*.8f) break;
+                        // A leaf cluster is not a root. Only the physical lower footprint
+                        // can block a standing cell; the separate actor probe checks visual occlusion.
+                        if (trees.Contains(id) && sy<image.GetHeight()*.80f) break;
                         var projected=sprite.Position+(rect.Position+new Vector2(sx,sy))*sprite.Scale;
                         var logical=board.Projection.LogicalGroundPoint(projected+Vector2.Down*level*board.Projection.ElevationStep);
                         var bx=(int)MathF.Floor(logical.X/BoardProjection.TileSize);

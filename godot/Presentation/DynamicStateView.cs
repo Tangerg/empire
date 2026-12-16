@@ -121,7 +121,7 @@ public sealed class DynamicStateView
                     if (active && color is not null)
                         node.AddChild(surface ? CreateSurfaceOwnerMark(color) : CreateOwnerBanner(color, shadows, sceneArt?.OwnerStandard));
                 }
-                else
+                else if (sceneArt is null)
                 {
                     var fallback = Svg(StructureMarkup(structure, definition, active ? color : null), "RuleDerivedStructure");
                     // Svg's uncentered pixel offset anchors (16, 31) at the canonical contact.
@@ -130,6 +130,8 @@ public sealed class DynamicStateView
                     node.AddChild(fallback);
                     groundSprite = fallback;
                 }
+                else
+                    diagnostics.Add($"Structure {id}: missing authored art for {type}/{frame}; no drawn placeholder.");
                 if (active && (asset is not null || definition.GetProperty("targetable").GetBoolean()))
                 {
                     var gauge = CreateGauge(hp, maximum);

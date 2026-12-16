@@ -1,0 +1,236 @@
+{
+  "r13distant": {
+    "generation": "OpenAI ImageGen",
+    "image_brief": "远景林脊、白河弯和清晨光；不进入走格层。",
+    "width": 1672,
+    "height": 941,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "original_tool_png_sha256": "c720434d8aa729e9d0018b238ef207d06a5c73b96e512aa1310ef9a60aff8117",
+    "pixel_archive_sha256": "230b3950a3d1d0acf24d94da3d64014414ee56328d961c6a2015c95f40a0a325",
+    "runtime_crops": {
+      "valley-distant.jpg": "3fe1eefbb25912eb953f8d952861f7edf1b19faa2d40a6bb9f564726134d58c8"
+    }
+  },
+  "r13atlas": {
+    "generation": "OpenAI ImageGen",
+    "image_brief": "针叶林、金杨、桦树、连续瀑面、湿石和岸蕨。",
+    "width": 1536,
+    "height": 1024,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "original_tool_png_sha256": "c85b597749cbe3c4fb6eea8982512c78df2e719663ad25fed2a1088ec6880732",
+    "pixel_archive_sha256": "01947738ce06ec44f01d87aba2bb761f522a6d797f92225e009ff7da7d7da9b2",
+    "runtime_crops": {
+      "scenery-pines.png": "aadb29d023d4e8259a651eeb11afbafc4df2c49b378d0dbde70b14054e1558df",
+      "scenery-gold-aspen.png": "76673d25a9d1de012ba98e297297e86fe058bc261e12e41c0847bca95047cba8",
+      "scenery-spring-birch.png": "ba30463c59dbb49a7007bf480ffd663a82013dbfc6cb71c6d933043625f4bb80",
+      "scenery-waterfall.png": "acaa8a6e0d56eb53db202478ddbce8364a4325853f32e6c86599507f36174faf",
+      "scenery-water-rock.png": "22f7cf663a071b6c71dce8d2cb719f5934d2028e4be2780cc304c8bb2656b2e4",
+      "scenery-shore-ferns.png": "7fb603da58ecacd38c9c271184f7f1d8d8c613cc7acb37e7730e9b16b3117e68"
+    }
+  },
+  "r13cues": {
+    "generation": "OpenAI ImageGen",
+    "image_brief": "可选的遮挡落格和角色标记；点击区域不属于绘图。",
+    "width": 1536,
+    "height": 1024,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "original_tool_png_sha256": "10d6c2a21240f0891caecd87d699d23d060a5a748d53dc61eb63500a970de850",
+    "pixel_archive_sha256": "68b09cf4a4653ba10d1442482c8affd70c11e9e11a5ea2541e1237bc18db5c73",
+    "runtime_crops": {
+      "marker-move-stop.png": "b27f71777dce12398afa114e301bc1b2bdfe792151eb00d345ce68c9c94f6e43",
+      "marker-unit-cue.png": "3fc6f58b533a934fb6995a0de2585c99d67d0a0f9883f5b0fc5a5c0646ba7f8c"
+    }
+  },
+  "r13props": {
+    "generation": "OpenAI ImageGen",
+    "image_brief": "箱木、倒树、蕨草、金枫、睡莲、残柱、尖岩、灌丛、野花。",
+    "width": 1536,
+    "height": 1024,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "original_tool_png_sha256": "2c15e0d3c98aa7b5f5ff49a239336e552b03eb3c3db36c4961eed31e18227421",
+    "pixel_archive_sha256": "87950723af17b230fce5b8f687a95a47b284fabdec759226e650418e69037431",
+    "runtime_crops": {
+      "scenery-crates.png": "ea16f8b65bc1bd0f2a6a8324d28275af60458f631e31531b73070380cffa8344",
+      "scenery-fallen-log.png": "3090ade14b2e0b463eaffa716c688753d727052fc16894c950d543eadbb11b12",
+      "scenery-ferns.png": "2e5822d044679eebe0882f00360ec99f556b8163ebce638b2a48b75af83a5c2b",
+      "scenery-gold-maple.png": "99373ecbbb479559f87ecc2d42280dcd527d79535ae97bf5c3ba208db6374e5f",
+      "scenery-lilies.png": "41621cf9e05d4fb735ca3a33d01046d42130f6d9c3268f216a7bbd729faf049c",
+      "scenery-pillar.png": "615273fdb3af2edbd3abae1292686053fc10c1671acbb04f6300a6555ed344e5",
+      "scenery-spires.png": "783df728c229ae26d5cfe62f8a8abb5fba7b1b722a3b72356b560a4d0493c4af",
+      "scenery-underbrush.png": "56f2a442bc187291328bb4da0a67406a9845cb5cb9f6d28abdf3250aae81850b",
+      "scenery-wildflower-cluster.png": "84196e2f457b21a58c2b94626d4a3c149c40dc1236c4e050ecad196dcd2a79c8"
+    }
+  },
+  "r13site": {
+    "generation": "OpenAI ImageGen",
+    "image_brief": "接受两片符合低机位的残墙；坡岸与帐篷候选未用。",
+    "width": 1774,
+    "height": 887,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "original_tool_png_sha256": "0103d6afbc0dc36f3f6c0b5ef45d4013c0895f4393742ed3ab4010a0e99931c4",
+    "pixel_archive_sha256": "f4d5606041f6c73a16b884df6c37615346ebfe70ef087b54dac0e4c55703dc8c",
+    "runtime_crops": {
+      "scenery-vine-wall.png": "b903e5db27a0d2fc87def61043e6e86f97576f53d7c6c56d6424e3353102b202"
+    }
+  },
+  "r13terrain": {
+    "generation": "OpenAI ImageGen",
+    "image_brief": "岸缘、崖部、岸草与小岗棚，同一注册尺寸。",
+    "width": 1448,
+    "height": 1086,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "original_tool_png_sha256": "acfd5f2c10ad1e499bc709ea04d01eb4b6fec1271d46485ed4004fb3c434a49a",
+    "pixel_archive_sha256": "09d39971a7841874063740789acda75711005d714699cbcb87584ca1bd995784",
+    "runtime_crops": {
+      "scenery-bank-corner.png": "b9119822840a88c6a59b6419965dbf01374dff73022df54d5515f76d7f144fe1",
+      "scenery-bank-shelf.png": "12ffe396bbef28f4e27a9d655b9ed2d95d44cbcdd1b0e366509f566c1994e522",
+      "scenery-reeds.png": "3926db67e81530f7727c6e036c9e85a789020359b4eb43b6101bd4f6d0cb9bd3",
+      "scenery-bank-root-ledge.png": "824889cb0e551ec3ce5559ac8b5307e25e148e38ce049580964d2e66897aa6d7",
+      "scenery-cliff-corner.png": "a4516d7c171d1338a9abc29442e94b1f569324fd9bdd11d15f33a3c25cf7abf1",
+      "scenery-cliff-knob.png": "457a140c9585e630e584b6174e980c059454d532429c4b2c08bc7d7d51a762ca",
+      "scenery-cliff-lip.png": "495a050fa3bb587e40d703fe47c13fd8576d13c3938ac24cf8e224ef2dc9b166",
+      "scenery-cliff-roots.png": "cb946f191255017886a470926e6a39240e411c3a1eae0b562de7ae23d89c3e23",
+      "scenery-cliff-talus.png": "d9a889bbd7e5cce3354d7965c02a6786d4d0adebbf3cf1da091e7764775c484d",
+      "scenery-cliff-vines.png": "f0a9f5c801dc1f0c3c2c1922eb3e95ef134154967d5913c89297168eb5dd0061",
+      "scenery-shore-stones.png": "e037374129863d4e3d35bed554016140be8cdc6dd61bd3971e62009eea426185",
+      "scenery-shelter.png": "068c2738ce8eebe9e661893e0f4ef42cf525bb05437aaab5b480ed5c9fc0fb7d",
+      "scenery-bank-shallows.png": "9fff3985544dfceda6a6c2d4d6af4797ba783561c37705028af7e5d9c196e86f"
+    }
+  },
+  "r13cast": {
+    "generation": "OpenAI ImageGen",
+    "image_brief": "以项目旧肖像为角色参考：莱娅、托伦。",
+    "width": 1774,
+    "height": 887,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "original_tool_png_sha256": "98ba301b3bbf726d62fdf952ada4ebb4dd67076f49e8430445179606e861e07c",
+    "pixel_archive_sha256": "bcb5dfee4f05d1299646d540da2c32769d1e55123d2d5efd66db6a566e541ecd",
+    "runtime_crops": {
+      "redrawn-portrait-laiya.png": "e4372c182da09539063890a41f5a0e8d75200945fcad4129e8854fc8f9f617b3",
+      "redrawn-portrait-torren.png": "ba4cc60d56dc73ab9cca80a7ecc402ed28ac27c56ea86bc3c54e03a4879ced9d"
+    }
+  },
+  "r13cast_elin": {
+    "generation": "OpenAI ImageGen",
+    "image_brief": "以项目旧肖像为角色参考：艾琳、罗德里克。",
+    "width": 1774,
+    "height": 887,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "original_tool_png_sha256": "0ea84e4124e03a2b96ceb304dfb90da36db9d80c594f25fba377a417a113ad03",
+    "pixel_archive_sha256": "bcf32f654091c118a0f2b84a4357d12b8b562ce42b2e4438a77c36efd83699de",
+    "runtime_crops": {
+      "redrawn-portrait-elin.png": "85428e70592b7e1fcefc5e4826a9388b41f957e2feed57c7708d8a976cb94ae3",
+      "redrawn-portrait-roderick.png": "8b21adb4b2c0e3a0443dc022b7bd874b1adbc108b8759fa792cf218502cd5be2"
+    }
+  },
+  "r13cast_cleric": {
+    "generation": "OpenAI ImageGen",
+    "image_brief": "以项目旧肖像为角色参考：守墓人、灰旗卫士。",
+    "width": 1774,
+    "height": 887,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "original_tool_png_sha256": "2731dc9de8c942d5338850faba05b312751920e81b5fa738ef88a196fc25dcc3",
+    "pixel_archive_sha256": "062797b7be56182a69cc5bf91c7f897f39b07520537b8bdacd098cef96936f3b",
+    "runtime_crops": {
+      "redrawn-portrait-cleric.png": "5b6af8d4e1d703cb51aa039b5d513ff8de0115b81b7f7de44b31d679a9531173",
+      "redrawn-portrait-guard.png": "def9fd03f82c09cf58509d9d7b58e53f618bd72ae1a44bb5086e321ce6febef8"
+    }
+  },
+  "r13cast_scout": {
+    "generation": "OpenAI ImageGen",
+    "image_brief": "以项目旧肖像为角色参考：边境弓手、凯恩。",
+    "width": 1774,
+    "height": 887,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "original_tool_png_sha256": "942a611dd4ef964a1aa79ee6b88f194f2c199cb1b5be271c196f33817573e263",
+    "pixel_archive_sha256": "2c62908c1199bac78ab80d1b30497bf575969a2a737a5a2455d53411b5e519b6",
+    "runtime_crops": {
+      "redrawn-portrait-scout.png": "5629cb4f728f472bdbbcc058be282d2c1f6e910d7788766474cad3e93375ec16",
+      "redrawn-portrait-vanguard.png": "065331aeeed0630b3d5d76e903ea8c1c954734b82f8f158b15fe5826e11b7d63"
+    }
+  },
+  "r13laiya": {
+    "generation": "OpenAI ImageGen",
+    "image_brief": "莱娅基础动作母图；静置、反应、攻击、阵亡和庆祝。",
+    "width": 1448,
+    "height": 1086,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "original_tool_png_sha256": "a3921aaef26594bc676d27cce6d04e6bd6e0becd081c1e570825b5970921b19a",
+    "pixel_archive_sha256": "dc9afa4e371a2652200b4a8fa7c5e55e96d699b119bc2ba6c5224916274a6910",
+    "runtime_crops": {
+      "redrawn-laiya-actor.png": "85a5b2f38284ba062f77f237b216ac073ab15b03976c9e88c0ecbbe341cd6ed5"
+    }
+  },
+  "r13walk": {
+    "generation": "OpenAI ImageGen",
+    "image_brief": "莱娅另生成的两张有明显迈步的动作；同一输出的 walk-a、walk-b。",
+    "width": 1774,
+    "height": 887,
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "original_tool_png_sha256": "2ef126b2a05416e869ba40f3be6a5575ade89002a5e590a0dc1a7dca31720c78",
+    "pixel_archive_sha256": "e4f7259012857a7e117aba39d9fe4fea58d70f5aafe98910fbb49005e0bc1a0c",
+    "runtime_crops": {
+      "redrawn-laiya-actor.png": "85a5b2f38284ba062f77f237b216ac073ab15b03976c9e88c0ecbbe341cd6ed5"
+    }
+  }
+}

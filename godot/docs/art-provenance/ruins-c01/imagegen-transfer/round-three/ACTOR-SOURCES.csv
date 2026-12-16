@@ -1,0 +1,13 @@
+﻿首关开局槽,兵种,实际角色动作表,动作美术来源,指定肖像,肖像来源
+campaign-laiya,c01.laiya,res://assets/ruins-c01/imagegen/redrawn-laiya-actor.png,本轮 ImageGen,res://assets/ruins-c01/imagegen/redrawn-portrait-laiya.png,本轮 ImageGen；以项目原人物为参考
+campaign-torren,c01.swordsman,res://assets/ruins-c01/torren-foot.png,旧 ImageGen 母图或原哈希有档,res://assets/ruins-c01/imagegen/redrawn-portrait-torren.png,本轮 ImageGen；以项目原人物为参考
+campaign-elin,c01.archer,res://assets/ruins-c01/elin-archer.png,旧 ImageGen 母图或原哈希有档,res://assets/ruins-c01/imagegen/redrawn-portrait-elin.png,本轮 ImageGen；以项目原人物为参考
+field-cleric,c01.gravekeeper,res://assets/ruins-c01/healer.png,实际使用，旧来源待核,res://assets/ruins-c01/imagegen/redrawn-portrait-cleric.png,本轮 ImageGen；以项目原人物为参考
+roderick-reserve,c01.roderick,res://assets/ruins-c01/roderick-mounted.png,旧 ImageGen 母图或原哈希有档,res://assets/ruins-c01/imagegen/redrawn-portrait-roderick.png,本轮 ImageGen；以项目原人物为参考
+ridge-scout,c01.archer,res://assets/ruins-c01/archer.png,实际使用，旧来源待核,res://assets/ruins-c01/imagegen/redrawn-portrait-scout.png,本轮 ImageGen；以项目原人物为参考
+ridge-guard,c01.banner-guard,res://assets/ruins-c01/guard.png,实际使用，旧来源待核,res://assets/ruins-c01/imagegen/redrawn-portrait-guard.png,本轮 ImageGen；以项目原人物为参考
+vanguard-1,c01.legion-shield,res://assets/ruins-c01/red-guard.png,实际使用，旧来源待核,,无本关显式肖像，按运行时精灵帧取像
+vanguard-2,c01.swordsman,res://assets/ruins-c01/red-knight.png,实际使用，旧来源待核,,无本关显式肖像，按运行时精灵帧取像
+vanguard-archer,c01.archer,res://assets/ruins-c01/red-archer.png,实际使用，旧来源待核,,无本关显式肖像，按运行时精灵帧取像
+vanguard-cain,c01.cain,res://assets/ruins-c01/enemy-commander.png,实际使用，旧来源待核,res://assets/ruins-c01/imagegen/redrawn-portrait-vanguard.png,本轮 ImageGen；以项目原人物为参考
+camp-bow,c01.archer,res://assets/ruins-c01/red-archer.png,实际使用，旧来源待核,,无本关显式肖像，按运行时精灵帧取像

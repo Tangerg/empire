@@ -3,7 +3,7 @@
     {
       "id": "ruins-c01-c01-unit-banner-guard-captain",
       "topicId": "C01-UNIT-BANNER-GUARD",
-      "resourcePath": "res://assets/ruins-c01/commander.png",
+      "resourcePath": "res://assets/ruins-c01/imagegen/redrawn-laiya-actor.png",
       "pixelDensity": 1,
       "frames": 12,
       "frameOrder": [
@@ -25,7 +25,7 @@
       "presentationScale": 0.5,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "00a18cc82e4ee0835130a4848188eb2fa41d135e92afe83a3503fe2b34353d03",
+      "sha256": "85a5b2f38284ba062f77f237b216ac073ab15b03976c9e88c0ecbbe341cd6ed5",
       "frameRegions": [
         [
           0,
@@ -2456,13 +2456,13 @@
     }
   },
   "portraits": {
-    "campaign-laiya": "res://assets/ruins-c01/portrait-laiya.png",
-    "campaign-torren": "res://assets/ruins-c01/portrait-torren.png",
-    "campaign-elin": "res://assets/ruins-c01/portrait-elin.png",
-    "field-cleric": "res://assets/ruins-c01/portrait-cleric.png",
-    "roderick-reserve": "res://assets/ruins-c01/portrait-roderick.png",
-    "ridge-scout": "res://assets/ruins-c01/portrait-scout.png",
-    "ridge-guard": "res://assets/ruins-c01/portrait-guard.png",
-    "vanguard-cain": "res://assets/ruins-c01/portrait-vanguard.png"
+    "campaign-laiya": "res://assets/ruins-c01/imagegen/redrawn-portrait-laiya.png",
+    "campaign-torren": "res://assets/ruins-c01/imagegen/redrawn-portrait-torren.png",
+    "campaign-elin": "res://assets/ruins-c01/imagegen/redrawn-portrait-elin.png",
+    "field-cleric": "res://assets/ruins-c01/imagegen/redrawn-portrait-cleric.png",
+    "roderick-reserve": "res://assets/ruins-c01/imagegen/redrawn-portrait-roderick.png",
+    "ridge-scout": "res://assets/ruins-c01/imagegen/redrawn-portrait-scout.png",
+    "ridge-guard": "res://assets/ruins-c01/imagegen/redrawn-portrait-guard.png",
+    "vanguard-cain": "res://assets/ruins-c01/imagegen/redrawn-portrait-vanguard.png"
   }
 }

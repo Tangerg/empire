@@ -18,7 +18,8 @@ public partial class BoardView
         try
         {
             playback.Effects.AddChild(effect);
-            RuntimeAsset? art = topic is null ? null : _assets!.ResolveEffect(topic);
+            var designed = _scene?.BattleArt;
+            RuntimeAsset? art = topic is null || designed is not null ? null : _assets!.ResolveEffect(topic);
             Sprite2D? sprite = art is null ? null : _assets!.CreateSpriteAtFrame(art, 0);
             if (sprite is not null)
             {
@@ -27,7 +28,6 @@ public partial class BoardView
                 effect.AddChild(sprite);
             }
             var cartoon = _scene?.CartoonGroundPath is not null;
-            var designed = _scene?.BattleArt;
             Sprite2D? authored = null;
             if (designed is not null)
             {

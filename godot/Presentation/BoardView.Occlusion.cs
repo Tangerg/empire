@@ -11,7 +11,9 @@ namespace Empire.Presentation;
 public partial class BoardView
 {
     private const float CueRadius = 10;
-    private readonly List<(Polygon2D Marker, BoardCell Cell)> _movePins = new();
+    private static readonly Vector2[] MoveHit = [new(-6,-1), new(-2,-5), new(2,-5), new(6,-1), new(6,1), new(0,5), new(-6,1)];
+    private static readonly Vector2[] UnitCueHit = [new(-7,-9), new(7,-9), new(7,5), new(0,10), new(-7,5)];
+    private readonly List<(Node2D Marker, BoardCell Cell)> _movePins = new();
     private IReadOnlyList<BoardCell> _pinStops = Array.Empty<BoardCell>();
 
     // Standing figures may cover an entire rear diamond. Give only a legal,
@@ -30,21 +32,25 @@ public partial class BoardView
             var at = Projection.CellCenter(ground);
             if (Projection.Pick(at)?.Cell != ground || PickScene(at) is not { Kind: TacticalHitKind.Unit } hit
                 || hit.Cell == cell) continue;
-            var pin = new Polygon2D
+            Node2D pin;
+            if (_scene?.BattleArt?.Markers?.MovePin is { } path)
+                pin = CueSprite(path, new(13, 11), at);
+            else
             {
-                Name = $"MovePin_{cell.X}_{cell.Y}",
-                Position = at, ZAsRelative = false, ZIndex = 2046,
-                Polygon = [new(-6,-1), new(-2,-5), new(2,-5), new(6,-1), new(6,1), new(0,5), new(-6,1)],
-                Color = new Color("#0f3145")
-            };
-            pin.AddChild(new Polygon2D
-            {
-                Polygon = [new(-5,0),new(0,-4),new(5,0),new(0,4)], Color = new Color("#83e9ef")
-            });
-            pin.AddChild(new Polygon2D
-            {
-                Polygon = [new(-3,0),new(0,-2),new(3,0),new(0,2)], Color = new Color("#15506d")
-            });
+                var classic = new Polygon2D { Position = at, Polygon = MoveHit, Color = new Color("#0f3145") };
+                classic.AddChild(new Polygon2D
+                {
+                    Polygon = [new(-5,0),new(0,-4),new(5,0),new(0,4)], Color = new Color("#83e9ef")
+                });
+                classic.AddChild(new Polygon2D
+                {
+                    Polygon = [new(-3,0),new(0,-2),new(3,0),new(0,2)], Color = new Color("#15506d")
+                });
+                pin = classic;
+            }
+            pin.Name = $"MovePin_{cell.X}_{cell.Y}";
+            pin.ZAsRelative = false;
+            pin.ZIndex = 2046;
             _projection.AddChild(pin);
             _movePins.Add((pin, cell));
         }
@@ -53,7 +59,7 @@ public partial class BoardView
     private TacticalHit? PickMovePin(Vector2 point)
     {
         foreach (var (marker, cell) in _movePins)
-            if (marker.IsVisibleInTree() && Geometry2D.IsPointInPolygon(point - marker.Position, marker.Polygon))
+            if (marker.IsVisibleInTree() && Geometry2D.IsPointInPolygon(point - marker.Position, MoveHit))
                 return TacticalHit.Ground(cell);
         return null;
     }
@@ -66,7 +72,7 @@ public partial class BoardView
     private readonly Dictionary<string, OcclusionLayout> _occlusionPoses = new(StringComparer.Ordinal);
     private readonly Queue<string> _occlusionPoseOrder = new();
     private Transform2D? _occlusionPoseTransform;
-    private readonly List<(Polygon2D Marker, Coord Cell, int UnitId)> _unitCues = new();
+    private readonly List<(Node2D Marker, Coord Cell, int UnitId)> _unitCues = new();
     private Node2D? _cueLayer;
     private IReadOnlyDictionary<int, Color>? _occlusionColors;
     private IReadOnlyList<string> _projectionDiagnostics = Array.Empty<string>();
@@ -178,13 +184,10 @@ public partial class BoardView
         _projection!.AddChild(_cueLayer);
         foreach (var cue in layout.Cues)
         {
-            var marker = new Polygon2D
-            {
-                Name = $"UnitCue_{cue.UnitId}",
-                Position = cue.Center,
-                Polygon = [new(-7, -9), new(7, -9), new(7, 5), new(0, 10), new(-7, 5)],
-                Color = colors[cue.Owner]
-            };
+            Node2D marker = _scene?.BattleArt?.Markers?.UnitCue is { } path
+                ? CueSprite(path, new(14, 19), cue.Center, colors[cue.Owner].Lightened(.46f))
+                : ClassicUnitCue(cue.Center, colors[cue.Owner]);
+            marker.Name = $"UnitCue_{cue.UnitId}";
             var leader = new Line2D
             {
                 Name = $"UnitCueLeader_{cue.UnitId}",
@@ -195,22 +198,38 @@ public partial class BoardView
             };
             _cueLayer.AddChild(leader);
             _cueLayer.AddChild(marker);
-            marker.AddChild(new Line2D
-            {
-                Points = marker.Polygon.Append(marker.Polygon[0]).ToArray(),
-                Width = 1.1f,
-                DefaultColor = new Color(0.88f, 0.82f, 0.64f),
-                Antialiased = true
-            });
-            marker.AddChild(new Polygon2D
-            {
-                Position = new(0, -3),
-                Color = Colors.White,
-                Polygon = Enumerable.Range(0, 16).Select(index => Vector2.FromAngle(index * Mathf.Tau / 16) * 2.5f).ToArray()
-            });
-            marker.AddChild(new Polygon2D { Color = Colors.White, Polygon = [new(-3.5f, 4), new(-2.5f, .5f), new(2.5f, .5f), new(3.5f, 4)] });
             _unitCues.Add((marker, cue.Cell, cue.UnitId));
         }
+    }
+
+    private static Sprite2D CueSprite(string path, Vector2 size, Vector2 position, Color? tint = null)
+    {
+        var texture = GD.Load<Texture2D>(path) ?? throw new InvalidOperationException($"Missing authored waypoint or unit cue: {path}");
+        return new Sprite2D
+        {
+            Position = position, Texture = texture, Scale = size / texture.GetSize(),
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest, Modulate = tint ?? Colors.White
+        };
+    }
+
+    private static Polygon2D ClassicUnitCue(Vector2 position, Color color)
+    {
+        var marker = new Polygon2D { Position = position, Polygon = UnitCueHit, Color = color };
+        marker.AddChild(new Line2D
+        {
+            Points = marker.Polygon.Append(marker.Polygon[0]).ToArray(),
+            Width = 1.1f,
+            DefaultColor = new Color(0.88f, 0.82f, 0.64f),
+            Antialiased = true
+        });
+        marker.AddChild(new Polygon2D
+        {
+            Position = new(0, -3),
+            Color = Colors.White,
+            Polygon = Enumerable.Range(0, 16).Select(index => Vector2.FromAngle(index * Mathf.Tau / 16) * 2.5f).ToArray()
+        });
+        marker.AddChild(new Polygon2D { Color = Colors.White, Polygon = [new(-3.5f, 4), new(-2.5f, .5f), new(2.5f, .5f), new(3.5f, 4)] });
+        return marker;
     }
 
     private bool CueFits(Vector2 center, IReadOnlyList<(StandingVisual Visual, Rect2 Bounds)> blockers,
@@ -242,7 +261,7 @@ public partial class BoardView
             return null;
         var global = ToGlobal(fieldPoint);
         foreach (var (marker, cell, id) in _unitCues)
-            if (marker.IsVisibleInTree() && Geometry2D.IsPointInPolygon(marker.ToLocal(global), marker.Polygon))
+            if (marker.IsVisibleInTree() && Geometry2D.IsPointInPolygon(_cueLayer.ToLocal(global) - marker.Position, UnitCueHit))
                 return CueBlocked(global) ? null : TacticalHit.Unit(new(cell.X, cell.Y), id);
         return null;
     }

@@ -613,7 +613,8 @@ public partial class GrayFlagGame : Node
             return;
         }
         var dialog = new AcceptDialog { Title = text.Format("ui.application.title"), DialogText = message };
-        CampaignUiStyle.ConfigureDialog(dialog, text.Format("ui.common.close"));
+        CampaignUiStyle.ConfigureDialog(dialog, text.Format("ui.common.close"),
+            field: view is CampaignMenuScreen || view is StoryScreen story && story.PresentedStory?.Shell.Art.Cast is not null);
         dialog.Confirmed += dialog.QueueFree;
         dialog.Canceled += dialog.QueueFree;
         dialog.CloseRequested += dialog.QueueFree;

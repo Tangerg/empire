@@ -20,16 +20,10 @@
   "pixelGroundPath": "res://data/ruins-c01-ground.json",
   "actorArtPath": "res://data/ruins-c01-actors.json",
   "boardDecorationPath": "res://data/ruins-c01-board-decorations.json",
-  "backdropPath": "res://assets/ruins-c01/backdrop.png",
+  "backdropPath": "res://assets/ruins-c01/imagegen/valley-distant.jpg",
   "stageLensPath": "res://assets/ruins-c01/stage_lens.gdshader",
   "lanternTrigger": "light-ferry",
   "occludedMovePins": true,
-  "backdropRegion": [
-    240,
-    270,
-    1120,
-    630
-  ],
   "placements": [
     {
       "id": "ruins-c01-gatehouse",
@@ -141,10 +135,10 @@
     },
     {
       "id": "ruins-c01-gold-maple",
-      "x": 20.8,
-      "y": 9.9,
+      "x": 20.96,
+      "y": 9.98,
       "layer": "under-units",
-      "scale": 0.95,
+      "scale": 0.77,
       "flip": false,
       "standingShadow": true
     },
@@ -375,8 +369,8 @@
     },
     {
       "id": "ruins-c01-gold-aspen",
-      "x": 14.9,
-      "y": 22.6,
+      "x": 14.88,
+      "y": 22.84,
       "layer": "under-units",
       "scale": 0.75,
       "flip": false,
@@ -438,8 +432,8 @@
     },
     {
       "id": "ruins-c01-spring-birch",
-      "x": 26.6,
-      "y": 13.1,
+      "x": 27.12,
+      "y": 13.27,
       "layer": "under-units",
       "scale": 0.9,
       "flip": false,
@@ -1068,7 +1062,7 @@
     },
     {
       "id": "ruins-c01-fallen-log",
-      "x": 5.0,
+      "x": 5.22,
       "y": 18.7,
       "layer": "under-units",
       "scale": 0.85,
@@ -1215,7 +1209,9 @@
       "objective": "res://assets/ruins-c01/imagegen/marker-objective.png",
       "evidence": "res://assets/ruins-c01/imagegen/marker-evidence.png",
       "fallen": "res://assets/ruins-c01/imagegen/marker-fallen.png",
-      "transport": "res://assets/ruins-c01/imagegen/marker-transport.png"
+      "transport": "res://assets/ruins-c01/imagegen/marker-transport.png",
+      "movePin": "res://assets/ruins-c01/imagegen/marker-move-stop.png",
+      "unitCue": "res://assets/ruins-c01/imagegen/marker-unit-cue.png"
     }
   }
 }
