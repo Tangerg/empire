@@ -32,6 +32,7 @@ public partial class BattleScreen : Control
     private MiniatureBoardView? _miniature;
     private readonly Control _mapArea;
     private readonly StageLens _lens = new();
+    private ColorRect _fieldBackdrop = null!;
     private TextureRect _landscapeBackdrop = null!;
     private readonly Node2D _world;
     private readonly Control _viewportFeedback;
@@ -354,6 +355,26 @@ public partial class BattleScreen : Control
             openingSpan: authoredScene.OpeningSpan);
         _gestures = new BattlefieldGestures(new(ProjectMapPoint, PressField, HoverField, () => HoverField(null), delta => { _camera?.Pan(delta); ApplyCamera(); }, notches => QueueZoom(notches * .1)));
         ResizeCamera();
+    }
+
+    internal async Task<Texture2D?> CaptureFinishedField()
+    {
+        SetApplicationBusy(true);
+        _systemMenu.Hide();
+        _battleLogDialog.Hide();
+        _restartConfirmation.Hide();
+        DismissCampConfirmation();
+        foreach (var node in GetChildren().OfType<CanvasItem>())
+            if (node != _fieldBackdrop && node != _landscapeBackdrop && node != _mapArea)
+                node.Hide();
+        _viewportFeedback.Hide();
+        _overlay.Hide();
+
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        if (!GodotObject.IsInstanceValid(this) || !IsInsideTree())
+            return null;
+        using var frame = GetViewport().GetTexture().GetImage();
+        return frame is not null && !frame.IsEmpty() ? ImageTexture.CreateFromImage(frame) : null;
     }
 
     public void ConfigureGround(BoardGroundFactory createGround)
@@ -747,16 +768,16 @@ public partial class BattleScreen : Control
         Theme = TacticalHudStyle.Create();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         // Material layers use negative world depths; a default-Z UI backdrop would cover them.
-        var background = new ColorRect
+        _fieldBackdrop = new ColorRect
         {
             Name = "Backdrop",
             Color = new Color("#151e19"),
             ZIndex = -4096,
             MouseFilter = MouseFilterEnum.Ignore
         };
-        background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(background);
-        MoveChild(background, 0);
+        _fieldBackdrop.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(_fieldBackdrop);
+        MoveChild(_fieldBackdrop, 0);
         _landscapeBackdrop = new TextureRect
         {
             Name = "LandscapeBackdrop", ZIndex = -4096, MouseFilter = MouseFilterEnum.Ignore,

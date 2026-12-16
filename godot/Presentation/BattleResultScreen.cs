@@ -13,7 +13,7 @@ public partial class BattleResultScreen : Control
     private int generation;
     private bool handled;
     private bool fieldArt;
-    private bool lightReport;
+    private bool lightChrome;
     private BoxContainer actions = null!;
     private CampaignShell? shell;
     private ConfirmationDialog? campConfirmation;
@@ -26,16 +26,16 @@ public partial class BattleResultScreen : Control
     }
 
     public void ShowCompletion(GameText text, string heading, string reason, bool victory, Action settle, Action retry, Action exit,
-        System.Collections.Generic.IReadOnlyList<string>? journal = null, bool field = false)
+        System.Collections.Generic.IReadOnlyList<string>? journal = null, bool field = false, Texture2D? completionFrame = null)
     {
         fieldArt = field;
-        var column = Begin(readingHint: text.Format("ui.campaign.reading_hint"));
+        var column = Begin(readingHint: text.Format("ui.campaign.reading_hint"), completionFrame: completionFrame);
         Line(column, heading, 36);
         Line(column, reason);
         AddJournal(column, journal, text.Format("ui.battle.log"));
         if (victory)
-            ActionButton(actions, "Settle", text.Format("ui.result.settle"), settle);
-        ActionButton(actions, "Retry", text.Format("ui.result.retry"), retry);
+            ActionButton(actions, "Settle", text.Format("ui.result.settle"), settle, primary: true);
+        ActionButton(actions, "Retry", text.Format("ui.result.retry"), retry, primary: !victory);
         Button exitButton = null!;
         exitButton = ActionButton(actions, "Exit", text.Format("ui.result.camp"), exit,
             commit => RequestCampExit(text, commit, exitButton));
@@ -61,7 +61,8 @@ public partial class BattleResultScreen : Control
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             FocusMode = FocusModeEnum.None
         };
-        if (fieldArt) CampaignUiStyle.FieldAction(button);
+        if (lightChrome) TacticalHudStyle.FieldVeilButton(button, 8);
+        else if (fieldArt) CampaignUiStyle.FieldAction(button);
         column.AddChild(button);
         column.AddChild(body);
         CampaignButtonActivation.Connect(this, button,
@@ -101,7 +102,7 @@ public partial class BattleResultScreen : Control
             }, button);
     }
 
-    private VBoxContainer Begin(CampaignShellView? shellView = null, Action? onExit = null, string readingHint = "", bool compact = false)
+    private VBoxContainer Begin(CampaignShellView? shellView = null, Action? onExit = null, string readingHint = "", bool compact = false, Texture2D? completionFrame = null)
     {
         Theme = CampaignUiStyle.Create();
         generation++;
@@ -115,7 +116,7 @@ public partial class BattleResultScreen : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         shell = null;
         readingScroll = null;
-        lightReport = compact;
+        lightChrome = compact || completionFrame is not null;
         if (shellView is not null)
         {
             ArgumentNullException.ThrowIfNull(onExit);
@@ -144,13 +145,32 @@ public partial class BattleResultScreen : Control
             actions = ActionRail(shell.Footer, compact);
             return content;
         }
-        var background = new ColorRect { Color = new Color("#25291f"), MouseFilter = MouseFilterEnum.Ignore };
+        Control background = completionFrame is { } frame
+            ? new TextureRect
+            {
+                Name = "CompletionBattlefield",
+                Texture = frame,
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.Scale,
+                MouseFilter = MouseFilterEnum.Ignore
+            }
+            : new ColorRect { Color = new Color("#25291f"), MouseFilter = MouseFilterEnum.Ignore };
         background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(background);
         var margin = new MarginContainer();
         margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach (var edge in new[] { "left", "right", "top", "bottom" })
-            margin.AddThemeConstantOverride($"margin_{edge}", 48);
+        if (completionFrame is not null)
+        {
+            margin.AnchorLeft = .24f;
+            margin.AnchorRight = .76f;
+            margin.AnchorTop = .59f;
+            margin.AddThemeConstantOverride("margin_bottom", 32);
+        }
+        else
+        {
+            foreach (var edge in new[] { "left", "right", "top", "bottom" })
+                margin.AddThemeConstantOverride($"margin_{edge}", 48);
+        }
         AddChild(margin);
         var layout = new VBoxContainer();
         layout.AddThemeConstantOverride("separation", 16);
@@ -165,7 +185,11 @@ public partial class BattleResultScreen : Control
         layout.AddChild(scroll);
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         column.AddThemeConstantOverride("separation", 22);
-        var card = new DispatchPanel { FieldStage = fieldArt, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        PanelContainer card = completionFrame is not null
+            ? new PanelContainer { Name = "CompletionCard", SizeFlagsHorizontal = SizeFlags.ExpandFill }
+            : new DispatchPanel { FieldStage = fieldArt, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        if (completionFrame is not null)
+            card.AddThemeStyleboxOverride("panel", TacticalHudStyle.FieldVeil("#192933df", 20));
         scroll.AddChild(card);
         card.AddChild(column);
         layout.AddChild(scroll.CreateReadingHint(readingHint));
@@ -184,6 +208,7 @@ public partial class BattleResultScreen : Control
             CustomMinimumSize = compact ? new Vector2(280, 0) : Vector2.Zero
         };
         surface.AddThemeStyleboxOverride("panel", compact ? TacticalHudStyle.FieldVeil("#11191f9e", 9)
+            : lightChrome ? TacticalHudStyle.FieldVeil("#17232ccd", 10)
             : fieldArt ? CampaignUiStyle.FieldFrame(16) : TacticalHudStyle.Panel("#30291f", 16));
         parent.AddChild(surface);
         var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -200,11 +225,11 @@ public partial class BattleResultScreen : Control
         column.AddChild(label);
     }
 
-    private Button ActionButton(BoxContainer column, string name, string text, Action action, Action<Action>? request = null)
+    private Button ActionButton(BoxContainer column, string name, string text, Action action, Action<Action>? request = null, bool primary = false)
     {
         var token = generation;
         var button = new Button { Name = name, Text = text, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 48) };
-        if (lightReport) TacticalHudStyle.FieldVeilButton(button, 10, prominent: name == "Proceed");
+        if (lightChrome) TacticalHudStyle.FieldVeilButton(button, 10, prominent: primary || name == "Proceed");
         else if (fieldArt) CampaignUiStyle.FieldAction(button, name is "Settle" or "Proceed");
         bool Current() => !handled && token == generation && IsInsideTree()
             && GodotObject.IsInstanceValid(button) && button.IsInsideTree() && campConfirmation is null;

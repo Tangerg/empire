@@ -114,7 +114,7 @@ public partial class GrayFlagGame : Node
 
     private void ProcessBattle(double nowMilliseconds)
     {
-        if (!IsInsideTree() || session is null)
+        if (!IsInsideTree() || session is null || (resultOffered && session.IsConcluded))
             return;
         if (screen is { } currentScreen)
         {
@@ -134,71 +134,78 @@ public partial class GrayFlagGame : Node
         }
         if (session.IsConcluded)
         {
-            if (!resultOffered)
-            {
-                var expectedSession = session;
-                var report = campaign.BattleSummary();
-                var journal = screen?.RecentMessages.ToArray() ?? Array.Empty<string>();
-                var result = new BattleResultScreen();
-                screen = null;
-                SetView(result);
-                var state = expectedSession.Snapshot();
-                var twinHills = state["levelId"]!.GetValue<string>() == "c01-01";
-                var headingKey = state["conclusion"]!["team"] is null
-                    ? "battle.result.draw"
-                    : report.Outcome == "victory" ? "battle.result.victory" : "battle.result.defeat";
-                result.ShowCompletion(text, text.Format(headingKey),
-                    battleText.DescribeConclusion(Empire.Core.Determinism.EcmaJson.ToElement(state)), report.Outcome == "victory",
-                    () =>
-                    {
-                        if (!ReferenceEquals(session, expectedSession) || !ReferenceEquals(view, result))
-                            return;
-                        var openingHealth = campaign.OpeningRosterHealth();
-                        campaign.FinishBattle();
-                        session = null;
-                        var saved = TryPersistCampaign();
-                        var summary = new BattleResultScreen();
-                        SetView(summary);
-                        var stateAfter = campaign.Snapshot();
-                        var rosterResult = CampaignRosterResult.Create(text, presentationText.IdentityNameKeys,
-                            openingHealth, Empire.Core.Determinism.EcmaJson.ToElement(stateAfter));
-                        var summaryShell = BattleResultScreen.SummaryShell(
-                            NarrativeContext.FromCampaign(text, portraits, narrative, stateAfter), report.Summary.Chapter, twinHills);
-                        summary.ShowResult("victory", report.Summary,
-                            () =>
-                            {
-                                if (ReferenceEquals(view, summary))
-                                    ShowNode();
-                            },
-                            summaryShell,
-                            () =>
-                            {
-                                if (ReferenceEquals(view, summary))
-                                    ShowMenu();
-                            },
-                            rosterResult, field: twinHills);
-                        if (!saved)
-                            Notify(text.Format("error.campaign.settlement_save_failed"));
-                    },
-                    () =>
-                    {
-                        if (!ReferenceEquals(session, expectedSession) || !ReferenceEquals(view, result))
-                            return;
-                        campaign.RestartBattle();
-                        resultOffered = false;
-                        ShowBattle("");
-                    },
-                    () =>
-                    {
-                        if (ReferenceEquals(session, expectedSession)
-                            && ReferenceEquals(view, result))
-                            ExitBattle();
-                    }, journal, field: twinHills);
-                resultOffered = true;
-            }
-            return;
+            resultOffered = true;
+            ShowBattleCompletion(session, screen);
         }
+    }
 
+    private async void ShowBattleCompletion(GrayFlagSession expectedSession, BattleScreen? finishedScreen)
+    {
+        var report = campaign.BattleSummary();
+        var journal = finishedScreen?.RecentMessages.ToArray() ?? Array.Empty<string>();
+        var state = expectedSession.Snapshot();
+        var twinHills = state["levelId"]!.GetValue<string>() == "c01-01";
+        Texture2D? completionFrame = null;
+        if (twinHills && finishedScreen is not null && DisplayServer.GetName() != "headless")
+        {
+            DismissViewNotices();
+            completionFrame = await finishedScreen.CaptureFinishedField();
+            if (!IsInsideTree() || !ReferenceEquals(session, expectedSession) || !ReferenceEquals(screen, finishedScreen))
+                return;
+        }
+        var result = new BattleResultScreen();
+        screen = null;
+        SetView(result);
+        var headingKey = state["conclusion"]!["team"] is null
+            ? "battle.result.draw"
+            : report.Outcome == "victory" ? "battle.result.victory" : "battle.result.defeat";
+        result.ShowCompletion(text, text.Format(headingKey),
+            battleText.DescribeConclusion(Empire.Core.Determinism.EcmaJson.ToElement(state)), report.Outcome == "victory",
+            () =>
+            {
+                if (!ReferenceEquals(session, expectedSession) || !ReferenceEquals(view, result))
+                    return;
+                var openingHealth = campaign.OpeningRosterHealth();
+                campaign.FinishBattle();
+                session = null;
+                var saved = TryPersistCampaign();
+                var summary = new BattleResultScreen();
+                SetView(summary);
+                var stateAfter = campaign.Snapshot();
+                var rosterResult = CampaignRosterResult.Create(text, presentationText.IdentityNameKeys,
+                    openingHealth, Empire.Core.Determinism.EcmaJson.ToElement(stateAfter));
+                var summaryShell = BattleResultScreen.SummaryShell(
+                    NarrativeContext.FromCampaign(text, portraits, narrative, stateAfter), report.Summary.Chapter, twinHills);
+                summary.ShowResult("victory", report.Summary,
+                    () =>
+                    {
+                        if (ReferenceEquals(view, summary))
+                            ShowNode();
+                    },
+                    summaryShell,
+                    () =>
+                    {
+                        if (ReferenceEquals(view, summary))
+                            ShowMenu();
+                    },
+                    rosterResult, field: twinHills);
+                if (!saved)
+                    Notify(text.Format("error.campaign.settlement_save_failed"));
+            },
+            () =>
+            {
+                if (!ReferenceEquals(session, expectedSession) || !ReferenceEquals(view, result))
+                    return;
+                campaign.RestartBattle();
+                resultOffered = false;
+                ShowBattle("");
+            },
+            () =>
+            {
+                if (ReferenceEquals(session, expectedSession)
+                    && ReferenceEquals(view, result))
+                    ExitBattle();
+            }, journal, field: twinHills, completionFrame: completionFrame);
     }
 
     public override void _UnhandledKeyInput(InputEvent input)
