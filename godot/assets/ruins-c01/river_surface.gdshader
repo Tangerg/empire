@@ -58,6 +58,24 @@ vec3 flowing_foam(vec2 uv) {
     return mix(a.rgb * a.a, b.rgb * b.a, fract(coordinate));
 }
 
+float reflected_bank_depth(vec2 uv, float h) {
+    return smoothstep(1.7, 8.0, texture(relief, uv).g * 255.0 - h);
+}
+
+float reflected_bank_coverage(vec2 uv, float h) {
+    // Resolve only the surveyed edge of the reflected silhouette. Comparing
+    // each depth before mixing keeps rock sticking out of the water from
+    // producing a bright in-between height or smearing the authored foamy texels.
+    vec2 size = vec2(textureSize(relief, 0));
+    vec2 q = uv * size - .5;
+    vec2 origin = (floor(q) + .5) / size;
+    vec2 dx = vec2(1. / size.x, 0.);
+    vec2 dy = vec2(0., 1. / size.y);
+    vec2 weight = coverage_weight(q);
+    return mix(mix(reflected_bank_depth(origin, h), reflected_bank_depth(origin + dx, h), weight.x),
+               mix(reflected_bank_depth(origin + dy, h), reflected_bank_depth(origin + dx + dy, h), weight.x), weight.y);
+}
+
 vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float contact, float sun, vec2 course) {
     float t = TIME;
     vec2 screen = vec2(dot(plane_axis_x, p), dot(plane_axis_y, p));
@@ -76,7 +94,7 @@ vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float co
         return current * vec3(.54, .61, .74) + foam * vec3(.062, .10, .13);
     }
     vec2 warp = ripple * vec2(1.9,2.7) + vec2(islands, -islands);
-    float bank = smoothstep(1.7, 8.0, texture(relief, mirror + warp / (logical_size + light_border * 2.0)).g * 255.0 - h);
+    float bank = reflected_bank_coverage(mirror + warp / (logical_size + light_border * 2.0), h);
     vec3 sky = vec3(0.42,0.73,0.84) + vec3(.31,.15,.05) * smoothstep(-0.3,0.9, sin(p.x * 0.017 - p.y * 0.016));
     vec3 reflected = mix(sky,vec3(.028,.126,.202),bank);
     vec3 water = mix(current,reflected * vec3(.86,.85,.82),.23);
