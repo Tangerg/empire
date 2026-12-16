@@ -539,6 +539,36 @@ counts remain valid when continuing a save. The application envelope is schema 4
 and admits only its current nested battle format. See
 `godot/docs/ACTION-PRESENTATION.md` for timing, cancellation and visibility.
 
+## Native Godot actor refresh
+
+`BattleCapabilities.ActorRefreshSystems` is an engine-local, ordered rules registry.
+The default rules plugin contributes the registry. A named, versioned plugin
+declares that capability in `requiresCapabilities`, then calls
+`context.Require(BattleCapabilities.ActorRefreshSystems).Register(system)`.
+A replacement declares the override and uses `context.Replace` with a cloned,
+modified registry. The factory seals registration before play. Systems run by
+ascending finite priority, then ordinal id, not by installation order.
+
+- `BattleLifecycle` captures the ordered ids in the side or initiative turn
+  after due casts. It resolves overlays, statuses and the existing income phase
+  first. `ActorRefresh.Resolve` looks each id up again, skipping departed or
+  transferred actors, then finishes before the scenario's turn-start hook.
+- Each system sees value-only `ActorRefreshComponents` (identity, owner,
+  location, action clock and recovery source) and the previous `RefreshRequest`.
+  Core cooldown (100), readiness (200) and site recovery (300) propose changes.
+  Contributions must be pure: no stored counters, battle draft or event channel.
+  The projections are ephemeral, not a second mutable world or save format.
+- `ActorRefresh` validates proposals, including the unresolved cast lock, then
+  commits once per actor in the existing battle transaction. Invalid proposals
+  reject the entire action. `TacticalCell.RecoveryRate` owns site eligibility;
+  `UnitHealth` owns the HP bound and change. Only a positive applied gain emits
+  one `regen`. The HUD's `PreviewRecovery` runs the same plan at a proposed
+  stop, using current HP and the spent action after a wait. It does not simulate
+  future actions or status ticks.
+
+See [the native refresh checks](../godot/Empire.Core.Tests/ActorRefreshChecks.cs)
+for composed, reordered rules, admission, rollback, undo and replay examples.
+
 ## Native Godot health ownership
 
 The earlier TypeScript tables retain their original scope. In the native
@@ -560,7 +590,7 @@ disposition and the other unit fields have separate owners and scope.
   existing receipt clock. The full receipt remains the result-window gate. Current
   celebration bindings hold trusted idle art for the old 220 ms terminal beat;
   they are static placeholders, not newly accepted artwork.
-- Registered healing abilities and `BattleLifecycle` use `UnitHealth.Heal`.
+- Registered healing abilities and `ActorRefresh` use `UnitHealth.Heal`.
   `TacticalCell.Heal` owns the battlefield's terrain/overlay healing read fact.
   Owner-turn recovery feedback reads the emitted actual `regen` amount; text and
   animation share the two-snapshot visibility policy, without writing health.

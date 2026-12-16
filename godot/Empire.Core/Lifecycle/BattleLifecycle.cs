@@ -9,7 +9,7 @@ using static Empire.Core.Lifecycle.TurnOrderSystem;
 namespace Empire.Core.Lifecycle;
 
 public sealed record BattleLifecycleRules(ReadOnlyContent Content, TurnOrderSystem Turns, ScenarioSystem Scenarios,
-    VictorySystem Victory, ILifecycleEffects Effects, BattleResources Resources, StatusLifecycle Statuses);
+    VictorySystem Victory, ILifecycleEffects Effects, BattleResources Resources, StatusLifecycle Statuses, ActorRefresh Refresh);
 
 /// <summary>Owns phase, round and actor-turn transitions. The caller's emitter owns event counting.</summary>
 public sealed class BattleLifecycle
@@ -21,6 +21,7 @@ public sealed class BattleLifecycle
     private readonly ILifecycleEffects effects;
     private readonly BattleResources resources;
     private readonly StatusLifecycle statuses;
+    private readonly ActorRefresh refresh;
     public TurnOrderSystem Turns
     {
         get;
@@ -43,6 +44,7 @@ public sealed class BattleLifecycle
         effects = rules.Effects;
         resources = rules.Resources;
         statuses = rules.Statuses;
+        refresh = rules.Refresh;
         Turns = rules.Turns;
         Scenarios = rules.Scenarios;
         Victory = rules.Victory;
@@ -131,15 +133,15 @@ public sealed class BattleLifecycle
         if (active is not null)
             started["activeUnit"] = active.DeepClone();
         emit(started);
+        var actors = scope.Select(unit => Integer(unit, "id")).ToArray();
         ApplyOverlayStatuses(scope);
-        ResolveStatuses(scope);
+        statuses.Resolve(state, scope, emit);
         if (active is null)
             OpenRoundFor(owner);
         else if (roundAdvanced)
             foreach (var player in Players(state).Where(player => IsTrue(player["alive"])))
                 OpenRoundFor(Integer(player, "id"));
-        foreach (var unit in scope)
-            RefreshActor(unit, owner);
+        refresh.Resolve(state, owner, actors, emit);
         Scenarios.Run(state, "turnStart", emit);
     }
 
@@ -165,40 +167,14 @@ public sealed class BattleLifecycle
         }
     }
 
-    private void RefreshActor(JsonObject unit, int owner)
-    {
-        foreach (var pair in Object(unit["weaponState"], "weapon state"))
-        {
-            var runtime = Object(pair.Value, "weapon runtime");
-            runtime["cooldownRemaining"] = Math.Max(0, Number(runtime["cooldownRemaining"], "cooldown") - 1);
-        }
-        if (!Objects(state["pendingCasts"], "pendingCasts").Any(cast => Integer(cast, "caster") == Integer(unit, "id")))
-            unit["done"] = false;
-        var battlefield = new TacticalBattlefield(state, content);
-        var cell = battlefield.Cell(TacticalQueries.Position(unit));
-        var rate = cell.RecoveryRate(owner);
-        if (rate <= 0)
-            return;
-        var healed = new UnitHealth(catalog, unit).Heal(rate);
-        if (healed > 0)
-            emit(new JsonObject { ["type"] = "regen", ["unit"] = Integer(unit, "id"), ["amount"] = healed });
-    }
-
     private void AdvanceOverlayRound() => Empire.Core.Terrain.BattleOverlays.AdvanceRound(state, emit);
-
-    private IEnumerable<JsonObject> OverlaysAt(JsonObject unit) => Objects(Object(state["scenario"], "scenario")["overlays"], "overlays")
-        .Where(overlay => Objects(overlay["cells"], "overlay cells").Any(cell => Empire.Core.Scenario.ScenarioSelection.SameCell(cell, unit)));
 
     private void ApplyOverlayStatuses(IEnumerable<JsonObject> scope)
     {
+        var battlefield = new TacticalBattlefield(state, content);
         foreach (var unit in scope)
-            foreach (var overlay in OverlaysAt(unit))
+            foreach (var overlay in battlefield.OverlaysAt(TacticalQueries.Position(unit)))
                 if (content.Get("terrainOverlays", Text(overlay, "type"))["turnStartStatus"] is JsonObject effect)
-                    AddStatus(unit, Text(effect, "id"), Integer(effect, "duration"));
+                    StatusTransitions.Add(catalog, unit, Text(effect, "id"), Integer(effect, "duration"), null, emit);
     }
-
-    private void AddStatus(JsonObject unit, string id, int duration) =>
-        StatusTransitions.Add(catalog, unit, id, duration, null, emit);
-
-    private void ResolveStatuses(IReadOnlyList<JsonObject> scope) => statuses.Resolve(state, scope, emit);
 }

@@ -68,7 +68,7 @@ foreach (var item in Objects(fixture["turns"], "turn cases"))
         counts[type] = Number(counts, type, 0) + 1;
         hashes.Add(StateDigest.Hash(state));
     }
-    var life = new BattleLifecycle(new(engine.Catalog, turns, engine.Scenarios, engine.Victory, engine.Combat, engine.Resources, new StatusLifecycle(engine.Catalog, new StatusBehaviorRegistry(), engine.Combat)), state, Emit);
+    var life = new BattleLifecycle(new(engine.Catalog, turns, engine.Scenarios, engine.Victory, engine.Combat, engine.Resources, new StatusLifecycle(engine.Catalog, new StatusBehaviorRegistry(), engine.Combat), engine.Refresh), state, Emit);
     switch (Text(item, "operation"))
     {
         case "start":
@@ -158,7 +158,7 @@ foreach (var item in Objects(fixture["actions"], "action cases"))
         Combat = combat
     }, commands);
     var actionRules = new ActionRules(commands, engine.Deployment, engine.Transport, engine.Progression, abilities, engine.Recruitment, engine.Support, combat,
-        (state, emit) => new BattleLifecycle(new(engine.Catalog, turns, engine.Scenarios, engine.Victory, combat, engine.Resources, new StatusLifecycle(engine.Catalog, new StatusBehaviorRegistry(), combat)), state, emit));
+        (state, emit) => new BattleLifecycle(new(engine.Catalog, turns, engine.Scenarios, engine.Victory, combat, engine.Resources, new StatusLifecycle(engine.Catalog, new StatusBehaviorRegistry(), combat), engine.Refresh), state, emit));
     var battle = new Battle(new BattleTransactionRules(DefaultActionHandlers.Create(), new ActionExecutionPipeline(actionRules)), item["before"]!.AsObject());
     var events = new JsonArray();
     JsonObject? error = null;
@@ -237,7 +237,7 @@ var reactionKey = new CapabilityKey<ReactionRegistry>("reactions");
 var consumerKey = new CapabilityKey<TurnOrderSystem>("test.turn-consumer");
 var forecastKey = new CapabilityKey<CombatForecasts>("test.reaction-consumer");
 var resolved = new SrpgMicrokernel()
-    .Use(new("consumer", 1, c => { c.Provide(consumerKey, new(new(engine.Catalog, c.Require(turnKey)))); c.Provide(forecastKey, new(engine.Catalog, engine.Grids, engine.Resources, engine.Combat.Forecasts.Modifiers, c.Require(reactionKey))); }, provides: [consumerKey, forecastKey], requiresCapabilities: [turnKey, reactionKey]))
+    .Use(new("consumer", 1, c => { c.Provide(consumerKey, new(new(engine.Catalog, c.Require(turnKey)))); c.Provide(forecastKey, new(new CombatForecastRules(engine.Catalog, engine.Grids, engine.Resources, engine.Combat.Forecasts.Modifiers, c.Require(reactionKey)))); }, provides: [consumerKey, forecastKey], requiresCapabilities: [turnKey, reactionKey]))
     .Use(new("replacement", 1, c => { c.Replace(turnKey, turnsCopy); c.Replace(reactionKey, reactionsCopy); }, overrides: [turnKey, reactionKey]))
     .Use(new("defaults", 1, c => { c.Provide(turnKey, turnsRegistry); c.Provide(reactionKey, reactionsRegistry); }, provides: [turnKey, reactionKey]))
     .Compose();

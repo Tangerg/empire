@@ -95,7 +95,7 @@ Battle Isolated(JsonObject initial)
             output(value);
         }
         var lifecycle = new BattleLifecycle(new(engine.Catalog, engine.Turns, engine.Scenarios, engine.Victory, engine.Combat, engine.Resources,
-            new StatusLifecycle(engine.Catalog, new StatusBehaviorRegistry().Seal(), engine.Combat)), state, Emit);
+            new StatusLifecycle(engine.Catalog, new StatusBehaviorRegistry().Seal(), engine.Combat), engine.Refresh), state, Emit);
         if (kind == "deployUnit")
             engine.Deployment.Deploy(state, action["unit"]!.GetValue<int>(), Position(action["at"]!), Emit);
         else if (kind == "finishDeployment")

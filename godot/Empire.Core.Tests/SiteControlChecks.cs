@@ -102,7 +102,7 @@ internal static class SiteControlChecks
         Require(!recruitEngine.Recruitment.Options(recruitState, new Coord(0, 0)).Contains("soldier"), "AI-facing options do not offer an unaffordable unit.");
     }
 
-    private static JsonObject Fixture() => new()
+    internal static JsonObject Fixture() => new()
     {
         ["schema"] = 3, ["id"] = "test.site-control", ["width"] = 5, ["height"] = 3,
         ["terrain"] = new JsonArray(".....", ".v...", "....."),

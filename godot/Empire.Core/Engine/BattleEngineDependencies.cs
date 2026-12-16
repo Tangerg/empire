@@ -43,6 +43,10 @@ internal sealed record BattleEngineDependencies
     {
         get; init;
     }
+    public required ActorRefreshRegistry ActorRefreshSystems
+    {
+        get; init;
+    }
     public required StatusBehaviorRegistry StatusBehaviors
     {
         get; init;

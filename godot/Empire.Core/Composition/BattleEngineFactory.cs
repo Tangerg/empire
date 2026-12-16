@@ -26,6 +26,7 @@ public static class BattleEngineFactory
             ActionHandlers = capabilities.Require(Keys.ActionHandlers),
             CombatModifiers = capabilities.Require(Keys.CombatModifiers),
             HitEffects = capabilities.Require(Keys.HitEffects),
+            ActorRefreshSystems = capabilities.Require(Keys.ActorRefreshSystems),
             StatusBehaviors = capabilities.Require(Keys.StatusBehaviors),
             Progression = capabilities.Require(Keys.Progression),
             TurnOrders = capabilities.Require(Keys.TurnOrders),
@@ -57,6 +58,7 @@ public static class BattleEngineFactory
         dependencies.AiObjectiveAdvisors.Seal();
         dependencies.AbilityAiEvaluators.Seal();
         dependencies.AiIntents.Seal();
+        dependencies.ActorRefreshSystems.Seal();
         dependencies.StatusBehaviors.Seal();
         dependencies.TurnOrders.Seal();
         dependencies.Reactions.Seal();

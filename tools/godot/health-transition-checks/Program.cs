@@ -175,7 +175,7 @@ foreach (var hp in new[] { 0d, 200 })
     state["map"]!["owners"]![0] = 2;
     var events = new List<JsonObject>();
     var rules = new BattleLifecycleRules(catalog, engine.Turns, engine.Scenarios, engine.Victory,
-        engine.Combat, engine.Resources, new StatusLifecycle(catalog, engine.StatusBehaviors, engine.Combat));
+        engine.Combat, engine.Resources, new StatusLifecycle(catalog, engine.StatusBehaviors, engine.Combat), engine.Refresh);
     var expected = new MovementRules(new MovementRuleServices(catalog, engine.Grids)).Battlefield(state).Cell(new Coord(0, 0)).Heal;
     new BattleLifecycle(rules, state, events.Add).AdvanceTurn();
     Check(Hp(unit) == 50 + expected && events.Any(e => e["type"]!.GetValue<string>() == "regen" &&

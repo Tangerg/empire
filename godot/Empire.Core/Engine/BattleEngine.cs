@@ -112,6 +112,10 @@ public sealed partial class BattleEngine
     {
         get;
     }
+    public ActorRefresh Refresh
+    {
+        get;
+    }
     public StatusBehaviorRegistry StatusBehaviors
     {
         get;
@@ -180,6 +184,7 @@ public sealed partial class BattleEngine
         Turns = new TurnOrderSystem(new TurnOrderRules(Catalog, TurnOrders));
         Reactions = dependencies.Reactions;
         stateRules = new BattleStateRules(Catalog, Grids, Reactions);
+        Refresh = new ActorRefresh(Catalog, dependencies.ActorRefreshSystems);
         StatusBehaviors = dependencies.StatusBehaviors;
         RankProgression = dependencies.Progression;
         UnitDepartures = dependencies.UnitDepartures;
@@ -208,7 +213,7 @@ public sealed partial class BattleEngine
         var victory = Victory = new VictorySystem(new ObjectiveRules(Catalog, ScenarioConditions), Objectives);
         Ai = new AiPlanner(new AiPlannerRules(new AiPlanningDependencies(new AiRules(Catalog, grids, Space, AbilityCommands, combat, Support, Recruitment, resources, Directives, Turns, Objectives), dependencies.AbilityAiEvaluators, dependencies.AiObjectiveAdvisors), dependencies.AiIntents));
         var lifecycleRules = new BattleLifecycleRules(Catalog, Turns, scenarios, victory, combat, resources,
-            new StatusLifecycle(Catalog, StatusBehaviors, combat));
+            new StatusLifecycle(Catalog, StatusBehaviors, combat), Refresh);
         createLifecycle = (state, emit) => new BattleLifecycle(lifecycleRules, state, emit);
         actionHandlers = dependencies.ActionHandlers;
         actionPipeline = new(new ActionRules(Commands, Deployment, Transport, Progression, AbilityCommands,

@@ -6,7 +6,6 @@ using Empire.Core.Geometry;
 using Empire.Core.Lifecycle;
 using Empire.Core.Orders;
 using Empire.Core.Resources;
-using Empire.Core.State;
 using Empire.Core.Tactics;
 using Empire.Presentation;
 using Empire.Presentation.Feedback;
@@ -290,8 +289,6 @@ public sealed partial class GrayFlagSession
 
         IEnumerable<TacticalHudRow> Commands(JsonObject actor, Coord at)
         {
-            var cell = new TacticalBattlefield(state, engine.Catalog).Cell(at);
-            var recovery = new UnitHealth(engine.Catalog, actor).HealingAmount(cell.RecoveryRate(N(actor, "owner")));
             foreach (var command in engine.CommandsAt(state, actor, at))
             {
                 var label = contentText.CommandName(command);
@@ -312,6 +309,7 @@ public sealed partial class GrayFlagSession
                         label = arrival;
                         hint = arrivalInstruction + "\n" + hint;
                     }
+                    var recovery = engine.Refresh.PreviewRecovery(state, N(actor, "id"), at);
                     if (recovery > 0) hint += "\n" + text.Format("ui.hud.site_recovery_preview", F(recovery));
                 }
                 yield return Pick(command.Key, label, TacticalHudIntentKind.Command, command.Key, hint: hint) with
