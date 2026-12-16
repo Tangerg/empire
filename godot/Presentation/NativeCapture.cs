@@ -375,6 +375,18 @@ public partial class NativeCapture : Node
                 throw new InvalidOperationException($"Expected the unlit lamp and Elin's destination preview at {stop}, actual {battle.Selection?.Destination}.");
         }
 
+        void CheckOutcome(bool expected)
+        {
+            if (!OS.GetCmdlineUserArgs().Contains("--check-c01-ferry-outcome-hud")) return;
+            var tactical = battle.GetNode<Empire.Presentation.Tactical.TacticalHud>("TacticalHud");
+            var line = tactical.Projection?.Sections.Single(section => section.Key == "objectives").Rows
+                .SingleOrDefault(row => row.Key == "scenario-hint:light-ferry:outcome");
+            if (expected
+                ? line?.Label != GodotTextCatalog.LoadSimplifiedChinese().Format("battle.signal.ferry_answered")
+                : line is not null)
+                throw new InvalidOperationException($"Persistent ferry outcome should be {expected} at revision {battle.DisplayedRevision}.");
+            GD.Print($"C01_PERSISTENT_FERRY_REPLY_OK expected={expected} revision={battle.DisplayedRevision}");
+        }
         var checkoutCrossing = OS.GetCmdlineUserArgs().Contains("--capture-ferry-crossing");
         async Task CommitCrossingLeg(string leg, long minimumRevision)
         {
@@ -436,6 +448,7 @@ public partial class NativeCapture : Node
                 throw new InvalidOperationException("The uncommitted landing must explain the real trigger before lighting the lamp.");
             GD.Print("C01_FERRY_ARRIVAL_GUIDE_PREVIEW_WITHOUT_LIGHT_OK");
         }
+        CheckOutcome(false);
         await Record("ferry-preview");
         if (checkoutCrossing)
             await CommitCrossingLeg("bridge-to-east", revision + 1);
@@ -473,6 +486,7 @@ public partial class NativeCapture : Node
         await Settle(revision + 1);
         if (!Beacon().Lit || board.ProjectionUnitCount != actors - 1 || board.RenderedUnitCount != board.ProjectionUnitCount)
             throw new InvalidOperationException("The lantern should be lit and the sentry should lay down his bow.");
+        CheckOutcome(true);
         await Record("ferry-answered");
         var feedback = battle.GetNode<PanelContainer>("FeedbackPanel");
         if (feedback.IsVisibleInTree() && battle.FindChild("OrderTray", true, false) is Control tray
@@ -482,6 +496,7 @@ public partial class NativeCapture : Node
         await Settle(revision + 2);
         if (Beacon().Lit || board.ProjectionUnitCount != actors)
             throw new InvalidOperationException("Undo should restore the sentry and extinguish the lantern.");
+        CheckOutcome(false);
         await Record("ferry-restored");
     }
 

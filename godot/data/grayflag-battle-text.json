@@ -57,6 +57,7 @@
       "scenarioHints": [
         {
           "trigger": "light-ferry",
+          "outcomeTrigger": "answer-ferry",
           "zone": "ferry-landing",
           "owner": 1,
           "title": {

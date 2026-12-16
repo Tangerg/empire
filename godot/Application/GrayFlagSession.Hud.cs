@@ -231,6 +231,8 @@ public sealed partial class GrayFlagSession
                     TargetCells: cells);
                 if (!hint.IsCompleted)
                     yield return new($"{key}:instruction", hint.Instruction);
+                else if (hint.Outcome is { } outcome)
+                    yield return new($"{key}:outcome", outcome);
             }
         }
         Section("objectives",
