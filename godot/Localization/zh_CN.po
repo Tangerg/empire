@@ -3756,6 +3756,10 @@ msgstr "伤害修正明细"
 msgid "ui.battle.log"
 msgstr "战报"
 
+#. {0}: description of the most recent completed combat presentation event.
+msgid "ui.battle.completed_event_receipt"
+msgstr "已结算 · {0}"
+
 msgid "ui.hud.unit_preview_short"
 msgstr "预览未执行"
 

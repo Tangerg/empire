@@ -499,7 +499,9 @@ public partial class BattleScreen : Control
         }
     }
 
-    public void AppendMessage(string message)
+    public void AppendMessage(string message) => AppendMessage(message, completedEvent: false);
+
+    private void AppendMessage(string message, bool completedEvent)
     {
         if (message.Length == 0)
             return;
@@ -524,7 +526,8 @@ public partial class BattleScreen : Control
                 bar.Value = readingPosition;
             }
         }
-        _eventLog.Text = message;
+        _eventLog.Text = completedEvent && _hudProfile.SplitExchange
+            ? _text.Format("ui.battle.completed_event_receipt", message) : message;
         if (_hudProfile.PartyAlignedReceipts)
             ConfigureFeedbackLayout();
         _eventLog.Visible = true;
@@ -750,7 +753,7 @@ public partial class BattleScreen : Control
         {
             if (_presenting && _bound && IsInsideTree() && transition.Revision == _presentedRevision)
             {
-                AppendMessage(transition.EventDescriptions[index]);
+                AppendMessage(transition.EventDescriptions[index], completedEvent: true);
                 _miniature?.PresentEvent(transition.Events[index]);
             }
         };
