@@ -388,7 +388,8 @@ public sealed partial class GrayFlagSession
                 new TacticalHudRow("recipient", Name(recipientUnit), UnitIcon: UnitIcon(recipientUnit)),
                 confirmedForecast
                     ? new("heal-preview", text.Format("ui.hud.heal_preview", F(hp), F(hp + recovery), F(recovery)),
-                        Gauge: new(hp + recovery, maximum))
+                        Gauge: new(hp + recovery, maximum, hp),
+                        Impact: new(text.Format("ui.hud.exchange.recovery"), recovery > 0 ? "+" + F(recovery) : F(recovery)))
                     : new("hp", text.Format("ui.hud.health", hp, maximum), Gauge: new(hp, maximum))
             });
         }

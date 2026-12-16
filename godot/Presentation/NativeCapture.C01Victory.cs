@@ -82,6 +82,19 @@ public partial class NativeCapture
                                 if (battle.DisplayedRevision != before || battle.Selection.TargetSubjects.Count != 1
                                     || battle.Selection.PreviewTarget?.Cell != target)
                                     throw new InvalidOperationException("A single-target attack must preview without acting.");
+                                if (OS.GetCmdlineUserArgs().Contains("--check-c01-recovery-readout"))
+                                {
+                                    var previewHud = battle.GetNode<TacticalHud>("TacticalHud");
+                                    var self = previewHud.FindChild("attacker", true, false) as Control;
+                                    var other = previewHud.FindChild("recipient", true, false) as Control;
+                                    if (self?.FindChild("ImpactCaption", true, false) is not Label { Text: "不会被反击" }
+                                        || self.FindChild("ImpactValue", true, false) is not null
+                                        || self.FindChild("HealthTrack", true, false) is not Control ownTrack
+                                        || other?.FindChild("HealthTrack", true, false) is not Control otherTrack
+                                        || !Mathf.IsEqualApprox(ownTrack.GetGlobalRect().Position.Y, otherTrack.GetGlobalRect().Position.Y))
+                                        throw new InvalidOperationException("Without a counter, both HP tracks must still line up and no damage value can appear for the attacker.");
+                                    GD.Print("C01_NO_COUNTER_TRACKS_ALIGNED");
+                                }
                                 await CapturePlate("single-target-preview");
                                 await PressReviewKey(Key.Escape);
                                 if (battle.DisplayedRevision != before || battle.Selection.Kind != TacticalSelectionKind.Destination)
@@ -143,6 +156,21 @@ public partial class NativeCapture
                                 .Rows.Single(row => row.Key == "heal-preview");
                             if (estimate.Gauge is null) throw new InvalidOperationException("Healing preview must give projected HP.");
                             GD.Print($"C01_HEAL_FORECAST {estimate.Label}");
+                            if (OS.GetCmdlineUserArgs().Contains("--check-c01-recovery-readout"))
+                            {
+                                var plate = healingHud.FindChild("forecastPlate", true, false) as Control;
+                                if (estimate.Gauge is not { Before: 92, Value: 112, Maximum: 112 }
+                                    || plate is null || plate.Size.X > 355
+                                    || plate.FindChild("ImpactValue", true, false) is not Label { Text: "+20" }
+                                    || plate.FindChild("HealthBefore", true, false) is not Label { Text: "92" }
+                                    || plate.FindChild("HealthAfter", true, false) is not Label { Text: "112" }
+                                    || plate.FindChild("ForecastGain", true, false) is not Control gain
+                                    || plate.FindChild("ForecastRemaining", true, false) is not Control hp
+                                    || !Mathf.IsEqualApprox(gain.AnchorLeft, 92f / 112f) || gain.AnchorRight != 1
+                                    || !Mathf.IsEqualApprox(hp.AnchorRight, gain.AnchorLeft) || gain.Size.X < 12)
+                                    throw new InvalidOperationException("The native compact healing forecast must show exactly the projected gain and old health, without committing.");
+                                GD.Print("C01_RECOVERY_DELTA_AND_COMPACT_PREVIEW_OK");
+                            }
                             await CapturePlate("heal-planned");
                             await PressReviewKey(Key.Escape);
                             if (battle.DisplayedRevision != before || battle.Selection?.Kind != TacticalSelectionKind.Destination)

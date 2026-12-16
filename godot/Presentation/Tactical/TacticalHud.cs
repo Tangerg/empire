@@ -342,6 +342,7 @@ public partial class TacticalHud : Control
             if (section.Key == "target" && forecast is not null)
                 continue;
             var group = new VBoxContainer { Name = section.Key, SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+            var recoveryForecast = composed && section.Key == "forecast" && section.Rows.Any(row => row.Key == "heal-preview" && row.Impact is not null);
             var fieldCard = presentation.InlaidChrome && section.Key == "objectives";
             group.AddThemeConstantOverride("separation", fieldCard ? 1 : section.Key is "crown" or "unit" ? 2 : 5);
             if (section.Key == "crown")
@@ -363,8 +364,9 @@ public partial class TacticalHud : Control
             {
                 if (composed)
                 {
-                    var forecastLeft = Size.X * .5f - 255;
-                    MountPlate(group, false, 0, 1, 0, 1, forecastLeft, actionFloor - 122, forecastLeft + 510, actionFloor);
+                    var forecastWidth = recoveryForecast ? 352f : 510f;
+                    var forecastLeft = (Size.X - forecastWidth) * .5f;
+                    MountPlate(group, false, 0, 1, 0, 1, forecastLeft, actionFloor - 122, forecastLeft + forecastWidth, actionFloor);
                 }
                 else
                     MountPlate(group, false, 0, 1, 0, 1, orderLeft, -126, orderLeft + (presentation.InlaidChrome ? 472 : 388), -8);
@@ -525,7 +527,9 @@ public partial class TacticalHud : Control
             var pairedForecast = section.Key == "forecast" && section.Rows.Any(row => row.Key == "attacker");
             if (pairedForecast)
                 group.TooltipText = string.Join("\n", section.Rows.Select(row => row.Label)) + "\n" + projection.Hint;
-            if (pairedForecast && presentation.InlaidChrome)
+            if (recoveryForecast)
+                MountRecovery(group, section);
+            else if (pairedForecast && presentation.InlaidChrome)
                 MountExchange(group, section);
             else if (pairedForecast)
             {
@@ -568,7 +572,7 @@ public partial class TacticalHud : Control
             }
             foreach (var row in section.Rows)
             {
-                if (pairedForecast || row.Key == "confirm-preview"
+                if (pairedForecast || recoveryForecast || row.Key == "confirm-preview"
                     || section.Key == "forecast" && (row.Key == "forecast-scope" || row.Key.StartsWith("hit-effect-", StringComparison.Ordinal)))
                     continue;
                 if (section.Key == "unit" && row.Key is "selection" or "owner")
