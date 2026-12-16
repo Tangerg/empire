@@ -76,6 +76,16 @@ float reflected_bank_coverage(vec2 uv, float h) {
                mix(reflected_bank_depth(origin + dy, h), reflected_bank_depth(origin + dx + dy, h), weight.x), weight.y);
 }
 
+// Sample reflected relief across a small roughness footprint. This only
+// diffuses optical shapes, not the real shore, water mask or pixel foam art.
+float rough_bank(vec2 uv, vec2 texel, float h) {
+    vec2 diagonal = texel * vec2(4.2, 2.9);
+    return reflected_bank_coverage(uv, h) * .32
+        + (reflected_bank_depth(uv + diagonal, h) + reflected_bank_depth(uv - diagonal, h)) * .17
+        + (reflected_bank_depth(uv + vec2(diagonal.x, -diagonal.y), h)
+            + reflected_bank_depth(uv - vec2(diagonal.x, -diagonal.y), h)) * .17;
+}
+
 vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float contact, float sun, vec2 course) {
     float t = TIME;
     vec2 screen = vec2(dot(plane_axis_x, p), dot(plane_axis_y, p));
@@ -94,18 +104,27 @@ vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float co
         return current * vec3(.54, .61, .74) + foam * vec3(.062, .10, .13);
     }
     vec2 warp = ripple * vec2(1.9,2.7) + vec2(islands, -islands);
-    float bank = reflected_bank_coverage(mirror + warp / (logical_size + light_border * 2.0), h);
+    vec2 texel = 1. / (logical_size + light_border * 2.0);
+    vec2 reflected_position = mirror + warp * texel;
+    float bank = rough_bank(reflected_position, texel, h);
     vec3 sky = vec3(0.42,0.73,0.84) + vec3(.31,.15,.05) * smoothstep(-0.3,0.9, sin(p.x * 0.017 - p.y * 0.016));
     vec3 reflected = mix(sky,vec3(.028,.126,.202),bank);
-    vec3 water = mix(current,reflected * vec3(.86,.85,.82),.23);
+    float reflected_strength = mix(.136, .23, smoothstep(.17, .76, shallows));
+    vec3 water = mix(current, reflected * vec3(.86, .85, .82), reflected_strength);
     water = mix(water,vec3(.196,.55,.50),shallows * (.32 + .15 * sun));
     water *= mix(vec3(.61,.74,.82),vec3(1.04,1.02,.96),sun);
     // Only the source PNG supplies the silhouette of the white water.
     // Route phase transports the art while existing elevation/lighting determine intensity.
     vec3 bank_foam = flowing_foam(foam_uv * vec2(1.0, .76) + vec2(.31, .22));
     float bank_gate = clamp(shallows * 1.6 - .45, 0.0, 1.0) * (1.0 - contact);
-    water += (foam * (.36 + .89 * course.g) + bank_foam * bank_gate * .48)
-        * (.17 + .79 * sun);
+    // Keep fast local currents and shore-white water; ordinary deep water
+    // should not wear the same long white marks as a rock or a fall.
+    float active_water = max(smoothstep(.22, .68, shallows), smoothstep(.37, .83, course.g));
+    float foam_strength = (.36 + .89 * course.g) * mix(.35, 1., active_water);
+    water += (foam * foam_strength + bank_foam * bank_gate * .48) * (.17 + .79 * sun);
+    // Preserve open-water exposure when reducing the contrast of reflections.
+    float open_water = 1. - smoothstep(.15, .72, shallows);
+    water += vec3(.011, .023, .027) * open_water;
     return mix(water,vec3(.035,.124,.161),contact * .76);
 }
 
