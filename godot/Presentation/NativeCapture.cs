@@ -141,6 +141,8 @@ public partial class NativeCapture : Node
                         await CaptureLiveC01Victory(game);
                     else if (contactCheck || OS.GetCmdlineUserArgs().Contains("--capture-c01-contact"))
                         await CaptureC01Contact(game, !contactCheck);
+                    else if (OS.GetCmdlineUserArgs().Contains("--capture-c01-stair"))
+                        await CaptureC01Stair(game);
                     else if (OS.GetCmdlineUserArgs().Contains("--capture-ferry"))
                         await CaptureFerry(game);
                     else
@@ -340,6 +342,56 @@ public partial class NativeCapture : Node
             SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-{stage}.png"), checkOpeningSize: true);
             GD.Print($"C01_REVIEW_READY stage={stage} revision={revision} selection={kind}");
         }
+    }
+
+    private async Task CaptureC01Stair(GrayFlagGame game)
+    {
+        var battle = FindBattleScreen(game) ?? throw new InvalidOperationException("Missing first battle.");
+        var board = battle.Board;
+        var lower = new Empire.Core.Geometry.Coord(6, 12);
+        var upper = new Empire.Core.Geometry.Coord(6, 11);
+        var stairs = board.FindChild("Stair_6_12_6_11", true, false) as Node2D
+            ?? throw new InvalidOperationException("The west stair must be rendered from the real elevation link.");
+        foreach (var tread in stairs.GetChildren().OfType<Polygon2D>().Where(node => node.Name.ToString().StartsWith("Tread_", StringComparison.Ordinal)))
+        {
+            var center = tread.Polygon.Aggregate(Vector2.Zero, (a, b) => a + b) / tread.Polygon.Length;
+            var picked = board.Projection.Pick(board.ToLocal(tread.ToGlobal(center)))?.Cell;
+            if (picked != lower && picked != upper) throw new InvalidOperationException("A visible tread has no walkable contact.");
+        }
+
+        await CapturePlate("stair-opening");
+        await PressOpeningButton(game, "PartyUnit_6");
+        GetViewport().GuiReleaseFocus();
+        var landing = new BoardCell(lower.X, lower.Y);
+        var target = CampaignNavigationPointer.Find(battle, TacticalHit.Ground(landing))
+            ?? throw new InvalidOperationException("The paved landing must expose an actual clickable foothold.");
+        using (var hover = new InputEventMouseMotion { Position = target, GlobalPosition = target })
+            GetViewport().PushInput(hover, true);
+        foreach (var pressed in new[] { true, false })
+        {
+            using var click = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = target,
+                GlobalPosition = target, Pressed = pressed };
+            GetViewport().PushInput(click, true);
+        }
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var route = battle.Selection?.Path ?? [];
+        if (battle.DisplayedRevision != 0 || battle.Selection?.Destination != landing ||
+            !route.TakeLast(2).SequenceEqual(new[] { new BoardCell(upper.X, upper.Y), landing }))
+            throw new InvalidOperationException($"The ridge archer must actually descend the western stair, got {string.Join(",", route)}.");
+        await CapturePlate("stair-planned");
+        await PressReviewKey(Key.W);
+        for (var frame = 0; frame < 900 && (battle.IsInputBlocked || board.IsPresenting); frame++)
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var unit = board.FindChild("Unit_6", true, false) as Node2D;
+        if (battle.DisplayedRevision != 1 || unit is null || !unit.Position.IsEqualApprox(board.Projection.CellContact(lower)))
+            throw new InvalidOperationException("After a real move, the archer must stand on the projected lower cell contact.");
+        var contact = board.Projection.CellContact(lower);
+        var screen = board.GetGlobalTransformWithCanvas() * contact;
+        using (var mouse = new InputEventMouseMotion { Position = screen, GlobalPosition = screen })
+            GetViewport().PushInput(mouse, true);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await CapturePlate("stair-lower");
+        GD.Print($"C01_STAIR_TREAD_PATH_AND_LANDING_OK lower={lower} upper={upper} camera={screen}");
     }
 
     private async Task CaptureEpilogue(GrayFlagGame game)

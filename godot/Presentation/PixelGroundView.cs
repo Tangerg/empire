@@ -11,6 +11,7 @@ namespace Empire.Presentation;
 public sealed record PixelTrail(float Width, float[][] Points);
 public sealed record PixelBridgeArt(string Structure, string Front);
 public sealed record PixelElevationLink(int[] Lower, int[] Upper);
+public sealed record PixelStairLink(int[] Lower, int[] Upper, bool MasonryLandings = false);
 public sealed class PixelGroundDocument
 {
     public string Grass { get; init; } = "";
@@ -39,7 +40,7 @@ public sealed class PixelGroundDocument
         return PixelGroundView.CreatePlane(size, minimumHeight, maximumHeight, GroundDepth);
     }
     public bool WeatheredTracks { get; init; }
-    public PixelElevationLink[] Stairs { get; init; } = [];
+    public PixelStairLink[] Stairs { get; init; } = [];
     public PixelElevationLink[] Waterfalls { get; init; } = [];
     public string? WaterfallArt { get; init; }
     public float? OrganicShoreWidth { get; init; }
@@ -553,7 +554,10 @@ public partial class PixelGroundView : BoardGroundView
             var fromCenter = projection.LogicalCellContact(lower);
             var toCenter = projection.LogicalCellContact(upper);
             var direction = (toCenter-fromCenter).Normalized();
-            var side = new Vector2(-direction.Y,direction.X)*BoardProjection.TileSize*.28f;
+            // A built stair fills most of its lane, unlike the narrow hill paths.
+            // The rendered tread and its real pick registration still use the same four corners.
+            var halfWidth = stair.MasonryLandings ? .44f : .28f;
+            var side = new Vector2(-direction.Y, direction.X) * BoardProjection.TileSize * halfWidth;
             // The center of both cells remains an unobstructed standing/landing
             // point. Fit every tread between the true projected slope endpoints.
             var from = fromCenter.Lerp(toCenter,.12f);
@@ -605,7 +609,7 @@ internal partial class PixelField : Node2D
     public Vector2I MapSize { get; init; }
     public int[] Elevation { get; init; } = [];
     public bool WaterMask { get; init; }
-    private Texture2D? _grass, _forest, _earth, _stone, _water, _bridge;
+    private Texture2D? _grass, _forest, _earth, _stone, _water, _bridge, _masonry;
 
     public override void _Draw()
     {
@@ -673,6 +677,13 @@ internal partial class PixelField : Node2D
                 }
             return;
         }
+        // Stepped masonry is one authored landmark. Its two square platforms come
+        // from the traversal endpoints and sample the same existing artwork as the stair.
+        // No second navigation cell or graphic grid is defined by the material.
+        var masonryCells = Art.Stairs.Where(stair => stair.MasonryLandings)
+            .SelectMany(stair => new[] { stair.Lower, stair.Upper })
+            .Select(cell => new Vector2I(cell[0], cell[1])).ToHashSet();
+        var masonry = masonryCells.Count == 0 ? null : _masonry ??= GD.Load<Texture2D>(Art.StairArt ?? Art.Stone);
         var grass = _grass ??= GD.Load<Texture2D>(Art.Grass);
         var forest = _forest ??= GD.Load<Texture2D>(Art.Forest);
         var earth = _earth ??= GD.Load<Texture2D>(Art.Earth);
@@ -689,7 +700,7 @@ internal partial class PixelField : Node2D
             // Retain material phase across adjacent cells, rather than restarting every tile.
             // Flagstones read at a human-scale cadence, while the broader
             // meadow and forest textures keep their natural landscape scale.
-            var density = texture == bridge ? 1f : texture == stone ? 3f : 2f;
+            var density = texture == bridge ? 1f : texture == stone || texture == masonry ? 3f : 2f;
             var sample = new Rect2(area.Position * density, area.Size * density);
             DrawTextureRectRegion(texture, area, sample, tint ?? Colors.White, false, false);
         }
@@ -713,6 +724,11 @@ internal partial class PixelField : Node2D
                 var height = Elevation[y * MapSize.X + x];
                 var tint = height switch { 2 => new Color(1.02f, 1.04f, .99f), 3 => new Color(1.04f, 1.03f, .99f), _ => Colors.White };
                 var scenic = Roles[y * MapSize.X + x] == "outside";
+                if (masonry is not null && masonryCells.Contains(new Vector2I(x, y)))
+                {
+                    Fill(masonry, area, tint);
+                    continue;
+                }
                 if (scenic && type != "water") tint *= new Color(.92f, .95f, .91f, 1);
                 if (scenic)
                 {

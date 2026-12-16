@@ -649,16 +649,15 @@ public partial class PixelSitePickingChecks : Node
         var scenicWaterContacts = projection.Faces
             .Where(face => Role(face.LowerCell) == "outside"
                 && art.MaterialRole(Role(face.LowerCell), face.LowerCell.X, face.LowerCell.Y) == "water")
-            .GroupBy(face => (face.HigherCell, face.LowerCell))
-            .Select(group => group.Select(face => (face.ProjectedC + face.ProjectedD) * .5f)
-                .Aggregate(Vector2.Zero, (left, right) => left + right) / group.Count())
             .ToArray();
-        // Cliff-foot shelves anchored beside scenic water must use the same river
-        // vocabulary as the playable river, without becoming clickable objects.
+        // A decorative shelf belongs to a real scenic water contact and cannot
+        // own a pointer target. Do not pin this to the retired averaged toe:
+        // an organic turn may gain several segments at the very same water edge.
         var joined = view.DepthEntries.Any(entry => entry.Node.HasMeta("environment_cell")
             && art.RiverBankArt.Contains(entry.Node.GetMeta("environment_cell").AsString())
             && entry.SelectionCell is null
-            && scenicWaterContacts.Any(contact => entry.Node.Position.DistanceTo(contact + Vector2.Down * 4) < .01f));
+            && scenicWaterContacts.Any(face => entry.Node.Position.DistanceTo(
+                Geometry2D.GetClosestPointToSegment(entry.Node.Position, face.ProjectedC, face.ProjectedD)) <= 5));
         if (!joined)
             throw new InvalidOperationException("C01 scenic river continuation is missing its shoreline dressing.");
         GD.Print("PIXEL_SCENIC_WATER_BANK_OK");
