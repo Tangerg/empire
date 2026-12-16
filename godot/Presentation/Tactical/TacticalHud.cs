@@ -467,6 +467,7 @@ public partial class TacticalHud : Control
             group.AddChild(header);
             var collapsible = section.Key is "objectives" or "forecast-details" or "unit-details" or "roster" or "tile" or "stances" or "formations" or "careers";
             VBoxContainer rows = group;
+            Control? attachedOptionalInstruction = null;
             if (collapsible)
             {
                 header.Visible = false;
@@ -535,6 +536,8 @@ public partial class TacticalHud : Control
                     else
                         expanded.Remove(section.Key);
                     content.Visible = open;
+                    if (attachedOptionalInstruction is not null)
+                        attachedOptionalInstruction.Visible = open;
                     var liveSection = current.Sections.Single(value => value.Key == section.Key);
                     toggle.Text = (open ? "−  " : "+  ") + DisclosureTitle(liveSection);
                     if (!open)
@@ -663,7 +666,11 @@ public partial class TacticalHud : Control
                     continue;
                 var actionableObjective = composed && !row.DisclosedOnly && (row.Intent?.Kind == TacticalHudIntentKind.FocusObjective
                     || row.Key.StartsWith("scenario-hint:", StringComparison.Ordinal) && !row.Key.EndsWith(":instruction", StringComparison.Ordinal));
-                var rowParent = section.Key == "objectives" && (actionableObjective || presentation.CompactHeaders
+                // The disclosed ferry guidance belongs to its existing
+                // optional locator, not to the required objectives above it.
+                var attachment = UsesSplitExchange && section.Key == "objectives"
+                    && row.Key == "scenario-hint:light-ferry:instruction";
+                var rowParent = section.Key == "objectives" && (attachment || actionableObjective || presentation.CompactHeaders
                     && row.Key.StartsWith("failure:", StringComparison.Ordinal)) ? group : rows;
                 if (row.Intent is not null)
                 {
@@ -709,7 +716,12 @@ public partial class TacticalHud : Control
                 {
                     var textSize = section.Key == "crown" && presentation.CompactHeaders ? 12 : section.Key == "crown" ? 13
                         : section.Key == "objectives" ? presentation.TranslucentFieldChrome ? 15 : 13 : row.Key == "hp" ? 16 : 14;
-                    AddReadOnly(rowParent, row, textSize);
+                    var line = AddReadOnly(rowParent, row, textSize);
+                    if (attachment)
+                    {
+                        attachedOptionalInstruction = line;
+                        line.Visible = expanded.Contains(section.Key);
+                    }
                     if (section.Key == "objectives" && !presentation.CompactHeaders)
                         foreach (var label in rows.GetChildren().OfType<HBoxContainer>().SelectMany(line => line.GetChildren().OfType<Label>()))
                             label.AddThemeColorOverride("font_color", new Color("#453921"));
@@ -1473,7 +1485,7 @@ public partial class TacticalHud : Control
         FitHeight();
     }
 
-    private void AddReadOnly(VBoxContainer destination, TacticalHudRow row, int size)
+    private HBoxContainer AddReadOnly(VBoxContainer destination, TacticalHudRow row, int size)
     {
         var line = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         var texture = row.UnitIcon is { } unitIcon && art is not null ? art.UnitIcon(unitIcon) : row.Icon is { } icon ? art?.Icon(icon) : null;
@@ -1529,6 +1541,7 @@ public partial class TacticalHud : Control
                 bar.AddThemeStyleboxOverride("fill", TacticalHudStyle.Panel("#cc926f", 0, "#cc926f"));
             destination.AddChild(bar);
         }
+        return line;
     }
 
     private void CompactButton(Button button)
