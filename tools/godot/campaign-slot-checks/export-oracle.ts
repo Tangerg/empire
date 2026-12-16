@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { JSDOM } from 'jsdom';
@@ -69,7 +70,8 @@ writeError = false;
 // Execute the actual original title projection and click handler. Non-campaign destinations
 // are unused stubs, not a reimplementation of campaign menu decisions.
 const path = 'apps/game/src/main.ts';
-const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
+const archived = execFileSync('git', ['show', 'bfe9334a29630351ba4f46fd4c195cb3a72c36d9:' + path], { encoding: 'utf8' });
+const source = ts.createSourceFile(path, archived, ts.ScriptTarget.Latest, true);
 function declaration(name: string): string {
   const found = source.statements.find(node =>
     (ts.isFunctionDeclaration(node) && node.name?.text === name) ||
