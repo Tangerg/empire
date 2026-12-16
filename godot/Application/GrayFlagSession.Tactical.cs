@@ -126,6 +126,9 @@ public sealed partial class GrayFlagSession
             var field = MovementField(unit);
             return session.engine.Space.PathTo(field, state, Coord(at)) is { } path ? Cells(path) : null;
         });
+        public TacticalMoveReadout? DescribeMove(int unit, BoardCell at) => Read<TacticalMoveReadout?>(() =>
+            session.engine.Space.DescribeMove(state, RequireVisible(unit), MovementField(unit), Coord(at)) is { } move
+                ? new(move.Cost, move.Budget, move.HeightDifference) : null);
         public IReadOnlyList<BoardCell> Threat(int unit) => Read(() =>
         {
             var actor = RequireVisible(unit);

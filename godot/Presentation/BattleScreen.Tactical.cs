@@ -48,7 +48,8 @@ public partial class BattleScreen
         var stamp = _tactical.Stamp;
         _tactical.SetBusy(IsInputBlocked);
         var applyGeneration = ++_hudApplyGeneration;
-        var projection = _session.ProjectHud(stamp, _tactical.Selection, _tactical.CursorHit, _tactical.InspectId, IsInputBlocked);
+        var projection = _session.ProjectHud(stamp, _tactical.Selection, _tactical.CursorHit, _tactical.InspectId, IsInputBlocked,
+            _hudProfile.PortraitStage ? _tactical.PlannedMove : null, routeCaption: _hudProfile.PortraitStage);
         _hud.Apply(projection);
         if (_feedbackSeconds > 0 && _hudProfile.InlaidChrome) PlaceAcknowledgement();
         var objectiveCells = !IsInputBlocked && _focusedObjective is not null

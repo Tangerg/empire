@@ -18,7 +18,8 @@ public sealed partial class GrayFlagSession
 {
     private (long Revision, JsonObject State)? hudReadState;
 
-    public TacticalHudProjection ProjectHud(TacticalStamp stamp, TacticalSelection selection, TacticalHit? cursorHit, int? inspectId, bool busy)
+    public TacticalHudProjection ProjectHud(TacticalStamp stamp, TacticalSelection selection, TacticalHit? cursorHit, int? inspectId, bool busy,
+        TacticalMoveReadout? move = null, bool routeCaption = false)
     {
         if (stamp.Revision != revision)
             throw new DomainInvariantException("HUD projection belongs to a stale session revision.");
@@ -851,6 +852,17 @@ public sealed partial class GrayFlagSession
         var selectionHint = S(state, "phase") == "over"
             ? text.Format("ui.hud.battle_over")
             : !human ? text.Format("ui.hud.computer_thinking") : arrivalInstruction ?? SelectionHint(selection.Kind, canOpenRecruitment);
+        if (human && !busy && routeCaption && arrivalInstruction is null && selection.Kind == TacticalSelectionKind.Destination)
+        {
+            var commandsHint = text.Format("ui.hud.route.commands");
+            selectionHint = move is null ? commandsHint : text.Format("ui.hud.route.plan", move.Cost, move.Budget,
+                move.HeightDifference switch
+                {
+                    > 0 => text.Format("ui.hud.route.up", move.HeightDifference),
+                    < 0 => text.Format("ui.hud.route.down", -move.HeightDifference),
+                    _ => text.Format("ui.hud.route.level"),
+                }, commandsHint);
+        }
         if (human && S(state, "phase") == "playing" && selection.Kind is TacticalSelectionKind.Target or TacticalSelectionKind.Tactic
             && selection.PreviewTarget is not null && (cursorHit is null
                 || !selection.TargetSubjects.Any(subject => subject.Accepts(cursorHit))

@@ -15,6 +15,7 @@ public sealed record TacticalCommand(string Key, string Ability, string? Weapon,
 public sealed record TacticalAttack(double StrikeDamage, double SplashDamage, double CounterDamage,
     double TerrainDefense, bool HasPrimaryUnit, IReadOnlyList<BoardCell> AffectedCells);
 public sealed record TacticalTactic(string Commander, string Id, IReadOnlyList<BoardCell> Targets);
+public sealed record TacticalMoveReadout(int Cost, int Budget, double HeightDifference);
 public sealed record TacticalPassenger(int Id, IReadOnlyList<BoardCell> Spots);
 
 /// <summary>
@@ -60,6 +61,7 @@ public interface ITacticalSelectionQueries
     IReadOnlyList<int> Actors();
     IReadOnlyList<BoardCell> MoveStops(int unit);
     IReadOnlyList<BoardCell>? PathTo(int unit, BoardCell at);
+    TacticalMoveReadout? DescribeMove(int unit, BoardCell at) => null;
     IReadOnlyList<BoardCell> Threat(int unit);
     IReadOnlyList<BoardCell> ControlZone(int unit);
     IReadOnlyList<TacticalCommand> CommandsAt(int unit, BoardCell at);

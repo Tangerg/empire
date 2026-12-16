@@ -232,24 +232,22 @@ public partial class NativeCapture : Node
             throw new InvalidOperationException("The real party card did not select Torren.");
         await Record("unit-selected", 0, TacticalSelectionKind.Unit);
         GetViewport().GuiReleaseFocus();
-        if (OS.GetCmdlineUserArgs().Contains("--c01-pointer"))
+        var routeReadout = OS.GetCmdlineUserArgs().Contains("--check-c01-route-readout");
+        if (routeReadout)
         {
-            var destination = new BoardCell(7, 11);
-            var board = battle.Board;
-            var cell = board.Projection.CellContact(new Empire.Core.Geometry.Coord(destination.X, destination.Y));
-            if (board.Pick(cell) != TacticalHit.Ground(destination))
-                throw new InvalidOperationException("The rendered slope and its tactical pick must identify the same tile.");
-            var point = board.GetGlobalTransformWithCanvas() * cell;
-            using var motion = new InputEventMouseMotion { Position = point, GlobalPosition = point };
-            GetViewport().PushInput(motion, true);
-            foreach (var pressed in new[] { true, false })
-            {
-                using var click = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = point, GlobalPosition = point, Pressed = pressed };
-                GetViewport().PushInput(click, true);
-            }
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            GD.Print($"C01_POINTER_ROUTE_OK screen={point} destination={destination}");
+            await ClickFoothold(new(7, 12));
+            var flat = ((Label)battle.FindChild("SelectionHint", true, false)).Text;
+            if (!flat.Contains("落点同高", StringComparison.Ordinal) || battle.DisplayedRevision != 0
+                || battle.Selection?.Destination != new BoardCell(7, 12))
+                throw new InvalidOperationException($"Native flat route should not promise a climb or dispatch: {flat}.");
+            GD.Print($"C01_ROUTE_READOUT_FLAT {flat}");
+            await Record("flat-route", 0, TacticalSelectionKind.Destination);
+            await PressReviewKey(Key.Escape);
+            if (battle.DisplayedRevision != 0 || battle.Selection?.Kind != TacticalSelectionKind.Unit)
+                throw new InvalidOperationException("Leaving route planning must return to the unit without committing.");
         }
+        if (routeReadout || OS.GetCmdlineUserArgs().Contains("--c01-pointer"))
+            await ClickFoothold(new(7, 11));
         else
         {
             await PressReviewKey(Key.W);
@@ -260,6 +258,15 @@ public partial class NativeCapture : Node
             || battle.Selection.Path.Count < 3
             || battle.FindChild("TerrainContext", true, false) is not Control { Visible: true })
             throw new InvalidOperationException("Expected Torren's real highland movement preview and visible terrain context.");
+        if (routeReadout)
+        {
+            var caption = (Label)battle.FindChild("SelectionHint", true, false);
+            if (!caption.Text.Contains("落点高 1 层", StringComparison.Ordinal)
+                || !caption.Text.Contains("移动消耗 ", StringComparison.Ordinal)
+                || caption.GetLineCount() != 1 || battle.DisplayedRevision != 0)
+                throw new InvalidOperationException($"Native uphill preview should show one readable grounded route receipt: {caption.Text}.");
+            GD.Print($"C01_ROUTE_READOUT_UPHILL {caption.Text}");
+        }
         if (OS.GetCmdlineUserArgs().Contains("--check-c01-portrait-stage"))
         {
             var hud = battle.GetNode<Empire.Presentation.Tactical.TacticalHud>("TacticalHud");
@@ -372,6 +379,23 @@ public partial class NativeCapture : Node
             GD.Print("C01_EDGE_MOTION_OK translated real camera, battle revision unchanged");
         }
 
+
+        async Task ClickFoothold(BoardCell destination)
+        {
+            var board = battle.Board;
+            var point = CampaignNavigationPointer.Find(battle, TacticalHit.Ground(destination))
+                ?? throw new InvalidOperationException($"Missing interactive foothold {destination}.");
+            using var motion = new InputEventMouseMotion { Position = point, GlobalPosition = point };
+            GetViewport().PushInput(motion, true);
+            foreach (var pressed in new[] { true, false })
+            {
+                using var click = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = point,
+                    GlobalPosition = point, Pressed = pressed };
+                GetViewport().PushInput(click, true);
+            }
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GD.Print($"C01_POINTER_ROUTE_OK screen={point} destination={destination}");
+        }
 
         async Task Record(string stage, long revision, TacticalSelectionKind kind)
         {

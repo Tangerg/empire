@@ -722,7 +722,8 @@ public partial class BattleScreenChecks : Node
             get; set;
         }
         public ITacticalSelectionQueries GetTacticalQueries(long binding) => new StampedQueries(inner.GetTacticalQueries(binding), new(binding, Revision));
-        public TacticalHudProjection ProjectHud(TacticalStamp stamp, TacticalSelection selection, TacticalHit? cursor, int? inspectId, bool busy)
+        public TacticalHudProjection ProjectHud(TacticalStamp stamp, TacticalSelection selection, TacticalHit? cursor, int? inspectId, bool busy,
+            TacticalMoveReadout? move = null, bool routeCaption = false)
         {
             var source = inner.ProjectHud(stamp with
             {

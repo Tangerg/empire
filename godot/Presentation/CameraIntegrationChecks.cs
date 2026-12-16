@@ -1139,7 +1139,8 @@ public partial class CameraIntegrationChecks : Node
             };
         }
         public ITacticalSelectionQueries GetTacticalQueries(long binding) => inner.GetTacticalQueries(binding);
-        public TacticalHudProjection ProjectHud(TacticalStamp stamp, TacticalSelection selection, TacticalHit? cursor, int? inspectId, bool busy) => inner.ProjectHud(stamp, selection, cursor, inspectId, busy);
+        public TacticalHudProjection ProjectHud(TacticalStamp stamp, TacticalSelection selection, TacticalHit? cursor, int? inspectId, bool busy,
+            TacticalMoveReadout? move = null, bool routeCaption = false) => inner.ProjectHud(stamp, selection, cursor, inspectId, busy, move, routeCaption);
         public BattleDispatchResult Undo(long expectedRevision) => inner.Undo(expectedRevision);
         public BattleDispatchResult Dispatch(JsonElement action, long expectedRevision) => inner.Dispatch(action, expectedRevision);
     }

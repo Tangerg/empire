@@ -15,6 +15,7 @@ public interface ITacticalBattleSession
     BattleSnapshot GetSnapshot();
     BattleDispatchResult Dispatch(JsonElement action, long expectedRevision);
     ITacticalSelectionQueries GetTacticalQueries(long binding);
-    TacticalHudProjection ProjectHud(TacticalStamp stamp, TacticalSelection selection, TacticalHit? cursorHit, int? inspectId, bool busy);
+    TacticalHudProjection ProjectHud(TacticalStamp stamp, TacticalSelection selection, TacticalHit? cursorHit, int? inspectId, bool busy,
+            TacticalMoveReadout? move = null, bool routeCaption = false);
     BattleDispatchResult Undo(long expectedRevision);
 }

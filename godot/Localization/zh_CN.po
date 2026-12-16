@@ -2568,6 +2568,21 @@ msgstr "点击你的单位开始行动；点击可征募据点查看征募选项
 msgid "ui.hud.selection.unit"
 msgstr "蓝格预览移动；敌人预览攻击\n方向键选格 / Enter 确认"
 
+msgid "ui.hud.route.commands"
+msgstr "选择指令 · Esc 返回"
+
+msgid "ui.hud.route.plan"
+msgstr "移动消耗 {0}/{1} · {2} · {3}"
+
+msgid "ui.hud.route.up"
+msgstr "落点高 {0} 层"
+
+msgid "ui.hud.route.down"
+msgstr "落点低 {0} 层"
+
+msgid "ui.hud.route.level"
+msgstr "落点同高"
+
 msgid "ui.hud.selection.destination"
 msgstr "选择指令；单目标直接执行\nEsc 返回"
 

@@ -109,6 +109,9 @@ public sealed class TacticalSelectionController
     public IReadOnlySet<BoardCell> InteractiveCells => queries.InteractiveCells;
     public int ReadyUnitCount => queries.HumanTurn ? CycleActors().Length : 0;
     public BoardCell? HoverTarget => queries.Stamp == stamp && CursorHit is { } hit && AcceptsTarget(Selection, hit) ? hit.Cell : null;
+    public TacticalMoveReadout? PlannedMove => !Busy && queries.Stamp == stamp
+        && Selection is { Kind: TacticalSelectionKind.Destination, Path.Count: > 1, UnitId: { } unit, Destination: { } at }
+            ? queries.DescribeMove(unit, at) : null;
     public bool ShowTactics => !Busy && queries.Stamp == stamp && queries.HumanTurn && Selection.Kind == TacticalSelectionKind.Idle;
 
     public TacticalSelectionController(ITacticalSelectionQueries queries, IEnumerable<string>? confirmSingleTargetAbilities = null)
