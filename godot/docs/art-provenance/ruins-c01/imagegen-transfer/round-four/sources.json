@@ -1,0 +1,214 @@
+{
+  "r14_healer": {
+    "generator": "OpenAI ImageGen",
+    "original_tool_png_sha256": "62d11283630bdda279912cb5e3dc425283ab84eba41d3eb05e476d1c1cb39413",
+    "pixel_archive_png_sha256": "b7e2fcf359a48cd21396f476b5e6e234360cd8c2032548f756109e15e2eee0bb",
+    "full_dimensions": [
+      1448,
+      1086
+    ],
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "in_project_style_reference": {
+      "godot/assets/ruins-c01/healer.png": "49efcf7fb1885733ee541e688f0452e874af003c0028157bbd9170e452fb30d6"
+    },
+    "runtime": {
+      "clean-healer-sheet.png": "fee64ba2ec3057fbca743d4487e4384be4c09cd256fa53c5c8d79ca072cb95fa"
+    }
+  },
+  "r14_archer": {
+    "generator": "OpenAI ImageGen",
+    "original_tool_png_sha256": "d90b9e243eb0f5bb65d8118ae3891576c6ceddcb0111a0519340b3bd793eb28a",
+    "pixel_archive_png_sha256": "053e38a75070a7b0d8d27209fd8473d1087363900ad3cd1203c5ca7a2bbd6750",
+    "full_dimensions": [
+      1448,
+      1086
+    ],
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "in_project_style_reference": {
+      "godot/assets/ruins-c01/archer.png": "3f021cdda279678ebb6cc77fa6b29ed786a2d21c6657df7b1c1b50c6bd16b0d1"
+    },
+    "runtime": {
+      "clean-archer-sheet.png": "dbf21d76c0d276702148b18f3c03cf03c5967b1c74919eca1ad3a7d695e36a24"
+    }
+  },
+  "r14_guard": {
+    "generator": "OpenAI ImageGen",
+    "original_tool_png_sha256": "c0fd10c04b63defedc817a7ac5e8817d92ef6e221bc004caedc484fa85b1357d",
+    "pixel_archive_png_sha256": "6647fb82387ddeca10bdb6abc3a10378e20c2a75309bb9429e25de1360c74baa",
+    "full_dimensions": [
+      1448,
+      1086
+    ],
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "in_project_style_reference": {
+      "godot/assets/ruins-c01/guard.png": "8002cdfc225075ab6ad182e6a591b14d6a834977e580a33cb5bb8e49c63ebc83"
+    },
+    "runtime": {
+      "clean-guard-sheet.png": "72aa858a66cdcd13253103f88bdd64477fd497f16f1115f6f001b8ab45c2b2ad"
+    }
+  },
+  "r14_red-guard": {
+    "generator": "OpenAI ImageGen",
+    "original_tool_png_sha256": "c96a5a4158a88e37aa84374cde795e92eb76f878492712dbaadabd9b7f61e785",
+    "pixel_archive_png_sha256": "f493e8231f6d0acb996e8be867b51ff169a8ea30c8714c8c0609051e19400d5a",
+    "full_dimensions": [
+      1448,
+      1086
+    ],
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "in_project_style_reference": {
+      "godot/assets/ruins-c01/red-guard.png": "a1eea92338f6cb194ef696419f83814d4ea55b7be5b7c3d645fa84517c3c5b56"
+    },
+    "runtime": {
+      "clean-red-guard-sheet.png": "303eca880cc1f7fee75fa9f33f225faf2c1028cdb8b9b8dacfa27bada318a798"
+    }
+  },
+  "r14_red-knight": {
+    "generator": "OpenAI ImageGen",
+    "original_tool_png_sha256": "98fc54bc8985e4c962e4b2e35439abd05d38e59505ae433c26682d03639839e3",
+    "pixel_archive_png_sha256": "69fda846a976c9378e1b7abc052020cdd55482c618c3828e8b8f0a0cfe93bcfb",
+    "full_dimensions": [
+      1448,
+      1086
+    ],
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "in_project_style_reference": {
+      "godot/assets/ruins-c01/red-knight.png": "41875e8e2e62d5337b436454f1d5903d10920b621a7983704bde4e6249136bb2"
+    },
+    "runtime": {
+      "clean-red-knight-sheet.png": "2f53ab0a6c0361f4c76e96d0fb7ffb9eea01a48a9e4e196cfe81716a1f870167"
+    }
+  },
+  "r14_red-archer": {
+    "generator": "OpenAI ImageGen",
+    "original_tool_png_sha256": "4a05b9a80c691285df381ec9998cc2523547ed866e0ad4162f1c911ba2e90528",
+    "pixel_archive_png_sha256": "1d2c4f13531073626da2c2c87cf6beb4c317ed3eddf1075d2eb2c20f2f3c75e8",
+    "full_dimensions": [
+      1448,
+      1086
+    ],
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "in_project_style_reference": {
+      "godot/assets/ruins-c01/red-archer.png": "fdd48375e35faf8b95cee7fa60764171ce06e70b939adb13e44723c028a260b0"
+    },
+    "runtime": {
+      "clean-red-archer-sheet.png": "b117ae2dd50670fd9480622563f9c0abe48283a0bd7dc8e3f25de8888207a699"
+    }
+  },
+  "r14_enemy-commander": {
+    "generator": "OpenAI ImageGen",
+    "original_tool_png_sha256": "79d81ac0d1be2612b58b5ef4019cd046ab347a2f236ba4660fb7408b3a44dde3",
+    "pixel_archive_png_sha256": "39215bc775f4bce0ef54a75c319b2d4fe94e101fad97d6fd3ad7650b878e9fc9",
+    "full_dimensions": [
+      1448,
+      1086
+    ],
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "in_project_style_reference": {
+      "godot/assets/ruins-c01/enemy-commander.png": "998925ebe83052a9fdd9e3fc3fbafb980617fe0797460914695223534d9b5143"
+    },
+    "runtime": {
+      "clean-enemy-commander-sheet.png": "7ec85906d0f0b53b0f15c1cad7880d4c7853dd5f77426bad6108feaf5a2cef9a"
+    }
+  },
+  "r14_knight": {
+    "generator": "OpenAI ImageGen",
+    "original_tool_png_sha256": "ebee1fa3341343397377a9256a1009e02698ee7c9c3d11578496bb8e5c13a765",
+    "pixel_archive_png_sha256": "e6bbd86127855ecac9b0c06f95c817327c8669ffa3e7c6028d2be753b01a520d",
+    "full_dimensions": [
+      1448,
+      1086
+    ],
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "in_project_style_reference": {
+      "godot/assets/ruins-c01/knight.png": "304f6283e23c588012f7f8f5008b1d13c941b859556491e3605f22b1ac3a81f3"
+    },
+    "runtime": {
+      "clean-knight-sheet.png": "659294b124d9d60815072c7d74780c0ff615f536c5347a6c90d43fd1b63e6742"
+    }
+  },
+  "r14_markers": {
+    "generator": "OpenAI ImageGen",
+    "original_tool_png_sha256": "6c576086fd8a6f8f068e9ff3fa0c0ec03b98eddc713067a90da53c174a31d72c",
+    "pixel_archive_png_sha256": "ec26330adc9bd1f88578b85186d322f88d486d27f68ae03bf857b45bfdbe4569",
+    "full_dimensions": [
+      2172,
+      724
+    ],
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "in_project_style_reference": {
+      "godot/assets/runtime-hd/battle-prop/bprop-aftermath-3.png": "74af01c6275aa9fce96dde908a2032190271a6d9f9b2a56d9cb0d53721b4a4ac",
+      "godot/assets/runtime-hd/battle-prop/bprop-evidence-1.png": "617959c1215ca2a16cbf60a54f191009c9ad8d9ff15740aac75edd052f04478f"
+    },
+    "runtime": {
+      "marker-casualty-screen.png": "5124ca85cf93304911616b7d6fcc96cab94cc1484f1e76ba269b3cecc3905572",
+      "marker-evidence-ledger.png": "c8ff6a8232603f150b43a1ba081d9da1b7f55ca9fa4af79cf84c304f388039d9"
+    }
+  },
+  "r14_wall": {
+    "generator": "OpenAI ImageGen",
+    "original_tool_png_sha256": "07f8255bd933d5311ca64741b677322dabcbb65b90bf4cce1fb85dd677a6ccb8",
+    "pixel_archive_png_sha256": "c9340bf289d046a075e6c1edbf1caba057ae141f8dee83935d2f472722a4dec4",
+    "full_dimensions": [
+      1387,
+      1134
+    ],
+    "source_chunks": [
+      "IHDR",
+      "caBX",
+      "IDAT",
+      "IEND"
+    ],
+    "in_project_style_reference": {
+      "godot/assets/ruins-c01/ruin-wall.png": "8ab43240943a8a4d57affb2d6ebbfccdfbb84aef9fafc84c6294441261c4336b"
+    },
+    "runtime": {
+      "scenery-ruin-wall.png": "e6df56a8588072a6886219a290d174b2e72dfafb91a8c8eb6e07d319b06827a9"
+    }
+  }
+}

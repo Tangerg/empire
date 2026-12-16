@@ -58,6 +58,7 @@ public partial class PixelSitePickingChecks : Node
             {
                 CheckOpeningPicks(board);
                 CheckCoveredStop(board);
+                CheckConditionalMarkerTextures(board, scene, state);
                 CheckScenicWaterBanks(board.Projection, view, state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckShoreCorners(state["map"]!.AsObject(), scene.PixelGroundPath!);
                 CheckShoreContour(board.Projection, view, state["map"]!.AsObject());
@@ -95,6 +96,37 @@ public partial class PixelSitePickingChecks : Node
             board.QueueFree();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
+    }
+
+    private static void CheckConditionalMarkerTextures(BoardView board, AuthoredScene scene, JsonObject state)
+    {
+        var art = scene.BattleArt?.Markers ?? throw new InvalidOperationException("First-level marker art is not bound.");
+        // Departures in the live first level carry fallenUnit and use the
+        // verified common equipment. Exercise the two conditional-only
+        // presentation routes on a detached state, not by modifying a battle.
+        var fixture = state.DeepClone().AsObject();
+        var entries = new[] { (Kind: "transport_wreck", Path: art.Transport), (Kind: "evidence", Path: art.Evidence) };
+        foreach (var (kind, _) in entries)
+            fixture["markers"]!.AsArray().Add(new JsonObject
+            {
+                ["id"] = fixture["markers"]!.AsArray().Count + 1,
+                ["kind"] = kind, ["owner"] = 1,
+                ["at"] = new JsonObject { ["x"] = 5, ["y"] = 14 }
+            });
+        try
+        {
+            board.RenderState(fixture);
+            foreach (var (kind, path) in entries)
+            {
+                var node = board.FindChildren("Marker_*", "Node2D", true, false).OfType<Node2D>()
+                    .Single(node => node.HasMeta("marker_kind") && node.GetMeta("marker_kind").AsString() == kind);
+                if (node.GetNode<Sprite2D>("AuthoredMarker").Texture.ResourcePath != path ||
+                    node.HasNode("RuleDerivedMarker") || !path.Contains("/imagegen/"))
+                    throw new InvalidOperationException($"The first-level conditional marker {kind} must use its authored scene sprite.");
+            }
+            GD.Print("PIXEL_CONDITIONAL_MARKER_ART_OK (detached state; not a scripted occurrence)");
+        }
+        finally { board.RenderState(state); }
     }
 
     private static void CheckCoveredStop(BoardView board)

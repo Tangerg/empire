@@ -615,8 +615,14 @@ public partial class AnimationChecks
 
     private void ConfigureActorClipBoard(BoardView board, AssetCatalog catalog)
     {
+        // These controlled-clock fixtures use the shared, historical effect bindings
+        // explicitly. The formal first level no longer draws those earlier strips.
+        var source = PresentationJson.Load<JsonObject>("res://data/scenes/c01-01.json");
+        source.Remove("battleArt");
+        var scene = source.Deserialize<AuthoredScene>(new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })
+            ?? throw new InvalidOperationException("The legacy clip fixture must decode its board layout.");
         board.Configure(new(catalog, EnvironmentCatalog.Load(), new Empire.Core.Geometry.Square4Grid(),
-            new Empire.Core.State.ReadOnlyContent(packs), BoardPlane.Dimetric), level, AuthoredScene.Load("res://data/scenes/c01-01.json"));
+            new Empire.Core.State.ReadOnlyContent(packs), BoardPlane.Dimetric), level, scene);
         board.ConfigureDynamicState();
     }
 

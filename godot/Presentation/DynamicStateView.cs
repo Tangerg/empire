@@ -161,41 +161,39 @@ public sealed class DynamicStateView
                 var topic = kind.Contains("corpse", StringComparison.Ordinal) || marker["fallenUnit"] is not null
                     ? "C01-BPROP-AFTERMATH-2" : kind.Contains("transport", StringComparison.Ordinal)
                         ? "C01-BPROP-AFTERMATH-3" : "C01-BPROP-EVIDENCE-1";
-                try
+                // A scene override owns these actual C01 props, even when a shared
+                // catalog entry exists. The verified common fallen equipment stays.
+                if (sceneArt?.Markers is { } authored && topic != "C01-BPROP-AFTERMATH-2")
+                    AddMarkerArt(node, topic == "C01-BPROP-AFTERMATH-3" ? authored.Transport : authored.Evidence, topic, 24);
+                else
                 {
-                    var asset = assets.ResolveTopic(topic);
-                    var texture = assets.CreateFrameTexture(asset, 0);
-                    var sprite = new Sprite2D
+                    try
                     {
-                        Modulate = new Color(1, 1, 1, markerOpacity),
-                        Name = "AuthoredMarker",
-                        Texture = texture,
-                        Scale = Vector2.One * (48f / Math.Max(asset.FrameWidth, asset.FrameHeight) / asset.PixelDensity),
-                        TextureFilter = CanvasItem.TextureFilterEnum.Linear,
-                    };
-                    node.AddChild(sprite);
-                    sprite.SetMeta("topic_id", topic);
-                }
-                catch (MissingArtResourceException error)
-                {
-                    if (sceneArt?.Markers is { } art)
-                    {
-                        diagnostics.Add($"Marker {marker["id"]}: {error.Message}; using authored marker fallback.");
-                        var path = topic switch
+                        var asset = assets.ResolveTopic(topic);
+                        var texture = assets.CreateFrameTexture(asset, 0);
+                        var sprite = new Sprite2D
                         {
-                            "C01-BPROP-AFTERMATH-2" => art.Fallen,
-                            "C01-BPROP-AFTERMATH-3" => art.Transport,
-                            _ => art.Evidence
+                            Modulate = new Color(1, 1, 1, markerOpacity),
+                            Name = "AuthoredMarker",
+                            Texture = texture,
+                            Scale = Vector2.One * (48f / Math.Max(asset.FrameWidth, asset.FrameHeight) / asset.PixelDensity),
+                            TextureFilter = CanvasItem.TextureFilterEnum.Linear,
                         };
-                        var image = Raster(path, "AuthoredMarker", new Vector2(0, -3), 30);
-                        image.Modulate = new Color(1, 1, 1, markerOpacity);
-                        image.SetMeta("topic_id", topic);
-                        node.AddChild(image);
+                        node.AddChild(sprite);
+                        sprite.SetMeta("topic_id", topic);
                     }
-                    else
+                    catch (MissingArtResourceException error)
                     {
-                        diagnostics.Add($"Marker {marker["id"]}: {error.Message}; using source rule-derived drawing.");
-                        node.AddChild(Svg(MarkerMarkup(marker, color), "RuleDerivedMarker"));
+                        if (sceneArt?.Markers is { } art)
+                        {
+                            diagnostics.Add($"Marker {marker["id"]}: {error.Message}; using authored marker fallback.");
+                            AddMarkerArt(node, art.Fallen, topic, 30);
+                        }
+                        else
+                        {
+                            diagnostics.Add($"Marker {marker["id"]}: {error.Message}; using source rule-derived drawing.");
+                            node.AddChild(Svg(MarkerMarkup(marker, color), "RuleDerivedMarker"));
+                        }
                     }
                 }
                 node.SetMeta("marker_id", (int)Number(marker, "id"));
@@ -206,6 +204,14 @@ public sealed class DynamicStateView
             return new(root, standing.AsReadOnly(), diagnostics.AsReadOnly(), structureCount, markerCount);
         }
         catch { root.Free(); throw; }
+    }
+
+    private void AddMarkerArt(Node2D node, string path, string topic, float span)
+    {
+        var image = Raster(path, "AuthoredMarker", new Vector2(0, -3), span);
+        image.Modulate = new Color(1, 1, 1, markerOpacity);
+        image.SetMeta("topic_id", topic);
+        node.AddChild(image);
     }
 
     private static Sprite2D Raster(string path, string name, Vector2 position, float span, float rotation = 0)

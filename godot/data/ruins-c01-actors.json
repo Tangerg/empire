@@ -154,7 +154,7 @@
     {
       "id": "ruins-c01-c01-unit-heavy-knight-knight",
       "topicId": "C01-UNIT-HEAVY-KNIGHT",
-      "resourcePath": "res://assets/ruins-c01/knight.png",
+      "resourcePath": "res://assets/ruins-c01/imagegen/clean-knight-sheet.png",
       "pixelDensity": 1,
       "frames": 12,
       "frameOrder": [
@@ -176,7 +176,7 @@
       "presentationScale": 0.5,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "304f6283e23c588012f7f8f5008b1d13c941b859556491e3605f22b1ac3a81f3",
+      "sha256": "659294b124d9d60815072c7d74780c0ff615f536c5347a6c90d43fd1b63e6742",
       "frameRegions": [
         [
           0,
@@ -305,7 +305,7 @@
     {
       "id": "ruins-c01-c01-unit-legion-shield-red-captain",
       "topicId": "C01-UNIT-LEGION-SHIELD",
-      "resourcePath": "res://assets/ruins-c01/enemy-commander.png",
+      "resourcePath": "res://assets/ruins-c01/imagegen/clean-enemy-commander-sheet.png",
       "pixelDensity": 1,
       "frames": 12,
       "frameOrder": [
@@ -327,7 +327,7 @@
       "presentationScale": 0.5,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "998925ebe83052a9fdd9e3fc3fbafb980617fe0797460914695223534d9b5143",
+      "sha256": "7ec85906d0f0b53b0f15c1cad7880d4c7853dd5f77426bad6108feaf5a2cef9a",
       "frameRegions": [
         [
           0,
@@ -456,7 +456,7 @@
     {
       "id": "ruins-c01-c01-unit-swordsman-soldier",
       "topicId": "C01-UNIT-SWORDSMAN",
-      "resourcePath": "res://assets/ruins-c01/knight.png",
+      "resourcePath": "res://assets/ruins-c01/imagegen/clean-knight-sheet.png",
       "pixelDensity": 1,
       "frames": 12,
       "frameOrder": [
@@ -478,7 +478,7 @@
       "presentationScale": 0.5,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "304f6283e23c588012f7f8f5008b1d13c941b859556491e3605f22b1ac3a81f3",
+      "sha256": "659294b124d9d60815072c7d74780c0ff615f536c5347a6c90d43fd1b63e6742",
       "frameRegions": [
         [
           0,
@@ -607,7 +607,7 @@
     {
       "id": "ruins-c01-c01-unit-banner-guard-banner",
       "topicId": "C01-UNIT-BANNER-GUARD",
-      "resourcePath": "res://assets/ruins-c01/guard.png",
+      "resourcePath": "res://assets/ruins-c01/imagegen/clean-guard-sheet.png",
       "pixelDensity": 1,
       "frames": 12,
       "frameOrder": [
@@ -629,7 +629,7 @@
       "presentationScale": 0.5,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "8002cdfc225075ab6ad182e6a591b14d6a834977e580a33cb5bb8e49c63ebc83",
+      "sha256": "72aa858a66cdcd13253103f88bdd64477fd497f16f1115f6f001b8ab45c2b2ad",
       "frameRegions": [
         [
           0,
@@ -758,7 +758,7 @@
     {
       "id": "ruins-c01-c01-unit-archer-archer",
       "topicId": "C01-UNIT-ARCHER",
-      "resourcePath": "res://assets/ruins-c01/archer.png",
+      "resourcePath": "res://assets/ruins-c01/imagegen/clean-archer-sheet.png",
       "pixelDensity": 1,
       "frames": 12,
       "frameOrder": [
@@ -780,7 +780,7 @@
       "presentationScale": 0.5,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "3f021cdda279678ebb6cc77fa6b29ed786a2d21c6657df7b1c1b50c6bd16b0d1",
+      "sha256": "dbf21d76c0d276702148b18f3c03cf03c5967b1c74919eca1ad3a7d695e36a24",
       "frameRegions": [
         [
           0,
@@ -1060,7 +1060,7 @@
     {
       "id": "ruins-c01-c01-unit-gravekeeper-healer",
       "topicId": "C01-UNIT-GRAVEKEEPER",
-      "resourcePath": "res://assets/ruins-c01/healer.png",
+      "resourcePath": "res://assets/ruins-c01/imagegen/clean-healer-sheet.png",
       "pixelDensity": 1,
       "frames": 12,
       "frameOrder": [
@@ -1082,7 +1082,7 @@
       "presentationScale": 0.5,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "49efcf7fb1885733ee541e688f0452e874af003c0028157bbd9170e452fb30d6",
+      "sha256": "fee64ba2ec3057fbca743d4487e4384be4c09cd256fa53c5c8d79ca072cb95fa",
       "frameRegions": [
         [
           0,
@@ -1362,7 +1362,7 @@
     {
       "id": "ruins-c01-c01-unit-legion-shield-red-shield",
       "topicId": "C01-UNIT-LEGION-SHIELD",
-      "resourcePath": "res://assets/ruins-c01/red-guard.png",
+      "resourcePath": "res://assets/ruins-c01/imagegen/clean-red-guard-sheet.png",
       "pixelDensity": 1,
       "frames": 12,
       "frameOrder": [
@@ -1384,7 +1384,7 @@
       "presentationScale": 0.5,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "a1eea92338f6cb194ef696419f83814d4ea55b7be5b7c3d645fa84517c3c5b56",
+      "sha256": "303eca880cc1f7fee75fa9f33f225faf2c1028cdb8b9b8dacfa27bada318a798",
       "frameRegions": [
         [
           0,
@@ -1513,7 +1513,7 @@
     {
       "id": "ruins-c01-c01-unit-swordsman-red-soldier",
       "topicId": "C01-UNIT-SWORDSMAN",
-      "resourcePath": "res://assets/ruins-c01/red-knight.png",
+      "resourcePath": "res://assets/ruins-c01/imagegen/clean-red-knight-sheet.png",
       "pixelDensity": 1,
       "frames": 12,
       "frameOrder": [
@@ -1535,7 +1535,7 @@
       "presentationScale": 0.5,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "41875e8e2e62d5337b436454f1d5903d10920b621a7983704bde4e6249136bb2",
+      "sha256": "2f53ab0a6c0361f4c76e96d0fb7ffb9eea01a48a9e4e196cfe81716a1f870167",
       "frameRegions": [
         [
           0,
@@ -1664,7 +1664,7 @@
     {
       "id": "ruins-c01-c01-unit-archer-red-archer",
       "topicId": "C01-UNIT-ARCHER",
-      "resourcePath": "res://assets/ruins-c01/red-archer.png",
+      "resourcePath": "res://assets/ruins-c01/imagegen/clean-red-archer-sheet.png",
       "pixelDensity": 1,
       "frames": 12,
       "frameOrder": [
@@ -1686,7 +1686,7 @@
       "presentationScale": 0.5,
       "textureFilter": "nearest",
       "preserveAuthoredPalette": true,
-      "sha256": "fdd48375e35faf8b95cee7fa60764171ce06e70b939adb13e44723c028a260b0",
+      "sha256": "b117ae2dd50670fd9480622563f9c0abe48283a0bd7dc8e3f25de8888207a699",
       "frameRegions": [
         [
           0,

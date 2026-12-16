@@ -1,0 +1,140 @@
+﻿定位路径,画面分组,对象／绑定,绑定数,入口,状态
+godot/Presentation/ActorActionAccent / ImpactPulse / HealingAura / BoardView.Impact,绘图入口,旧剑弧、击中与治疗,1,ActorActionAccent / ImpactPulse / HealingAura / BoardView.Impact,历史程序入口，当前是否仍触发见审计与对应场景绑定
+godot/Presentation/BoardView.Animation.AnimateFerryAnswer,绘图入口,旧守军举布,1,BoardView.Animation.AnimateFerryAnswer,历史程序入口，当前是否仍触发见审计与对应场景绑定
+godot/Presentation/DynamicStateView / BoardOverlay / TacticalHudStyle,绘图入口,颜色条、格线/路径、状态标记,1,DynamicStateView / BoardOverlay / TacticalHudStyle,历史程序入口，当前是否仍触发见审计与对应场景绑定
+godot/Presentation/DynamicStateView.CreateOwnerBanner / StructureMarkup,绘图入口,旧归属旗与规则结构后备,1,DynamicStateView.CreateOwnerBanner / StructureMarkup,历史程序入口，当前是否仍触发见审计与对应场景绑定
+godot/Presentation/FerryLantern._Draw,绘图入口,旧信号灯和亮态形状,1,FerryLantern._Draw,历史程序入口，当前是否仍触发见审计与对应场景绑定
+godot/Presentation/TacticalHudStyle.PixelFrame / MountPassBadge,绘图入口,旧铜框和双峰徽,1,TacticalHudStyle.PixelFrame / MountPassBadge,历史程序入口，当前是否仍触发见审计与对应场景绑定
+godot/Presentation/river_surface.gdshader stream,绘图入口,旧水花装饰,1,river_surface.gdshader stream,历史程序入口，当前是否仍触发见审计与对应场景绑定
+godot/assets/native/hud/command-tray-v1.png,共用流程及 HUD 素材候选,command-tray-v1.png,1,godot/Presentation/Tactical/TacticalHudStyle.cs；静态入口，不承诺每项都在 C01 活跃,旧生图记录已定位，见 campaign-dispatch-v1/README.md 或 native-hud-20261027.md；未恢复含签元数据的原件
+godot/assets/native/hud/dispatch-board-v1.png,共用流程及 HUD 素材候选,dispatch-board-v1.png,1,godot/Presentation/CampaignUiStyle.cs；静态入口，不承诺每项都在 C01 活跃,旧生图记录已定位，见 campaign-dispatch-v1/README.md 或 native-hud-20261027.md；未恢复含签元数据的原件
+godot/assets/painted-units-v1/aftermath-equipment.png,动态场景标记,装具遗落,1,selected-assets.json / DynamicStateView,旧生图来源见 native-hud-20261027.md；继续使用
+godot/assets/ruins-c01/camp-awakens.png,首关叙事/部署/旧场景,C01-CAMP-DAWN,1,grayflag-staging.json → storyScenes,归档确认为生图
+godot/assets/ruins-c01/capture-shrine.png,地貌摆件与占领点,ruins-c01-capture-shrine,1,ruins-c01-ground.json → siteArt,归档确认为生图
+godot/assets/ruins-c01/earth.png,棋盘地面水岸,earth,1,ruins-c01-ground.json → PixelGroundView,归档确认为生图
+godot/assets/ruins-c01/elin-archer.png,棋子精灵表,C01-UNIT-ARCHER,1,ruins-c01-actors.json,归档确认为生图
+godot/assets/ruins-c01/ferry-oath.png,首关叙事/部署/旧场景,C01-CH01-S01,1,grayflag-staging.json → storyScenes,归档确认为生图
+godot/assets/ruins-c01/forest.png,棋盘地面水岸,forest,1,ruins-c01-ground.json → PixelGroundView,归档确认为生图
+godot/assets/ruins-c01/gatehouse.png,常驻远近景物,ruins-c01-gatehouse ×1,1,scenes/c01-01.json → placements / environment-catalog.json,归档确认为生图
+godot/assets/ruins-c01/grass.png,棋盘地面水岸,grass,1,ruins-c01-ground.json → PixelGroundView,归档确认为生图
+godot/assets/ruins-c01/guardhouse.png,常驻远近景物,ruins-c01-guardhouse ×1,1,scenes/c01-01.json → placements / environment-catalog.json,归档确认为生图
+godot/assets/ruins-c01/imagegen/action-slash.png,换图后灯/旗/特效,battleArt.slash,1,scenes/c01-01.json,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/bridge-deck.png,棋盘地面水岸,bridge,1,ruins-c01-ground.json → PixelGroundView,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/bridge-near-rail.png,横桥,2格 front,1,ruins-c01-ground.json → horizontalBridges,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/bridge-structure.png,横桥,2格 structure,1,ruins-c01-ground.json → horizontalBridges,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/campaign-blue-button.png,菜单／过场／结算和 HUD,campaign-blue-button.png,1,CampaignUiStyle / CampaignShell / TacticalHudStyle,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/campaign-close.png,菜单／过场／结算和 HUD,campaign-close.png,1,CampaignUiStyle / CampaignShell / TacticalHudStyle,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/campaign-gold-button.png,菜单／过场／结算和 HUD,campaign-gold-button.png,1,CampaignUiStyle / CampaignShell / TacticalHudStyle,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/campaign-order-plate.png,菜单／过场／结算和 HUD,campaign-order-plate.png,1,CampaignUiStyle / CampaignShell / TacticalHudStyle,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/campaign-pressed-button.png,菜单／过场／结算和 HUD,campaign-pressed-button.png,1,CampaignUiStyle / CampaignShell / TacticalHudStyle,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/campaign-slate-panel.png,菜单／过场／结算和 HUD,campaign-slate-panel.png,1,CampaignUiStyle / CampaignShell / TacticalHudStyle,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/clean-archer-sheet.png,棋子精灵表,C01-UNIT-ARCHER,1,ruins-c01-actors.json,本轮生图；实际 C01 注册，见 sources.json
+godot/assets/ruins-c01/imagegen/clean-enemy-commander-sheet.png,棋子精灵表,C01-UNIT-LEGION-SHIELD,1,ruins-c01-actors.json,本轮生图；实际 C01 注册，见 sources.json
+godot/assets/ruins-c01/imagegen/clean-guard-sheet.png,棋子精灵表,C01-UNIT-BANNER-GUARD,1,ruins-c01-actors.json,本轮生图；实际 C01 注册，见 sources.json
+godot/assets/ruins-c01/imagegen/clean-healer-sheet.png,棋子精灵表,C01-UNIT-GRAVEKEEPER,1,ruins-c01-actors.json,本轮生图；实际 C01 注册，见 sources.json
+godot/assets/ruins-c01/imagegen/clean-knight-sheet.png,棋子精灵表,C01-UNIT-HEAVY-KNIGHT；C01-UNIT-SWORDSMAN,2,ruins-c01-actors.json,本轮生图；实际 C01 注册，见 sources.json
+godot/assets/ruins-c01/imagegen/clean-red-archer-sheet.png,棋子精灵表,C01-UNIT-ARCHER,1,ruins-c01-actors.json,本轮生图；实际 C01 注册，见 sources.json
+godot/assets/ruins-c01/imagegen/clean-red-guard-sheet.png,棋子精灵表,C01-UNIT-LEGION-SHIELD,1,ruins-c01-actors.json,本轮生图；实际 C01 注册，见 sources.json
+godot/assets/ruins-c01/imagegen/clean-red-knight-sheet.png,棋子精灵表,C01-UNIT-SWORDSMAN,1,ruins-c01-actors.json,本轮生图；实际 C01 注册，见 sources.json
+godot/assets/ruins-c01/imagegen/cliff-face.png,棋盘地面水岸,cliff,1,ruins-c01-ground.json → PixelGroundView,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/ferry-answer.png,换图后灯/旗/特效,ferryArt.answerCloth,1,scenes/c01-01.json,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/ferry-glow.png,换图后灯/旗/特效,ferryArt.glow,1,scenes/c01-01.json,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/ferry-hud.png,战斗 HUD 图标,arrival:light-ferry,1,ruins-c01-hud-icons.json,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/ferry-lit.png,换图后灯/旗/特效,ferryArt.lit,1,scenes/c01-01.json,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/ferry-unlit.png,换图后灯/旗/特效,ferryArt.unlit,1,scenes/c01-01.json,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/healing-motes.png,换图后灯/旗/特效,battleArt.healing,1,scenes/c01-01.json,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/hit-spark.png,换图后灯/旗/特效,battleArt.impact,1,scenes/c01-01.json,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/hud-metal-panel.png,HUD 装饰资源,frameArtPath,1,c01-hud-presentation.json,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/hud-mountain-badge.png,HUD 装饰资源,passBadgeArtPath,1,c01-hud-presentation.json,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/icon-attack.png,战斗 HUD 图标,ability:attack,1,ruins-c01-hud-icons.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/icon-bow.png,战斗 HUD 图标,weapon:c01.longbow；weapon:c01.ranger-bow,2,ruins-c01-hud-icons.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/icon-capture.png,战斗 HUD 图标,ability:capture,1,ruins-c01-hud-icons.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/icon-heal.png,战斗 HUD 图标,ability:heal,1,ruins-c01-hud-icons.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/icon-hold-line.png,战斗 HUD 图标,ability:c01.opening-hold-line；status:c01.opening-guarded,2,ruins-c01-hud-icons.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/icon-rally.png,战斗 HUD 图标,ability:c01.gray-rally,1,ruins-c01-hud-icons.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/icon-shield.png,战斗 HUD 图标,weapon:c01.gray-oath,1,ruins-c01-hud-icons.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/icon-soul-flame.png,战斗 HUD 图标,ability:c01.name-the-dead；weapon:c01.oath-dispel,2,ruins-c01-hud-icons.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/icon-spear.png,战斗 HUD 图标,weapon:c01.guard-spear；weapon:c01.knight-charge；weapon:c01.knight-lance；weapon:c01.legion-spear,4,ruins-c01-hud-icons.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/icon-staff.png,战斗 HUD 图标,weapon:c01.lantern-staff,1,ruins-c01-hud-icons.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/icon-sword.png,战斗 HUD 图标,weapon:c01.border-blade,1,ruins-c01-hud-icons.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/icon-wait.png,战斗 HUD 图标,ability:wait,1,ruins-c01-hud-icons.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/marker-casualty-screen.png,动态场景标记,伤员分区,1,selected-assets.json / DynamicStateView,本轮生图；实际 C01 注册，见 sources.json；仅条件分支，正式回放未自然触发
+godot/assets/ruins-c01/imagegen/marker-done.png,动态场景标记,marker-done.png,1,DynamicStateView / BoardOverlay,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/marker-evidence-ledger.png,动态场景标记,伤亡名册,1,selected-assets.json / DynamicStateView,本轮生图；实际 C01 注册，见 sources.json；仅条件分支，正式回放未自然触发
+godot/assets/ruins-c01/imagegen/marker-evidence.png,动态场景标记,marker-evidence.png,1,DynamicStateView / BoardOverlay,已验证：本轮 OpenAI 生图来源，见 sources.json；仅缺失旧图时触发
+godot/assets/ruins-c01/imagegen/marker-facing.png,动态场景标记,marker-facing.png,1,DynamicStateView / BoardOverlay,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/marker-fallen.png,动态场景标记,marker-fallen.png,1,DynamicStateView / BoardOverlay,已验证：本轮 OpenAI 生图来源，见 sources.json；仅缺失旧图时触发
+godot/assets/ruins-c01/imagegen/marker-move-stop.png,角色遮挡,目标徽记,1,BoardView.Occlusion,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/marker-objective.png,动态场景标记,marker-objective.png,1,DynamicStateView / BoardOverlay,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/marker-transport.png,动态场景标记,marker-transport.png,1,DynamicStateView / BoardOverlay,已验证：本轮 OpenAI 生图来源，见 sources.json；仅缺失旧图时触发
+godot/assets/ruins-c01/imagegen/marker-unit-cue.png,角色遮挡,目标徽记,1,BoardView.Occlusion,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/owner-standard.png,换图后灯/旗/特效,battleArt.ownerStandard,1,scenes/c01-01.json,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/redrawn-laiya-actor.png,棋子精灵表,C01-UNIT-BANNER-GUARD,1,ruins-c01-actors.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/redrawn-portrait-cleric.png,首关头像素材,portrait-cleric,1,TacticalHudArt / PortraitCatalogResources；C01 当前资源目录,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/redrawn-portrait-elin.png,首关头像素材,portrait-elin,1,TacticalHudArt / PortraitCatalogResources；C01 当前资源目录,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/redrawn-portrait-guard.png,首关头像素材,portrait-guard,1,TacticalHudArt / PortraitCatalogResources；C01 当前资源目录,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/redrawn-portrait-laiya.png,首关头像素材,portrait-laiya,1,TacticalHudArt / PortraitCatalogResources；C01 当前资源目录,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/redrawn-portrait-roderick.png,首关头像素材,portrait-roderick,1,TacticalHudArt / PortraitCatalogResources；C01 当前资源目录,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/redrawn-portrait-scout.png,首关头像素材,portrait-scout,1,TacticalHudArt / PortraitCatalogResources；C01 当前资源目录,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/redrawn-portrait-torren.png,首关头像素材,portrait-torren,1,TacticalHudArt / PortraitCatalogResources；C01 当前资源目录,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/redrawn-portrait-vanguard.png,首关头像素材,portrait-vanguard,1,TacticalHudArt / PortraitCatalogResources；C01 当前资源目录,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/river-bed.png,棋盘地面水岸,water,1,ruins-c01-ground.json → PixelGroundView,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/river-foam.png,棋盘地面水岸,foamArt,1,ruins-c01-ground.json → PixelGroundView,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/scenery-bank-corner.png,地貌摆件与占领点,ruins-c01-bank-corner,1,ruins-c01-ground.json → riverBankArt,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-bank-root-ledge.png,地貌摆件与占领点,ruins-c01-bank-root-ledge,1,ruins-c01-ground.json → riverBankArt,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-bank-shallows.png,地貌摆件与占领点,ruins-c01-bank-shallows,1,ruins-c01-ground.json → riverBankArt,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-bank-shelf.png,地貌摆件与占领点,ruins-c01-bank-shelf,1,ruins-c01-ground.json → riverBankArt,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-boulders.png,常驻远近景物,ruins-c01-boulders ×8,1,scenes/c01-01.json → placements / environment-catalog.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-cattails.png,常驻远近景物,ruins-c01-cattails ×4,1,scenes/c01-01.json → placements / environment-catalog.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-cliff-corner.png,地貌摆件与占领点,ruins-c01-cliff-corner,1,ruins-c01-ground.json → cliffLipArt,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-cliff-knob.png,地貌摆件与占领点,ruins-c01-cliff-knob,1,ruins-c01-ground.json → cliffLipArt,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-cliff-lip.png,地貌摆件与占领点,ruins-c01-cliff-lip,1,ruins-c01-ground.json → cliffLipArt,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-cliff-rock.png,常驻远近景物,ruins-c01-cliff-rock ×6,1,scenes/c01-01.json → placements / environment-catalog.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-cliff-roots.png,地貌摆件与占领点,ruins-c01-cliff-roots,1,ruins-c01-ground.json → cliffLipArt,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-cliff-talus.png,地貌摆件与占领点,ruins-c01-cliff-talus,1,ruins-c01-ground.json → cliffFootArt,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-cliff-vines.png,地貌摆件与占领点,ruins-c01-cliff-vines,1,ruins-c01-ground.json → cliffLipArt,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-coral-shrub.png,常驻远近景物,ruins-c01-coral-shrub ×5,1,scenes/c01-01.json → placements / environment-catalog.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-crates.png,常驻远近景物,ruins-c01-crates ×1,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-fallen-log.png,常驻远近景物,ruins-c01-fallen-log ×3,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-ferns.png,常驻远近景物,ruins-c01-ferns ×3,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-gold-aspen.png,常驻远近景物,ruins-c01-gold-aspen ×5,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-gold-maple.png,常驻远近景物,ruins-c01-gold-maple ×6,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-lilies.png,常驻远近景物,ruins-c01-lilies ×5,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-oak.png,常驻远近景物,ruins-c01-oak ×3,1,scenes/c01-01.json → placements / environment-catalog.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-pillar.png,常驻远近景物,ruins-c01-pillar ×4,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-pines.png,常驻远近景物,ruins-c01-pines ×20,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-red-maple.png,常驻远近景物,ruins-c01-red-maple ×5,1,scenes/c01-01.json → placements / environment-catalog.json,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-reeds.png,常驻远近景物,ruins-c01-reeds ×7,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-ruin-wall.png,常驻远近景物,ruins-c01-ruin-wall ×6,1,scenes/c01-01.json → placements / environment-catalog.json,本轮生图；实际 C01 注册，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-shelter.png,常驻远近景物,ruins-c01-shelter ×2,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-shore-ferns.png,地貌摆件与占领点,ruins-c01-shore-ferns,1,ruins-c01-ground.json → cliffFootArt,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-shore-stones.png,地貌摆件与占领点,ruins-c01-shore-stones,1,ruins-c01-ground.json → cliffFootArt,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-spires.png,常驻远近景物,ruins-c01-spires ×1,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-spring-birch.png,常驻远近景物,ruins-c01-spring-birch ×5,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-underbrush.png,常驻远近景物,ruins-c01-underbrush ×1,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-vine-wall.png,常驻远近景物,ruins-c01-vine-wall ×2,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-water-rock.png,常驻远近景物,ruins-c01-water-rock ×5,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-waterfall.png,地貌摆件与占领点,ruins-c01-waterfall,1,ruins-c01-ground.json → waterfallArt,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/scenery-wildflower-cluster.png,常驻远近景物,ruins-c01-wildflower-cluster ×4,1,scenes/c01-01.json → placements / environment-catalog.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/imagegen/stair-stone.png,棋盘地面水岸,stairArt,1,ruins-c01-ground.json → PixelGroundView,本轮 ImageGen 派生 PNG
+godot/assets/ruins-c01/imagegen/twin-hills-title.jpg,主菜单,/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/ch01-s05.png,1,grayflag-staging.json → menuArt,已验证：本轮 OpenAI 生图来源，见 sources.json
+godot/assets/ruins-c01/imagegen/valley-distant.jpg,远景与指针,backdropPath,1,scenes/c01-01.json,本轮 OpenAI 生图，见 sources.json
+godot/assets/ruins-c01/river_surface.gdshader,棋盘地面水岸,waterShader,1,ruins-c01-ground.json → PixelGroundView,引擎图像呈现；另查其中是否生成装饰物
+godot/assets/ruins-c01/roadside-altar.png,常驻远近景物,ruins-c01-roadside-altar ×1,1,scenes/c01-01.json → placements / environment-catalog.json,归档确认为生图
+godot/assets/ruins-c01/roderick-mounted.png,棋子精灵表,C01-UNIT-HEAVY-KNIGHT,1,ruins-c01-actors.json,归档确认为生图
+godot/assets/ruins-c01/ruin-workbench.png,常驻远近景物,ruins-c01-ruin-workbench ×1,1,scenes/c01-01.json → placements / environment-catalog.json,归档确认为生图
+godot/assets/ruins-c01/stage_lens.gdshader,远景与指针,stageLensPath,1,scenes/c01-01.json,引擎图像呈现；另查其中是否生成装饰物
+godot/assets/ruins-c01/stone-foot-rubble.png,地貌摆件与占领点,ruins-c01-stone-foot-rubble,1,ruins-c01-ground.json → stoneFootArt,归档确认为生图
+godot/assets/ruins-c01/stone-lip-chipped.png,地貌摆件与占领点,ruins-c01-stone-lip-chipped,1,ruins-c01-ground.json → stoneLipArt,归档确认为生图
+godot/assets/ruins-c01/stone-lip-moss.png,地貌摆件与占领点,ruins-c01-stone-lip-moss,1,ruins-c01-ground.json → stoneLipArt,归档确认为生图
+godot/assets/ruins-c01/stone-lip-worn.png,地貌摆件与占领点,ruins-c01-stone-lip-worn,1,ruins-c01-ground.json → stoneLipArt,归档确认为生图
+godot/assets/ruins-c01/stone.png,棋盘地面水岸,stone,1,ruins-c01-ground.json → PixelGroundView,归档确认为生图
+godot/assets/ruins-c01/supply-cache.png,常驻远近景物,ruins-c01-supply-cache ×2,1,scenes/c01-01.json → placements / environment-catalog.json,归档确认为生图
+godot/assets/ruins-c01/supply-station.png,地貌摆件与占领点,ruins-c01-supply-station,1,ruins-c01-ground.json → siteArt,归档确认为生图
+godot/assets/ruins-c01/torren-foot.png,棋子精灵表,C01-UNIT-SWORDSMAN,1,ruins-c01-actors.json,归档确认为生图
+godot/assets/ruins-c01/valley_figures.gdshader,棋盘地面水岸,standingShader,1,ruins-c01-ground.json → PixelGroundView,引擎图像呈现；另查其中是否生成装饰物
+godot/assets/ruins-c01/watchpost.png,常驻远近景物,ruins-c01-watchpost ×1,1,scenes/c01-01.json → placements / environment-catalog.json,归档确认为生图
+godot/assets/runtime-hd/narrative-static/arch-three-bridges.png,战役总览,/packages/story-candidate-01/assets/final-fantasy-v1/runtime-hd/narrative-static/arch-three-bridges.png,1,grayflag-staging.json → chapters.1,共用或后续关入口存在；无证据来自生图，本关三场实测不以此图入镜
+godot/assets/runtime-hd/narrative-static/ch01-s02.png,首关叙事/部署/旧场景,C01-CH01-S02,1,grayflag-staging.json → storyScenes,共用或后续关入口存在；无证据来自生图，本关三场实测不以此图入镜
+godot/assets/runtime-hd/narrative-static/ch01-s05.png,首关叙事/部署/旧场景,C01-CH01-S05,1,grayflag-staging.json → storyScenes,共用或后续关入口存在；无证据来自生图，本关三场实测不以此图入镜
+godot/data/ruins-c01-board-decorations.json,远景与指针,boardDecorationPath,1,scenes/c01-01.json,注册/界面数据；不是美术母图
