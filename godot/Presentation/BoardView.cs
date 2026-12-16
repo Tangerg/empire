@@ -280,6 +280,7 @@ public partial class BoardView : Node2D
         _pinStops = Array.Empty<BoardCell>();
         _occlusionColors = null;
         _projectionDiagnostics = Array.Empty<string>();
+        _audio?.EndField();
         ReplaceChild(ref _scenery, staging);
         _shadows.Dispose();
         _shadows = shadows;

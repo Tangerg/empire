@@ -42,7 +42,7 @@ public partial class BoardView
 
     public override void _Process(double delta)
     {
-        _audio?.AdvanceField(IsVisibleInTree(), delta);
+        _audio?.AdvanceField(SurfaceReady && IsVisibleInTree(), delta);
         if (AdvanceAnimationsAutomatically)
             AdvancePresentation(delta);
     }

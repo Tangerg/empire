@@ -6,6 +6,7 @@ namespace Empire.Presentation;
 /// <summary>Bound once with the stage, never with a reconstructed battle snapshot.</summary>
 internal sealed class BoardAudio
 {
+    private readonly Node2D field;
     private readonly AudioStreamPlayer wick;
     private readonly AudioStreamPlayer cloth;
     private readonly AudioStreamPlayer impact;
@@ -13,9 +14,12 @@ internal sealed class BoardAudio
     private readonly AudioStreamPlayer river;
     private readonly float riverGain;
     private bool activeField;
+    private bool fieldDrawn;
+    private bool waitingForFieldFrame;
 
-    private BoardAudio(Node stage)
+    private BoardAudio(Node2D field, Node stage)
     {
+        this.field = field;
         AudioStreamPlayer Cue(string name) =>
             stage.GetNodeOrNull<AudioStreamPlayer>(name) is { Stream: not null } player ? player
                 : throw new InvalidOperationException($"Missing sound '{name}' in {stage.SceneFilePath}.");
@@ -30,14 +34,14 @@ internal sealed class BoardAudio
         riverGain = river.VolumeLinear;
     }
 
-    internal static BoardAudio? Mount(Node parent, string? path)
+    internal static BoardAudio? Mount(Node2D field, string? path)
     {
         if (path is null) return null;
         var scene = GD.Load<PackedScene>(path)
             ?? throw new InvalidOperationException($"Missing battle audio scene: {path}");
         var stage = scene.Instantiate();
-        parent.AddChild(stage);
-        return new BoardAudio(stage);
+        field.AddChild(stage);
+        return new BoardAudio(field, stage);
     }
 
     internal void Kindle() => wick.Play();
@@ -46,9 +50,22 @@ internal sealed class BoardAudio
 
     internal void PresentActiveField(bool active) => activeField = active;
 
-    internal void AdvanceField(bool visible, double seconds)
+    internal void AdvanceField(bool visibleSurface, double seconds)
     {
-        var target = activeField && visible ? riverGain : 0;
+        var drawable = activeField && visibleSurface;
+        if (!drawable)
+        {
+            fieldDrawn = false;
+            CancelFieldFrameObservation();
+        }
+        else if (!fieldDrawn && !waitingForFieldFrame && DisplayServer.GetName() != "headless")
+        {
+            // Being visible in the scene tree does not mean the field was drawn.
+            waitingForFieldFrame = true;
+            RenderingServer.Singleton.FramePostDraw += ObserveFieldFrame;
+        }
+
+        var target = drawable && fieldDrawn ? riverGain : 0;
         if (!river.Playing)
         {
             if (target == 0) return;
@@ -62,7 +79,26 @@ internal sealed class BoardAudio
             river.Stop();
     }
 
-    internal void EndField() => river.Stop();
+    private void ObserveFieldFrame()
+    {
+        CancelFieldFrameObservation();
+        fieldDrawn = activeField && field.IsInsideTree() && field.IsVisibleInTree() && field.CanProcess();
+    }
+
+    private void CancelFieldFrameObservation()
+    {
+        if (!waitingForFieldFrame)
+            return;
+        RenderingServer.Singleton.FramePostDraw -= ObserveFieldFrame;
+        waitingForFieldFrame = false;
+    }
+
+    internal void EndField()
+    {
+        CancelFieldFrameObservation();
+        fieldDrawn = false;
+        river.Stop();
+    }
 
     internal void CancelAction()
     {
