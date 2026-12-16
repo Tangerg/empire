@@ -85,7 +85,7 @@ public static class TacticalHudStyle
 
     public static void OrderBadge(Button button, TacticalHudPresentation? profile = null, bool prominent = false)
     {
-        if (prominent && profile is { NativeHud: true })
+        if (prominent && profile is { NativeHud: true, TranslucentFieldChrome: false })
         {
             // Native focus/press semantics; the branded face comes from the
             // existing generated campaign artwork, not the battlefield pass.
@@ -229,18 +229,26 @@ public static class TacticalHudStyle
             (false, true) => ("#615036", "#725a34", "#ffd575", "#bb8637", "#e8bd64"),
             (false, false) => ("#423b31", "#514638", "#bba27f", "#302c27", "#514637")
         };
+        if (profile.TranslucentFieldChrome)
+        {
+            PlainButton(button, profile, 5);
+            if (selected)
+                button.AddThemeStyleboxOverride("normal", FieldVeil("#a7cabb50", 5));
+            var cleanCaption = button.GetNode<Panel>("Content/NamePlate");
+            cleanCaption.AddThemeStyleboxOverride("panel", FieldVeil("#10181b80", 0));
+            cleanCaption.GetNode<Label>("Name").AddThemeColorOverride("font_color", new Color("#f5f3e9"));
+            return;
+        }
         var inlaid = profile.InlaidChrome;
-        var frameFace = profile.TranslucentFieldChrome ? face + "a8" : face;
-        var frameHover = profile.TranslucentFieldChrome ? hover + "db" : hover;
+        var frameFace = face;
+        var frameHover = hover;
         button.AddThemeStyleboxOverride("normal", PixelFrame(frameFace, 4, rim, inlaid: inlaid, artwork: profile.FrameArtPath));
         button.AddThemeStyleboxOverride("hover", PixelFrame(frameHover, 4, rim, inlaid: inlaid, artwork: profile.FrameArtPath));
         var pressed = PixelFrame(face, 4, rim, pressed: true, inlaid: inlaid, artwork: profile.FrameArtPath);
         button.AddThemeStyleboxOverride("pressed", pressed);
         button.AddThemeStyleboxOverride("hover_pressed", pressed);
         var namePlate = button.GetNode<Panel>("Content/NamePlate");
-        namePlate.AddThemeStyleboxOverride("panel", profile.TranslucentFieldChrome
-            ? FieldVeil(selected ? "#dcbd80db" : "#192026ba", 0, "#ded5b552")
-            : PixelPanel(inset, 0, edge));
+        namePlate.AddThemeStyleboxOverride("panel", PixelPanel(inset, 0, edge));
         namePlate.GetNode<Label>("Name").AddThemeColorOverride("font_color", new Color(selected ? "#211b14" : "#f0debd"));
     }
 
@@ -269,21 +277,22 @@ public static class TacticalHudStyle
     internal static void ReadyBadge(Button button, TacticalHudPresentation profile)
     {
         PlainButton(button, profile, 8);
+        if (profile.TranslucentFieldChrome) return;
         button.AddThemeStyleboxOverride("normal", PixelFrame("#1e414d", 8, "#7dbaa9", inlaid: true, artwork: profile.FrameArtPath));
         button.AddThemeStyleboxOverride("hover", PixelFrame("#2a5660", 8, "#b8ead7", inlaid: true, artwork: profile.FrameArtPath));
     }
 
     // Layout surfaces, not artwork: only the dimmer blends over the live scene.
     // Text, icons, focus and input ownership remain independent and fully opaque.
-    internal static StyleBoxFlat FieldVeil(string fill, int padding, string rule)
+    internal static StyleBoxFlat FieldVeil(string fill, int padding)
     {
-        var style = PixelPanel(fill, padding, rule);
-        style.BorderWidthTop = style.BorderWidthLeft = style.BorderWidthRight = 0;
+        var style = PixelPanel(fill, padding, "#00000000");
+        style.BorderWidthTop = style.BorderWidthLeft = style.BorderWidthRight = style.BorderWidthBottom = 0;
         return style;
     }
 
     public static StyleBoxFlat ReceiptPlate(TacticalHudPresentation profile, int padding) =>
-        profile.TranslucentFieldChrome ? FieldVeil("#141920a9", padding, "#bbc2bf70")
+        profile.TranslucentFieldChrome ? FieldVeil("#141920a9", padding)
         : profile.InlaidChrome ? PixelPanel("#182838ee", padding, "#bda477") : PixelPanel("#292820ed", padding, "#9a8462");
 
     public static Panel SlatePlate(TacticalHudPresentation profile)
@@ -291,7 +300,7 @@ public static class TacticalHudStyle
         var panel = new Panel { MouseFilter = Control.MouseFilterEnum.Stop };
         if (profile.TranslucentFieldChrome)
         {
-            panel.AddThemeStyleboxOverride("panel", FieldVeil("#11191fad", 0, "#ded5b56e"));
+            panel.AddThemeStyleboxOverride("panel", FieldVeil("#11191fad", 0));
             return panel;
         }
         if (profile.PixelChrome)
@@ -329,6 +338,13 @@ public static class TacticalHudStyle
         button.CustomMinimumSize = new Vector2(0,25);
         button.AddThemeFontSizeOverride("font_size", 13);
         button.AddThemeColorOverride("font_color", new Color(ink));
+        if (profile.TranslucentFieldChrome)
+        {
+            button.CustomMinimumSize = new Vector2(0, 29);
+            button.AddThemeFontSizeOverride("font_size", 14);
+            PlainButton(button, profile, 6);
+            return;
+        }
         if (profile.FrameArtPath is not null)
         {
             CampaignUiStyle.FieldAction(button, primary: !secondary, order: true);
@@ -352,6 +368,19 @@ public static class TacticalHudStyle
 
     public static void PlainButton(Button button, TacticalHudPresentation profile, int padding = 9, bool prominent = false)
     {
+        if (profile.TranslucentFieldChrome)
+        {
+            foreach (var (state, face) in new[] { ("normal", prominent ? "#32665dcd" : "#1b262b84"),
+                ("hover", prominent ? "#4c8276e8" : "#3a5058cc"), ("pressed", "#2b5851e6"),
+                ("hover_pressed", "#356d62ed"), ("disabled", "#1d272c55") })
+                button.AddThemeStyleboxOverride(state, FieldVeil(face, padding));
+            // A transient underline is deliberately the only hard edge: keyboard focus.
+            var focusCue = FieldVeil("#00000000", 0);
+            focusCue.BorderColor = new Color("#c2e4d5");
+            focusCue.BorderWidthBottom = 2;
+            button.AddThemeStyleboxOverride("focus", focusCue);
+            return;
+        }
         var pixel = profile.PixelChrome;
         var palette = profile.InlaidChrome ? new[]
         {
@@ -402,15 +431,19 @@ public static class TacticalHudStyle
             theme.SetColor("font_color", type, new Color("#e6e2d3"));
         if (profile.TranslucentFieldChrome)
         {
-            foreach (var type in new[] { "Label", "Button" })
-            {
-                theme.SetColor("font_outline_color", type, new Color("#13171be8"));
-                theme.SetConstant("outline_size", type, 2);
-            }
+            theme.DefaultFont = GD.Load<Font>("res://assets/fonts/NotoSansCJKsc-Regular.otf");
+            theme.DefaultFontSize = 16;
+            theme.SetColor("font_shadow_color", "Label", new Color("#0b1319dc"));
+            theme.SetConstant("shadow_offset_y", "Label", 1);
+            theme.SetConstant("shadow_outline_size", "Label", 1);
+            theme.SetConstant("outline_size", "Label", 0);
+            theme.SetConstant("outline_size", "Button", 0);
+            theme.SetConstant("line_spacing", "Label", 2);
         }
         theme.SetColor("font_hover_color", "Button", new Color("#faf6e8"));
         theme.SetColor("font_pressed_color", "Button", new Color("#faf6e8"));
-        theme.SetStylebox("panel", "TooltipPanel", pixel ? PixelFrame("#292e2b", 10, "#8d8875", artwork: profile.FrameArtPath) : CartoonPanel("#223b3b", 10, "#162c2e"));
+        theme.SetStylebox("panel", "TooltipPanel", profile.TranslucentFieldChrome ? FieldVeil("#192329ef", 10)
+            : pixel ? PixelFrame("#292e2b", 10, "#8d8875", artwork: profile.FrameArtPath) : CartoonPanel("#223b3b", 10, "#162c2e"));
         theme.SetStylebox("panel", "AcceptDialog", pixel ? PixelFrame("#292e2b", 16, "#8d8875", artwork: profile.FrameArtPath) : CartoonPanel("#223b3b", 16, "#162c2e"));
         var button = new Button();
         PlainButton(button, profile);

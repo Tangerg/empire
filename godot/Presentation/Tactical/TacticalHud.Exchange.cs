@@ -34,7 +34,7 @@ public partial class TacticalHud
                 MouseFilter = MouseFilterEnum.Ignore
             };
             card.AddThemeStyleboxOverride("panel", presentation.TranslucentFieldChrome
-                ? TacticalHudStyle.FieldVeil(background + "78", 7, border + "aa")
+                ? TacticalHudStyle.FieldVeil(background + "78", 7)
                 : TacticalHudStyle.PixelPanel(background, 7, border));
             pair.AddChild(card);
             var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };

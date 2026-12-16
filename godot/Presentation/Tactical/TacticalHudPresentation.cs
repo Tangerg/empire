@@ -20,6 +20,7 @@ public sealed record TacticalHudPresentation
     public bool PixelChrome { get; init; }
     public bool NativeHud { get; init; }
     public bool TranslucentFieldChrome { get; init; }
+    public string? NumericFontPath { get; init; }
     public bool InlaidChrome { get; init; }
     public bool PartyAlignedReceipts { get; init; }
     public bool TerrainContext { get; init; }

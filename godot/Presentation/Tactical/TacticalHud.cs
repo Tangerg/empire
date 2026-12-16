@@ -18,12 +18,20 @@ public partial class TacticalHud : Control
     private Color Accent => presentation.PixelChrome ? new Color("#ffda82") : presentation.PlainSurfaces ? new Color("#ffe0a0") : TacticalHudStyle.Gold;
     private Color MutedInk => presentation.PixelChrome ? new Color("#c1c4ae") : presentation.PlainSurfaces ? new Color("#b8d6c4") : TacticalHudStyle.Muted;
     private TacticalHudPresentation presentation = TacticalHudPresentation.Default;
+    private Font? numericFont;
     public void ConfigurePresentation(TacticalHudPresentation value)
     {
         ArgumentNullException.ThrowIfNull(value);
         if (presentation == value)
             return;
         presentation = value;
+        numericFont = value.NumericFontPath is { } path
+            ? new FontVariation
+            {
+                BaseFont = GD.Load<Font>(path) ?? throw new InvalidOperationException("Missing field counter font."),
+                OpentypeFeatures = new Godot.Collections.Dictionary { [TextServerManager.GetPrimaryInterface().NameToTag("tnum")] = 1 }
+            }
+            : null;
         TextureFilter = value.NativeHud ? TextureFilterEnum.Linear : TextureFilterEnum.ParentNode;
         Theme = value.PlainSurfaces ? TacticalHudStyle.CreatePlain(value) : TacticalHudStyle.Create();
         detailPopup?.AddThemeStyleboxOverride("panel", DossierSurface());
@@ -401,8 +409,8 @@ public partial class TacticalHud : Control
                 CompactButton(toggle);
                 if (fieldCard)
                 {
-                    toggle.CustomMinimumSize = new Vector2(0, 22);
-                    toggle.AddThemeFontSizeOverride("font_size", 12);
+                    toggle.CustomMinimumSize = new Vector2(0, presentation.TranslucentFieldChrome ? 25 : 22);
+                    toggle.AddThemeFontSizeOverride("font_size", presentation.TranslucentFieldChrome ? 14 : 12);
                     toggle.AddThemeColorOverride("font_color", new Color("#ede1b8"));
                     foreach (var face in new[] { "normal", "pressed", "hover", "hover_pressed" })
                         toggle.AddThemeStyleboxOverride(face, TacticalHudStyle.Panel(
@@ -589,7 +597,7 @@ public partial class TacticalHud : Control
                 else
                 {
                     var textSize = section.Key == "crown" && presentation.CompactHeaders ? 12 : section.Key == "crown" ? 13
-                        : section.Key == "objectives" ? 13 : row.Key == "hp" ? 16 : 14;
+                        : section.Key == "objectives" ? presentation.TranslucentFieldChrome ? 15 : 13 : row.Key == "hp" ? 16 : 14;
                     AddReadOnly(rowParent, row, textSize);
                     if (section.Key == "objectives" && !presentation.CompactHeaders)
                         foreach (var label in rows.GetChildren().OfType<HBoxContainer>().SelectMany(line => line.GetChildren().OfType<Label>()))
@@ -674,12 +682,13 @@ public partial class TacticalHud : Control
                 if (hint.Visible)
                 {
                     var strip = new Panel { Name = "InstructionTray", MouseFilter = MouseFilterEnum.Ignore };
-                    strip.AddThemeStyleboxOverride("panel", TacticalHudStyle.FieldVeil("#10181d9e", 0, "#dfd9c658"));
+                    strip.AddThemeStyleboxOverride("panel", TacticalHudStyle.FieldVeil("#10181d9e", 0));
                     AddChild(strip);
                     strip.AddChild(hint);
                     hint.MaxLinesVisible = 2;
                     hint.Text = string.Join("  ·  ", hint.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
                     hint.AddThemeColorOverride("font_color", new Color("#f6f1e8"));
+                    hint.AddThemeConstantOverride("shadow_outline_size", 1);
                     hint.VerticalAlignment = VerticalAlignment.Center;
                     hint.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
                     hint.OffsetLeft = 12; hint.OffsetRight = -12;
@@ -1030,15 +1039,17 @@ public partial class TacticalHud : Control
             var portrait = button.GetNode<TextureRect>("Content/Portrait");
             portrait.Modulate = member.Ready ? Colors.White : inlaid ? new Color(.65f, .72f, .82f) : new Color(.72f,.72f,.69f);
             var status = portrait.GetNode<Panel>("ActionState");
-            var badge = inlaid
+            var badge = presentation.TranslucentFieldChrome
+                ? TacticalHudStyle.FieldVeil(member.Ready ? "#203f38c0" : "#1f2b33bb", 0)
+                : inlaid
                 ? TacticalHudStyle.PixelPanel(member.Ready ? "#1b4753" : "#223145", 0, member.Ready ? "#8ed8d0" : "#90a6b5")
                 : TacticalHudStyle.PixelPanel(member.Ready ? "#2e5a3d" : "#474d43", 0, member.Ready ? "#a4d475" : "#8a8c78");
             status.AddThemeStyleboxOverride("panel", badge);
             var mark = status.GetNode<Label>("Mark");
             mark.Text = member.Ready ? "◆" : "✓";
             mark.AddThemeColorOverride("font_color", new Color(inlaid ? "#e1fff1" : member.Ready ? "#d6f7a3" : "#d5d4bf"));
-            if (inlaid)
-                portrait.GetNode<Control>("SelectedCorners").Visible = member.Selected;
+            if (inlaid && portrait.GetNodeOrNull<Control>("SelectedCorners") is { } selectionCorners)
+                selectionCorners.Visible = member.Selected;
             var hp = button.GetNode<ProgressBar>("Content/Health");
             hp.MaxValue = member.Health.Maximum;
             hp.Value = member.Health.Value;
@@ -1105,7 +1116,7 @@ public partial class TacticalHud : Control
     }
 
     private Rect2 PartyBounds(float width, int count) => presentation.TranslucentFieldChrome
-        ? new(260, 8, Math.Clamp(width - 580, count * 60, count * 80), 84)
+        ? new(260, 8, Math.Clamp(width - 580, count * 62, count * 80), 88)
         : new(260, 8, Math.Clamp(width - 580, count * 60, count * 94), width >= 1500 ? 116 : 96);
 
     private static float ObjectiveWidth(float width) => Math.Clamp(width - 720, 240, 288);
@@ -1142,7 +1153,7 @@ public partial class TacticalHud : Control
         FollowSize(strip, this, Fit);
         foreach (var member in party)
         {
-            var button = new Button { Name = $"PartyUnit_{member.Id}", CustomMinimumSize = new Vector2(56, presentation.TranslucentFieldChrome ? 82 : 96),
+            var button = new Button { Name = $"PartyUnit_{member.Id}", CustomMinimumSize = new Vector2(56, presentation.TranslucentFieldChrome ? 86 : 96),
                 SizeFlagsHorizontal = SizeFlags.ExpandFill };
             var key = $"party/{member.Id}";
             button.SetMeta("hud_key", key);
@@ -1161,7 +1172,7 @@ public partial class TacticalHud : Control
                 MouseFilter = MouseFilterEnum.Ignore
             };
             content.AddChild(portrait);
-            if (presentation.InlaidChrome)
+            if (presentation.InlaidChrome && !presentation.TranslucentFieldChrome)
             {
                 var corners = new Control { Name = "SelectedCorners", MouseFilter = MouseFilterEnum.Ignore };
                 portrait.AddChild(corners);
@@ -1192,7 +1203,7 @@ public partial class TacticalHud : Control
             var name = new Label { Name = "Name", Text = member.Name, HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
                 MouseFilter = MouseFilterEnum.Ignore };
-            name.AddThemeFontSizeOverride("font_size", 13);
+            name.AddThemeFontSizeOverride("font_size", presentation.TranslucentFieldChrome ? 14 : 13);
             namePlate.AddChild(name);
             name.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             if (presentation.InlaidChrome)
@@ -1201,8 +1212,9 @@ public partial class TacticalHud : Control
                 // the bundled face, not character counts or an OS fallback.
                 void FitName()
                 {
-                    var width = name.GetThemeFont("font").GetStringSize(name.Text, fontSize: 13).X;
-                    var size = width <= name.Size.X ? 13 : 11;
+                    var preferred = presentation.TranslucentFieldChrome ? 14 : 13;
+                    var width = name.GetThemeFont("font").GetStringSize(name.Text, fontSize: preferred).X;
+                    var size = width <= name.Size.X ? preferred : presentation.TranslucentFieldChrome ? 13 : 11;
                     if (name.GetThemeFontSize("font_size") != size)
                         name.AddThemeFontSizeOverride("font_size", size);
                 }
@@ -1223,7 +1235,8 @@ public partial class TacticalHud : Control
             var amount = new Label { Name = "Amount",
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 MouseFilter = MouseFilterEnum.Ignore };
-            amount.AddThemeFontSizeOverride("font_size", 11);
+            amount.AddThemeFontSizeOverride("font_size", presentation.TranslucentFieldChrome ? 14 : 11);
+            if (numericFont is not null) amount.AddThemeFontOverride("font", numericFont);
             amount.AddThemeColorOverride("font_color", new Color("#fff4d7"));
             amount.AddThemeColorOverride("font_outline_color", new Color("#2f2619"));
             amount.AddThemeConstantOverride("outline_size", presentation.InlaidChrome ? 0 : 3);
@@ -1312,7 +1325,7 @@ public partial class TacticalHud : Control
         plate.MouseFilter = MouseFilterEnum.Ignore;
         panel.AddChild(plate);
         plate.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var pass = presentation.InlaidChrome && content.Name == "crown";
+        var pass = presentation.InlaidChrome && !presentation.TranslucentFieldChrome && content.Name == "crown";
         if (pass && presentation.PassBadgeArtPath is { } badge) TacticalHudStyle.MountPassBadge(plate, badge, presentation.NativeHud);
         var inset = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         inset.AddThemeConstantOverride("margin_left", pass ? 41 : compact ? 10 : content.Name == "crown" ? 32 : 20);
