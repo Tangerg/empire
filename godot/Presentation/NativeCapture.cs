@@ -260,6 +260,40 @@ public partial class NativeCapture : Node
             || battle.Selection.Path.Count < 3
             || battle.FindChild("TerrainContext", true, false) is not Control { Visible: true })
             throw new InvalidOperationException("Expected Torren's real highland movement preview and visible terrain context.");
+        if (OS.GetCmdlineUserArgs().Contains("--check-c01-portrait-stage"))
+        {
+            var hud = battle.GetNode<Empire.Presentation.Tactical.TacticalHud>("TacticalHud");
+            var portrait = hud.GetNode<Control>("PortraitMedallion");
+            var unit = hud.GetNode<Control>("unit");
+            var roster = hud.GetNode<Control>("PartyStrip");
+            if (portrait.GetGlobalRect().Intersects(unit.GetGlobalRect()) || portrait.Size.X < 190
+                || roster.GetGlobalRect().Position.Y < 960 || portrait.MouseFilter != Control.MouseFilterEnum.Stop
+                || unit.FindChild("VitalCaption", true, false) is not Label { } caption || caption.GetLineCount() != 1
+                || unit.FindChild("VitalValue", true, false) is not Label { } hp || hp.GetLineCount() != 1)
+                throw new InvalidOperationException("Hero face, vitals and bottom team rail must read separately without clicking through.");
+            var viewport = GetViewport();
+            var p = portrait.GetGlobalRect().GetCenter();
+            using (var hover = new InputEventMouseMotion { Position = p, GlobalPosition = p })
+                viewport.PushInput(hover, true);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (viewport.GuiGetHoveredControl() != portrait)
+                throw new InvalidOperationException("The enlarged portrait must retain the visible pointer hit.");
+            foreach (var pressed in new[] { true, false })
+            {
+                using var click = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = p,
+                    GlobalPosition = p, Pressed = pressed };
+                viewport.PushInput(click, true);
+            }
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (battle.DisplayedRevision != 0 || battle.Selection?.Destination != new BoardCell(7,11))
+                throw new InvalidOperationException("Clicking the portrait must not issue a command or deselect the landing.");
+            GD.Print("C01_PORTRAIT_STAGE_ANCHORS_AND_PICKING_OK");
+            var ground = battle.Board.Projection.CellContact(new Empire.Core.Geometry.Coord(7, 11));
+            var back = battle.Board.GetGlobalTransformWithCanvas() * ground;
+            using var returnHover = new InputEventMouseMotion { Position = back, GlobalPosition = back };
+            viewport.PushInput(returnHover, true);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
         if (OS.GetCmdlineUserArgs().Contains("--check-c01-move-footprint"))
         {
             var overlay = (BoardOverlay)battle.FindChild("LegalTargets", true, false);
