@@ -138,6 +138,7 @@ public partial class BoardView
         try
         {
             Sample(0);
+            if (amount > 0) _audio?.PositiveImpact(healing);
             if (!await playback.Clock.TweenAsync(duration, t => Sample(t * duration)))
                 return false;
         }

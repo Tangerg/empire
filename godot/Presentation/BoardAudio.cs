@@ -8,6 +8,8 @@ internal sealed class BoardAudio
 {
     private readonly AudioStreamPlayer wick;
     private readonly AudioStreamPlayer cloth;
+    private readonly AudioStreamPlayer impact;
+    private readonly AudioStreamPlayer recovery;
 
     private BoardAudio(Node stage)
     {
@@ -17,6 +19,8 @@ internal sealed class BoardAudio
 
         wick = Cue("FerryWick");
         cloth = Cue("FerryCloth");
+        impact = Cue("Impact");
+        recovery = Cue("Recovery");
     }
 
     internal static BoardAudio? Mount(Node parent, string? path)
@@ -31,10 +35,13 @@ internal sealed class BoardAudio
 
     internal void Kindle() => wick.Play();
     internal void LowerBow() => cloth.Play();
+    internal void PositiveImpact(bool healing) => (healing ? recovery : impact).Play();
 
     internal void CancelAction()
     {
         wick.Stop();
         cloth.Stop();
+        impact.Stop();
+        recovery.Stop();
     }
 }

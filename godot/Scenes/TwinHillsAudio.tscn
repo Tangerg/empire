@@ -1,7 +1,17 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="AudioStream" path="res://assets/audio/twin-hills/ferry-wick.wav" id="1_wick"]
 [ext_resource type="AudioStream" path="res://assets/audio/twin-hills/ferry-cloth.wav" id="2_cloth"]
+[ext_resource type="AudioStream" path="res://assets/audio/twin-hills/contact-1.wav" id="3_contact_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/twin-hills/contact-2.wav" id="4_contact_b"]
+[ext_resource type="AudioStream" path="res://assets/audio/twin-hills/mend.wav" id="5_mend"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_impact"]
+resource_local_to_scene = true
+playback_mode = 2
+streams_count = 2
+stream_0/stream = ExtResource("3_contact_a")
+stream_1/stream = ExtResource("4_contact_b")
 
 [node name="TwinHillsAudio" type="Node"]
 
@@ -10,3 +20,9 @@ stream = ExtResource("1_wick")
 
 [node name="FerryCloth" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_cloth")
+
+[node name="Impact" type="AudioStreamPlayer" parent="."]
+stream = SubResource("AudioStreamRandomizer_impact")
+
+[node name="Recovery" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_mend")
