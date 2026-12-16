@@ -87,7 +87,10 @@ public partial class NativeCapture
                                     var previewHud = battle.GetNode<TacticalHud>("TacticalHud");
                                     var self = previewHud.FindChild("attacker", true, false) as Control;
                                     var other = previewHud.FindChild("recipient", true, false) as Control;
-                                    if (self?.FindChild("ImpactCaption", true, false) is not Label { Text: "不会被反击" }
+                                    var noRetaliation = Empire.Localization.GodotTextCatalog.LoadSimplifiedChinese()
+                                        .Format("ui.hud.exchange.no_retaliation");
+                                    if (self?.FindChild("ImpactCaption", true, false) is not Label caption
+                                        || caption.Text != noRetaliation
                                         || self.FindChild("ImpactValue", true, false) is not null
                                         || self.FindChild("HealthTrack", true, false) is not Control ownTrack
                                         || other?.FindChild("HealthTrack", true, false) is not Control otherTrack
