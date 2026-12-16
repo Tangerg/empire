@@ -118,6 +118,32 @@ public partial class BoardView
         catch { RemoveEffect(effect); throw; }
     }
 
+    private void PlayStrikeOnFirstFieldFrame(Playback playback, Node2D effect, BoardAudio audio)
+    {
+        var pending = true;
+        void Cancel()
+        {
+            if (!pending)
+                return;
+            pending = false;
+            RenderingServer.Singleton.FramePostDraw -= AfterFrame;
+            effect.TreeExiting -= Cancel;
+        }
+        void AfterFrame()
+        {
+            if (!pending)
+                return;
+            Cancel();
+            if (ReferenceEquals(_playback, playback) && ReferenceEquals(_audio, audio)
+                && IsInstanceValid(effect) && effect.IsInsideTree() && effect.IsVisibleInTree() && effect.CanProcess())
+                audio.PositiveImpact(false);
+        }
+        // The action and impact animation never wait for sound.
+        effect.TreeExiting += Cancel;
+        RenderingServer.Singleton.FramePostDraw += AfterFrame;
+    }
+
+
     private async Task<bool> AnimateImpact(Playback playback, Vector2 at, double amount, bool healing, bool fatal, string? topic,
         Node2D? recipient = null)
     {
@@ -145,7 +171,13 @@ public partial class BoardView
         try
         {
             Sample(0);
-            if (amount > 0) _audio?.PositiveImpact(healing);
+            if (amount > 0 && _audio is { } audio)
+            {
+                if (healing)
+                    audio.PositiveImpact(true);
+                else
+                    PlayStrikeOnFirstFieldFrame(playback, impact.Node, audio);
+            }
             if (!await playback.Clock.TweenAsync(duration, t => Sample(t * duration)))
                 return false;
         }
