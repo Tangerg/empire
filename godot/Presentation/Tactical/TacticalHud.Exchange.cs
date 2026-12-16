@@ -33,7 +33,9 @@ public partial class TacticalHud
                 SizeFlagsStretchRatio = 1,
                 MouseFilter = MouseFilterEnum.Ignore
             };
-            card.AddThemeStyleboxOverride("panel", TacticalHudStyle.PixelPanel(background, 7, border));
+            card.AddThemeStyleboxOverride("panel", presentation.TranslucentFieldChrome
+                ? TacticalHudStyle.FieldVeil(background + "78", 7, border + "aa")
+                : TacticalHudStyle.PixelPanel(background, 7, border));
             pair.AddChild(card);
             var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             column.AddThemeConstantOverride("separation", 4);

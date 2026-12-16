@@ -19,6 +19,7 @@ public sealed record TacticalHudPresentation
     }
     public bool PixelChrome { get; init; }
     public bool NativeHud { get; init; }
+    public bool TranslucentFieldChrome { get; init; }
     public bool InlaidChrome { get; init; }
     public bool PartyAlignedReceipts { get; init; }
     public bool TerrainContext { get; init; }
@@ -39,6 +40,8 @@ public sealed record TacticalHudPresentation
             throw new InvalidOperationException("The contextual pixel HUD requires the pixel chrome.");
         if (document.InlaidChrome && !(document.PixelChrome && document.PlainSurfaces))
             throw new InvalidOperationException("Inlaid plates require plain pixel chrome.");
+        if (document.TranslucentFieldChrome && !(document.InlaidChrome && document.NativeHud))
+            throw new InvalidOperationException("Translucent field chrome requires native inlaid controls.");
         if (document.ConfirmSingleTargetAbilities is not { } abilities
             || abilities.Any(string.IsNullOrWhiteSpace) || abilities.Distinct(StringComparer.Ordinal).Count() != abilities.Length
             || abilities.Length > 0 && !document.InlaidChrome)

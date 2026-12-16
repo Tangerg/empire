@@ -259,6 +259,34 @@ public partial class NativeCapture : Node
             || battle.FindChild("TerrainContext", true, false) is not Control { Visible: true })
             throw new InvalidOperationException("Expected Torren's real highland movement preview and visible terrain context.");
         await Record("move-preview", 0, TacticalSelectionKind.Destination);
+        if (OS.GetCmdlineUserArgs().Contains("--check-c01-translucent-hud"))
+        {
+            var tray = (Panel)battle.FindChild("OrderTray", true, false);
+            var terrain = (Control)battle.FindChild("TerrainContext", true, false);
+            var hint = (Label)battle.FindChild("SelectionHint", true, false);
+            if (tray.GetThemeStylebox("panel") is not StyleBoxFlat plate || plate.BgColor.A is < .5f or > .75f
+                || tray.Modulate.A != 1 || tray.MouseFilter != Control.MouseFilterEnum.Stop
+                || terrain.GetGlobalRect().Position.Y < 850 || hint.GetGlobalRect().Position.Y > 125)
+                throw new InvalidOperationException("The translucent layer, input ownership and field HUD anchors must be independent.");
+            var rect = tray.GetGlobalRect();
+            var point = rect.Position + new Vector2(3, 5);
+            var viewport = GetViewport();
+            using (var hover = new InputEventMouseMotion { Position = point, GlobalPosition = point })
+                viewport.PushInput(hover, true);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (viewport.GuiGetHoveredControl() != tray)
+                throw new InvalidOperationException("A transparent tray still owns its actual pointer region.");
+            foreach (var pressed in new[] { true, false })
+            {
+                using var click = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = point,
+                    GlobalPosition = point, Pressed = pressed };
+                viewport.PushInput(click, true);
+            }
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (battle.Selection?.Destination != new BoardCell(7, 11) || battle.DisplayedRevision != 0)
+                throw new InvalidOperationException("A transparent tray must not send the click through to the board.");
+            GD.Print("C01_TRANSPARENT_HUD_PICKING_OK");
+        }
         if (OS.GetCmdlineUserArgs().Contains("--check-c01-action-plane"))
         {
             var foot = battle.Board.Projection.CellContact(new Empire.Core.Geometry.Coord(7, 11));

@@ -154,7 +154,7 @@ public partial class TacticalHud : Control
             && current.DossierSubject == projection.DossierSubject
             && GetNodeOrNull<Button>("DossierButton") is { } dossierEntry)
             retained.Add(dossierEntry);
-        var mountedHint = GetNodeOrNull<Label>("SelectionHint");
+        var mountedHint = GetNodeOrNull<Label>("SelectionHint") ?? GetNodeOrNull<Label>("InstructionTray/SelectionHint");
         var preserveInstruction = current is not null && current.Stamp == projection.Stamp && current.Busy == projection.Busy
             && current.Hint == projection.Hint && forecast is null && current.Sections.All(section => section.Key != "forecast")
             && mountedHint is not null && mountedHint.Visible == showInstruction
@@ -163,7 +163,7 @@ public partial class TacticalHud : Control
         if (preserveInstruction)
         {
             retained.Add(mountedHint!);
-            if (mainActions is null && GetNodeOrNull<Control>("InstructionTray") is { } instructionBacking)
+            if ((mainActions is null || presentation.TranslucentFieldChrome) && GetNodeOrNull<Control>("InstructionTray") is { } instructionBacking)
                 retained.Add(instructionBacking);
         }
         var focused = detailPopup?.GuiGetFocusOwner() ?? GetViewport()?.GuiGetFocusOwner();
@@ -406,7 +406,8 @@ public partial class TacticalHud : Control
                     toggle.AddThemeColorOverride("font_color", new Color("#ede1b8"));
                     foreach (var face in new[] { "normal", "pressed", "hover", "hover_pressed" })
                         toggle.AddThemeStyleboxOverride(face, TacticalHudStyle.Panel(
-                            face.StartsWith("hover", StringComparison.Ordinal) ? "#455567" : "#1b293a", 1, "#00000000"));
+                            face.StartsWith("hover", StringComparison.Ordinal) ? "#455567"
+                                : presentation.TranslucentFieldChrome ? "#1b293a61" : "#1b293a", 1, "#00000000"));
                 }
                 if (section.Key == "objectives" && !presentation.CompactHeaders)
                 {
@@ -667,6 +668,38 @@ public partial class TacticalHud : Control
             {
                 var forecastGroup = (VBoxContainer)FindChild("forecast", true, false);
                 forecastGroup.AddChild(hint);
+            }
+            else if (presentation.TranslucentFieldChrome)
+            {
+                if (hint.Visible)
+                {
+                    var strip = new Panel { Name = "InstructionTray", MouseFilter = MouseFilterEnum.Ignore };
+                    strip.AddThemeStyleboxOverride("panel", TacticalHudStyle.FieldVeil("#10181d9e", 0, "#dfd9c658"));
+                    AddChild(strip);
+                    strip.AddChild(hint);
+                    hint.MaxLinesVisible = 2;
+                    hint.Text = string.Join("  ·  ", hint.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+                    hint.AddThemeColorOverride("font_color", new Color("#f6f1e8"));
+                    hint.VerticalAlignment = VerticalAlignment.Center;
+                    hint.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+                    hint.OffsetLeft = 12; hint.OffsetRight = -12;
+                    FollowSize(strip, this, () =>
+                    {
+                        var party = PartyBounds(Size.X, projection.Party?.Count ?? 0);
+                        var left = party.End.X + 18;
+                        var limit = Size.X - ObjectiveWidth(Size.X) - 30;
+                        if (limit - left < 340) { left = 20; limit = Size.X - 20; }
+                        var font = hint.GetThemeFont("font");
+                        var fontSize = hint.GetThemeFontSize("font_size");
+                        var labelWidth = hint.Text.Split('\n').Max(line => font.GetStringSize(line, fontSize: fontSize).X);
+                        var right = Math.Min(limit, left + Math.Max(200, Mathf.Ceil(labelWidth) + 26));
+                        var rows = labelWidth + 26 > right - left ? 2 : 1;
+                        var height = Math.Max(34, Mathf.Ceil(font.GetHeight(fontSize) * rows) + 10);
+                        Place(strip, 0, 0, 0, 0, left, 52, right, 52 + height);
+                    });
+                }
+                else
+                    AddChild(hint);
             }
             else
             {
@@ -1048,11 +1081,16 @@ public partial class TacticalHud : Control
             void Fit()
             {
                 if (!GodotObject.IsInstanceValid(panel) || !panel.IsInsideTree()) return;
-                var header = crown.GetRect();
-                var top = header.End.Y + 6;
-                Place(panel, 0, 0, 0, 0, header.Position.X, top, header.End.X, top + 52);
+                if (presentation.TranslucentFieldChrome)
+                    Place(panel, 1, 1, 1, 1, -258, -160, -14, -114);
+                else
+                {
+                    var header = crown.GetRect();
+                    var top = header.End.Y + 6;
+                    Place(panel, 0, 0, 0, 0, header.Position.X, top, header.End.X, top + 52);
+                }
             }
-            FollowSize(panel, crown, Fit);
+            FollowSize(panel, presentation.TranslucentFieldChrome ? this : crown, Fit);
         }
         string Fact(string key) => tile.Rows.Single(row => row.Key == key).Label;
         var nameLabel = panel.GetNode<Label>("Content/Heading/TerrainName");
@@ -1066,8 +1104,9 @@ public partial class TacticalHud : Control
         if (factsLabel.Text != factsText) factsLabel.Text = factsText;
     }
 
-    private static Rect2 PartyBounds(float width, int count) =>
-        new(260, 8, Math.Clamp(width - 580, count * 60, count * 94), width >= 1500 ? 116 : 96);
+    private Rect2 PartyBounds(float width, int count) => presentation.TranslucentFieldChrome
+        ? new(260, 8, Math.Clamp(width - 580, count * 60, count * 80), 84)
+        : new(260, 8, Math.Clamp(width - 580, count * 60, count * 94), width >= 1500 ? 116 : 96);
 
     private static float ObjectiveWidth(float width) => Math.Clamp(width - 720, 240, 288);
 
@@ -1103,7 +1142,7 @@ public partial class TacticalHud : Control
         FollowSize(strip, this, Fit);
         foreach (var member in party)
         {
-            var button = new Button { Name = $"PartyUnit_{member.Id}", CustomMinimumSize = new Vector2(56,96),
+            var button = new Button { Name = $"PartyUnit_{member.Id}", CustomMinimumSize = new Vector2(56, presentation.TranslucentFieldChrome ? 82 : 96),
                 SizeFlagsHorizontal = SizeFlags.ExpandFill };
             var key = $"party/{member.Id}";
             button.SetMeta("hud_key", key);
@@ -1118,7 +1157,7 @@ public partial class TacticalHud : Control
             {
                 Name = "Portrait", Texture = art.Portrait(member.Portrait), TextureFilter = TextureFilterEnum.LinearWithMipmaps,
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-                CustomMinimumSize = new Vector2(42, 48), SizeFlagsVertical = SizeFlags.ExpandFill,
+                CustomMinimumSize = new Vector2(42, presentation.TranslucentFieldChrome ? 32 : 48), SizeFlagsVertical = SizeFlags.ExpandFill,
                 MouseFilter = MouseFilterEnum.Ignore
             };
             content.AddChild(portrait);
