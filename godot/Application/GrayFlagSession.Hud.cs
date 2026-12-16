@@ -759,6 +759,22 @@ public sealed partial class GrayFlagSession
                 ? selection.InspectionKind == TacticalHitKind.Ground ? TacticalHit.Ground(pinnedCell) : TacticalHit.Object(pinnedCell)
                 : cursorHit;
         var inspectionCell = inspectionHit?.Cell;
+        List<TacticalHudRow> TileFacts(BoardCell cell, JsonObject terrain, int index) =>
+        [
+            new("coordinate", $"{cell.X}, {cell.Y}"),
+            new("defense", text.Format("ui.hud.terrain_defense", Pct(D(terrain, "defense")))),
+            new("elevation", text.Format("ui.hud.elevation", Number(state["map"]!["elevation"]![index]))),
+            new("cover", Cover(S(terrain, "cover")))
+        ];
+        TacticalHudSection? landingTerrain = null;
+        if (routeCaption && human && !busy && selection is { Kind: TacticalSelectionKind.Destination, Destination: { } at }
+            && engine.Space.Board(state).Contains(new(at.X, at.Y)))
+        {
+            var index = engine.Space.Board(state).IndexOf(new(at.X, at.Y));
+            var terrain = Definition("terrains", EcmaJson.ReadString(state["map"]!["tiles"]![index]));
+            landingTerrain = new("landing-terrain", text.Format("ui.hud.terrain_landing",
+                contentText.Name(ContentTextKind.Terrain, S(terrain, "id"))), TileFacts(at, terrain, index).AsReadOnly());
+        }
         if (inspectionCell is { } tile && engine.Space.Board(state).Contains(new(tile.X, tile.Y)))
         {
             var structure = inspectionHit?.Kind == TacticalHitKind.Object
@@ -789,10 +805,7 @@ public sealed partial class GrayFlagSession
             }
             var index = engine.Space.Board(state).IndexOf(new(tile.X, tile.Y));
             var terrain = Definition("terrains", EcmaJson.ReadString(state["map"]!["tiles"]![index]));
-            var rows = new List<TacticalHudRow> { new("coordinate", $"{tile.X}, {tile.Y}"),
-                new("defense", text.Format("ui.hud.terrain_defense", Pct(D(terrain, "defense")))),
-                new("elevation", text.Format("ui.hud.elevation", Number(state["map"]!["elevation"]![index]))),
-                new("cover", Cover(S(terrain, "cover"))) };
+            var rows = TileFacts(tile, terrain, index);
             if (B(terrain, "capturable"))
             {
                 var siteOwner = state["map"]!["owners"]![index]!.GetValue<int>();
@@ -889,7 +902,7 @@ public sealed partial class GrayFlagSession
             inspect is not null ? TacticalHit.Unit(new(N(inspect, "x"), N(inspect, "y")), N(inspect, "id"))
                 : inspectionCell is not null && sections.Any(section => section.Key is "site" or "structure")
                     ? inspectionHit : null,
-            text.Format("ui.hud.dossier_reading_hint"), System.Array.AsReadOnly(party));
+            text.Format("ui.hud.dossier_reading_hint"), System.Array.AsReadOnly(party), landingTerrain);
         if (stamp.Revision != revision)
             throw new DomainInvariantException("Battle changed during HUD projection.");
         hudReadState = (stamp.Revision, state);

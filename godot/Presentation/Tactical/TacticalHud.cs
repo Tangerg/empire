@@ -155,7 +155,8 @@ public partial class TacticalHud : Control
             && current.Stamp.Binding == projection.Stamp.Binding && SamePartyIdentity(current.Party, projection.Party);
         if (retainParty)
             retained.Add(partyStrip!);
-        if (presentation.TerrainContext && nextTile is not null && retainedSections.Contains("crown")
+        var fieldTerrain = projection.LandingTerrain ?? nextTile;
+        if (presentation.TerrainContext && fieldTerrain is not null && retainedSections.Contains("crown")
             && GetNodeOrNull<Control>("TerrainContext") is { } terrainContext)
             retained.Add(terrainContext);
         if (hasDossier && current is not null && current.Stamp == projection.Stamp && current.Busy == projection.Busy
@@ -659,8 +660,8 @@ public partial class TacticalHud : Control
                 group.AddChild(decisions);
             }
         }
-        if (presentation.TerrainContext && nextTile is not null)
-            RefreshTerrainContext(projection, nextTile);
+        if (presentation.TerrainContext && fieldTerrain is not null)
+            RefreshTerrainContext(projection, fieldTerrain);
         var detailIndex = 0;
         foreach (var section in projection.Sections.OrderBy(section => Priority(section.Key)))
             if (details.GetNodeOrNull<Control>(section.Key) is { } group)
@@ -1044,6 +1045,8 @@ public partial class TacticalHud : Control
     private static bool Equivalent(TacticalHudProjection first, TacticalHudProjection second) =>
         first.Stamp == second.Stamp && first.DossierSubject == second.DossierSubject && first.Hint == second.Hint && first.Busy == second.Busy && first.Portrait == second.Portrait && first.CloseLabel == second.CloseLabel && first.ReadingHint == second.ReadingHint
         && SameParty(first.Party, second.Party)
+        && (first.LandingTerrain is null ? second.LandingTerrain is null
+            : second.LandingTerrain is { } landing && SameSection(first.LandingTerrain, landing))
         && first.Sections.Count == second.Sections.Count && first.Sections.Zip(second.Sections).All(pair => SameSection(pair.First, pair.Second));
 
     private static bool SameParty(IReadOnlyList<TacticalHudPartyMember>? first, IReadOnlyList<TacticalHudPartyMember>? second) =>
@@ -1137,7 +1140,9 @@ public partial class TacticalHud : Control
         var nameLabel = panel.GetNode<Label>("Content/Heading/TerrainName");
         var coordinateLabel = panel.GetNode<Label>("Content/Heading/Coordinate");
         var factsLabel = panel.GetNode<Label>("Content/Facts");
-        var title = projection.Sections.FirstOrDefault(section => section.Key == "site")?.Title ?? tile.Title;
+        var title = projection.LandingTerrain is null
+            ? projection.Sections.FirstOrDefault(section => section.Key == "site")?.Title ?? tile.Title
+            : tile.Title;
         var coordinateText = Fact("coordinate");
         var factsText = string.Join("  ·  ", Fact("elevation"), Fact("defense"), Fact("cover"));
         if (nameLabel.Text != title) nameLabel.Text = title;

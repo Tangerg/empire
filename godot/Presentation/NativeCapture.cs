@@ -309,6 +309,35 @@ public partial class NativeCapture : Node
             GD.Print("C01_PROJECTED_MOVE_FOOTPRINT_OK");
         }
         await Record("move-preview", 0, TacticalSelectionKind.Destination);
+        if (OS.GetCmdlineUserArgs().Contains("--check-c01-terrain-focus"))
+        {
+            var other = new BoardCell(7, 12);
+            var marker = CampaignNavigationPointer.Find(battle, TacticalHit.Ground(other))
+                ?? throw new InvalidOperationException("The neighborhood must have a genuinely hoverable separate step.");
+            using (var motion = new InputEventMouseMotion { Position = marker, GlobalPosition = marker })
+                GetViewport().PushInput(motion, true);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            var fieldHud = battle.GetNode<TacticalHud>("TacticalHud");
+            AssertTerrain("7, 11", "海拔 2", true);
+            if (battle.Selection?.Destination != new BoardCell(7, 11) || battle.DisplayedRevision != 0)
+                throw new InvalidOperationException("Hover must not change the planned landing or issue an order.");
+            await Record("hover-other-cell", 0, TacticalSelectionKind.Destination);
+            await PressReviewKey(Key.Escape);
+            AssertTerrain("7, 12", "海拔 1", false);
+            await Record("terrain-released", 0, TacticalSelectionKind.Unit);
+            await ClickFoothold(new(7, 11));
+            GD.Print("C01_TERRAIN_FOCUS_AND_RELEASE_OK landing=7,11 height=2 hovered=7,12 height=1");
+
+            void AssertTerrain(string coordinate, string elevation, bool landing)
+            {
+                var terrain = fieldHud.GetNode<Control>("TerrainContext");
+                var heading = terrain.GetNode<Label>("Content/Heading/TerrainName").Text;
+                if (terrain.GetNode<Label>("Content/Heading/Coordinate").Text != coordinate
+                    || !terrain.GetNode<Label>("Content/Facts").Text.Contains(elevation, StringComparison.Ordinal)
+                    || heading.StartsWith("落点 · ", StringComparison.Ordinal) != landing)
+                    throw new InvalidOperationException($"The native terrain card must match {coordinate} at {elevation}, landing={landing}; was {heading}.");
+            }
+        }
         if (OS.GetCmdlineUserArgs().Contains("--check-c01-translucent-hud"))
         {
             var tray = (Panel)battle.FindChild("OrderTray", true, false);
