@@ -95,8 +95,16 @@ internal static class BattleScreenFogCombatChecks
                 && controller.Selection.PreviewTarget == defender,
                 "Clicking a visible enemy must arm the real automatic recommendation without committing.");
             if (!ReferenceEquals(session, remote))
+            {
+                var automatic = session.ProjectHud(controller.Stamp, controller.Selection, controller.CursorHit, controller.InspectId, false);
+                var rows = automatic.Sections.Single(section => section.Key == "forecast").Rows;
+                Require(rows.Single(row => row.Key == "strike").Impact!.Reasons.SequenceEqual(
+                        new[] { new TacticalHudStrikeReason("position.side-attack", "侧击") })
+                    && rows.Single(row => row.Key == "counter").Impact!.Reasons.Count == 0,
+                    "The same visible side attack must explain the same primary strike in both hidden states, never the counter.");
                 recommendations.Add(JsonSerializer.Serialize(new { controller.Selection.Context, controller.Selection.Path,
                     controller.Selection.TargetSubjects, Forecast = Forecast(session, controller) }));
+            }
 
             controller = new(queries, ["attack"]);
             controller.Click(controller.Stamp, TacticalHit.Unit(archerAt, 5));
@@ -163,7 +171,38 @@ internal static class BattleScreenFogCombatChecks
             && GrayFlagSession.FromSave(rules, hidden.Save()).GetTacticalQueries(11)
                 .Attack(1, defender.Cell, guardAt, spear).StrikeDamage == 28,
             "Undo and reload must restore the same concealed forecast without reusing stale observation state.");
+        var elevated = Session("counter", x: 5, fog: false).Snapshot();
+        TacticalQueries.RequireUnit(elevated, 2)["facing"] = "north";
+        var flanker = TacticalQueries.RequireUnit(elevated, 5);
+        flanker["x"] = 3;
+        flanker["y"] = 1;
+        elevated["map"]!["elevation"]![engine.Space.Board(elevated).IndexOf(from)] = 2;
+        CheckReasons(elevated, new("elevation.high-ground", "高地"), new("position.side-attack", "侧击"));
+        elevated["rules"]!["highGroundDamageMultiplier"] = 1;
+        CheckReasons(elevated, new("position.side-attack", "侧击"), new("position.flank", "夹击"));
+
+        void CheckReasons(JsonObject state, params TacticalHudStrikeReason[] expected)
+        {
+            var sample = GrayFlagSession.FromSave(rules, engine.SaveBattle(state, savedAt));
+            var controller = new TacticalSelectionController(sample.GetTacticalQueries(11), ["attack"]);
+            controller.Click(controller.Stamp, TacticalHit.Unit(guardAt, 1));
+            controller.Click(controller.Stamp, TacticalHit.Ground(guardAt));
+            controller.ChooseCommand(controller.Stamp, $"attack:{spear}");
+            controller.Hover(controller.Stamp, defender);
+            TacticalHudImpact Impact() => sample.ProjectHud(controller.Stamp, controller.Selection, controller.CursorHit, controller.InspectId, false)
+                .Sections.Single(section => section.Key == "forecast").Rows.Single(row => row.Key == "strike").Impact!;
+            var impact = Impact();
+            var repeated = Impact();
+            Require(impact.Reasons.SequenceEqual(expected), "The primary HUD exposes at most two active reasons in canonical order.");
+            Require(impact == repeated && impact.GetHashCode() == repeated.GetHashCode(),
+                "Reading identical reasons again must preserve the forecast's value identity for native card retention.");
+            controller.Back(controller.Stamp);
+            Require(sample.ProjectHud(controller.Stamp, controller.Selection, controller.CursorHit, controller.InspectId, false)
+                .Sections.All(section => section.Key != "forecast") && sample.Revision == 0,
+                "Cancel clears the primary reason with the forecast and never writes an action.");
+        }
         Godot.GD.Print("FOG_COMBAT_OBSERVATION passed: same public forecast, target overlay and recommendation; full interception on confirm; reveal, undo and load.");
+        Godot.GD.Print("STRIKE_REASONS passed: public side, ordered cap, neutral omission, value identity and cancellation.");
     }
 
     private static void ExpectStale(Action read)

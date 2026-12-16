@@ -484,7 +484,10 @@ public sealed partial class GrayFlagSession
                     rows.Add(new("strike",
                         text.Format("ui.hud.strike", exchange.Strike.Damage, D(recipient, "hp"), exchange.RecipientHpAfter),
                         Gauge: new(exchange.RecipientHpAfter, D(Definition("units", S(recipient, "type")), "maxHp"), D(recipient, "hp")),
-                        Impact: new(text.Format("ui.hud.exchange.primary"), Loss(exchange.Strike.Damage))));
+                        Impact: new(text.Format("ui.hud.exchange.primary"), Loss(exchange.Strike.Damage))
+                        {
+                            Reasons = StrikeReasons(exchange.Strike)
+                        }));
                     rows.Add(new("counter",
                         text.Format("ui.hud.counter",
                             exchange.Counter is null ? text.Format("ui.hud.none") : F(exchange.Counter.Damage),
@@ -950,5 +953,12 @@ public sealed partial class GrayFlagSession
         return min == max ? F(min) : $"{F(min)}-{F(max)}";
     }
     private string Facing(JsonObject state, string facing) => contentText.DirectionName(RuleGrid(state).Id, facing);
+    private TacticalHudStrikeReason[] StrikeReasons(DamageBreakdown strike) =>
+        strike.Modifiers.Select(modifier => (modifier.Id, Label: modifierText.ShortReason(modifier)))
+            .Where(reason => reason.Label is not null)
+            .DistinctBy(reason => reason.Id, StringComparer.Ordinal)
+            .Take(2)
+            .Select(reason => new TacticalHudStrikeReason(reason.Id, reason.Label!)).ToArray();
+
     private string ModifierLabel(CombatModifier modifier) => modifierText.Describe(modifier);
 }

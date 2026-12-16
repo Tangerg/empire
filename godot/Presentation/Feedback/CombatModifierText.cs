@@ -8,7 +8,10 @@ namespace Empire.Presentation.Feedback;
 public sealed record CombatModifierTextRules(GameText Messages, ContentText Content);
 
 public sealed record CombatModifierFormatter(string Kind, IReadOnlyList<string> MessageKeys,
-    Func<CombatModifierTextRules, JsonElement, string> Describe);
+    Func<CombatModifierTextRules, JsonElement, string> Describe)
+{
+    public Func<CombatModifierTextRules, JsonElement, string>? ShortLabel { get; init; }
+}
 
 /// <summary>Formats provider-owned facts without inspecting battle state or repeating combat rules.</summary>
 public sealed class CombatModifierText : KeyedRegistry<CombatModifierFormatter, CombatModifierText>
@@ -40,12 +43,19 @@ public sealed class CombatModifierText : KeyedRegistry<CombatModifierFormatter, 
     }
     public string Describe(CombatModifier modifier)
     {
-        var formatter = TryGet(modifier.Kind) ?? throw new LocalizationException($"No combat presentation is registered for '{modifier.Kind}'.");
+        var formatter = Formatter(modifier);
         var amount = modifier.Stage == "mitigation" ? text.Format("combat.modifier.mitigation", modifier.Value)
             : modifier.Operation == "multiply" ? text.Format("combat.modifier.multiply", modifier.Value)
             : text.Format("combat.modifier.add", modifier.Value);
         return text.Format("combat.modifier.row", formatter.Describe(new(text, content), modifier.Facts), amount);
     }
+
+    public string? ShortReason(CombatModifier modifier) =>
+        modifier.Stage == "power" && modifier.Operation == "multiply" && modifier.Value != 1
+            ? Formatter(modifier).ShortLabel?.Invoke(new(text, content), modifier.Facts) : null;
+
+    private CombatModifierFormatter Formatter(CombatModifier modifier) => TryGet(modifier.Kind)
+        ?? throw new LocalizationException($"No combat presentation is registered for '{modifier.Kind}'.");
 
     public static CombatModifierText CreateDefault(CombatModifierTextRules rules)
     {
@@ -69,16 +79,17 @@ public sealed class CombatModifierText : KeyedRegistry<CombatModifierFormatter, 
                 })))));
         result.Register(new("core.formation-attack", ["ui.hud.modifier_source.formation"], (rules, facts) =>
             Label(rules.Messages, "ui.hud.modifier_source.formation", rules.Content.Name(ContentTextKind.Formation, S(facts, "formationId")))));
-        result.Register(new("core.elevation", ["ui.hud.modifier_source.elevation", "combat.modifier.elevation"], (rules, facts) =>
-            Label(rules.Messages, "ui.hud.modifier_source.elevation", rules.Messages.Format("combat.modifier.elevation", facts.GetProperty("delta").GetDouble()))));
+        result.Register(new("core.elevation", ["ui.hud.modifier_source.elevation", "combat.modifier.elevation", "combat.modifier.elevation.short"],
+            (rules, facts) => Label(rules.Messages, "ui.hud.modifier_source.elevation",
+                rules.Messages.Format("combat.modifier.elevation", facts.GetProperty("delta").GetDouble())))
+        {
+            ShortLabel = (rules, _) => rules.Messages.Format("combat.modifier.elevation.short")
+        });
         result.Register(new("core.position", ["ui.hud.modifier_source.position", "combat.modifier.back", "combat.modifier.side", "combat.modifier.flank"],
-            (rules, facts) => Label(rules.Messages, "ui.hud.modifier_source.position", rules.Messages.Format(S(facts, "position") switch
-            {
-                "back" => "combat.modifier.back",
-                "side" => "combat.modifier.side",
-                "flank" => "combat.modifier.flank",
-                _ => throw new LocalizationException("Invalid modifier position fact.")
-            }))));
+            (rules, facts) => Label(rules.Messages, "ui.hud.modifier_source.position", PositionName(rules, facts)))
+        {
+            ShortLabel = PositionName
+        });
         result.Register(new("core.cover", ["ui.hud.modifier_source.cover", "combat.modifier.full_cover", "combat.modifier.half_cover"],
             (rules, facts) => Label(rules.Messages, "ui.hud.modifier_source.cover", rules.Messages.Format(S(facts, "cover") switch
             {
@@ -98,6 +109,15 @@ public sealed class CombatModifierText : KeyedRegistry<CombatModifierFormatter, 
         return result.Register(new("reaction.incoming", ["ui.hud.modifier_source.reaction"], (rules, facts) =>
             Label(rules.Messages, "ui.hud.modifier_source.reaction", rules.Content.ReactionName(S(facts, "reactionId")))));
     }
+    private static string PositionName(CombatModifierTextRules rules, JsonElement facts) =>
+        rules.Messages.Format(S(facts, "position") switch
+        {
+            "back" => "combat.modifier.back",
+            "side" => "combat.modifier.side",
+            "flank" => "combat.modifier.flank",
+            _ => throw new LocalizationException("Invalid modifier position fact.")
+        });
+
     private static string Label(GameText text, string sourceKey, string name) => text.Format("combat.modifier.label", text.Format(sourceKey), name);
     private static string S(JsonElement value, string property) => FeedbackJson.Text(value.GetProperty(property));
 }
