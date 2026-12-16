@@ -43,6 +43,7 @@ public sealed class PixelGroundDocument
     public PixelStairLink[] Stairs { get; init; } = [];
     public PixelElevationLink[] Waterfalls { get; init; } = [];
     public string? WaterfallArt { get; init; }
+    public string? WaterfallFlow { get; init; }
     public float? OrganicShoreWidth { get; init; }
     public float? ShoreContourAmplitude { get; init; }
     public Dictionary<string, string> TerrainRoles { get; init; } = new(StringComparer.Ordinal);
@@ -500,6 +501,16 @@ public partial class PixelGroundView : BoardGroundView
     {
         if (_art.Waterfalls.Length == 0) return;
         var art = _art.WaterfallArt ?? throw new InvalidOperationException("Waterfall edges need a registered waterfall material.");
+        ShaderMaterial? flow = null;
+        if (_art.WaterfallFlow is { } flowPath)
+        {
+            var foam = _art.FoamArt is { } foamPath ? GD.Load<Texture2D>(foamPath) : null;
+            var shader = GD.Load<Shader>(flowPath);
+            if (shader is null || foam is null)
+                throw new InvalidOperationException("A flowing waterfall requires its authored foam and a valid material.");
+            flow = new ShaderMaterial { Shader = shader };
+            flow.SetShaderParameter("cascade_foam", foam);
+        }
         var known = new HashSet<string>(StringComparer.Ordinal);
         foreach (var link in _art.Waterfalls)
         {
@@ -526,6 +537,12 @@ public partial class PixelGroundView : BoardGroundView
             sprite.Scale *= drop/sourceHeight;
             sprite.Position = foot;
             sprite.Name = $"Waterfall_{upper.X}_{upper.Y}_{lower.X}_{lower.Y}";
+            if (flow is not null)
+            {
+                sprite.Material = flow;
+                sprite.SetInstanceShaderParameter("cascade_length", drop);
+                sprite.SetInstanceShaderParameter("source_phase", logical / BoardProjection.TileSize);
+            }
             parent.AddChild(sprite);
             _depth.Add(new(sprite,logical+Vector2.One,0));
         }

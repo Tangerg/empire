@@ -229,6 +229,8 @@ public partial class NativeCapture : Node
         await Record("opening", 0, TacticalSelectionKind.Idle);
         if (OS.GetCmdlineUserArgs().Contains("--check-c01-underbridge-flow"))
             await CheckC01UnderbridgeFlow(battle);
+        if (OS.GetCmdlineUserArgs().Contains("--check-c01-cascade-flow"))
+            await CheckC01CascadeFlow(battle);
         await PressOpeningButton(game, "PartyUnit_2");
         if (battle.SelectedUnitId != 2)
             throw new InvalidOperationException("The real party card did not select Torren.");
@@ -440,6 +442,56 @@ public partial class NativeCapture : Node
         }
     }
 
+    private async Task CheckC01CascadeFlow(BattleScreen battle)
+    {
+        var composition = battle.Board.FindChild("PixelComposition", true, false) as Node2D
+            ?? throw new InvalidOperationException("Missing native C01 waterfalls.");
+        var waterfalls = composition.GetChildren().OfType<Sprite2D>()
+            .Where(item => item.Name.ToString().StartsWith("Waterfall_", StringComparison.Ordinal)).ToArray();
+        if (waterfalls.Length != 4
+            || waterfalls[0].Material is not ShaderMaterial shader
+            || shader.GetShaderParameter("cascade_foam").As<Texture2D>()?.ResourcePath
+                != "res://assets/ruins-c01/imagegen/river-foam.png"
+            || waterfalls.Any(waterfall => waterfall.Material != shader
+                || waterfall.GetInstanceShaderParameter("cascade_length").AsDouble() <= 0
+                || waterfall.Texture is not AtlasTexture { Atlas.ResourcePath: "res://assets/ruins-c01/imagegen/scenery-waterfall.png" }))
+            throw new InvalidOperationException("Every actual waterfall must carry the shared authored detail without swapping the source silhouette.");
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var initial = GetViewport().GetTexture().GetImage();
+        SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-cascade-a.png"), checkOpeningSize: true);
+        var changed = 0;
+        for (var pass = 0; pass < 3 && changed < 10; pass++)
+        {
+            for (var i = 0; i < 6; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using var later = GetViewport().GetTexture().GetImage();
+            changed = waterfalls.Sum(waterfall => ChangedPixels(waterfall, initial, later));
+        }
+        if (changed < 10 || battle.DisplayedRevision != 0)
+            throw new InvalidOperationException($"Expected moving bright details on the real static cascade silhouette: changed={changed}.");
+        SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-cascade-b.png"), checkOpeningSize: true);
+        GD.Print($"C01_CASCADES_SOURCE_AND_MOTION_OK falls={waterfalls.Length} changedFoamTexels={changed}");
+
+        static int ChangedPixels(Sprite2D waterfall, Image first, Image second)
+        {
+            var transform = waterfall.GetGlobalTransformWithCanvas();
+            var sprite = waterfall.GetRect();
+            var from = transform * sprite.Position;
+            var to = transform * sprite.End;
+            var inverse = transform.AffineInverse();
+            var changes = 0;
+            for (var y = Math.Max(0, (int)from.Y); y < Math.Min(first.GetHeight(), (int)to.Y); y++)
+            for (var x = Math.Max(0, (int)from.X); x < Math.Min(first.GetWidth(), (int)to.X); x++)
+            {
+                if (!waterfall.IsPixelOpaque(inverse * new Vector2(x + .5f, y + .5f))) continue;
+                var a = first.GetPixel(x, y);
+                var b = second.GetPixel(x, y);
+                if (a.B > .42f && b.B > .42f && a.B > a.R + .08f && b.B > b.R + .08f
+                    && Mathf.Abs(a.B - b.B) > .008f) changes++;
+            }
+            return changes;
+        }
+    }
+
     private async Task CheckC01UnderbridgeFlow(BattleScreen battle)
     {
         var board = battle.Board;
@@ -470,24 +522,35 @@ public partial class NativeCapture : Node
         }
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using var first = GetViewport().GetTexture().GetImage();
+        // A single short interval can land on the same authored foam texels.
+        // Under a fixed camera, allow several actual drawn phases before failure.
         var changes = 0;
-        for (var i = 0; i < 8; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        using var second = GetViewport().GetTexture().GetImage();
-        foreach (var shape in masks)
+        for (var pass = 0; pass < 4 && changes < 10; pass++)
         {
-            var left = Math.Max(0, (int)Mathf.Floor(shape.Min(point => point.X)));
-            var right = Math.Min(first.GetWidth(), (int)Mathf.Ceil(shape.Max(point => point.X)));
-            var top = Math.Max(0, (int)Mathf.Floor(shape.Min(point => point.Y)));
-            var bottom = Math.Min(first.GetHeight(), (int)Mathf.Ceil(shape.Max(point => point.Y)));
-            for (var y = top; y < bottom; y++)
-            for (var x = left; x < right; x++)
+            for (var i = 0; i < 8; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using var second = GetViewport().GetTexture().GetImage();
+            changes = ChangedWater(first, second);
+        }
+        int ChangedWater(Image before, Image after)
+        {
+            var changed = 0;
+            foreach (var shape in masks)
             {
-                if (!Geometry2D.IsPointInPolygon(new Vector2(x + .5f, y + .5f), shape)) continue;
-                var a = first.GetPixel(x, y);
-                var b = second.GetPixel(x, y);
-                if (a.R <= .14f && b.R <= .14f && a.B > a.R + .07f && b.B > b.R + .07f
-                    && Mathf.Abs(a.B - b.B) > .009f) changes++;
+                var left = Math.Max(0, (int)Mathf.Floor(shape.Min(point => point.X)));
+                var right = Math.Min(before.GetWidth(), (int)Mathf.Ceil(shape.Max(point => point.X)));
+                var top = Math.Max(0, (int)Mathf.Floor(shape.Min(point => point.Y)));
+                var bottom = Math.Min(before.GetHeight(), (int)Mathf.Ceil(shape.Max(point => point.Y)));
+                for (var y = top; y < bottom; y++)
+                for (var x = left; x < right; x++)
+                {
+                    if (!Geometry2D.IsPointInPolygon(new Vector2(x + .5f, y + .5f), shape)) continue;
+                    var a = before.GetPixel(x, y);
+                    var b = after.GetPixel(x, y);
+                    if (a.R <= .14f && b.R <= .14f && a.B > a.R + .07f && b.B > b.R + .07f
+                        && Mathf.Abs(a.B - b.B) > .009f) changed++;
+                }
             }
+            return changed;
         }
         if (changes < 10 || battle.DisplayedRevision != 0)
             throw new InvalidOperationException($"The shaded bridge apertures should show real changing water texels without a new action, observed {changes}.");
