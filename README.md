@@ -2,6 +2,8 @@
 
 Empire 是一个 TypeScript monorepo，用于开发剧情战役型战略角色扮演游戏（SRPG）。仓库把单场战斗、跨关状态、内容定义、通用界面、编辑器和可分发体验关卡拆成独立工作区。
 
+Godot 版本的素材、布局与实机验收遵循[本版本唯一原生视觉标准](PROJECT_RULES.md#current-godot-release-visual-standard)。
+
 ## 开始开发
 
 安装依赖并启动主应用：

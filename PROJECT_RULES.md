@@ -34,6 +34,13 @@
 - Geometry belongs to the tiling, not to the modules that measure. Distance, adjacency, facings, and where a cell sits are one strategy's answers.
 - Presentation renders the ruleset it was handed. It never reaches for a global catalog, and it asks a strategy for its behaviour rather than for its id.
 
+## Current Godot release visual standard
+
+- **1920 × 1080 native output (16:9) is the only design, authoring, layout, and visual acceptance reference for this release.** Do not author independent 720p, 960 × 640, 2K, or other resolution variants, layout targets, or acceptance runs for this release.
+- Judge all player-facing material at its actual on-screen size in that frame: character sprites and portraits, objects and icons, levels and backgrounds, effects and cutscenes, HUD, typography, spacing, framing, and interaction overlays. Judge the finished assembly, not just the source image. Keep clear, fine pixel detail where intended, without oversized texels, hard interpolation, or full-screen blur; keep HUD information and controls independently legible.
+- Choose source dimensions, texture density, UV scale, and import settings for the asset's actual screen coverage. A sprite, icon, or tile does not have to be a 1920 × 1080 source file; an undersized image enlarged by interpolation does not count as new detail.
+- Use native-resolution game captures and actual input states as evidence. Check representative movement, scrolling, or effects when reviewing visual stability. Historical checks at other sizes are evidence of earlier work, not current requirements. This standard does not require changing runtime window behavior.
+
 ## Working rules
 
 - Backward compatibility is not a goal during the current development stage. When a design changes, remove obsolete paths instead of adding compatibility layers, fallbacks, aliases, or migrations.
