@@ -374,7 +374,7 @@ public sealed record FerrySceneArt(float[] Foot, string Unlit, string Lit, strin
 
 public sealed record BattleMarkerArt(string Done, string Facing, string Objective, string Evidence, string Fallen, string Transport,
     string? MovePin = null, string? UnitCue = null);
-public sealed record BattleSceneArt(string Slash, string Impact, string Healing, string OwnerStandard, BattleMarkerArt? Markers = null);
+public sealed record BattleSceneArt(string Slash, string Impact, string Healing, string OwnerStandard, BattleMarkerArt? Markers = null, int? ImpactNumberPixels = null);
 
 public sealed class AuthoredScene
 {

@@ -46,10 +46,27 @@ public partial class BoardView
                 aura = new HealingAura { Name = "Aura", Painted = cartoon };
                 effect.AddChild(aura);
             }
-            var number = NumberLabel((healing ? "+" : "-") + amount.ToString(CultureInfo.InvariantCulture),
-                healing ? new Color("#eaffee") : Colors.White, healing ? new Color("#1c5c33") : new Color("#7a1208"), healing ? -34 : -36, size: 18);
-            var origin = number.Position;
+            var amountText = (healing ? "+" : "-") + amount.ToString(CultureInfo.InvariantCulture);
+            var fixedPixels = designed?.ImpactNumberPixels;
+            var baseline = healing ? -34 : -36;
+            var number = NumberLabel(amountText, healing ? new Color("#eaffee") : Colors.White,
+                fixedPixels is not null
+                    ? healing ? new Color("#123424") : new Color("#40221c")
+                    : healing ? new Color("#1c5c33") : new Color("#7a1208"),
+                baseline, fixedPixels ?? 18);
             effect.AddChild(number);
+            if (fixedPixels is not null)
+            {
+                // Keep glyph rasterization at the final screen size while the
+                // floating feedback still follows the recipient's world contact.
+                var fontScale = effect.GetGlobalTransformWithCanvas().X.Length();
+                if (!float.IsFinite(fontScale) || fontScale <= 0)
+                    throw new InvalidOperationException("An impact label requires a live canvas scale.");
+                number.Scale = Vector2.One / fontScale;
+                number.Position = new Vector2(0, baseline) + (number.Position - new Vector2(0, baseline)) / fontScale;
+                number.TextureFilter = TextureFilterEnum.Linear;
+            }
+            var origin = number.Position;
             ImpactPulse? pulse = null;
             Polygon2D? burst = null;
             if (!healing && authored is null)

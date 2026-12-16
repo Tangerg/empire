@@ -81,7 +81,32 @@ public partial class NativeCapture
                                 await PressOrder("commands/" + entry.Key);
                                 if (battle.DisplayedRevision != before || battle.Selection.PreviewTarget?.Cell != target)
                                     throw new InvalidOperationException("Rearming should show the same target and no damage yet.");
-                                await PressOrder("target/confirm-preview");
+                                var sampleHit = OS.GetCmdlineUserArgs().Contains("--capture-c01-impact");
+                                var automatic = battle.Board.AdvanceAnimationsAutomatically;
+                                if (sampleHit) battle.Board.AdvanceAnimationsAutomatically = false;
+                                try
+                                {
+                                    await PressOrder("target/confirm-preview");
+                                    if (sampleHit)
+                                    {
+                                        var activeFrames = 0;
+                                        for (var frame = 0; frame < 140 && battle.Board.IsPresenting; frame++)
+                                        {
+                                            battle.Board.AdvancePresentation(.025);
+                                            if (battle.Board.FindChild("Hit", true, false) is Node2D hit
+                                                && hit.GetNodeOrNull<Label>("Number") is { } number
+                                                && ++activeFrames is 1 or 5 or 12)
+                                            {
+                                                GD.Print($"C01_HIT_SAMPLE frame={activeFrames} damage={number.Text} pos={number.GlobalPosition}");
+                                                await CapturePlate($"hit-{activeFrames:D2}");
+                                            }
+                                            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                                        }
+                                        if (activeFrames < 5)
+                                            throw new InvalidOperationException("Could not sample the real displayed hit through recovery.");
+                                    }
+                                }
+                                finally { battle.Board.AdvanceAnimationsAutomatically = automatic; }
                                 await WaitReady(false);
                                 if (battle.DisplayedRevision != before + 1)
                                     throw new InvalidOperationException("The visible Confirm must commit exactly one attack.");
