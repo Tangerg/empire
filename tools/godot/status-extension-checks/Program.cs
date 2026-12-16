@@ -79,8 +79,7 @@ foreach (var item in fixture["cases"]!.AsArray().OfType<JsonObject>())
         }
         else
         {
-            var unit = state["units"]!.AsArray().OfType<JsonObject>().Single(u => u["id"]!.GetValue<int>() == item["unit"]!.GetValue<int>());
-            statuses.Resolve(state, new[] { unit }, Emit);
+            statuses.Resolve(state, [item["unit"]!.GetValue<int>()], Emit);
         }
     }
     catch (Exception caught) { error = caught.Message; }

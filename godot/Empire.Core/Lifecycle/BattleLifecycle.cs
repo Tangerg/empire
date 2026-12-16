@@ -134,7 +134,7 @@ public sealed class BattleLifecycle
         emit(started);
         var actors = scope.Select(unit => Integer(unit, "id")).ToArray();
         ApplyOverlayStatuses(scope);
-        statuses.Resolve(state, scope, emit);
+        statuses.Resolve(state, actors, emit);
         if (active is null)
             income.Resolve(state, owner, emit);
         else if (roundAdvanced)

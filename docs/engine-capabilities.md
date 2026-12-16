@@ -541,6 +541,23 @@ counts remain valid when continuing a save. The application envelope is schema 4
 and admits only its current nested battle format. See
 `godot/docs/ACTION-PRESENTATION.md` for timing, cancellation and visibility.
 
+## Native Godot owner-turn status lifetime
+
+`BattleLifecycle` supplies the same ordered actor ids to status processing and
+actor refresh. `StatusLifecycle` selects the live unit for each id, then takes
+an ordered snapshot of the attached status **instances** for that actor.
+A removed actor never processes its old status list. A status detached by an
+earlier tick or hook does not act a second time.
+
+`StatusTransitions` owns application, removal, duration and exact-instance
+expiry. If a rule refreshes the same attached status, that instance still
+counts the current owner turn. If it removes it and applies a new one with the
+same id, the new instance starts on the next owner turn. Old expiry never
+targets the replacement. Status damage and death still belong to the combat
+resolver. These are transient identities of the current battle draft, not
+persistent ids and not an extra save field. See
+[the status lifetime checks](../godot/Empire.Core.Tests/StatusLifetimeChecks.cs).
+
 ## Native Godot round income
 
 The engine exposes one `RoundIncome` plan for both account/site forecasts and

@@ -56,15 +56,36 @@ public static class StatusTransitions
         });
     }
 
+    internal static JsonObject[] Snapshot(JsonObject unit) =>
+        StateJson.Objects(unit["statuses"], "statuses").ToArray();
+
+    // The array membership is the lifetime of this exact instance, not of its reusable id.
+    internal static bool IsAttached(JsonObject unit, JsonObject instance) =>
+        unit["statuses"] is JsonArray statuses && ReferenceEquals(instance.Parent, statuses);
+
+    internal static void Advance(JsonObject unit, JsonObject instance, Action<JsonObject> emit)
+    {
+        if (!IsAttached(unit, instance))
+            return;
+        var remaining = StateJson.Number(instance["remaining"], "remaining") - 1;
+        instance["remaining"] = remaining;
+        if (remaining <= 0)
+            RemoveInstance(unit, instance, emit);
+    }
+
     public static bool Remove(JsonObject unit, string id, Action<JsonObject>? emit)
     {
-        var statuses = unit["statuses"]!.AsArray();
-        var instance = statuses.OfType<JsonObject>().FirstOrDefault(value => StateJson.Text(value, "id") == id);
-        if (instance is null)
+        var instance = unit["statuses"]!.AsArray().OfType<JsonObject>()
+            .FirstOrDefault(value => StateJson.Text(value, "id") == id);
+        return instance is not null && RemoveInstance(unit, instance, emit);
+    }
+
+    private static bool RemoveInstance(JsonObject unit, JsonObject instance, Action<JsonObject>? emit)
+    {
+        var id = StateJson.Text(instance, "id");
+        if (!unit["statuses"]!.AsArray().Remove(instance))
             return false;
-        statuses.Remove(instance);
         emit?.Invoke(new JsonObject { ["type"] = "statusRemoved", ["unit"] = unit["id"]!.DeepClone(), ["status"] = id });
         return true;
     }
-
 }
