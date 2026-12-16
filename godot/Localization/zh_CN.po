@@ -1481,6 +1481,12 @@ msgstr "失踪"
 msgid "ui.staging.eyebrow"
 msgstr "作战准备 · {0:00}/{1}"
 
+msgid "ui.staging.crossing_initial"
+msgstr "进入战斗后自动保留关前存档。"
+
+msgid "ui.staging.crossing_reentry"
+msgstr "离开战场后将从本关开局重新开始。"
+
 msgid "ui.staging.initial_note"
 msgstr "进入战斗后自动保留关前存档。战斗窗口至少 960×640，会按需扩大。"
 

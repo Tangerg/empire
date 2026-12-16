@@ -10,7 +10,7 @@ namespace Empire.Presentation;
 public partial class StoryScreen : Control
 {
     private CampaignShell shell = null!;
-    private bool CrossingDialogue => PresentedId is "c01/brief-01" or "c01/aftermath-01";
+    private bool CrossingDialogue => PresentedId is "c01/brief-01" or "c01/choice-first-command" or "c01/aftermath-01";
     private StoryEntry? story;
     private IReadOnlyDictionary<string, string> speakers = null!;
     private NarrativeContext context = null!;
@@ -86,14 +86,15 @@ public partial class StoryScreen : Control
         choiceGrid.AddThemeConstantOverride("h_separation", 16);
         choiceGrid.AddThemeConstantOverride("v_separation", 16);
         body.AddChild(choiceGrid);
+        var choiceHeight = CrossingDialogue ? 132 : 190;
         foreach (var option in view.Options)
         {
             var button = ActionButton("", "Choice_" + option.Id, () => Submit(() => onChoose(option.Id)));
             button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            button.CustomMinimumSize = new Vector2(0, 190);
+            button.CustomMinimumSize = new Vector2(0, choiceHeight);
             button.AccessibilityName = option.Label;
             var labels = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-            labels.AddThemeConstantOverride("separation", 12);
+            labels.AddThemeConstantOverride("separation", CrossingDialogue ? 6 : 12);
             button.AddChild(labels);
             labels.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             labels.OffsetLeft = 20;
@@ -106,7 +107,7 @@ public partial class StoryScreen : Control
             labels.AddChild(CampaignShell.Text(option.Consequence, 16, "#d7aa50", "ChoiceConsequence"));
             foreach (var child in labels.GetChildren())
                 ((Control)child).MouseFilter = MouseFilterEnum.Ignore;
-            labels.MinimumSizeChanged += () => button.CustomMinimumSize = new Vector2(0, Math.Max(190, labels.GetCombinedMinimumSize().Y + 40));
+            labels.MinimumSizeChanged += () => button.CustomMinimumSize = new Vector2(0, Math.Max(choiceHeight, labels.GetCombinedMinimumSize().Y + 36));
             choiceGrid.AddChild(button);
         }
         body.AddChild(CampaignShell.Text(view.Note, 16, "#c7b8a3", "ChoiceNote"));

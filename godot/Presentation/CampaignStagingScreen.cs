@@ -52,6 +52,7 @@ public partial class CampaignStagingScreen : Control
         var currentGeneration = generation;
         submitted = false;
         Presented = view;
+        var crossing = view.LevelId == "c01-01";
         diagnostics.Clear();
         foreach (var child in GetChildren())
         {
@@ -72,8 +73,11 @@ public partial class CampaignStagingScreen : Control
                 if (startButton is not null)
                     startButton.Disabled = true;
                 exitCampaign();
-            });
-        var card = new DispatchPanel { FieldStage = shell.FieldStage, Name = "StagingCard", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            }, lightChrome: crossing);
+        var card = crossing ? new PanelContainer() : new DispatchPanel { FieldStage = shell.FieldStage };
+        card.Name = "StagingCard";
+        card.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        if (crossing) card.AddThemeStyleboxOverride("panel", TacticalHudStyle.FieldVeil("#10191fbc", 16));
         shell.Body.AddChild(card);
         var body = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         body.AddThemeConstantOverride("separation", shell.FieldStage ? 10 : 18);
@@ -100,11 +104,22 @@ public partial class CampaignStagingScreen : Control
         panels.AddThemeConstantOverride("separation", 40);
         body.AddChild(panels);
         var roster = Panel(panels, view.RosterHeading);
+        Container rosterRows = roster;
+        if (crossing)
+        {
+            roster.SizeFlagsStretchRatio = 1.55f;
+            var formation = new GridContainer { Name = "StagingRosterReadout", Columns = 3 };
+            formation.AddThemeConstantOverride("h_separation", 14);
+            formation.AddThemeConstantOverride("v_separation", 8);
+            roster.AddChild(formation);
+            rosterRows = formation;
+        }
         foreach (var unit in view.Roster)
         {
             var row = new HBoxContainer { Name = "Roster_" + unit.Id };
-            row.AddThemeConstantOverride("separation", 14);
-            roster.AddChild(row);
+            row.AddThemeConstantOverride("separation", crossing ? 7 : 14);
+            if (crossing) row.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            rosterRows.AddChild(row);
             var identity = new TacticalHudPortrait(unit.UnitType, unit.ActorKey, "#ffffff");
             Texture2D? avatar = unit.Portrait is { } portrait ? Texture(portrait, $"portrait {unit.Id}") : null;
             if (avatar is not null && !shell.FieldStage)
@@ -124,15 +139,20 @@ public partial class CampaignStagingScreen : Control
                     picture.TextureFilter = shell.Presented?.Art.Cast == "twin-hills"
                         ? TextureFilterEnum.LinearWithMipmaps : TextureFilterEnum.Nearest;
                 picture.Name = "Avatar";
-                picture.CustomMinimumSize = new Vector2(56, 56);
+                picture.CustomMinimumSize = Vector2.One * (crossing ? 44 : 56);
                 row.AddChild(picture);
             }
             var labels = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
             row.AddChild(labels);
-            labels.AddChild(Text(unit.Name, 20, "#eee5cf"));
-            labels.AddChild(Text(unit.Status, 15, "#bbc8b9"));
+            labels.AddChild(Text(unit.Name, crossing ? 18 : 20, "#eee5cf"));
+            var statusText = Text(unit.Status, crossing ? 14 : 15,
+                crossing ? unit.OpeningHealth is < 1 ? "#ffd0a7" : "#c6d0c9" : "#bbc8b9");
+            statusText.Name = "OpeningStatus";
+            if (crossing) statusText.AutowrapMode = TextServer.AutowrapMode.Off;
+            labels.AddChild(statusText);
         }
         var status = Panel(panels, view.StateHeading);
+        if (crossing) status.SizeFlagsStretchRatio = .70f;
         if (view.Resources.Count == 0)
             status.AddChild(Text(view.EmptyResources, 18, "#bbc8b9"));
         foreach (var resource in view.Resources)
@@ -148,7 +168,8 @@ public partial class CampaignStagingScreen : Control
         footer = new BoxContainer { Name = "StagingActionRow" };
         footer.AddThemeConstantOverride("separation", 24);
         var footerSurface = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        footerSurface.AddThemeStyleboxOverride("panel", shell.FieldStage ? CampaignUiStyle.FieldFrame(9)
+        footerSurface.AddThemeStyleboxOverride("panel", crossing ? TacticalHudStyle.FieldVeil("#11191f9e", 7)
+            : shell.FieldStage ? CampaignUiStyle.FieldFrame(9)
             : TacticalHudStyle.Panel("#30291f", 16));
         shell.Footer.AddChild(footerSurface);
         footerSurface.AddChild(footer);
@@ -156,7 +177,8 @@ public partial class CampaignStagingScreen : Control
         footer.AddThemeConstantOverride("separation", 18);
         footer.AddChild(Text(view.ActionNote, 16, "#b8c6b6"));
         var button = new Button { Name = "StartBattle", Text = view.StartLabel, CustomMinimumSize = new Vector2(210, 48) };
-        if (shell.FieldStage) CampaignUiStyle.FieldAction(button, primary: true);
+        if (crossing) TacticalHudStyle.FieldVeilButton(button, 10, prominent: true);
+        else if (shell.FieldStage) CampaignUiStyle.FieldAction(button, primary: true);
         startButton = button;
         CampaignButtonActivation.Connect(this, button, () => !submitted && currentGeneration == generation, () =>
         {

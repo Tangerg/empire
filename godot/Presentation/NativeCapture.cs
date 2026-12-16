@@ -209,10 +209,27 @@ public partial class NativeCapture : Node
             await PressOpeningButton(game, "StoryPrimary");
         }
         if (storyReview) await CapturePlate("command");
-        await PressOpeningButton(game, "Choice_steady-advance");
+        var rushed = OS.GetCmdlineUserArgs().Contains("--c01-rush-deployment");
+        var checkFormation = OS.GetCmdlineUserArgs().Contains("--check-c01-opening-formation");
+        await PressOpeningButton(game, rushed ? "Choice_rush-north-hill" : "Choice_steady-advance");
         var staging = game.GetChildren().OfType<CampaignStagingScreen>().SingleOrDefault();
         if (staging?.Presented?.LevelId != "c01-01")
             throw new InvalidOperationException("Expected the actual C01 first-level staging screen.");
+        if (checkFormation)
+        {
+            var view = staging.Presented;
+            var status = view.Roster.Single(unit => unit.Id == "torren").Status;
+            if (!status.Contains(rushed ? "生命 73%" : "生命 100%", StringComparison.Ordinal)
+                || view.ActionNote.Contains("960", StringComparison.Ordinal)
+                || staging.FindChild("Roster_torren", true, false)?.FindChild("OpeningStatus", true, false)
+                    is not Label liveStatus || liveStatus.GetLineCount() != 1
+                || liveStatus.GetThemeColor("font_color") != new Color(rushed ? "#ffd0a7" : "#c6d0c9")
+                || staging.FindChild("StartBattle", true, false) is not Button { Disabled: false } start
+                || start.GetThemeStylebox("focus") is not StyleBoxFlat { BorderWidthBottom: 2 }
+                || staging.FindChild("StagingCard", true, false) is not PanelContainer frame
+                || frame.GetThemeStylebox("panel") is not StyleBoxFlat { BgColor.A: > .60f and < .82f, BorderWidthTop: 0 })
+                throw new InvalidOperationException($"The real C01 deployment order must show its actual opening health on a legible surface: {status}.");
+        }
         if (storyReview) await CapturePlate("staging");
         await PressOpeningButton(game, "StartBattle");
         for (var frame = 0; frame < 120; frame++)
@@ -224,6 +241,17 @@ public partial class NativeCapture : Node
                 {
                     await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                     await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                }
+                if (checkFormation)
+                {
+                    var torren = board.FindChild("Unit_2", true, false)
+                        ?? throw new InvalidOperationException("The selected deployment must stage Torren on the board.");
+                    var actual = board.Projection.LogicalCellContact(rushed
+                        ? new Empire.Core.Geometry.Coord(8, 9) : new Empire.Core.Geometry.Coord(7, 13));
+                    if (torren.GetMeta("hp").AsDouble() != (rushed ? 72 : 98)
+                        || torren.GetMeta("logical_contact").AsVector2() != actual)
+                        throw new InvalidOperationException("The UI decision must affect the same registered actor foot and health when combat opens.");
+                    GD.Print($"C01_OPENING_FORMATION_READOUT_OK rushed={rushed} hp={torren.GetMeta("hp")} contact={actual}");
                 }
                 GD.Print($"C01_OPENING_READY renderedUnits={board.RenderedUnitCount} projectedUnits={board.ProjectionUnitCount}");
                 return;
@@ -246,6 +274,8 @@ public partial class NativeCapture : Node
     {
         var battle = FindBattleScreen(game) ?? throw new InvalidOperationException("The C01 battle screen is not mounted.");
         await Record("opening", 0, TacticalSelectionKind.Idle);
+        if (OS.GetCmdlineUserArgs().Contains("--c01-rush-deployment"))
+            return;
         if (OS.GetCmdlineUserArgs().Contains("--check-c01-underbridge-flow"))
             await CheckC01UnderbridgeFlow(battle);
         if (OS.GetCmdlineUserArgs().Contains("--check-c01-cascade-flow"))

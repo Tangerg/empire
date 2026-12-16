@@ -72,8 +72,8 @@ public partial class CampaignStagingChecks : Node
             var exits = 0;
             screen.ShowStaging(view, unitArt, () => starts++, () => exits++);
             var card = Descendants(screen).OfType<PanelContainer>().Single(node => node.Name == "StagingCard");
-            Require(card is DispatchPanel &&
-                Descendants(card).OfType<Label>().Any(label => label.Text == view.RosterHeading) &&
+            Require((card is DispatchPanel || card.GetThemeStylebox("panel") is StyleBoxFlat { BgColor.A: > .60f, BorderWidthTop: 0 })
+                && Descendants(card).OfType<Label>().Any(label => label.Text == view.RosterHeading) &&
                 Descendants(card).OfType<Label>().Any(label => label.Text == view.StateHeading),
                 "Staging facts must remain on a readable surface independent of the illustration beneath them.");
             var text = string.Join("\n", Descendants(screen).OfType<Label>().Select(label => label.Text));
@@ -123,7 +123,10 @@ public partial class CampaignStagingChecks : Node
             var newButton = NavigationButton(screen, "StartBattle");
             var newExit = NavigationButton(screen, "CampaignExit");
             Require(newButton.Text == "重新进入战斗 →", "Reentry must not be called resume or continue");
-            Require(Descendants(screen).OfType<Label>().Any(label => label.Text == "离开战场后将从本关开局重新开始。战斗窗口至少 960×640，会按需扩大。"), "Reentry must disclose restart semantics");
+            Require(Descendants(screen).OfType<Label>().Any(label => label.Text == reentry.ActionNote
+                && label.Text.Contains("从本关开局重新开始", StringComparison.Ordinal)
+                && (reentry.LevelId != "c01-01" || !label.Text.Contains("960", StringComparison.Ordinal))),
+                "Reentry must disclose restart semantics without an obsolete C01 size hint.");
             var buttonParent = newButton.GetParent();
             buttonParent.RemoveChild(newButton);
             Require(screen.IsInsideTree() && !newButton.IsInsideTree(), "Detached-button regression must leave its screen mounted");

@@ -8,7 +8,7 @@ using Empire.Core.Determinism;
 namespace Empire.Presentation;
 
 public sealed record CampaignStagingUnit(string Id, string UnitType, string Name, string Status,
-    string? ActorKey, NarrativeArt? Portrait);
+    string? ActorKey, NarrativeArt? Portrait, double? OpeningHealth = null);
 public sealed record CampaignStagingResource(string Id, string Label, string Amount);
 public sealed record CampaignStagingRelation(string Id, string Label, string Amount, double Fill);
 
@@ -193,7 +193,7 @@ public static class CampaignStaging
             face ??= registered ? portraitCatalog.Resolve(idForArt) : null;
             roster.Add(new CampaignStagingUnit(unitId, type, presentationText.IdentityName(unitId), status,
                 binding.ValueKind == JsonValueKind.Undefined ? null : Text(binding.GetProperty("levelUnitKey")),
-                face));
+                face, disposition == "available" && binding.ValueKind != JsonValueKind.Undefined ? health : null));
         }
         var resources = state.GetProperty("resources").EnumerateObject().Select(entry =>
             new CampaignStagingResource(entry.Name, Label(text, metadata.GetProperty("resourceLabelKeys"), entry.Name), Text(entry.Value)));
@@ -207,7 +207,9 @@ public static class CampaignStaging
             text.Format("ui.campaign.chapter_heading", chapter, text.Format(chapterKey)), $"{Number(completed)}/{Number(battleTotal)}",
             completed, battleTotal, text.Format("ui.staging.eyebrow", order, battleTotal),
             presentationText.Battle.LevelTitle(id), presentationText.Battle.LevelDescription(id),
-            text.Format(hasPendingRequest ? "ui.staging.reentry_note" : "ui.staging.initial_note"),
+            text.Format(id == "c01-01"
+                ? hasPendingRequest ? "ui.staging.crossing_reentry" : "ui.staging.crossing_initial"
+                : hasPendingRequest ? "ui.staging.reentry_note" : "ui.staging.initial_note"),
             text.Format(hasPendingRequest ? "ui.staging.reenter" : "ui.staging.start"),
             chapterArt, fullStage || presentation.GetProperty("briefingArt").ValueKind == JsonValueKind.Null ? null : Art(presentation.GetProperty("briefingArt")),
             roster, resources, relations);
