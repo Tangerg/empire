@@ -17,6 +17,7 @@ internal static class CombatPreviewChecks
         var levels = Read(Path.Combine(data, "grayflag-campaign-levels.json")).AsArray().OfType<JsonObject>().ToArray();
         ShippedOpenings(engine, levels);
         FerryCrossing(engine, levels, oracleRoot);
+        DirectMoraleDeparture(engine, levels, oracleRoot);
         SpatialRelationships(engine);
         FailedPreviewIsolation(engine);
     }
@@ -88,6 +89,99 @@ internal static class CombatPreviewChecks
         battle.Dispatch(shore.AsObject());
         CheckContact(5, true);
         Console.WriteLine("  Twin Hills: verified forecasts against committed outcomes before the crossing (6), on deck (6) and after surrender (5).");
+    }
+
+
+    private static void DirectMoraleDeparture(BattleEngine engine, IReadOnlyList<JsonObject> levels, string oracleRoot)
+    {
+        var fixture = Read(Path.Combine(oracleRoot, "../native/c01-06-routed-feedback.json"));
+        var original = engine.CreateBattle(levels.Single(value => Text(value, "id") == Text(fixture, "levelId")));
+        Require(original.StateHash == Text(fixture, "initialStateHash"), "Use the formal C06 deployment without modifying its data.");
+        foreach (var value in fixture["prefix"]!.AsArray().OfType<JsonObject>())
+            original.Dispatch(value);
+        Require(original.StateHash == Text(fixture, "beforeStateHash"), "Use the exact legal C06 pre-strike checkpoint.");
+
+        var order = fixture["action"]!.AsObject();
+        var ending = order["path"]!.AsArray().Last()!;
+        var selection = order["command"]!.AsObject();
+        var aimed = selection["target"]!;
+        var victim = Integer(fixture, "routedUnit");
+        var before = original.Snapshot();
+        var saved = engine.SaveBattle(before, "2026-12-16T00:00:00Z");
+        CombatForecast Forecast(Battle battle) => engine.Combat.PreviewAttack(battle.Snapshot(), Integer(order, "unit"),
+            new(Integer(ending, "x"), Integer(ending, "y")), new(Integer(aimed, "x"), Integer(aimed, "y")),
+            Text(selection, "weapon")).PrimaryUnit!;
+        var plan = Forecast(original);
+        Require(EcmaJson.DeepEquals(before, original.Snapshot()), "Projection cannot move the battle or alter morale.");
+        Require(plan.DamageRecipient == victim && plan.RecipientImpact == new DirectDamageImpact(3, DirectDeparture.Routed)
+            && !plan.RecipientDies && plan.RetaliationCandidate?.Damage == 11
+            && plan.Counter is null && plan.AttackerHpAfter == Health(before, Integer(order, "unit")),
+            "A direct blow that routs the 3-HP recipient cannot forecast that recipient retaliating.");
+
+        var receipt = original.Dispatch(order);
+        Require(original.StateHash == Text(fixture, "afterStateHash") &&
+            EcmaJson.Sha256(new JsonArray(receipt.Events.Select(value => (JsonNode)value).ToArray())) == Text(fixture, "eventsSha256"),
+            "Fixing the forecast must preserve the formal hit, rout and all event/state order.");
+        Require(TacticalQueries.UnitById(original.Snapshot(), victim) is null &&
+            Health(original.Snapshot(), victim) == 3 &&
+            receipt.Events.Count(evt => Text(evt, "type") == "unitRouted" && Integer(evt, "unit") == victim) == 1 &&
+            receipt.Events.All(evt => Text(evt, "type") != "counter"),
+            "The nonlethal victim really leaves and never counterattacks.");
+        original.Restore(receipt);
+        Require(EcmaJson.DeepEquals(before, original.Snapshot()), "Undo restores the same living and morale components.");
+        var restored = engine.LoadSavedBattle(saved);
+        Require(Forecast(restored).RecipientImpact == plan.RecipientImpact &&
+            restored.Dispatch(order).StateHash == receipt.StateHash, "Resume projects and commits the same departure.");
+
+        foreach (var variant in new[] { "morale-disabled", "morale-survives", "killed" })
+        {
+            var adjusted = before.DeepClone().AsObject();
+            var unit = TacticalQueries.RequireUnit(adjusted, victim);
+            if (variant == "morale-disabled")
+                adjusted["rules"]!["moraleEnabled"] = false;
+            else if (variant == "morale-survives")
+                unit["morale"]!["current"] = unit["morale"]!["maximum"]!.DeepClone();
+            else
+                unit["hp"] = 1;
+            if (variant != "killed")
+            {
+                // The original 3-HP knight-charge target would then die to a separate
+                // 8-HP forced-move collision. Give these controls room for that later
+                // effect so they isolate real retaliation rather than collision death.
+                unit["hp"] = engine.Catalog.Definition("units", Text(unit, "type"))!.Value.GetProperty("maxHp").GetDouble();
+            }
+            var other = engine.LoadSavedBattle(engine.SaveBattle(adjusted, "2026-12-16T00:00:00Z"));
+            var alternate = Forecast(other);
+            var committed = other.Dispatch(order);
+            var counters = committed.Events.Where(evt => Text(evt, "type") == "counter").ToArray();
+            if (variant == "killed")
+                Require(alternate.RecipientImpact == new DirectDamageImpact(0, DirectDeparture.Killed)
+                    && alternate.RecipientDies && counters.Length == 0
+                    && committed.Events.Any(evt => Text(evt, "type") == "death" && Integer(evt, "unit") == victim),
+                    "Actual fatal damage remains death, not morale rout or a counter.");
+            else
+                Require(alternate.RecipientImpact is { HpAfter: > 8, Departure: DirectDeparture.None }
+                    && alternate.Counter is { } counter && counters.Length == 1 && Number(counters[0], "damage") == counter.Damage,
+                    $"{variant}: enough HP after the charge collision with no rout must preserve the ordinary real counter.");
+        }
+
+        var shield = Unit("interceptor", "c01.banner-guard", 2, new(3, 3));
+        shield["reaction"] = "support";
+        var level = Fixture("morale-interceptor-stays-own-case", Unit("actor", "c01.swordsman", 1, new(2, 2)),
+            Unit("aimed", "c01.swordsman", 2, new(3, 2)), shield);
+        level["rules"]!["moraleEnabled"] = true;
+        var interceptState = engine.CreateBattle(level).Snapshot();
+        var interceptor = Id(interceptState, "interceptor");
+        var actualAimed = Id(interceptState, "aimed");
+        TacticalQueries.RequireUnit(interceptState, interceptor)["morale"]!["current"] = 1;
+        var intercepted = engine.LoadSavedBattle(engine.SaveBattle(interceptState, "2026-12-16T00:00:00Z"));
+        var interceptedStrike = VerifyCommand(engine, intercepted, interceptState, Id(interceptState, "actor"),
+            new(2, 2), new(3, 2), "c01.border-blade", "low-morale interceptor");
+        Require(interceptedStrike.Plan.PrimaryUnit is { RecipientImpact.Departure: DirectDeparture.Routed, Counter: not null } exchange
+            && exchange.DamageRecipient == interceptor && exchange.Defender == actualAimed
+            && interceptedStrike.Receipt.Events.Any(evt => Text(evt, "type") == "counter" && Integer(evt, "attacker") == actualAimed),
+            "An interceptor's exit must not erase counter eligibility for the distinct living defender.");
+        Console.WriteLine("  C06 direct morale: authentic 74 -> 3 HP rout excludes predicted counter, exact receipt/save/undo; surviving, lethal, disabled and interception boundaries checked.");
     }
 
     private static (int Units, int Structures, int Collisions) VerifyAvailableAttacks(BattleEngine engine, Battle battle,

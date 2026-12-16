@@ -104,10 +104,10 @@ public sealed partial class BattleCombat
             ["weapon"] = plan.Weapon
         });
         ChangeMomentum(attacker, unitKilled || plan.StructureHits.Any(hit => hit.Forecast.Destroyed) ? 10 : 5, emit);
-        if (plan.PrimaryUnit?.Counter is { } counter && TacticalQueries.UnitById(state, plan.PrimaryUnit.Defender) is { } defender)
+        if (plan.PrimaryUnit?.RetaliationCandidate is { } counter && TacticalQueries.UnitById(state, plan.PrimaryUnit.Defender) is { } defender)
         {
             Forecasts.ConsumeWeapon(state, defender, counter.Weapon, emit);
-            var outcome = Land(state, defender, plan.Attacker, counter.Damage, plan.CounterEffects,
+            var outcome = Land(state, defender, plan.Attacker, counter.Damage, plan.RetaliationEffects,
                 blow => StrikeEvent("counter", StateJson.Integer(defender, "id"), plan.Attacker, counter.Weapon, blow), emit);
             ChangeMomentum(defender, outcome.Killed ? 10 : 5, emit);
         }

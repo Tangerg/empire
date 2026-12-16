@@ -9,6 +9,11 @@ namespace Empire.Core.Combat;
 public sealed record DamageOutcome(
     bool Landed, double Amount, double HpAfter, bool Killed, bool LeftField, Coord At);
 
+public enum DirectDeparture { None, Killed, Routed }
+
+/// <summary>One direct blow, before any later hit effects, area hits or scenario effects.</summary>
+public readonly record struct DirectDamageImpact(double HpAfter, DirectDeparture Departure);
+
 /// <summary>
 /// Owns a blow and its complete aftermath, including departures caused by morale.
 /// Callers report the cause; this owner reports and settles every consequence.
@@ -35,6 +40,14 @@ public sealed class BattleDamage
         grids = rules.Grids;
         effects = rules.Effects;
         departureRules = new(rules.Content, rules.Grids, this, rules.UnitDepartures);
+    }
+
+    internal DirectDamageImpact ProjectDirectHit(JsonObject state, JsonObject target, double requested)
+    {
+        var (before, amount) = new UnitHealth(catalog, target).ProjectDamage(requested);
+        var after = before - amount;
+        return new(after, amount <= 0 ? DirectDeparture.None : after <= 0 ? DirectDeparture.Killed
+            : DamageShock(state, target, amount) is { Routes: true } ? DirectDeparture.Routed : DirectDeparture.None);
     }
 
     public DamageOutcome Resolve(
@@ -116,26 +129,38 @@ public sealed class BattleDamage
         JsonObject state, int unitId, double requested, string reason, Action<JsonObject> emit)
     {
         var unit = TacticalQueries.RequireUnit(state, unitId);
+        return CommitMoraleChange(state, unit, ProjectMoraleChange(state, unit, requested), reason, emit);
+    }
+
+    private readonly record struct MoraleChange(double After, double Applied, bool Routes);
+
+    private static MoraleChange ProjectMoraleChange(JsonObject state, JsonObject unit, double requested)
+    {
         var morale = StateJson.Object(unit["morale"], "morale");
         var adjusted = StateJson.Round(requested < 0
             ? requested * (1 - StateJson.Number(morale["resilience"], "resilience"))
             : requested);
         var before = StateJson.Number(morale["current"], "current morale");
         var after = Math.Max(0, Math.Min(StateJson.Number(morale["maximum"], "maximum morale"), before + adjusted));
-        morale["current"] = after;
-        var applied = after - before;
-        if (applied != 0)
+        return new(after, after - before, MoraleEnabled(state) && after <= 0);
+    }
+
+    private double CommitMoraleChange(JsonObject state, JsonObject unit, MoraleChange change, string reason, Action<JsonObject> emit)
+    {
+        StateJson.Object(unit["morale"], "morale")["current"] = change.After;
+        var id = StateJson.Integer(unit, "id");
+        if (change.Applied != 0)
             emit(new JsonObject
             {
                 ["type"] = "moraleChanged",
-                ["unit"] = unitId,
-                ["amount"] = applied,
-                ["current"] = after,
+                ["unit"] = id,
+                ["amount"] = change.Applied,
+                ["current"] = change.After,
                 ["reason"] = reason,
             });
-        if (MoraleEnabled(state) && after <= 0 && TacticalQueries.UnitById(state, unitId) is not null)
+        if (change.Routes && TacticalQueries.UnitById(state, id) is not null)
             Route(state, unit, emit);
-        return applied;
+        return change.Applied;
     }
 
     public JsonObject Surrender(JsonObject state, int unitId, int? to, Action<JsonObject> emit)
@@ -202,18 +227,22 @@ public sealed class BattleDamage
 
     private void SufferDamageShock(JsonObject state, JsonObject target, double damage, Action<JsonObject> emit)
     {
-        if (!MoraleEnabled(state))
-            return;
         var id = StateJson.Integer(target, "id");
-        if (TacticalQueries.UnitById(state, id) is null)
-            return;
+        if (TacticalQueries.UnitById(state, id) is not null && DamageShock(state, target, damage) is { } change)
+            CommitMoraleChange(state, target, change, "damage", emit);
+    }
+
+    private MoraleChange? DamageShock(JsonObject state, JsonObject target, double landedDamage)
+    {
+        if (!MoraleEnabled(state) || landedDamage <= 0)
+            return null;
         var maximumHp = StateJson.Number(content.Get("units", StateJson.Text(target, "type"))["maxHp"], "maxHp");
         var morale = StateJson.Object(target["morale"], "morale");
         var rules = StateJson.Object(state["rules"], "rules");
-        var loss = Math.Max(1, StateJson.Round(damage / maximumHp *
+        var loss = Math.Max(1, StateJson.Round(landedDamage / maximumHp *
             StateJson.Number(morale["maximum"], "maximum morale") *
             StateJson.Number(rules["moraleDamageFactor"], "moraleDamageFactor")));
-        ChangeMorale(state, id, -loss, "damage", emit);
+        return ProjectMoraleChange(state, target, -loss);
     }
 
     private void MournFallen(JsonObject state, JsonObject fallen, Coord at, Action<JsonObject> emit)

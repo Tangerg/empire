@@ -11,5 +11,9 @@ public sealed record PlannedSupportAttack(int Attacker, int Target, string Weapo
 public sealed record CombatPlan(int Attacker, string Weapon, Coord From, Coord AimedAt, string Area,
     IReadOnlyList<Coord> AffectedCells, CombatForecast? PrimaryUnit, StructureCombatForecast? PrimaryStructure,
     IReadOnlyList<PlannedUnitHit> UnitHits, IReadOnlyList<PlannedStructureHit> StructureHits, PlannedSupportAttack? SupportAttack,
-    IReadOnlyList<JsonObject> CounterEffects);
+    IReadOnlyList<JsonObject> RetaliationEffects)
+{
+    public IReadOnlyList<JsonObject> CounterEffects =>
+        PrimaryUnit?.Counter is null ? Array.Empty<JsonObject>() : RetaliationEffects;
+}
 public sealed record ForcedMovementResult(Coord From, Coord To, IReadOnlyList<Coord> Path, bool Killed);

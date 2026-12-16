@@ -62,8 +62,20 @@ public sealed record DamageBreakdown(string Weapon, string DamageType, double Ba
 }
 public sealed record CombatReaction(int Unit, string Stance, int? ProtectedUnit = null);
 public sealed record CombatForecast(int Attacker, int Defender, DamageBreakdown Strike, int DamageRecipient,
-    int? Interceptor, CombatReaction? Reaction, double RecipientHpAfter, bool RecipientDies,
-    double DefenderHpAfter, bool DefenderDies, DamageBreakdown? Counter, double AttackerHpAfter, bool AttackerDies);
+    int? Interceptor, CombatReaction? Reaction, DirectDamageImpact RecipientImpact, double DefenderHpBefore,
+    DamageBreakdown? RetaliationCandidate, double AttackerHpBefore, double AttackerHpAfterRetaliation)
+{
+    public double RecipientHpAfter => RecipientImpact.HpAfter;
+    public bool RecipientDies => RecipientImpact.Departure == DirectDeparture.Killed;
+    public double DefenderHpAfter => Defender == DamageRecipient ? RecipientHpAfter : DefenderHpBefore;
+    public bool DefenderDies => Defender == DamageRecipient && RecipientDies;
+    private bool DefenderLeaves => Defender == DamageRecipient && RecipientImpact.Departure != DirectDeparture.None;
+
+    // This is the projected exchange. Execution checks presence after all actual hits and effects.
+    public DamageBreakdown? Counter => DefenderLeaves ? null : RetaliationCandidate;
+    public double AttackerHpAfter => Counter is null ? AttackerHpBefore : AttackerHpAfterRetaliation;
+    public bool AttackerDies => AttackerHpAfter <= 0;
+}
 public sealed record StructureCombatForecast(int Attacker, string Structure, string Weapon, double Base,
     double CommanderAttackMultiplier, double TargetBonusMultiplier, double RawDamage, double Damage, double HpAfter, bool Destroyed);
 public sealed record ReactiveStrike(JsonObject Weapon, DamageBreakdown Damage);
@@ -73,7 +85,8 @@ public sealed record CombatForecastRules(
     GridRegistry Grids,
     BattleResources Resources,
     CombatModifierPipeline Modifiers,
-    ReactionRegistry Reactions);
+    ReactionRegistry Reactions,
+    Func<JsonObject, JsonObject, double, DirectDamageImpact> ProjectDirectHit);
 
 public sealed class CombatForecasts
 {
@@ -81,6 +94,7 @@ public sealed class CombatForecasts
     private readonly StateContent content;
     private readonly GridRegistry grids;
     private readonly BattleResources resources;
+    private readonly Func<JsonObject, JsonObject, double, DirectDamageImpact> projectDirectHit;
     private readonly Dictionary<(string Damage, string Armor), double> matchups = new();
     public ReactionRegistry Reactions
     {
@@ -98,6 +112,7 @@ public sealed class CombatForecasts
         content = rules.Content.Source;
         grids = rules.Grids;
         resources = rules.Resources;
+        projectDirectHit = rules.ProjectDirectHit;
         Modifiers = rules.Modifiers;
         Reactions = rules.Reactions;
         modifierRules = new(rules.Content, rules.Grids, Effectiveness);
@@ -237,10 +252,12 @@ public sealed class CombatForecasts
                 new JsonObject { ["reactionId"] = stance.Id }));
             reaction = new(StateJson.Integer(defender, "id"), stance.Id);
         }
-        var recipientHp = Math.Max(0, StateJson.Number(recipient, "hp", 0) - strike.Damage);
-        var defenderHp = ReferenceEquals(recipient, defender) ? recipientHp : StateJson.Number(defender, "hp", 0);
+        var impact = projectDirectHit(state, recipient, strike.Damage);
+        var defenderHpBefore = StateJson.Number(defender, "hp", 0);
+        var defenderHp = ReferenceEquals(recipient, defender) ? impact.HpAfter : defenderHpBefore;
         DamageBreakdown? counter = null;
-        var attackerHp = StateJson.Number(attacker, "hp", 0);
+        var attackerHpBefore = StateJson.Number(attacker, "hp", 0);
+        var attackerHp = attackerHpBefore;
         if (defenderHp > 0 && stance.Retaliates && StateJson.IsTrue(state["rules"]!["counterAttack"]))
         {
             var source = (JsonObject)defender.DeepClone();
@@ -253,6 +270,6 @@ public sealed class CombatForecasts
         }
         return new(StateJson.Integer(attacker, "id"), StateJson.Integer(defender, "id"), strike,
             StateJson.Integer(recipient, "id"), interceptor is null ? null : StateJson.Integer(interceptor, "id"), reaction,
-            recipientHp, recipientHp <= 0, defenderHp, defenderHp <= 0, counter, attackerHp, attackerHp <= 0);
+            impact, defenderHpBefore, counter, attackerHpBefore, attackerHp);
     }
 }

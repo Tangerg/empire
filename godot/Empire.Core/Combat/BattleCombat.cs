@@ -55,10 +55,10 @@ public sealed partial class BattleCombat : ILifecycleEffects
         resources = rules.Resources;
         space = rules.Space;
         AreaShapes = rules.AreaShapes;
-        Forecasts = new CombatForecasts(new CombatForecastRules(rules.Content, rules.Grids, rules.Resources,
-            rules.Modifiers, rules.Reactions));
         Effects = new CombatEffects(new CombatEffectRules(rules.Content, rules.Progression));
         Damage = new BattleDamage(new BattleDamageRules(rules.Content, rules.Grids, Effects, rules.UnitDepartures));
+        Forecasts = new CombatForecasts(new CombatForecastRules(rules.Content, rules.Grids, rules.Resources,
+            rules.Modifiers, rules.Reactions, Damage.ProjectDirectHit));
         HitEffects = rules.HitEffects;
         hitEffectRules = new(rules.Content, rules.Grids, Effects, Damage, ForceMove);
     }
@@ -170,7 +170,7 @@ public sealed partial class BattleCombat : ILifecycleEffects
         }
         var support = primary is not null && primaryTarget is not null && !primary.DefenderDies
             ? PlanSupport(state, attacker, origin, primaryTarget, primary.DefenderHpAfter) : null;
-        var counterEffects = primary?.Counter is { } counter
+        var counterEffects = primary?.RetaliationCandidate is { } counter
             ? StateJson.Objects(content.Get("weapons", counter.Weapon)["hitEffects"], "hitEffects").ToArray()
             : Array.Empty<JsonObject>();
         return new(StateJson.Integer(attacker, "id"), id, origin, target, area, cells, primary, structure, hits.AsReadOnly(), structures.AsReadOnly(), support, counterEffects);

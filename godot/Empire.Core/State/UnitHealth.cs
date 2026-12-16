@@ -15,14 +15,19 @@ public sealed class UnitHealth(ReadOnlyContent catalog, JsonObject unit)
         }
     }
 
-    public double Damage(double requested, bool nonlethal = false)
+    internal (double Before, double Amount) ProjectDamage(double requested, bool nonlethal = false)
     {
         RequireAmount(requested, "damage");
         var health = Read();
         var limit = nonlethal ? Math.Max(0, health.Current - 1) : health.Current;
-        var amount = Math.Min(limit, StateJson.Round(requested));
+        return (health.Current, Math.Min(limit, StateJson.Round(requested)));
+    }
+
+    public double Damage(double requested, bool nonlethal = false)
+    {
+        var (before, amount) = ProjectDamage(requested, nonlethal);
         if (amount > 0)
-            unit["hp"] = health.Current - amount;
+            unit["hp"] = before - amount;
         return amount;
     }
 
