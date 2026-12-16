@@ -322,8 +322,11 @@ public partial class BattleScreen
         {
             if (key.Keycode == Key.Escape)
             {
+                var back = key.Echo ? null : _hud.FocusedBackIntent(focused);
                 focused.ReleaseFocus();
-                if (_focusedObjective is { } keyToClear && _hud.Projection?.Sections
+                if (back is not null)
+                    HandleHudIntent(back);
+                else if (_focusedObjective is { } keyToClear && _hud.Projection?.Sections
                     .FirstOrDefault(section => section.Key == "objectives")?.Rows
                     .Any(row => row.Key == keyToClear && row.DisclosedOnly) == true)
                 {

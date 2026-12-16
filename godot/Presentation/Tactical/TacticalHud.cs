@@ -151,6 +151,21 @@ public partial class TacticalHud : Control
     }
     public event Action<TacticalHudIntent>? IntentRequested;
     public TacticalHudProjection? Projection => current;
+
+    internal TacticalHudIntent? FocusedBackIntent(Button button)
+    {
+        if (current is not { Busy: false } projection || button.Disabled || button.IsQueuedForDeletion()
+            || !button.IsVisibleInTree() || !IsAncestorOf(button))
+            return null;
+        var key = button.GetMeta("hud_key", "").AsString();
+        foreach (var section in projection.Sections)
+            foreach (var row in section.Rows)
+                if (row is { Enabled: true, Intent: { Kind: TacticalHudIntentKind.Back } intent }
+                    && key == section.Key + "/" + row.Key)
+                    return intent;
+        return null;
+    }
+
     private bool showHint = true;
     public bool ShowHint
     {

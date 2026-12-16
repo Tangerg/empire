@@ -1173,6 +1173,15 @@ public partial class BattleScreenChecks : Node
         screen.SelectHit(TacticalHit.Ground(destination));
         Require(session.Revision == snapshot.Revision && screen.Selection?.Kind == TacticalSelectionKind.Destination,
             "Busy release re-enables destination preview without spending the actor's turn.");
+        var cancel = Buttons(screen).Single(button => button.IsVisibleInTree() && !button.Disabled
+            && button.GetMeta("hud_key", "").AsString() == "commands/cancel");
+        cancel.GrabFocus();
+        ModifiedKeys(Key.Escape);
+        Keypress(Key.Escape);
+        Require(screen.Selection?.Kind == TacticalSelectionKind.Unit && GetViewport().GuiGetFocusOwner() is null
+            && session.Revision == snapshot.Revision,
+            "Escape on the focused Cancel order returns to the board and cancels the pending command once.");
+        screen.SelectHit(TacticalHit.Ground(destination));
         ModifiedKeys(Key.W, Key.E, Key.Enter, Key.Escape, Key.Space, Key.Left, Key.A, Key.C, Key.H, Key.S, Key.D);
         Keypress(Key.W);
         Require(session.Revision == snapshot.Revision + 1, "Explicit wait commits after busy release.");
