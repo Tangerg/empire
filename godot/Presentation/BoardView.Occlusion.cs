@@ -81,6 +81,37 @@ public partial class BoardView
             StyleOcclusionCue(marker, leader, cell);
     }
 
+    // Only active inspection of a revealed unit can ask for its crowded
+    // footprint. The rear cell is identified by the existing paint depth.
+    public IReadOnlyList<BoardCell> CrowdedFootprints(TacticalSelectionOverlay selection)
+    {
+        if (_scene?.ContextualOcclusionCues != true || IsPresenting)
+            return [];
+        var focus = selection.HoverTarget ?? selection.Cursor ?? selection.Selected;
+        if (focus is not { } cell)
+            return [];
+        var painted = _standing.Where(entry => entry.UnitId is not null && entry.Visual is not null
+            && StandingVisual.IsVisibleWithin(entry.Visual.Node, this)).ToArray();
+        var focal = painted.FirstOrDefault(entry => entry.SelectionCell is { } at && at.X == cell.X && at.Y == cell.Y);
+        if (focal is null)
+            return [];
+        foreach (var other in painted.Where(entry => entry != focal)
+                     .OrderBy(entry => entry.Node.Position.DistanceSquaredTo(focal.Node.Position)))
+        {
+            var front = CompareDrawOrder(focal.Node, focal.Node.ZIndex, other.Node, other.Node.ZIndex) < 0 ? focal : other;
+            var rear = front == focal ? other : focal;
+            var foot = rear.Node.Position;
+            // A stable patch at the foot, not a weapon tip in one idle frame.
+            var covers = new[] { -3f, 0f, 3f }.Count(dx =>
+                front.Visual!.Covers(ToGlobal(foot + new Vector2(dx, -3))));
+            if (covers < 2)
+                continue;
+            var pair = other.SelectionCell!.Value;
+            return [cell, new BoardCell(pair.X, pair.Y)];
+        }
+        return [];
+    }
+
     private void StyleOcclusionCue(Node2D marker, Line2D leader, Coord cell)
     {
         var point = new BoardCell(cell.X, cell.Y);

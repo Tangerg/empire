@@ -73,6 +73,7 @@ public partial class BattleScreen
         _overlay.ShowObjective(objectiveCells ?? Array.Empty<BoardCell>());
         var overlay = _tactical.Overlay();
         _overlay.ShowTactical(overlay);
+        _overlay.ShowCrowdedFootprints(_board.CrowdedFootprints(overlay));
         _board.ShowTacticalEmphasis(overlay);
         _miniature?.ShowOverlay(overlay, objectiveCells ?? Array.Empty<BoardCell>());
         var globalBinding = (stamp, IsInputBlocked);

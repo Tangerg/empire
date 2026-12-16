@@ -21,6 +21,7 @@ public partial class BoardOverlay : Node2D
     private Texture2D? _objectivePin;
     private string? _decorationPath;
     private bool _projectedMoveStops;
+    private IReadOnlyList<BoardCell> _crowdedFootprints = [];
     private readonly List<BoardRangePlane> _ranges = new();
     private readonly Dictionary<int, BoardSurfacePatch[]> _rangePatches = new();
     private readonly Dictionary<int, FrozenSet<BoardCell>> _rangeCells = new();
@@ -107,6 +108,16 @@ public partial class BoardOverlay : Node2D
             foreach (var plane in _ranges)
                 plane.QueueRedraw();
     }
+    public void ShowCrowdedFootprints(IReadOnlyList<BoardCell> cells)
+    {
+        if (_crowdedFootprints.SequenceEqual(cells))
+            return;
+        _crowdedFootprints = cells;
+        QueueRedraw();
+        foreach (var plane in _ranges)
+            plane.QueueRedraw();
+    }
+
     public void ShowObjective(IReadOnlyList<BoardCell> cells)
     {
         if (_objective.SequenceEqual(cells))
@@ -231,8 +242,12 @@ public partial class BoardOverlay : Node2D
         }
         if (_tactical is { Path.Count: >= 2 } tactical && _resources.Path(tactical.Path) is { } path)
             DrawDecoration(canvas, path, Vector2.Zero);
-        if (OutlinedMoveStop is { } destination && _rangeCells[canvas.ZIndex].Contains(destination))
-            DrawMoveFootprint(canvas, destination);
+        var destination = OutlinedMoveStop;
+        if (destination is { } stop && _rangeCells[canvas.ZIndex].Contains(stop))
+            DrawFootprint(canvas, stop);
+        foreach (var cell in _crowdedFootprints)
+            if (cell != destination && _rangeCells[canvas.ZIndex].Contains(cell))
+                DrawFootprint(canvas, cell, cell == _crowdedFootprints[0] ? AccentFootprint : SecondaryFootprint);
     }
 
     internal BoardCell? OutlinedMoveStop => _projectedMoveStops && _tactical is { Cursor: { } cursor, Path.Count: >= 2 } tactical
@@ -253,7 +268,10 @@ public partial class BoardOverlay : Node2D
             other.A == e.A && other.B == e.B || other.A == e.B && other.B == e.A) == 1);
     }
 
-    private void DrawMoveFootprint(Node2D canvas, BoardCell cell)
+    private static readonly Color AccentFootprint = new("#f8e1ad");
+    private static readonly Color SecondaryFootprint = new("#f2e9ceaf");
+
+    private void DrawFootprint(Node2D canvas, BoardCell cell, Color? line = null)
     {
         var (start, end) = _rangeIntervals[canvas.ZIndex];
         foreach (var edge in VisiblePerimeter(cell))
@@ -280,7 +298,7 @@ public partial class BoardOverlay : Node2D
             var from = edge.A.Lerp(edge.B, first);
             var to = edge.A.Lerp(edge.B, last);
             canvas.DrawLine(from, to, new Color("#183a40ce"), 1.55f, true);
-            canvas.DrawLine(from, to, new Color("#a8eeed"), .72f, true);
+            canvas.DrawLine(from, to, line ?? new Color("#a8eeed"), .72f, true);
         }
     }
     public override void _Draw()
@@ -313,9 +331,11 @@ public partial class BoardOverlay : Node2D
                     point + new Vector2(0, -2)], new Color("#ffe39a"));
             }
         }
-        if (_tactical?.Selected is { } selected && Contains(selected))
+        // The two real ground shapes already identify an active crowd.
+        // Do not stack the upright selection rings on the front unit's body.
+        if (_tactical?.Selected is { } selected && Contains(selected) && !_crowdedFootprints.Contains(selected))
             DrawRing("selection", selected);
-        if (_tactical?.Cursor is { } cursor && Contains(cursor) && OutlinedMoveStop != cursor)
+        if (_tactical?.Cursor is { } cursor && Contains(cursor) && OutlinedMoveStop != cursor && !_crowdedFootprints.Contains(cursor))
             DrawRing("cursor", cursor);
     }
     private static readonly Vector2 RingFoot = new(16, 31);
