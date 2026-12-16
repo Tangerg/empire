@@ -881,6 +881,11 @@ public sealed partial class GrayFlagSession
                     _ => text.Format("ui.hud.route.level"),
                 }, commandsHint);
         }
+        // The first turn teaches the available inputs. Mature play gives the
+        // field back its space; an actionable idle recruitment hint still stays.
+        if (routeCaption && human && !busy && selection.Kind == TacticalSelectionKind.Idle && !canOpenRecruitment
+            && D(state, "turn") > 1)
+            selectionHint = "";
         if (human && S(state, "phase") == "playing" && selection.Kind is TacticalSelectionKind.Target or TacticalSelectionKind.Tactic
             && selection.PreviewTarget is not null && (cursorHit is null
                 || !selection.TargetSubjects.Any(subject => subject.Accepts(cursorHit))

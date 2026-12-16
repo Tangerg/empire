@@ -96,6 +96,10 @@ public partial class NativeCapture
             await Frames();
         }
 
+        var quietIdle = OS.GetCmdlineUserArgs().Contains("--check-c01-quiet-idle");
+        if (quietIdle && (hud.FindChild("InstructionTray", true, false) is not Panel { Visible: true }
+            || hud.Projection!.Hint.Length == 0))
+            throw new InvalidOperationException("A first-turn player still needs the normal opening controls.");
         await Record("opening");
         foreach (var order in actions.Take(7))
         {
@@ -107,6 +111,15 @@ public partial class NativeCapture
         var firstEnemy = battle.DisplayedRevision!.Value;
         await PressOpeningButton(game, "EndTurn");
         await Settle(firstEnemy + 2);
+        if (quietIdle)
+        {
+            if (battle.Selection?.Kind != TacticalSelectionKind.Idle || hud.Projection!.Hint.Length != 0
+                || hud.FindChild("InstructionTray", true, false) is not null
+                || hud.FindChild("EndTurn", true, false) is Button { Disabled: true }
+                || battle.FindChild("NextUnit", true, false) is not Button { Disabled: false })
+                throw new InvalidOperationException("The repeated tutorial must leave mid-battle idle without affecting actionable controls.");
+            await Record("quiet-field-idle");
+        }
         if (OS.GetCmdlineUserArgs().Contains("--check-c01-contextual-occlusion"))
         {
             var revisionBeforeCues = battle.DisplayedRevision;
@@ -141,6 +154,14 @@ public partial class NativeCapture
         }
         var attack = actions[17]!.AsObject();
         await PlaceOrder(attack);
+        if (quietIdle && (hud.FindChild("InstructionTray", true, false) is not Panel { Visible: true }
+            || hud.Projection!.Hint.Length == 0))
+            throw new InvalidOperationException("Choosing a destination must still mount contextual guidance.");
+        if (quietIdle)
+        {
+            GD.Print("C01_FIRST_AND_CONTEXTUAL_GUIDANCE_WITH_QUIET_LATER_IDLE_OK");
+            await Record("contextual-field-guide");
+        }
         await PressReviewKey(Key.A);
         var at = Cell(attack["command"]!["target"]!);
         var hit = TacticalHit.Unit(at, 10);
