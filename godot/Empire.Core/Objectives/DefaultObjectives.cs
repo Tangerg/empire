@@ -43,11 +43,12 @@ public static class DefaultObjectives
         }))
         .Register(new("eliminate", (context, objective) =>
         {
-            var remaining = ScenarioSelection.SelectUnits(context.Content, context.State, Object(objective["selector"], "selector")).Count;
+            var remaining = EliminationTargets(context, objective).Count;
             return Result(remaining == 0, ("remaining", remaining));
         })
         {
-            References = objective => new PayloadReferences().Selector(Object(objective["selector"], "selector"))
+            References = objective => new PayloadReferences().Selector(Object(objective["selector"], "selector")),
+            TargetUnitIds = (context, objective) => EliminationTargets(context, objective).Select(unit => Integer(unit, "id")).ToArray()
         })
         .Register(new("destroy", (context, objective) =>
         {
@@ -146,6 +147,9 @@ public static class DefaultObjectives
             TargetCells = (context, objective) => context.ScenarioConditions.TargetCells(context.State,
                 Object(objective["condition"], "condition"), context.Content)
         });
+
+    private static IReadOnlyList<JsonObject> EliminationTargets(ObjectiveEvaluationContext context, JsonObject objective) =>
+        ScenarioSelection.SelectUnits(context.Content, context.State, Object(objective["selector"], "selector"));
 
     private static ObjectiveAssessment Result(bool success, params (string Key, double Value)[] facts) => Assessment(success ? "success" : "pending", facts);
     private static ObjectiveAssessment Assessment(string outcome, params (string Key, double Value)[] facts) =>

@@ -6,6 +6,7 @@ using Empire.Core.References;
 using Empire.Core.Registries;
 using Empire.Core.Scenario;
 using Empire.Core.State;
+using Empire.Core.Tactics;
 using static Empire.Core.State.StateJson;
 using static Empire.Core.Lifecycle.TurnOrderSystem;
 
@@ -70,8 +71,13 @@ public sealed class ObjectiveProgress
         get;
     }
 
+    public IReadOnlyList<Coord> VisibleUnitTargetCells
+    {
+        get;
+    }
+
     internal ObjectiveProgress(JsonObject objective, string status, string role, JsonElement facts, IEnumerable<ObjectiveProgress> children,
-        IEnumerable<Coord> targetCells)
+        IEnumerable<Coord> targetCells, IEnumerable<Coord> visibleUnitTargetCells)
     {
         Id = Text(objective, "id");
         Kind = Text(objective, "type");
@@ -81,6 +87,7 @@ public sealed class ObjectiveProgress
         Facts = facts.Clone();
         Children = System.Array.AsReadOnly(children.ToArray());
         TargetCells = System.Array.AsReadOnly(targetCells.ToArray());
+        VisibleUnitTargetCells = System.Array.AsReadOnly(visibleUnitTargetCells.ToArray());
     }
 }
 
@@ -101,6 +108,10 @@ public sealed record ObjectiveHandler(string Kind, Func<ObjectiveEvaluationConte
     public string Role { get; init; } = "primary";
     public string Refresh { get; init; } = "self";
     public Func<ObjectiveEvaluationContext, JsonObject, IReadOnlyList<Coord>>? TargetCells
+    {
+        get; init;
+    }
+    public Func<ObjectiveEvaluationContext, JsonObject, IReadOnlyList<int>>? TargetUnitIds
     {
         get; init;
     }
@@ -135,12 +146,30 @@ public sealed class ObjectiveHandlerRegistry() : KeyedRegistry<ObjectiveHandler,
         var status => throw new DomainInvariantException($"Unknown objective status '{status}'."),
     };
     public string Evaluate(ObjectiveRules rules, JsonObject state, int owner, JsonObject objective) => Assess(rules, state, owner, objective).Outcome;
-    public ObjectiveProgress Project(ObjectiveRules rules, JsonObject state, int owner, JsonObject objective) =>
-        new(objective, Status(state, owner, objective), Role(objective), Assess(rules, state, owner, objective).Facts,
-            Children(objective).Select(child => Project(rules, state, owner, child)),
-            Status(state, owner, objective) == "active"
-                ? Get(Text(objective, "type")).TargetCells?.Invoke(new(rules, state, owner, this), objective) ?? []
-                : []);
-    public static string Status(JsonObject state, int owner, JsonObject objective) => objective["id"] is { } id &&
-        Object(Player(state, owner)["objectiveStates"], "objective states")[Text(id, "objective id")] is JsonObject runtime ? Text(runtime, "status") : "active";
+    public ObjectiveProgress Project(ObjectiveRules rules, JsonObject state, int owner, JsonObject objective,
+        IReadOnlySet<int>? visibleUnitIds = null)
+    {
+        var handler = Get(Text(objective, "type"));
+        var status = Status(state, owner, objective);
+        var context = new ObjectiveEvaluationContext(rules, state, owner, this);
+        if (visibleUnitIds is not null && (status != "active" || IsHidden(state, owner, objective) || Text(state, "phase") != "playing"))
+            visibleUnitIds = null;
+
+        var unitCells = visibleUnitIds is { Count: > 0 } && handler.TargetUnitIds is { } targets
+            ? targets(context, objective).Where(visibleUnitIds.Contains).Select(id => TacticalQueries.Position(TacticalQueries.RequireUnit(state, id)))
+            : [];
+        return new(objective, status, handler.Role, Assess(rules, state, owner, objective).Facts,
+            Children(objective).Select(child => Project(rules, state, owner, child, visibleUnitIds)),
+            status == "active" ? handler.TargetCells?.Invoke(context, objective) ?? [] : [],
+            unitCells);
+    }
+
+    public static string Status(JsonObject state, int owner, JsonObject objective) =>
+        RuntimeState(state, owner, objective) is { } runtime ? Text(runtime, "status") : "active";
+
+    internal static bool IsHidden(JsonObject state, int owner, JsonObject objective) =>
+        IsTrue(RuntimeState(state, owner, objective)?["hidden"]);
+
+    private static JsonObject? RuntimeState(JsonObject state, int owner, JsonObject objective) => objective["id"] is { } id
+        ? Object(Player(state, owner)["objectiveStates"], "objective states")[Text(id, "objective id")] as JsonObject : null;
 }

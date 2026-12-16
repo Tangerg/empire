@@ -104,6 +104,7 @@ Check("owner-turn status instance lifetime", () => StatusLifetimeChecks.Run(root
 Check("initiative handoff after actor departure", () => InitiativeHandoffChecks.Run(root));
 Check("structure lifecycle and redstone routes", () => StructureLifecycleChecks.Run(root));
 Check("escort mission and AI intent", () => EscortChecks.MissionAndIntent(root));
+Check("objective unit location visibility", () => ObjectiveUnitLocationChecks.Run(root));
 Check("AI agenda readonly content and allocation", () => AiAgendaChecks.Run(root));
 Check("AI primary recipient scoring", () => AiAgendaChecks.CheckPrimaryRecipient(root));
 if (selectedCheck == "three bridges native replay/save")

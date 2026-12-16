@@ -81,10 +81,11 @@ public sealed class VictorySystem(ObjectiveRules rules, ObjectiveHandlerRegistry
 
     public string Outcome(JsonObject state, int owner, JsonObject objective) => Handlers.Evaluate(Rules, state, owner, objective);
     public static string Status(JsonObject state, int owner, JsonObject objective) => ObjectiveHandlerRegistry.Status(state, owner, objective);
-    public IReadOnlyList<ObjectiveProgress> Objectives(JsonObject state, int owner) =>
+    /// <param name="visibleUnitIds">Units visible to the viewer in this same committed state; omit to project no unit locations.</param>
+    public IReadOnlyList<ObjectiveProgress> Objectives(JsonObject state, int owner, IReadOnlySet<int>? visibleUnitIds = null) =>
         Objects(Player(state, owner)["objectives"], "objectives")
-            .Where(objective => !IsTrue(Player(state, owner)["objectiveStates"]?[Text(objective, "id")]?["hidden"]))
-            .Select(objective => Handlers.Project(Rules, state, owner, objective)).ToArray();
+            .Where(objective => !ObjectiveHandlerRegistry.IsHidden(state, owner, objective))
+            .Select(objective => Handlers.Project(Rules, state, owner, objective, visibleUnitIds)).ToArray();
     private IEnumerable<JsonObject> OwnedTerrains(JsonObject state, int owner)
     {
         var map = Object(state["map"], "map");

@@ -3,6 +3,7 @@ using Empire.Application;
 using Empire.Core.Determinism;
 using Empire.Core.Engine;
 using Empire.Core.Geometry;
+using Empire.Core.Objectives;
 using Empire.Core.Tactics;
 using Empire.Presentation.Tactical;
 using Empire.Presentation.Feedback;
@@ -58,7 +59,11 @@ public partial class C01MissionChecks : Node
             Check(StateDigest.Hash(campaign.Battle!.Snapshot()) == route["initialStateHash"]!.GetValue<string>(),
                 $"{choice} must start from the authored C01 deployment and campaign funds.");
             var actions = route["actions"]!.AsArray();
-            if (answer) UseAnsweringFerryRoute(actions);
+            if (answer)
+            {
+                UseAnsweringFerryRoute(actions);
+                AssertLocations(campaign.Battle.Snapshot(), [new(13, 10), new(12, 7), new(15, 9)]);
+            }
             for (var index = 0; index < actions.Count; index++)
             {
                 var battle = campaign.Battle!;
@@ -85,16 +90,21 @@ public partial class C01MissionChecks : Node
                 else
                 {
                     var beforeLamp = answer && index == 15 ? battle.Snapshot() : null;
+                    if (beforeLamp is not null)
+                        AssertLocations(beforeLamp, [new(13, 9), new(12, 9), new(13, 10)]);
                     var result = battle.Dispatch(EcmaJson.ToElement(action), battle.Revision);
                     Check(result.Accepted, $"{choice} order {index} was rejected: {result.Message}");
                     if (beforeLamp is not null)
                     {
                         var lit = battle.Snapshot();
+                        AssertLocations(lit, [new(13, 9), new(12, 9)]);
                         Check(lit["markers"]!.AsArray().OfType<JsonObject>().Any(m => m["kind"]!.GetValue<string>() == "surrendered"
                             && m["fallenUnit"]?["key"]?.GetValue<string>() == "vanguard-archer"),
                             "A living ferryman must lay down his bow, not leave a corpse.");
                         Check(battle.Undo(battle.Revision).Accepted && EcmaJson.DeepEquals(beforeLamp, battle.Snapshot()),
                             "Undo must restore the sentry, lamp, and one-shot trigger ledger.");
+                        AssertLocations(battle.Snapshot(), [new(13, 9), new(12, 9), new(13, 10)]);
+                        GD.Print("C01_VANGUARD_LOCATIONS opening=3 round2=3 public_departure=2 undo=3");
                         Check(battle.Dispatch(EcmaJson.ToElement(action), battle.Revision).Accepted
                             && EcmaJson.DeepEquals(lit, battle.Snapshot()), "Re-lighting must reproduce the same settlement.");
                     }
@@ -123,6 +133,8 @@ public partial class C01MissionChecks : Node
             Check(StateDigest.Hash(state) == (answer ? "e8776f39" : route["finalStateHash"]!.GetValue<string>())
                 && state["conclusion"]?["objective"]?.GetValue<string>() == "primary"
                 && campaign.BattleSummary().Outcome == "victory", $"{choice} must win by the authored primary objective.");
+            if (answer)
+                Check(Vanguard(state).VisibleUnitTargetCells.Count == 0, "Concluded battle has no active frontline discovery cells.");
             var summary = campaign.BattleSummary().Summary;
             var openingHealth = campaign.OpeningRosterHealth();
             campaign.FinishBattle();
@@ -167,6 +179,23 @@ public partial class C01MissionChecks : Node
             campaign.BeginBattle();
             Check(campaign.Battle!.Snapshot()["levelId"]!.GetValue<string>() == "c01-02", $"{choice} must carry into C02.");
             GD.Print($"C01_CAMPAIGN_ROUTE_OK choice={choice} orders={actions.Count} turn={state["turn"]} hash={StateDigest.Hash(state)}");
+        }
+
+        ObjectiveProgress Vanguard(JsonObject state)
+        {
+            var seen = engine.Space.VisibleTiles(state, 1);
+            var visibleIds = state["units"]!.AsArray().OfType<JsonObject>().Where(unit => engine.Space.IsUnitVisible(state, 1, unit, seen))
+                .Select(unit => unit["id"]!.GetValue<int>()).ToHashSet();
+            return engine.Victory.Objectives(state, 1, visibleIds).Single(objective => objective.Id == "primary").Children
+                .Single(objective => objective.Id == "secure-village").Children.Single(objective => objective.Id == "break-vanguard");
+        }
+
+        void AssertLocations(JsonObject state, IReadOnlyList<Coord> cells)
+        {
+            var objective = Vanguard(state);
+            Check(objective.Facts.GetProperty("remaining").GetInt32() == cells.Count
+                && objective.VisibleUnitTargetCells.SequenceEqual(cells),
+                $"C01 must offer the exact live frontline cells ({string.Join(", ", cells)}).");
         }
     }
 

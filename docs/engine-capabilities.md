@@ -434,7 +434,7 @@ than creating a second installation path.
 | `actionHandlers` | `Transactions.BattleActionRegistry`; handlers own action execution and turn-handoff metadata |
 | `scenarioConditions` | `Scenario.ScenarioConditionHandlerRegistry` |
 | `scenarioEffects` | `Scenario.ScenarioEffectHandlerRegistry` |
-| `objectives` | `Objectives.ObjectiveHandlerRegistry`; registered handlers own assessment and progress facts |
+| `objectives` | `Objectives.ObjectiveHandlerRegistry`; registered handlers own assessment, progress facts and target selection. Optional visible-unit locations are a detached query over committed visibility and do not alter objective counts or state; no campaign HUD consumes them yet. |
 | `resources` | `Resources.BattleResources` |
 | `aiObjectiveAdvisors` | `Ai.AiObjectiveAdvisorRegistry` |
 | `abilityAiEvaluators` | `Ai.AbilityAiEvaluatorRegistry`; evaluators weight tactical position only |
