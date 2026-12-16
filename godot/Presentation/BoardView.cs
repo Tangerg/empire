@@ -466,6 +466,7 @@ public partial class BoardView : Node2D
         RenderedStructureCount = renderedStructures;
         RenderedMarkerCount = renderedMarkers;
         RenderedCoverPropCount = renderedCover;
+        _audio?.PresentActiveField(canonicalState["phase"]?.GetValue<string>() == "playing");
     }
 
     private StandingEntry? CreateUnitVisual(UnitProjection unit, BattleRenderSnapshot snapshot, List<string> diagnostics)

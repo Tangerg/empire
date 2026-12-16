@@ -42,6 +42,7 @@ public partial class BoardView
 
     public override void _Process(double delta)
     {
+        _audio?.AdvanceField(IsVisibleInTree(), delta);
         if (AdvanceAnimationsAutomatically)
             AdvancePresentation(delta);
     }
@@ -59,6 +60,7 @@ public partial class BoardView
     public override void _ExitTree()
     {
         _exiting = true;
+        _audio?.EndField();
         ClearOcclusionPoses();
         _idleActors.Clear();
         CancelPresentation();
@@ -267,6 +269,7 @@ public partial class BoardView
                     return await Announce(playback, description, Color.FromHtml(Text(player, "color")));
                 }
             case "gameOver":
+                _audio?.PresentActiveField(false);
                 return await AnimateCelebration(playback, BattleConclusion.Parse(item["conclusion"]));
             default:
                 // The source registry deliberately leaves these events without an

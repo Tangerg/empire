@@ -10,6 +10,9 @@ internal sealed class BoardAudio
     private readonly AudioStreamPlayer cloth;
     private readonly AudioStreamPlayer impact;
     private readonly AudioStreamPlayer recovery;
+    private readonly AudioStreamPlayer river;
+    private readonly float riverGain;
+    private bool activeField;
 
     private BoardAudio(Node stage)
     {
@@ -21,6 +24,10 @@ internal sealed class BoardAudio
         cloth = Cue("FerryCloth");
         impact = Cue("Impact");
         recovery = Cue("Recovery");
+        river = Cue("River");
+        if (river.Autoplay || river.Stream is not AudioStreamOggVorbis { Loop: true, LoopOffset: 0 })
+            throw new InvalidOperationException("The river requires a loop that starts only with the active battlefield.");
+        riverGain = river.VolumeLinear;
     }
 
     internal static BoardAudio? Mount(Node parent, string? path)
@@ -36,6 +43,26 @@ internal sealed class BoardAudio
     internal void Kindle() => wick.Play();
     internal void LowerBow() => cloth.Play();
     internal void PositiveImpact(bool healing) => (healing ? recovery : impact).Play();
+
+    internal void PresentActiveField(bool active) => activeField = active;
+
+    internal void AdvanceField(bool visible, double seconds)
+    {
+        var target = activeField && visible ? riverGain : 0;
+        if (!river.Playing)
+        {
+            if (target == 0) return;
+            river.VolumeLinear = 0;
+            river.Play();
+        }
+
+        var fadeSeconds = target > 0 ? .45 : .18;
+        river.VolumeLinear = Mathf.MoveToward(river.VolumeLinear, target, riverGain * (float)(seconds / fadeSeconds));
+        if (target == 0 && river.VolumeLinear == 0)
+            river.Stop();
+    }
+
+    internal void EndField() => river.Stop();
 
     internal void CancelAction()
     {
