@@ -86,6 +86,7 @@ public sealed record TacticalSelectionOverlay(BoardCell? Selected, BoardCell? Cu
 public sealed class TacticalSelectionController
 {
     private ITacticalSelectionQueries queries;
+    private readonly bool confirmSingleTargetAttack;
     private TacticalStamp stamp;
     public TacticalSelection Selection
     {
@@ -110,9 +111,10 @@ public sealed class TacticalSelectionController
     public BoardCell? HoverTarget => queries.Stamp == stamp && CursorHit is { } hit && AcceptsTarget(Selection, hit) ? hit.Cell : null;
     public bool ShowTactics => !Busy && queries.Stamp == stamp && queries.HumanTurn && Selection.Kind == TacticalSelectionKind.Idle;
 
-    public TacticalSelectionController(ITacticalSelectionQueries queries)
+    public TacticalSelectionController(ITacticalSelectionQueries queries, bool confirmSingleTargetAttack = false)
     {
         this.queries = queries;
+        this.confirmSingleTargetAttack = confirmSingleTargetAttack;
         stamp = queries.Stamp;
         Selection = Resting();
     }
@@ -415,8 +417,22 @@ public sealed class TacticalSelectionController
             return Result(TacticalInputStatus.Ignored);
         if (option.SelfTargeted)
             return Command(option, unit, path);
-        if (selected.Kind == TacticalSelectionKind.Destination && option.Targets.Count == 1)
-            return Command(option, unit, path, option.Targets[0]);
+        if (selected.Kind == TacticalSelectionKind.Destination && option.TargetSubjects.Count == 1)
+        {
+            var target = option.TargetSubjects[0];
+            if (!(confirmSingleTargetAttack && option.Hostile))
+                return Command(option, unit, path, target.Cell);
+            var hit = target.Kind switch
+            {
+                TacticalTargetKind.Unit => TacticalHit.Unit(target.Cell, target.UnitId!.Value),
+                TacticalTargetKind.Object => TacticalHit.Object(target.Cell),
+                TacticalTargetKind.Cell => TacticalHit.Ground(target.Cell),
+                _ => throw new InvalidOperationException("Unknown attack subject.")
+            };
+            CursorHit = hit;
+            Selection = Target(unit, at, path, option) with { PreviewTarget = hit };
+            return Result() with { Reveal = target.Cell, CursorFocused = true };
+        }
         Selection = Target(unit, at, path, option);
         return Result();
     }

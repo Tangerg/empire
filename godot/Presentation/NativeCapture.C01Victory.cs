@@ -67,10 +67,32 @@ public partial class NativeCapture
                         if (battle.Selection?.Weapon == weapon)
                         {
                             if (index == 17 || index == 29) await CapturePlate("first-combat-choice");
-                            await Aim(Cell(command["target"]!));
+                            if (index == 31 && OS.GetCmdlineUserArgs().Contains("--check-c01-single-target-attack"))
+                            {
+                                var target = Cell(command["target"]!);
+                                if (battle.DisplayedRevision != before || battle.Selection.TargetSubjects.Count != 1
+                                    || battle.Selection.PreviewTarget?.Cell != target)
+                                    throw new InvalidOperationException("A single-target attack must preview without acting.");
+                                await CapturePlate("single-target-preview");
+                                await PressReviewKey(Key.Escape);
+                                if (battle.DisplayedRevision != before || battle.Selection.Kind != TacticalSelectionKind.Destination)
+                                    throw new InvalidOperationException("Cancel must preserve the order preview and battle revision.");
+                                await CapturePlate("single-target-canceled");
+                                await PressOrder("commands/" + entry.Key);
+                                if (battle.DisplayedRevision != before || battle.Selection.PreviewTarget?.Cell != target)
+                                    throw new InvalidOperationException("Rearming should show the same target and no damage yet.");
+                                await PressOrder("target/confirm-preview");
+                                await WaitReady(false);
+                                if (battle.DisplayedRevision != before + 1)
+                                    throw new InvalidOperationException("The visible Confirm must commit exactly one attack.");
+                                await CapturePlate("single-target-confirmed");
+                                GD.Print("C01_SINGLE_TARGET_PREVIEW_CANCEL_CONFIRM_OK");
+                            }
+                            else await Aim(Cell(command["target"]!));
                         }
-                        else if (battle.DisplayedRevision <= before)
-                            throw new InvalidOperationException("The actual order neither previewed nor committed " + weapon);
+                        else if (battle.DisplayedRevision <= before || index == 31 &&
+                            OS.GetCmdlineUserArgs().Contains("--check-c01-single-target-attack"))
+                            throw new InvalidOperationException("The actual order did not present the required choice: " + weapon);
                     }
                     else if (ability is "wait" or "capture")
                         await PressReviewKey(ability == "wait" ? Key.W : Key.C);

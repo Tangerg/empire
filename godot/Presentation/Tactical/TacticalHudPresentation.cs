@@ -22,6 +22,7 @@ public sealed record TacticalHudPresentation
     public bool InlaidChrome { get; init; }
     public bool PartyAlignedReceipts { get; init; }
     public bool TerrainContext { get; init; }
+    public bool ConfirmSingleTargetAttack { get; init; }
     public string? IconOverridesPath { get; init; }
     public string? FrameArtPath { get; init; }
     public string? PassBadgeArtPath { get; init; }
@@ -38,6 +39,8 @@ public sealed record TacticalHudPresentation
             throw new InvalidOperationException("The contextual pixel HUD requires the pixel chrome.");
         if (document.InlaidChrome && !(document.PixelChrome && document.PlainSurfaces))
             throw new InvalidOperationException("Inlaid plates require plain pixel chrome.");
+        if (document.ConfirmSingleTargetAttack && !document.InlaidChrome)
+            throw new InvalidOperationException("Explicit attack confirmation requires the inlaid preview controls.");
         return document;
     }
 }

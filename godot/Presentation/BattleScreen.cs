@@ -324,7 +324,8 @@ public partial class BattleScreen : Control
         Theme = _hudProfile.PlainSurfaces ? TacticalHudStyle.CreatePlain(_hudProfile) : TacticalHudStyle.Create();
         ConfigureFeedbackLayout();
         _session = session;
-        _tactical = new TacticalSelectionController(_session.GetTacticalQueries(_tacticalBinding));
+        _tactical = new TacticalSelectionController(_session.GetTacticalQueries(_tacticalBinding),
+            _hudProfile.ConfirmSingleTargetAttack);
         _applicationBusy = false;
         _bound = true;
         ShowFeedback("");
