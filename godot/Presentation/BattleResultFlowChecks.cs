@@ -143,7 +143,7 @@ public partial class BattleResultFlowChecks : Node
                 var buttons = CompletionButtons(screen).ToDictionary(button => button.Name.ToString());
                 Require(buttons.Keys.Order().SequenceEqual((victory ? new[] { "Exit", "Retry", "Settle" } : new[] { "Exit", "Retry" }).Order()), "Completion button family differs by outcome.");
                 Require(Labels(screen).Contains("Fixture reason"), "Completion reason is missing.");
-                Require(!Descendants(screen).OfType<GridContainer>().Any() && !buttons.ContainsKey("Proceed"), "Completion eagerly displays the settlement summary.");
+                Require(screen.FindChild("ResultMetrics", true, false) is null && !buttons.ContainsKey("Proceed"), "Completion eagerly displays the settlement summary.");
                 Press(buttons[first]);
                 Require(calls.Count == 0, "Completion navigation ran inside native button dispatch.");
                 if (first == "Exit")
@@ -192,7 +192,7 @@ public partial class BattleResultFlowChecks : Node
         Require(settled == 0 && proceeded == 0, "Settlement ran inside native button dispatch.");
         await Layout();
         Require(settled == 1 && Labels(screen).Contains(Summary.Title), "Explicit settle did not show the victory summary.");
-        Require(Descendants(screen).OfType<GridContainer>().Single().GetChildCount() == Summary.Metrics.Count * 2, "Victory summary metrics are incomplete.");
+        RequireMetrics(screen, Summary);
         Require(Labels(screen).Contains(Summary.FallenLabel + "\n" + Summary.FallenText) &&
             Labels(screen).Contains(Summary.SignalsLabel + "\n" + Summary.SignalsText), "Victory summary facts are missing.");
         Require(settled == 1 && proceeded == 0, "Queued completion button navigated after summary rebind.");
@@ -429,6 +429,7 @@ public partial class BattleResultFlowChecks : Node
             outgoing.AppendMessage("Visible filtered final damage");
             outgoing.AppendMessage("Visible filtered final victory");
         }
+        var expectedMetrics = first == "Settle" ? campaign.BattleSummary().Summary : null;
         var pending = StateDigest.Hash(campaign.Snapshot());
         game._Process(0);
         var completion = Field<Control>(game, "view") as BattleResultScreen ?? throw new Exception("Game did not show a completion screen.");
@@ -448,7 +449,7 @@ public partial class BattleResultFlowChecks : Node
         completion.ProcessMode = ProcessModeEnum.Always;
         var buttons = CompletionButtons(completion).ToDictionary(button => button.Name.ToString());
         Require(buttons.ContainsKey("Settle") == (outcome == "victory"), "Game offers settlement for a non-victory or omits victory settlement.");
-        Require(!buttons.ContainsKey("Proceed") && !Descendants(completion).OfType<GridContainer>().Any(), "Game skips explicit completion and shows summary immediately.");
+        Require(!buttons.ContainsKey("Proceed") && completion.FindChild("ResultMetrics", true, false) is null, "Game skips explicit completion and shows summary immediately.");
         Require(campaign.Battle is not null && StateDigest.Hash(campaign.Snapshot()) == pending, "Merely showing completion mutates the campaign.");
         game._Process(1);
         Require(ReferenceEquals(Field<Control>(game, "view"), completion), "Repeated process creates duplicate completion views.");
@@ -521,10 +522,13 @@ public partial class BattleResultFlowChecks : Node
         {
             Require(campaign.Battle is null && !campaign.HasPendingBattle, "Explicit settlement did not commit and close the pending battle.");
             var summary = Field<Control>(game, "view") as BattleResultScreen ?? throw new Exception("Settlement did not show the summary screen.");
-            Require(!ReferenceEquals(summary, completion) && Descendants(summary).OfType<GridContainer>().Any(), "Settlement did not create a distinct metric summary.");
+            Require(!ReferenceEquals(summary, completion), "Settlement did not create a distinct metric summary.");
+            RequireMetrics(summary, expectedMetrics!);
             var committedRoster = campaign.Snapshot()["roster"]!.AsObject();
-            var rosterRows = Descendants(summary).OfType<VBoxContainer>().Single(panel => panel.Name == "SettledRoster");
-            foreach (var row in rosterRows.GetChildren().OfType<VBoxContainer>())
+            var roster = summary.FindChild("SettledRoster", true, false)
+                ?? throw new InvalidOperationException("Settlement lacks its visible roster.");
+            var rosterRows = roster.GetChildren().Where(row => row.Name.ToString().StartsWith("Settled_", StringComparison.Ordinal)).ToArray();
+            foreach (var row in rosterRows)
             {
                 var id = row.Name.ToString()["Settled_".Length..];
                 var unit = EcmaJson.ToElement(committedRoster[id]);
@@ -532,7 +536,7 @@ public partial class BattleResultFlowChecks : Node
                 Require(Labels(row).Any(label => label.EndsWith(status, StringComparison.Ordinal)),
                     "Committed roster row reflects actual campaign status.");
             }
-            Require(rosterRows.GetChildren().OfType<VBoxContainer>().Count() == 3,
+            Require(rosterRows.Length == 3,
                 "Settlement displays the three bound characters without non-persistent participants.");
             var committed = StateDigest.Hash(campaign.Snapshot());
             await Layout();
@@ -863,6 +867,18 @@ public partial class BattleResultFlowChecks : Node
         }
     }
     private static IEnumerable<Button> Buttons(Node root) => Descendants(root).OfType<Button>();
+    private void RequireMetrics(BattleResultScreen screen, CampaignBattleSummary expected)
+    {
+        var group = screen.FindChild("ResultMetrics", true, false)
+            ?? throw new InvalidOperationException("The settled summary needs visible battle metrics.");
+        var labels = Descendants(group).OfType<Label>().Where(label => label.IsVisibleInTree()).ToArray();
+        foreach (var metric in expected.Metrics)
+            Require(labels.Any(label => label.Text == metric.Label)
+                && labels.Count(label => label.AccessibilityName == metric.Label
+                    && label.Text == metric.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)) == 1,
+                $"The visible result must associate {metric.Label} with its canonical value.");
+    }
+
     private static IEnumerable<string> Labels(Node root) => Descendants(root).OfType<Label>().Select(label => label.Text);
     private static void Retire(Node node)
     {

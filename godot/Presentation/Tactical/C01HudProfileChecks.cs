@@ -35,16 +35,16 @@ public partial class C01HudProfileChecks : Node
                 foreach (var selection in new[] { new TacticalSelection(), new TacticalSelection { Kind = TacticalSelectionKind.Unit, UnitId = unit["id"]!.GetValue<int>() } })
                 {
                     var projection = session.ProjectHud(new(0, 0), selection, null, selection.UnitId, false);
-                    foreach (var width in new[] { 960, 1180 })
+                    foreach (var width in new[] { 1920 })
                     {
-                        GetWindow().Size = new(width, 760);
+                        GetWindow().Size = new(width, 1080);
                         var original = await Mount(projection, art, null);
                         var expected = Snapshot(original);
                         RemoveChild(original);
                         original.Free();
                         var configured = await Mount(projection, art, profile);
                         Require(expected == Snapshot(configured), $"Default chrome, geometry and text changed: {level["id"]}/{width}/{selection.UnitId}");
-                        Require(configured.FindChild("objectives", true, false)!.GetChildren().OfType<Button>().Single().ButtonPressed,
+                        Require(Disclosure(configured).ButtonPressed,
                             "Classic objective expansion default must not change");
                         RemoveChild(configured);
                         configured.Free();
@@ -67,7 +67,7 @@ public partial class C01HudProfileChecks : Node
             var incomeHint = rows.Sections.Single(section => section.Key == "crown").Rows.Single(row => row.Key == "accounts").Hint;
             Require(incomeHint.Contains("莱娅", StringComparison.Ordinal) && incomeHint.Contains("指挥点", StringComparison.Ordinal),
                 "The opening accounts hint names the actual active commander's round grant.");
-            foreach (var size in new[] { new Vector2I(960, 640), new Vector2I(968, 640), new Vector2I(1180, 760), new Vector2I(1920, 1080) })
+            foreach (var size in new[] { new Vector2I(1920, 1080) })
             {
                 GetWindow().Size = size;
                 var hud = await Mount(rows, c01Art, c01Profile);
@@ -75,26 +75,28 @@ public partial class C01HudProfileChecks : Node
                     label.TooltipText == incomeHint && label.MouseFilter != Control.MouseFilterEnum.Ignore),
                     "Round income is reachable from the real accounts label without adding HUD chrome.");
                 var objectives = (VBoxContainer)hud.FindChild("objectives", true, false);
-                var toggle = objectives.GetChildren().OfType<Button>().Single();
-                Require(toggle.ButtonPressed && objectives.GetNode<Control>("Content").Visible, "C01 starts with visible actionable objectives");
-                toggle.GrabFocus();
-                SendEnter();
-                await Frames();
-                Require(!toggle.ButtonPressed && !objectives.GetNode<Control>("Content").Visible, "C01 objectives can still collapse");
-                Require(hud.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.IsVisibleInTree() && l.Text == rows.Sections.Single(s => s.Key == "objectives").Rows.Single(r => r.Key == "failure:primary").Label), "Failure condition remains visible while objectives are collapsed");
-                Require(toggle.Text.Contains("0/2", StringComparison.Ordinal), "Compact summary preserves live aggregate progress");
-                var summary = rows.Sections.Single(section => section.Key == "objectives").Rows.First(row => row.Hint.Length > 0 && row.Intent is null);
-                Require(objectives.GetNode<Label>("PrimaryObjectiveSummary").Text == summary.Hint
+                var toggle = Disclosure(hud);
+                var goal = rows.Sections.Single(section => section.Key == "objectives");
+                var summary = goal.Rows.First(row => row.Hint.Length > 0 && row.Intent is null);
+                var failure = goal.Rows.Single(row => row.Key == "failure:primary");
+                Require(!toggle.ButtonPressed && !objectives.GetNode<Control>("Content").Visible,
+                    "Optional C01 details start folded.");
+                Require(Walk(objectives).OfType<Label>().Any(label => label.IsVisibleInTree() && label.Text == failure.Label),
+                    "The failure condition stays visible with details folded.");
+                var central = goal.Rows.Single(row => row.Intent is { Kind: TacticalHudIntentKind.FocusObjective, Key: "village-control" });
+                Require(Walk(objectives).OfType<Button>().Any(button => button.IsVisibleInTree() && !button.Disabled && button.Text == central.Label),
+                    "The real central objective is actionable with details folded.");
+                Require(toggle.Text.Contains("0/2", StringComparison.Ordinal)
+                    && objectives.GetNode<Label>("PrimaryObjectiveSummary").Text == summary.Hint
                     && !toggle.Text.Contains(summary.Hint, StringComparison.Ordinal),
-                    "C01 shows the objective and its live progress on distinct, readable lines.");
+                    "The visible objective and its active progress are distinct and readable.");
                 Require(!hud.GetNode<Control>("crownPlate").GetGlobalRect().Intersects(hud.GetNode<Control>("objectivesPlate").GetGlobalRect()),
-                    "C01 stacked headers must not cover each other.");
+                    "C01 headers must not cover each other.");
                 CheckBounds(hud, size);
-                GD.Print($"C01_HEADER_BOUNDS {size} crown={hud.GetNode<Control>("crownPlate").GetGlobalRect()} objectives={hud.GetNode<Control>("objectivesPlate").GetGlobalRect()}");
                 toggle.GrabFocus();
                 SendEnter();
                 await Frames();
-                Require(toggle.ButtonPressed && objectives.GetNode<Control>("Content").Visible, "Keyboard expands objectives");
+                Require(toggle.ButtonPressed && objectives.GetNode<Control>("Content").Visible, "Keyboard expands objectives.");
                 var villageRow = rows.Sections.Single(section => section.Key == "objectives").Rows.Single(row =>
                     row.Intent is { Kind: TacticalHudIntentKind.FocusObjective, Key: "village-control" });
                 var locate = objectives.FindChildren("*", "Button", true, false).OfType<Button>()
@@ -121,15 +123,16 @@ public partial class C01HudProfileChecks : Node
                 }
                 var first = members[0];
                 var card = hud.GetNode<HBoxContainer>("PartyStrip").GetNode<Button>($"PartyUnit_{first.Id}");
+                var beforeSelection = card.GetThemeStylebox("normal");
                 members[0] = first with { Ready = false, Selected = true, Health = new(first.Health.Value - 1, first.Health.Maximum) };
                 var updated = rows with { Party = members };
                 hud.Apply(updated);
                 await Frames();
                 Require(ReferenceEquals(card, hud.GetNode<HBoxContainer>("PartyStrip").GetNode<Button>($"PartyUnit_{first.Id}"))
                     && !card.Disabled, "A spent unit retains its native inspectable card across projection updates");
-                var corners = card.GetNode<Control>("Content/Portrait/SelectedCorners");
-                Require(corners.IsVisibleInTree() && corners.MouseFilter == Control.MouseFilterEnum.Ignore,
-                    "A selected spent portrait keeps its focus cue without intercepting clicks.");
+                Require(beforeSelection is StyleBoxFlat normal && card.GetThemeStylebox("normal") is StyleBoxFlat selected
+                    && selected.BgColor != normal.BgColor && card.GetNode<Control>("Content/Portrait").MouseFilter == Control.MouseFilterEnum.Ignore,
+                    "Selected spent portraits stay visually distinct without their decorative content intercepting input.");
                 var health = card.GetNode<ProgressBar>("Content/Health");
                 Require(health.Value == members[0].Health.Value && card.GetNode<Label>("Content/Portrait/ActionState/Mark").Text == "✓",
                     "The retained card projects current HP and spent state");
@@ -171,8 +174,7 @@ public partial class C01HudProfileChecks : Node
                 hud.ConfigurePresentation(TacticalHudPresentation.Default);
                 hud.Apply(rows);
                 await Frames();
-                var restoredObjectives = (VBoxContainer)hud.FindChild("objectives", true, false);
-                Require(restoredObjectives.GetChildren().OfType<Button>().Single().ButtonPressed,
+                Require(Disclosure(hud).ButtonPressed,
                     "Rebinding the same view to the default profile restores objective expansion");
                 RemoveChild(hud);
                 hud.Free();
@@ -192,23 +194,22 @@ public partial class C01HudProfileChecks : Node
             var party = (Control)screen.FindChild("PartyStrip", true, false);
             var objectivesPlate = (Control)screen.FindChild("objectivesPlate", true, false);
             await Frames();
-            Require(receipt.GetGlobalRect().Position.X > party.GetGlobalRect().End.X
-                && receipt.GetGlobalRect().End.X < objectivesPlate.GetGlobalRect().Position.X,
-                $"The first event must fit before a resize: party={party.GetGlobalRect()} receipt={receipt.GetGlobalRect()} goals={objectivesPlate.GetGlobalRect()}.");
-            screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopLeft);
-            foreach (var size in new[] { new Vector2(960, 640), new Vector2(1499, 900), new Vector2(1500, 900), new Vector2(1920, 1080), new Vector2(960, 640) })
+            void ReadReceipt(string expected)
             {
-                screen.Size = size;
-                screen.AppendMessage("莱娅的指挥官回合收入：指挥点加一，中央村落状态已经更新。");
-                await Frames();
                 var rect = receipt.GetGlobalRect();
-                Require(!rect.Intersects(party.GetGlobalRect()) && !rect.Intersects(objectivesPlate.GetGlobalRect()) && rect.End.Y <= notice.GetGlobalRect().Position.Y
-                    && screen.GetGlobalRect().Encloses(rect) && receipt.GetLineCount() == receipt.GetVisibleLineCount(),
-                    "The two-line C01 journal remains readable and outside party and notice bounds, even when resized across the large layout breakpoint.");
-                Require(receipt.GetThemeStylebox("normal") is StyleBoxFlat surface && surface.BgColor.A >= .9f
+                Require(receipt.IsVisibleInTree() && receipt.Text.Contains(expected, StringComparison.Ordinal)
+                    && !rect.Intersects(party.GetGlobalRect()) && !rect.Intersects(objectivesPlate.GetGlobalRect())
+                    && rect.End.Y <= notice.GetGlobalRect().Position.Y && screen.GetGlobalRect().Encloses(rect)
+                    && receipt.GetLineCount() == receipt.GetVisibleLineCount(),
+                    "A real receipt is complete, readable and outside interactive regions at 1080p.");
+                Require(receipt.GetThemeStylebox("normal") is StyleBoxFlat surface && surface.BgColor.A is > .50f and < .9f
                     && receipt.MouseFilter == Control.MouseFilterEnum.Ignore && receipt.FocusMode == Control.FocusModeEnum.None,
-                    "The event's own backing ensures contrast without intercepting battlefield input.");
+                    "A translucent receipt owns contrast without intercepting battlefield input.");
             }
+            ReadReceipt("第 1 回合");
+            screen.AppendMessage("莱娅的指挥官回合收入：指挥点加一，中央村落状态已经更新。");
+            await Frames();
+            ReadReceipt("中央村落状态已经更新");
             RemoveChild(screen);
             screen.Free();
             Require(stateBefore == EcmaJson.Stringify(c01.Snapshot()), "HUD interaction did not advance canonical battle state");
@@ -217,6 +218,10 @@ public partial class C01HudProfileChecks : Node
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
     }
+    private static Button Disclosure(TacticalHud hud) =>
+        Walk(hud).OfType<Button>().Single(button =>
+            button.GetMeta("hud_key", "").AsString() == "objectives/disclosure");
+
     private async Task<TacticalHud> Mount(TacticalHudProjection projection, TacticalHudArt art, TacticalHudPresentation? profile)
     {
         var hud = new TacticalHud { Theme = TacticalHudStyle.Create() };

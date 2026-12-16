@@ -258,7 +258,7 @@ public partial class BattleResultScreen : Control
         foreach (var metric in summary.Metrics)
         {
             metrics.AddChild(new Label { Text = metric.Label, AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 32) });
-            metrics.AddChild(new Label { Text = metric.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+            metrics.AddChild(new Label { Text = metric.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), AccessibilityName = metric.Label });
         }
         Line(summary.FallenLabel + "\n" + summary.FallenText);
         Line(summary.SignalsLabel + "\n" + summary.SignalsText);
@@ -287,6 +287,7 @@ public partial class BattleResultScreen : Control
             var value = CampaignShell.Text(metric.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), 29,
                 "#f6ead2");
             value.HorizontalAlignment = HorizontalAlignment.Center;
+            value.AccessibilityName = metric.Label;
             cell.AddChild(value);
             var label = CampaignShell.Text(metric.Label, 16, "#bbcbd3");
             label.HorizontalAlignment = HorizontalAlignment.Center;
