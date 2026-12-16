@@ -11,6 +11,7 @@ public partial class CampaignStagingScreen : Control
     private readonly List<string> diagnostics = new();
     private int generation;
     private bool submitted;
+    private Callable? pendingBattleEntry;
     private CampaignShell? shell;
     private BoxContainer? hero;
     private BoxContainer? panels;
@@ -37,6 +38,7 @@ public partial class CampaignStagingScreen : Control
 
     public override void _ExitTree()
     {
+        CancelBattleEntryFrame();
         generation++;
         submitted = true;
     }
@@ -48,6 +50,7 @@ public partial class CampaignStagingScreen : Control
         Theme = CampaignUiStyle.Create();
         ArgumentNullException.ThrowIfNull(startBattle);
         ArgumentNullException.ThrowIfNull(exitCampaign);
+        CancelBattleEntryFrame();
         generation++;
         var currentGeneration = generation;
         submitted = false;
@@ -185,13 +188,41 @@ public partial class CampaignStagingScreen : Control
             submitted = true;
             button.Disabled = true;
             shell.DisableNavigation();
-            startBattle();
+            if (!crossing || DisplayServer.GetName() == "headless")
+            {
+                startBattle();
+                return;
+            }
+            button.Text = view.EnteringBattleLabel;
+            button.AddThemeColorOverride("font_disabled_color", TacticalHudStyle.Ink);
+            // Let the accepted state reach the viewport before synchronous
+            // preparation can replace this screen. No timed delay: submit as
+            // soon as this real frame was drawn, outside the render callback.
+            var rendered = Callable.From(() =>
+            {
+                pendingBattleEntry = null;
+                Callable.From(() =>
+                {
+                    if (IsInsideTree() && currentGeneration == generation && submitted)
+                        startBattle();
+                }).CallDeferred();
+            });
+            pendingBattleEntry = rendered;
+            RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, rendered, (uint)ConnectFlags.OneShot);
         });
         footer.AddChild(button);
         CampaignUiStyle.InitialFocus(button);
         ResizeLayout();
         if (diagnostics.Count > 0 && shell.RenderingDiagnostics.Count == 0)
             column.AddChild(Text(view.ArtworkFailureLabel, 16, "#efb76c"));
+    }
+
+    private void CancelBattleEntryFrame()
+    {
+        if (pendingBattleEntry is not { } rendered)
+            return;
+        RenderingServer.Singleton.Disconnect(RenderingServer.SignalName.FramePostDraw, rendered);
+        pendingBattleEntry = null;
     }
 
     private Texture2D? Texture(NarrativeArt art, string purpose)

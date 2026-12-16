@@ -107,6 +107,7 @@ public sealed class CampaignStagingView
     {
         get;
     }
+    public string EnteringBattleLabel { get; }
     public string ArtworkFailureLabel
     {
         get;
@@ -117,6 +118,7 @@ public sealed class CampaignStagingView
         NarrativeArt chapterArt, NarrativeArt? briefingArt, IEnumerable<CampaignStagingUnit> roster,
         IEnumerable<CampaignStagingResource> resources, IEnumerable<CampaignStagingRelation> relations)
     {
+        EnteringBattleLabel = text.Format("ui.staging.entering_battle");
         ReadingHint = text.Format("ui.campaign.reading_hint");
         ExitLabel = text.Format("ui.campaign.exit");
         ProgressLabel = text.Format("ui.campaign.progress");
