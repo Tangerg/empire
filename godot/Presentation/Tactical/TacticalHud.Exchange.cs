@@ -113,6 +113,9 @@ public partial class TacticalHud
             if (result.Magnitude is not null)
                 ForecastMetric(readout, "ImpactValue", result.Magnitude, UsesSplitExchange ? impact == "strike" ? 36 : 30 : impact == "strike" ? 30 : 26,
                     new Color(impact switch { "heal-preview" => "#b6f2cd", "strike" => "#ffbc9b", _ => "#ffd9bc" }), numbers: true);
+            if (UsesSplitExchange && impact == "strike" && result.Reasons.Count > 0)
+                ForecastMetric(readout, "ImpactReasons", string.Join(" · ", result.Reasons.Select(reason => reason.Label)),
+                    15, new Color("#e5d8ca"));
             var vitality = new HBoxContainer { Name = "ProjectedHealth", MouseFilter = MouseFilterEnum.Ignore };
             vitality.AddThemeConstantOverride("separation", 6);
             column.AddChild(vitality);
