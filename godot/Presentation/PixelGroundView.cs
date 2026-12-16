@@ -585,7 +585,7 @@ public partial class PixelGroundView : BoardGroundView
                     new Color(.69f,.66f,.60f),front);
                 AddSurface($"Tread_{step}",tread,[frontA*3,frontB*3,backB*3,backA*3],
                     step%2==0 ? new Color(1.04f,1.01f,.94f) : new Color(.98f,.96f,.90f),center);
-                treads.Add(new(tread, [frontA, frontB, backB, backA], lower, upper, projection.Depth(center)));
+                treads.Add(new(tread, [frontA, frontB, backB, backA], lower, upper, projection.Depth(center), stair.MasonryLandings));
             }
 
             void AddSurface(string name, Vector2[] polygon, Vector2[] uv, Color tint, Vector2 contact)

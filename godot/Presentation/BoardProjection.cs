@@ -26,7 +26,8 @@ public sealed record BoardSurfaceHit(Coord? Cell, float Depth, int DrawDepth);
 
 internal sealed record BoardBridgeSpan(Coord Start, int Length, int WaterElevation);
 internal sealed record BoardShoreContour(float Amplitude, IReadOnlySet<string> Edges);
-internal sealed record BoardStairTread(Vector2[] Projected, Vector2[] Logical, Coord Lower, Coord Upper, float Depth);
+internal sealed record BoardStairTread(Vector2[] Projected, Vector2[] Logical, Coord Lower, Coord Upper, float Depth,
+    bool SupportsActors = false);
 
 public sealed record BoardFacePatch(int Depth, IReadOnlyList<BoardSurfaceVertex> Vertices);
 
@@ -373,6 +374,29 @@ public sealed class BoardProjection
         throw new InvalidOperationException($"Grid cell {cell} does not contain its logical point {logicalPixel} in the supplied outline.");
     }
 
+    internal Vector2 ProjectActorContact(Vector2 logical)
+    {
+        var baseContact = Project(logical);
+        Vector2? support = null;
+        foreach (var tread in _stairTreads)
+        {
+            if (!tread.SupportsActors) continue;
+            var world = tread.Logical;
+            var view = tread.Projected;
+            Vector2 point;
+            if (TryWeights(logical, world[0], world[1], world[2], out var weights))
+                point = Blend(view[0], view[1], view[2], weights);
+            else if (TryWeights(logical, world[0], world[2], world[3], out weights))
+                point = Blend(view[0], view[2], view[3], weights);
+            else
+                continue;
+            // Two adjoining treads share a logical edge; that edge is the top
+            // of the riser, not a gap or a point inside the lower block.
+            if (support is null || point.Y < support.Value.Y) support = point;
+        }
+        return support ?? baseContact;
+    }
+
     internal static float ArchOpening(BoardBridgeSpan span, Vector2 logical)
     {
         var t = (logical.X / TileSize - span.Start.X) / span.Length;
@@ -486,8 +510,8 @@ public sealed class BoardProjection
         foreach (var tread in _stairTreads)
         {
             // Treads draw after terrain in a shared absolute depth partition.
-            // Their raised visible polygons are selectable; the smooth ramp
-            // underneath remains the movement/elevation source for other pixels.
+            // Their visible polygons are selectable; beneath unbuilt hillsides the
+            // ordinary heightfield still owns movement outside the tread footprints.
             var candidate = SurfaceDrawDepth(tread.Depth);
             if (candidate < drawDepth) continue;
             var p = tread.Projected;

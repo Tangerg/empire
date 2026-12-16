@@ -421,7 +421,7 @@ public partial class BoardView
     {
         actor.SetMeta("logical_contact", logical);
         ActorContactPresented?.Invoke(actor.GetMeta("unit_id").AsInt32(), logical);
-        actor.Position = Projection.Project(logical);
+        actor.Position = Projection.ProjectActorContact(logical);
         _terrain?.LightActor(actor, logical);
         SortAnimatedStanding();
     }

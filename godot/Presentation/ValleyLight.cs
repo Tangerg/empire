@@ -65,7 +65,7 @@ internal sealed class ValleyLight
     internal static void Receive(Sprite2D sprite, ShaderMaterial material, BoardProjection projection,
         Vector2 foot, Vector2 scale, bool actor)
     {
-        var anchor = projection.SurfacePoint(foot, projection.Project(foot));
+        var anchor = projection.SurfacePoint(foot, actor ? projection.ProjectActorContact(foot) : projection.Project(foot));
         if (sprite.Material != material) sprite.Material = material;
         sprite.SetInstanceShaderParameter("foot", new Vector4(anchor.X, anchor.Y, anchor.Z, actor ? 1 : 0));
         sprite.SetInstanceShaderParameter("source_scale", scale);

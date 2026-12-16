@@ -379,7 +379,48 @@ public partial class NativeCapture : Node
             !route.TakeLast(2).SequenceEqual(new[] { new BoardCell(upper.X, upper.Y), landing }))
             throw new InvalidOperationException($"The ridge archer must actually descend the western stair, got {string.Join(",", route)}.");
         await CapturePlate("stair-planned");
-        await PressReviewKey(Key.W);
+        var sampleFoot = OS.GetCmdlineUserArgs().Contains("--capture-c01-step-contact");
+        var expectedSupport = OS.GetCmdlineUserArgs().Contains("--check-c01-step-contact");
+        var automatic = board.AdvanceAnimationsAutomatically;
+        if (sampleFoot) board.AdvanceAnimationsAutomatically = false;
+        try
+        {
+            await PressReviewKey(Key.W);
+            if (sampleFoot)
+            {
+                var start = board.Projection.LogicalCellContact(upper);
+                var finish = board.Projection.LogicalCellContact(lower);
+                var actor = (Node2D)board.FindChild("Unit_6", true, false);
+                var recorded = new HashSet<int>();
+                var nonRampSamples = 0;
+                var treads = stairs.GetChildren().OfType<Polygon2D>().Where(node => node.Name.ToString().StartsWith("Tread_", StringComparison.Ordinal))
+                    .Select(node => node.Polygon.Select(point => board.ToLocal(node.ToGlobal(point))).ToArray()).ToArray();
+                for (var frame = 0; frame < 130 && board.IsPresenting; frame++)
+                {
+                    board.AdvancePresentation(.0125);
+                    var foot = actor.GetMeta("logical_contact").AsVector2();
+                    var fraction = (foot - start).Dot(finish - start) / start.DistanceSquaredTo(finish);
+                    if (Mathf.Abs(foot.X - start.X) < .01f)
+                    foreach (var (sample, threshold) in new[] { (1, .22f), (2, .44f), (3, .67f) })
+                    {
+                        if (fraction < threshold || fraction > threshold + .16f || !recorded.Add(sample))
+                            continue;
+                        var drawn = actor.Position;
+                        var offset = drawn.Y - board.Projection.Project(foot).Y;
+                        var onStone = treads.Any(tread => Geometry2D.IsPointInPolygon(drawn, tread));
+                        if (Mathf.Abs(offset) > .25f) nonRampSamples++;
+                        if (expectedSupport && !onStone)
+                            throw new InvalidOperationException($"Animated step {sample} misses its actual stone tread.");
+                        GD.Print($"C01_STEP_CONTACT sample={sample} t={fraction} actual={drawn} ramp-offset={offset} on-stone={onStone}");
+                        await CapturePlate($"step-contact-{sample}");
+                    }
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
+                if (recorded.Count != 3 || expectedSupport && nonRampSamples < 2)
+                    throw new InvalidOperationException("The real stair animation must depart from the old smooth ramp in multiple visible contact samples.");
+            }
+        }
+        finally { board.AdvanceAnimationsAutomatically = automatic; }
         for (var frame = 0; frame < 900 && (battle.IsInputBlocked || board.IsPresenting); frame++)
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         var unit = board.FindChild("Unit_6", true, false) as Node2D;
@@ -392,6 +433,62 @@ public partial class NativeCapture : Node
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await CapturePlate("stair-lower");
         GD.Print($"C01_STAIR_TREAD_PATH_AND_LANDING_OK lower={lower} upper={upper} camera={screen}");
+        if (OS.GetCmdlineUserArgs().Contains("--check-c01-step-ascent"))
+        {
+            await PressOpeningButton(game, "EndTurn");
+            for (var frame = 0; frame < 1600; frame++)
+            {
+                if (battle.DisplayedRevision > 2 && !battle.IsInputBlocked && !board.IsPresenting
+                    && battle.FindChild("EndTurn", true, false) is Button { Disabled: false }) break;
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            await PressOpeningButton(game, "PartyUnit_6");
+            GetViewport().GuiReleaseFocus();
+            var top = new BoardCell(upper.X, upper.Y);
+            var p = CampaignNavigationPointer.Find(battle, TacticalHit.Ground(top))
+                ?? throw new InvalidOperationException("The upper masonry seat must remain selectable.");
+            using (var hover = new InputEventMouseMotion { Position = p, GlobalPosition = p })
+                GetViewport().PushInput(hover, true);
+            foreach (var pressed in new[] { true, false })
+            {
+                using var click = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = p,
+                    GlobalPosition = p, Pressed = pressed };
+                GetViewport().PushInput(click, true);
+            }
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            var climb = battle.Selection?.Path ?? [];
+            if (!climb.SequenceEqual(new[] { landing, top }))
+                throw new InvalidOperationException($"Expected direct authored stair climb, got {string.Join(",", climb)}.");
+            var revision = battle.DisplayedRevision ?? throw new InvalidOperationException("Missing revision.");
+            var sampled = false;
+            board.AdvanceAnimationsAutomatically = false;
+            try
+            {
+                await PressReviewKey(Key.W);
+                for (var frame = 0; frame < 100 && board.IsPresenting; frame++)
+                {
+                    board.AdvancePresentation(.0125);
+                    var climbing = (Node2D)board.FindChild("Unit_6", true, false);
+                    var foot = climbing.GetMeta("logical_contact").AsVector2();
+                    var delta = climbing.Position.Y - board.Projection.Project(foot).Y;
+                    if (!sampled && Mathf.Abs(delta) > 1f)
+                    {
+                        sampled = true;
+                        await CapturePlate("step-ascent");
+                        GD.Print($"C01_STAIR_ASCENT_FOOT_OK logical={foot} ramp-offset={delta}");
+                    }
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
+            }
+            finally { board.AdvanceAnimationsAutomatically = automatic; }
+            for (var frame = 0; frame < 300 && (battle.IsInputBlocked || board.IsPresenting); frame++)
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (!sampled || battle.DisplayedRevision != revision + 1
+                || board.FindChild("Unit_6", true, false) is not Node2D stood
+                || !stood.Position.IsEqualApprox(board.Projection.CellContact(upper)))
+                throw new InvalidOperationException("The actual climb must plant on the treads and stop at the upper cell.");
+            await CapturePlate("stair-upper-again");
+        }
     }
 
     private async Task CaptureEpilogue(GrayFlagGame game)
