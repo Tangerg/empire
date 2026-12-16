@@ -59,10 +59,10 @@ internal static class SiteControlChecks
         TacticalQueries.RequireUnit(wounded, 1)["hp"] = 60;
         var cell = new TacticalBattlefield(wounded, engine.Catalog).Cell(site);
         Require(cell.Owner == 1 && cell.OwnerTurnGrants.Single().Value == 37, "Site grants expose the authored override rather than the base terrain amount.");
-        var forecast = RoundIncome.Plan(engine.Catalog, wounded, 1);
+        var forecast = engine.Income.Plan(wounded, 1);
         Require(forecast.Sites.Count == 1 && forecast.Sites[0].At == site && forecast.Sites[0].Grants.Single().Value == 37,
             "The round income plan identifies the actual granting site.");
-        Require(RoundIncome.Plan(engine.Catalog, wounded, 2).Sites.Count == 0, "The other player does not receive site income.");
+        Require(engine.Income.Plan(wounded, 2).Sites.Count == 0, "The other player does not receive site income.");
         var health = new Empire.Core.State.UnitHealth(engine.Catalog, TacticalQueries.RequireUnit(wounded, 1));
         var expectedRecovery = health.HealingAmount(cell.RecoveryRate(1));
         Require(expectedRecovery == 20 && cell.RecoveryRate(2) == 0, "Only an owner's wounded unit receives site recovery.");

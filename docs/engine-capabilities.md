@@ -419,6 +419,8 @@ than creating a second installation path.
 | `abilities` | `Abilities.AbilityRegistry` and registered ability handlers |
 | `combatModifiers` | `Combat.CombatModifierPipeline` and registered modifier policies |
 | `hitEffects` | `Combat.WeaponHitEffectHandlerRegistry`; each handler owns payload admission and execution |
+| `actorRefreshSystems` | `Lifecycle.ActorRefreshRegistry` / `ActorRefresh` |
+| `incomeModifiers` | `Lifecycle.IncomeModifierRegistry` / `RoundIncome` |
 | `statusBehaviors` | `Statuses.StatusBehaviorRegistry` |
 | `progression` | `Progression.IRankProgressionPolicy` |
 | `turnOrders` | `Lifecycle.TurnOrderRegistry` |
@@ -538,6 +540,32 @@ projects one source action and independent victim impacts. Existing snapshot
 counts remain valid when continuing a save. The application envelope is schema 4
 and admits only its current nested battle format. See
 `godot/docs/ACTION-PRESENTATION.md` for timing, cancellation and visibility.
+
+## Native Godot round income
+
+The engine exposes one `RoundIncome` plan for both account/site forecasts and
+the owner-turn settlement. Its value projections distinguish active commander,
+base and controlled site grants. `TacticalCell.OwnerTurnGrants` owns terrain and
+mission-override facts; the plan does not invent sources or store balances.
+`BattleLifecycle` chooses who receives income and when, after current statuses
+and before actor refresh.
+
+Named, versioned plugins may require `BattleCapabilities.IncomeModifiers` and
+register a pure `IncomeModifier`. Systems receive the read-only source and the
+previous proposed amount, execute by ascending priority then ordinal id, and
+must return a finite, non-negative amount. They cannot credit accounts or emit
+events. A commander without a live unit and sites held by other sides do not
+contribute to the owner’s plan.
+The installed registry is sealed; it has no mutable world or independent save
+format. Neutral site inspection shows authored production without player bonuses.
+
+Settlement resets the active commanders' commitments, then grants commander
+income and base-plus-site income as two ordered batches.
+`BattleResources` still owns rounding, capacity, account writes and only the
+actual credited amount in each event. HUD previews are nominal, not promises of
+credited balances. Use [the income checks](../godot/Empire.Core.Tests/RoundIncomeChecks.cs)
+to witness half-point rounding, full accounts, ordered modifiers, invalid
+proposals, exact replay and undo across a refused turn.
 
 ## Native Godot actor refresh
 

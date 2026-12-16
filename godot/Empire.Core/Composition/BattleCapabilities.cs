@@ -25,6 +25,7 @@ public static class BattleCapabilities
     public static CapabilityKey<BattleActionRegistry> ActionHandlers { get; } = new("actionHandlers");
     public static CapabilityKey<CombatModifierPipeline> CombatModifiers { get; } = new("combatModifiers");
     public static CapabilityKey<WeaponHitEffectHandlerRegistry> HitEffects { get; } = new("hitEffects");
+    public static CapabilityKey<IncomeModifierRegistry> IncomeModifiers { get; } = new("incomeModifiers");
     public static CapabilityKey<ActorRefreshRegistry> ActorRefreshSystems { get; } = new("actorRefreshSystems");
     public static CapabilityKey<StatusBehaviorRegistry> StatusBehaviors { get; } = new("statusBehaviors");
     public static CapabilityKey<IRankProgressionPolicy> Progression { get; } = new("progression");

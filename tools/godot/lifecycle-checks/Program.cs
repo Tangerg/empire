@@ -9,7 +9,7 @@ var fixture = args.Length > 1 ? args[1] : "/tmp/empire-lifecycle-oracle.json";
 var diagnostics = Path.GetDirectoryName(Path.GetFullPath(fixture))!;
 var packs = JsonNode.Parse(File.ReadAllText(root + "/data/content-packs.json"))!.AsArray();
 var engine = new BattleEngine(packs);
-var lifecycleRules = new BattleLifecycleRules(engine.Catalog, engine.Turns, engine.Scenarios, engine.Victory, engine.Combat, engine.Resources,
+var lifecycleRules = new BattleLifecycleRules(engine.Catalog, engine.Turns, engine.Scenarios, engine.Victory, engine.Combat, engine.Income,
     new StatusLifecycle(engine.Catalog, new StatusBehaviorRegistry().Seal(), engine.Combat), engine.Refresh);
 var casePath = root + "/tests/oracle/action-cases.json";
 JsonArray cases;

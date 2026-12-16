@@ -117,29 +117,25 @@ public sealed partial class GrayFlagSession
         {
             if (N(current, "id") != Viewer(state))
                 return "";
-            var income = RoundIncome.Plan(engine.Catalog, state, N(current, "id"));
+            var income = engine.Income.Plan(state, N(current, "id"));
             var subject = new BattleResources.Subject("player", current);
             string GrantAmounts(IEnumerable<BattleResources.Amount> grants) => Costs(engine.Resources.Totals(grants)
                 .Where(amount => amount.Value > 0 && engine.Resources.HasAccount(subject, amount.Resource))
                 .Select(amount => new BattleResources.Cost(amount.Resource, amount.Value)));
             var grantSources = new List<string>();
-            var allGrants = income.Base.Concat(income.Commanders.SelectMany(commander => commander.Grants))
-                .Concat(income.Sites.SelectMany(site => site.Grants));
-            if (income.Base.Count > 0)
-                grantSources.Add(text.Format("ui.hud.round_income_base", GrantAmounts(income.Base)));
+            if (income.Base.Grants.Count > 0)
+                grantSources.Add(text.Format("ui.hud.round_income_base", GrantAmounts(income.Base.Grants)));
             foreach (var commander in income.Commanders.Where(commander => commander.Grants.Count > 0))
             {
-                var leader = state["commanders"]!.AsArray().OfType<JsonObject>().Single(value => S(value, "id") == commander.CommanderId);
-                var unit = TacticalQueries.RequireUnit(state, N(leader, "unitId"));
+                var unit = TacticalQueries.RequireUnit(state, commander.UnitId);
                 grantSources.Add(text.Format("ui.hud.round_income_source", Name(unit), GrantAmounts(commander.Grants)));
             }
             foreach (var site in income.Sites)
             {
-                var cell = new TacticalBattlefield(state, engine.Catalog).Cell(site.At);
-                var title = contentText.Name(ContentTextKind.Terrain, cell.Terrain.GetProperty("id").GetString()!);
+                var title = contentText.Name(ContentTextKind.Terrain, site.TerrainId);
                 grantSources.Add(text.Format("ui.hud.round_income_source", $"{title} ({site.At.X},{site.At.Y})", GrantAmounts(site.Grants)));
             }
-            var hint = text.Format("ui.hud.round_income_expected", GrantAmounts(allGrants));
+            var hint = text.Format("ui.hud.round_income_expected", GrantAmounts(income.NominalGrants));
             if (grantSources.Count > 0)
                 hint += "\n" + string.Join("\n", grantSources);
             return hint;
@@ -839,7 +835,7 @@ public sealed partial class GrayFlagSession
             }
             else if (D(terrain, "heal") != 0)
                 rows.Add(new("heal", text.Format("ui.hud.terrain_heal", D(terrain, "heal"))));
-            var grants = new TacticalBattlefield(state, engine.Catalog).Cell(new(tile.X, tile.Y)).OwnerTurnGrants;
+            var grants = engine.Income.Site(state, new(tile.X, tile.Y)).Grants;
             if (grants.Count > 0)
                 rows.Add(new("grants", text.Format("ui.hud.production", Costs(grants.Select(grant => new BattleResources.Cost(grant.Resource, grant.Value))))));
             var movementCosts = engine.Catalog.Definitions("movementProfiles")

@@ -71,7 +71,7 @@ foreach (var item in fixture["cases"]!.AsArray().OfType<JsonObject>())
         {
             var rules = new ActionRules(engine.Commands, engine.Deployment, engine.Transport, engine.Progression,
                 engine.AbilityCommands, engine.Recruitment, engine.Support, engine.Combat,
-                (draft, emit) => new BattleLifecycle(new BattleLifecycleRules(engine.Catalog, engine.Turns, engine.Scenarios, engine.Victory, engine.Combat, engine.Resources, statuses, engine.Refresh), draft, emit));
+                (draft, emit) => new BattleLifecycle(new BattleLifecycleRules(engine.Catalog, engine.Turns, engine.Scenarios, engine.Victory, engine.Combat, engine.Income, statuses, engine.Refresh), draft, emit));
             var battle = new Battle(new BattleTransactionRules(DefaultActionHandlers.Create(), new ActionExecutionPipeline(rules)), state);
             foreach (var value in battle.Dispatch(new JsonObject { ["kind"] = "endTurn" }).Events)
                 Emit(value);

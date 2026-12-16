@@ -18,7 +18,7 @@ var packs = fixture["packs"]!.AsArray();
 var engine = new BattleEngine(packs);
 var rules = new ActionRules(engine.Commands, engine.Deployment, engine.Transport, engine.Progression,
     engine.AbilityCommands, engine.Recruitment, engine.Support, engine.Combat,
-    (state, emit) => new BattleLifecycle(new(engine.Catalog, engine.Turns, engine.Scenarios, engine.Victory, engine.Combat, engine.Resources,
+    (state, emit) => new BattleLifecycle(new(engine.Catalog, engine.Turns, engine.Scenarios, engine.Victory, engine.Combat, engine.Income,
         new StatusLifecycle(engine.Catalog, new StatusBehaviorRegistry().Seal(), engine.Combat), engine.Refresh), state, emit));
 var pipeline = new ActionExecutionPipeline(rules);
 var count = 0;

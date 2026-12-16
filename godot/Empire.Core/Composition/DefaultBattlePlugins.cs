@@ -32,6 +32,7 @@ public static class DefaultBattlePlugins
         context.Provide(Keys.Abilities, DefaultAbilities.Create());
         context.Provide(Keys.CombatModifiers, DefaultCombatModifiers.Create());
         context.Provide(Keys.HitEffects, DefaultWeaponHitEffects.Create());
+        context.Provide(Keys.IncomeModifiers, new IncomeModifierRegistry());
         context.Provide(Keys.ActorRefreshSystems, ActorRefreshRegistry.Core());
         context.Provide(Keys.StatusBehaviors, new StatusBehaviorRegistry());
         context.Provide(Keys.Progression, new ThresholdRankProgressionPolicy());
@@ -43,7 +44,8 @@ public static class DefaultBattlePlugins
         context.Provide(Keys.Directives, UnitDirectiveRegistry.Core());
         context.Provide(Keys.ReferenceChecks, BattleReferenceCheckRegistry.CreateDefault());
         context.Provide(Keys.Saves, new BattleSaveReader());
-    }, provides: [Keys.Abilities, Keys.CombatModifiers, Keys.HitEffects, Keys.ActorRefreshSystems, Keys.StatusBehaviors,
+    }, provides: [Keys.Abilities, Keys.CombatModifiers, Keys.HitEffects, Keys.IncomeModifiers,
+        Keys.ActorRefreshSystems, Keys.StatusBehaviors,
         Keys.Progression, Keys.TurnOrders, Keys.Reactions, Keys.UnitDepartures, Keys.Random,
         Keys.AreaShapes, Keys.Directives, Keys.ReferenceChecks, Keys.Saves, Keys.Grids]);
 

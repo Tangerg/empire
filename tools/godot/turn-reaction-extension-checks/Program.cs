@@ -68,7 +68,7 @@ foreach (var item in Objects(fixture["turns"], "turn cases"))
         counts[type] = Number(counts, type, 0) + 1;
         hashes.Add(StateDigest.Hash(state));
     }
-    var life = new BattleLifecycle(new(engine.Catalog, turns, engine.Scenarios, engine.Victory, engine.Combat, engine.Resources, new StatusLifecycle(engine.Catalog, new StatusBehaviorRegistry(), engine.Combat), engine.Refresh), state, Emit);
+    var life = new BattleLifecycle(new(engine.Catalog, turns, engine.Scenarios, engine.Victory, engine.Combat, engine.Income, new StatusLifecycle(engine.Catalog, new StatusBehaviorRegistry(), engine.Combat), engine.Refresh), state, Emit);
     switch (Text(item, "operation"))
     {
         case "start":
@@ -158,7 +158,7 @@ foreach (var item in Objects(fixture["actions"], "action cases"))
         Combat = combat
     }, commands);
     var actionRules = new ActionRules(commands, engine.Deployment, engine.Transport, engine.Progression, abilities, engine.Recruitment, engine.Support, combat,
-        (state, emit) => new BattleLifecycle(new(engine.Catalog, turns, engine.Scenarios, engine.Victory, combat, engine.Resources, new StatusLifecycle(engine.Catalog, new StatusBehaviorRegistry(), combat), engine.Refresh), state, emit));
+        (state, emit) => new BattleLifecycle(new(engine.Catalog, turns, engine.Scenarios, engine.Victory, combat, engine.Income, new StatusLifecycle(engine.Catalog, new StatusBehaviorRegistry(), combat), engine.Refresh), state, emit));
     var battle = new Battle(new BattleTransactionRules(DefaultActionHandlers.Create(), new ActionExecutionPipeline(actionRules)), item["before"]!.AsObject());
     var events = new JsonArray();
     JsonObject? error = null;

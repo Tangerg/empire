@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using Empire.Core.Resources;
 using Empire.Core.State;
 using Empire.Core.Statuses;
 using Empire.Core.Tactics;
@@ -9,7 +8,7 @@ using static Empire.Core.Lifecycle.TurnOrderSystem;
 namespace Empire.Core.Lifecycle;
 
 public sealed record BattleLifecycleRules(ReadOnlyContent Content, TurnOrderSystem Turns, ScenarioSystem Scenarios,
-    VictorySystem Victory, ILifecycleEffects Effects, BattleResources Resources, StatusLifecycle Statuses, ActorRefresh Refresh);
+    VictorySystem Victory, ILifecycleEffects Effects, RoundIncome Income, StatusLifecycle Statuses, ActorRefresh Refresh);
 
 /// <summary>Owns phase, round and actor-turn transitions. The caller's emitter owns event counting.</summary>
 public sealed class BattleLifecycle
@@ -19,7 +18,7 @@ public sealed class BattleLifecycle
     private readonly StateContent content;
     private readonly Action<JsonObject> emit;
     private readonly ILifecycleEffects effects;
-    private readonly BattleResources resources;
+    private readonly RoundIncome income;
     private readonly StatusLifecycle statuses;
     private readonly ActorRefresh refresh;
     public TurnOrderSystem Turns
@@ -42,7 +41,7 @@ public sealed class BattleLifecycle
         content = rules.Content.Source;
         this.emit = emit;
         effects = rules.Effects;
-        resources = rules.Resources;
+        income = rules.Income;
         statuses = rules.Statuses;
         refresh = rules.Refresh;
         Turns = rules.Turns;
@@ -137,34 +136,12 @@ public sealed class BattleLifecycle
         ApplyOverlayStatuses(scope);
         statuses.Resolve(state, scope, emit);
         if (active is null)
-            OpenRoundFor(owner);
+            income.Resolve(state, owner, emit);
         else if (roundAdvanced)
             foreach (var player in Players(state).Where(player => IsTrue(player["alive"])))
-                OpenRoundFor(Integer(player, "id"));
+                income.Resolve(state, Integer(player, "id"), emit);
         refresh.Resolve(state, owner, actors, emit);
         Scenarios.Run(state, "turnStart", emit);
-    }
-
-    private void OpenRoundFor(int owner)
-    {
-        var subject = new BattleResources.Subject("player", Player(state, owner));
-        var commanders = RoundIncome.ActiveCommanders(state, owner).ToArray();
-        foreach (var commander in commanders)
-            commander["usedTactics"] = new JsonArray();
-        Grant(subject, commanders.SelectMany(commander => RoundIncome.ReadGrants(commander["turnGrants"])));
-        Grant(subject, RoundIncome.BaseGrants(state).Concat(RoundIncome.SiteGrants(catalog, state, owner)
-            .SelectMany(site => site.Grants)));
-    }
-
-    private void Grant(BattleResources.Subject subject, IEnumerable<BattleResources.Amount> grants)
-    {
-        foreach (var grant in resources.Totals(grants))
-        {
-            if (!resources.HasAccount(subject, grant.Resource))
-                continue;
-            var amount = resources.Credit(subject, grant.Resource, grant.Value);
-            resources.Announce(subject, grant.Resource, amount, emit);
-        }
     }
 
     private void AdvanceOverlayRound() => Empire.Core.Terrain.BattleOverlays.AdvanceRound(state, emit);
