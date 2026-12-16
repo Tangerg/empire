@@ -381,6 +381,7 @@ public sealed class AuthoredScene
     public string? CartoonGroundPath { get; init; }
     public string? PixelGroundPath { get; init; }
     public string? BackdropPath { get; init; }
+    public string? BackdropGradePath { get; init; }
     public bool OccludedMovePins { get; init; }
     public bool ProjectedMoveStops { get; init; }
     public bool ContextualOcclusionCues { get; init; }

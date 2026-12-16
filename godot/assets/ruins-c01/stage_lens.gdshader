@@ -42,8 +42,8 @@ void fragment() {
     float sheen = smoothstep(.595,.91,dot(diffuser, vec3(.299,.587,.114)));
     color += sheen * diffuser * vec3(.043,.033,.023) * (1.0 - .62 * color);
     float mist = smoothstep(.685,1.,1. - uv.y) * guard;
-    color = mix(color, vec3(.76,.867,.94), mist * .145);
+    color = mix(color, vec3(.812,.888,.889), mist * .145);
     float vignette = smoothstep(.31,.69,length(q * vec2(.96,1.04)));
-    color *= mix(vec3(1.),vec3(.64,.727,.835),vignette * (.62 + .38 * guard));
+    color *= mix(vec3(1.),vec3(.80,.842,.853),vignette * (.62 + .38 * guard));
     COLOR = vec4(color, 1.);
 }

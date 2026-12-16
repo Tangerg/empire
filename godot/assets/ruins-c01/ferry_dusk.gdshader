@@ -21,8 +21,16 @@ void fragment() {
     if (evening) {
         float warm = smoothstep(0.32, 0.96, value);
         float horizon = exp(-pow(abs(UV.y - 0.15) * 6.0, 2.0));
-        vec3 dusk = color * mix(vec3(0.40, 0.52, 0.78), vec3(1.05, 0.70, 0.49), warm);
-        color = dusk + vec3(0.065, 0.028, 0.092) + horizon * warm * vec3(0.22, 0.048, 0.015);
+        vec3 sunset = vec3(1.05, 0.70, 0.49);
+        vec3 dusk = color * mix(vec3(0.53, 0.66, 0.74), sunset, warm);
+        float foliage = smoothstep(.015, .13, base.g - base.r) * smoothstep(-.11, .02, base.g - base.b);
+        vec3 foliageFill = foliage * (1.0 - warm) * vec3(.012, .040, .003);
+        vec3 horizonLight = horizon * warm * vec3(0.22, 0.048, 0.015);
+        vec3 balanced = dusk + mix(vec3(.061, .047, .057), vec3(.065, .028, .092), warm) + foliageFill + horizonLight;
+
+        float lampHousing = 1.0 - smoothstep(1.02, 1.42, edge);
+        vec3 originalLamp = color * mix(vec3(0.40, 0.52, 0.78), sunset, warm) + vec3(.065, .028, .092) + horizonLight;
+        color = mix(balanced, originalLamp, lampHousing);
     }
     if (beacon) {
         float heartbeat = 0.915 + 0.048 * sin(TIME * 3.4) + 0.026 * sin(TIME * 8.6);

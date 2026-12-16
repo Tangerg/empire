@@ -96,6 +96,7 @@ public partial class TerrainPreview : Node2D
                 var landscape = new TextureRect
                 {
                     Name = "LandscapeBackdrop", ZIndex = -4096, Texture = backdrop,
+                    Material = BoardSceneRendering.LoadBackdropGrade(scene),
                     MouseFilter = Control.MouseFilterEnum.Ignore,
                     ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                     StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,

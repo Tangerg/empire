@@ -273,6 +273,7 @@ public partial class BattleScreen : Control
         _hudProfile = TacticalHudPresentation.Resolve(authoredScene);
         BuildInterface();
         _landscapeBackdrop.Texture = BoardSceneRendering.LoadBackdrop(authoredScene);
+        _landscapeBackdrop.Material = BoardSceneRendering.LoadBackdropGrade(authoredScene);
         _landscapeBackdrop.Visible = _landscapeBackdrop.Texture is not null;
         _lens.Configure(authoredScene.StageLensPath);
         _bindingGeneration++;

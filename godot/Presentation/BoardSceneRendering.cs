@@ -25,6 +25,18 @@ public sealed record BoardSceneRendering(BoardPlaneFactory Plane, BoardGroundFac
         };
     }
 
+    public static ShaderMaterial? LoadBackdropGrade(AuthoredScene scene)
+    {
+        if (scene.BackdropGradePath is not { } path)
+            return null;
+        if (scene.BackdropPath is null)
+            throw new InvalidOperationException("A backdrop grade requires an authored backdrop.");
+        return new ShaderMaterial
+        {
+            Shader = GD.Load<Shader>(path) ?? throw new InvalidOperationException($"Missing authored backdrop grade: {path}")
+        };
+    }
+
     public static BoardSceneRendering Load(AuthoredScene scene, JsonObject registeredLevel, JsonObject registeredMap)
     {
         if (scene.PixelGroundPath is { } pixelPath)
