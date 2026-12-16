@@ -315,16 +315,18 @@ public partial class BoardOverlay : Node2D
                 DrawLine(edge.A, edge.B, new Color("#ffe39a"), 2, true);
             }
         }
-        // A single focused landmark gets a small overhead chevron, while the
-        // ground corners remain correctly occluded by the standing artwork.
+        // Keep the authored pin just over the public landing surface, not
+        // at actor-head height where a short projection can put it on another bank.
+        // Ground corners still use their own terrain and actor depth bands.
         if (_resources.HasSpot("objective") && _objective.Length == 1 && Contains(_objective[0]))
         {
             var cell = _objective[0];
-            var point = _projection.CellContact(new(cell.X, cell.Y)) + new Vector2(0, -45);
+            var contact = _projection.CellContact(new(cell.X, cell.Y));
             if (_objectivePin is { } pin)
-                DrawTextureRect(pin, new Rect2(point + new Vector2(-7, -14), new Vector2(14, 14)), false);
+                DrawTextureRect(pin, new Rect2(contact + new Vector2(-7, -24), new Vector2(14, 14)), false);
             else
             {
+                var point = contact + new Vector2(0, -45);
                 DrawColoredPolygon([point + new Vector2(-6, -9), point + new Vector2(6, -9),
                     point + new Vector2(0, 0)], new Color("#402d19"));
                 DrawColoredPolygon([point + new Vector2(-4, -7), point + new Vector2(4, -7),
