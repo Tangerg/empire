@@ -24,6 +24,10 @@ public sealed class ActionExecutionPipeline(ActionRules rules)
             }));
         registration.Handler(context, action);
         if (StateJson.Text(state, "phase") == "playing" && !deployment)
+        {
             context.Lifecycle.AfterAction();
+            if (registration.HandsOffTurn)
+                context.Lifecycle.CompleteHandoff();
+        }
     }
 }

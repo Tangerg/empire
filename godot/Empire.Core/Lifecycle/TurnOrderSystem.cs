@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Empire.Core.State;
+using Empire.Core.Tactics;
 using static Empire.Core.State.StateJson;
 
 namespace Empire.Core.Lifecycle;
@@ -20,6 +21,11 @@ public sealed class TurnOrderSystem(TurnOrderRules rules)
         return policy.Begin(state, new(rules.Content, emit));
     }
     public TurnHandoff Advance(JsonObject state, Action<JsonObject> emit) => Active(state).Advance(state, new(rules.Content, emit));
+    internal int? ActiveUnit(JsonObject state) =>
+        Object(state["turnOrder"], "turnOrder")["activeUnit"] is { } active ? Integer(active, "activeUnit") : null;
+    internal bool HasDepartedActiveUnit(JsonObject state) =>
+        ActiveUnit(state) is { } id && TacticalQueries.UnitById(state, id) is null;
+
     public bool MayAct(JsonObject state, JsonObject unit) => Text(state, "phase") == "playing" && CanAct(state, unit);
     public bool CanAct(JsonObject state, JsonObject unit) => Active(state).CanAct(state, unit);
     public IReadOnlyList<JsonObject> Actors(JsonObject state) => Active(state).Actors(state);

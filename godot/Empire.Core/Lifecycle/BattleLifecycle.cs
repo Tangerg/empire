@@ -68,6 +68,27 @@ public sealed class BattleLifecycle
     {
         emit(new JsonObject { ["type"] = "turnEnd", ["player"] = Integer(state, "currentPlayer") });
         Scenarios.Run(state, "turnEnd", emit);
+        BeginNextTurn();
+    }
+
+    internal void CompleteHandoff()
+    {
+        if (!NeedsLiveActivation())
+            return;
+        for (var remaining = Units(state).Count() + 1; NeedsLiveActivation(); remaining--)
+        {
+            if (remaining == 0)
+                throw new DomainInvariantException("initiative rules exhausted the handoff's surviving actor budget");
+            BeginNextTurn();
+            if (Text(state, "phase") == "playing")
+                ConcludeIfDecided();
+        }
+
+        bool NeedsLiveActivation() => Text(state, "phase") == "playing" && Turns.HasDepartedActiveUnit(state);
+    }
+
+    private void BeginNextTurn()
+    {
         var handoff = Turns.Advance(state, emit);
         if (handoff.Exhausted)
         {
@@ -126,12 +147,15 @@ public sealed class BattleLifecycle
     {
         effects.ResolveDueCasts(state, emit);
         var owner = Integer(state, "currentPlayer");
-        var active = Object(state["turnOrder"], "turnOrder")["activeUnit"];
-        var scope = Units(state).Where(unit => active is null ? Integer(unit, "owner") == owner : Integer(unit, "id") == Integer(active, "activeUnit")).ToArray();
-        var started = new JsonObject { ["type"] = "turnStart", ["player"] = owner, ["turn"] = Integer(state, "turn") };
-        if (active is not null)
-            started["activeUnit"] = active.DeepClone();
-        emit(started);
+        var active = Turns.ActiveUnit(state);
+        var scope = Units(state).Where(unit => active is { } id ? Integer(unit, "id") == id : Integer(unit, "owner") == owner).ToArray();
+        if (active is null || scope.Length > 0)
+        {
+            var started = new JsonObject { ["type"] = "turnStart", ["player"] = owner, ["turn"] = Integer(state, "turn") };
+            if (active is { } id)
+                started["activeUnit"] = id;
+            emit(started);
+        }
         var actors = scope.Select(unit => Integer(unit, "id")).ToArray();
         ApplyOverlayStatuses(scope);
         statuses.Resolve(state, actors, emit);

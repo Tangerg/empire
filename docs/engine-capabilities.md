@@ -541,6 +541,23 @@ counts remain valid when continuing a save. The application envelope is schema 4
 and admits only its current nested battle format. See
 `godot/docs/ACTION-PRESENTATION.md` for timing, cancellation and visibility.
 
+## Native Godot initiative handoff after departure
+
+A scheduled initiative slot advances the existing battle clock. If a due cast
+removes its actor before start, the slot does not announce a dead unit's
+activation. The calendar rules and round income still run for the existing
+clock boundary. If damage at the start removes an actor that was alive when
+announced, the receipt keeps that real start and departure.
+
+`ActionExecutionPipeline` lets the ordinary after-action and victory rules
+settle first. For an accepted handoff, `BattleLifecycle` then advances past a
+departed initiative actor in the same transaction, without another player
+turn-end order or after-action hook. It only skips absence, not a living
+actor whose cast or spent action leaves no commands. A terminal result
+ends the transaction without another activation. Automatic skips are bounded
+by the initially surviving roster plus the lost slot, and an invalid chain
+rolls back instead of committing an unusable turn.
+
 ## Native Godot owner-turn status lifetime
 
 `BattleLifecycle` supplies the same ordered actor ids to status processing and
