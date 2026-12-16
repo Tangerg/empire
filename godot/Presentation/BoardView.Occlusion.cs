@@ -218,6 +218,10 @@ public partial class BoardView
                 diagnostics.Add($"No unobstructed occlusion cue position for unit {actor.UnitId}.");
                 continue;
             }
+            // A contextual pin is a pointer affordance, not decoration.
+            // Do not publish it over a wall that the same pointer would reject.
+            if (_scene?.ContextualOcclusionCues == true && CueBlocked(ToGlobal(center)))
+                continue;
             cues.Add(new(actor.UnitId!.Value, actor.SelectionCell!.Value, actor.Node.GetMeta("owner").AsInt32(), actor.Node.Position, center));
         }
         return new(cues.ToArray(), diagnostics.ToArray());
