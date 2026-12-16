@@ -388,11 +388,28 @@ public partial class PixelGroundView : BoardGroundView
             // real shore faces. They are decorative terrain, not additional playable cells.
             if (riverBank && _art.RiverBankArt.Length > 0 && decorationHash % 4 == 2 && bottom.Y - top.Y >= 10)
             {
+                var shelfFoot = bottom + Vector2.Down * 4;
+                var shelfDepth = logical + new Vector2(3, 3);
+                var shelfDrop = bottom.Y - top.Y;
+                var shelfFlip = flip;
+                if (_art.ShoreContourAmplitude is not null)
+                {
+                    // Organic banks are made of several small faces. Their average
+                    // is not necessarily on the bank. Anchor on the longest actual segment
+                    // so a shelf does not straddle the inside of a bend.
+                    var footing = faces.MaxBy(item => item.ProjectedC.DistanceSquaredTo(item.ProjectedD))!;
+                    var toe = (footing.ProjectedC + footing.ProjectedD) * .5f;
+                    shelfFoot = toe + Vector2.Down;
+                    shelfDepth = (footing.LogicalA + footing.LogicalB) * .5f + new Vector2(2, 2);
+                    shelfDrop = toe.Y - (footing.ProjectedA.Y + footing.ProjectedB.Y) * .5f;
+                    var bankEdge = footing.ProjectedB - footing.ProjectedA;
+                    shelfFlip = bankEdge.X * bankEdge.Y < 0;
+                }
                 var sprite = _environment.CreateSprite(_art.RiverBankArt[(decorationHash / 4) % _art.RiverBankArt.Length],
-                    Math.Clamp((bottom.Y - top.Y) / 24f, .74f, 1.1f), flip);
-                sprite.Position = bottom + Vector2.Down * 4;
+                    Math.Clamp(shelfDrop / 24f, .74f, 1.1f), shelfFlip);
+                sprite.Position = shelfFoot;
                 next.AddChild(sprite);
-                _depth.Add(new(sprite, logical + new Vector2(3,3), 0));
+                _depth.Add(new(sprite, shelfDepth, 0));
             }
             else if (_art.CliffFootArt.Length > 0 && decorationHash % (riverBank ? 2 : 5) == 0 && bottom.Y - top.Y >= 12)
             {
