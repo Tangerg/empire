@@ -363,9 +363,47 @@ public partial class NativeCapture : Node
                 throw new InvalidOperationException($"Expected the unlit lamp and Elin's destination preview at {stop}, actual {battle.Selection?.Destination}.");
         }
 
+        var checkoutCrossing = OS.GetCmdlineUserArgs().Contains("--capture-ferry-crossing");
+        async Task CommitCrossingLeg(string leg, long minimumRevision)
+        {
+            if (!checkoutCrossing)
+            {
+                await PressReviewKey(Key.W);
+                await Settle(minimumRevision);
+                return;
+            }
+            var boardCamera = board.GetGlobalTransformWithCanvas();
+            var automatic = board.AdvanceAnimationsAutomatically;
+            try
+            {
+                board.AdvanceAnimationsAutomatically = false;
+                await PressReviewKey(Key.W);
+                var sample = 0;
+                Vector2? previous = null;
+                for (var frame = 0; frame < 90 && board.IsPresenting; frame++)
+                {
+                    board.AdvancePresentation(.025);
+                    if (board.FindChild("Unit_3", true, false) is not Node2D elin)
+                        throw new InvalidOperationException("Elin should remain rendered throughout the actual bridge crossing.");
+                    var contact = elin.GetMeta("logical_contact").AsVector2();
+                    if (previous is { } prior && prior.IsEqualApprox(contact))
+                        continue;
+                    previous = contact;
+                    if (!board.GetGlobalTransformWithCanvas().IsEqualApprox(boardCamera))
+                        throw new InvalidOperationException("Bridge review must use a fixed battlefield camera throughout movement.");
+                    await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                    SaveViewportPng(Path.Combine(_directory, $"native-{++_sequence:000}-{leg}-{++sample:00}.png"), checkOpeningSize: true);
+                    var hull = elin.GetNode<Sprite2D>("AuthoredSprite");
+                    GD.Print($"C01_CROSSING_FRAME leg={leg} sample={sample} foot={contact} z={elin.ZIndex} pose={hull.GetMeta("frame", -1)}");
+                }
+                if (sample < 5)
+                    throw new InvalidOperationException("Expected a continuous sequence of distinct, actually travelled foot contacts.");
+            }
+            finally { board.AdvanceAnimationsAutomatically = automatic; }
+            await Settle(minimumRevision);
+        }
         await Approach(new BoardCell(9, 15), Key.W, Key.D, Key.D);
-        await PressReviewKey(Key.W);
-        await Settle(1);
+        await CommitCrossingLeg("west-to-bridge", 1);
         if (Beacon().Lit) throw new InvalidOperationException("The bridge is not the east landing.");
         await PressOpeningButton(game, "EndTurn");
         await Settle(3);
@@ -378,7 +416,9 @@ public partial class NativeCapture : Node
                 && b.Icon?.ResourcePath == "res://assets/ruins-c01/imagegen/ferry-hud.png"))
             throw new InvalidOperationException("The signal must be readable before committing the stop.");
         await Record("ferry-preview");
-        if (OS.GetCmdlineUserArgs().Contains("--capture-ferry-animation"))
+        if (checkoutCrossing)
+            await CommitCrossingLeg("bridge-to-east", revision + 1);
+        else if (OS.GetCmdlineUserArgs().Contains("--capture-ferry-animation"))
         {
             var automatic = board.AdvanceAnimationsAutomatically;
             var litFrame = false;

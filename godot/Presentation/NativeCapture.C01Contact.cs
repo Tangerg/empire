@@ -115,6 +115,21 @@ public partial class NativeCapture
         var point = CampaignNavigationPointer.Find(battle, hit)
             ?? throw new InvalidOperationException("An actual pixel of the C01 opposing archer is not targetable.");
         var revision = battle.DisplayedRevision!.Value;
+        if (OS.GetCmdlineUserArgs().Contains("--capture-c01-preview-switch"))
+        {
+            Move(point);
+            await Frames();
+            if (battle.Selection?.PreviewTarget != hit || battle.DisplayedRevision != revision)
+                throw new InvalidOperationException("Hovering the live archer must preview without issuing a command.");
+            await Record("exchange-preview-held");
+            viewport.NotifyMouseExited();
+            await Frames();
+            if (battle.Selection?.PreviewTarget is not null || battle.DisplayedRevision != revision
+                || hud.Projection?.Sections.Any(section => section.Key == "forecast") == true)
+                throw new InvalidOperationException("The native pointer leaving the battlefield window must clear the forecast without issuing a command.");
+            await Record("exchange-preview-cleared");
+            viewport.NotifyMouseEntered();
+        }
         Move(point);
         await Frames();
         var forecast = hud.FindChild("forecastPlate", true, false) as Control

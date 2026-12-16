@@ -47,8 +47,19 @@ vec3 pasture(vec3 base, vec2 p, float altitude, float sun, float occlusion) {
     return mix(sky, gold, sun) * (1.0 - occlusion * 0.42);
 }
 
+// Resolve coverage only along the direction the authored foam travels.
+// Cross-stream texels and the pixelated river course stay crisp.
+vec3 flowing_foam(vec2 uv) {
+    float rows = float(textureSize(river_foam, 0).y);
+    float coordinate = uv.y * rows - .5;
+    vec2 row = vec2(uv.x, (floor(coordinate) + .5) / rows);
+    vec4 a = texture(river_foam, row);
+    vec4 b = texture(river_foam, row + vec2(0., 1. / rows));
+    return mix(a.rgb * a.a, b.rgb * b.a, fract(coordinate));
+}
+
 vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float contact, float sun, vec2 course) {
-    float t = floor(TIME * 9.0) / 9.0;
+    float t = TIME;
     vec2 screen = vec2(dot(plane_axis_x, p), dot(plane_axis_y, p));
     // The scalar is distance to the river mouth, so +time moves each crest
     // toward the mouth. A same-direction fine ripple rides on larger waves.
@@ -69,10 +80,10 @@ vec3 stream(vec3 painted, vec2 p, vec2 mirror, float h, float shallows, float co
     // Only the source PNG supplies the silhouette of the white water.
     // Route phase transports the art while existing elevation/lighting determine intensity.
     vec2 foam_uv = vec2(screen.x / 61.0 + 0.05 * sin(p.y * .025), march / 5.8 + t * .24);
-    vec4 foam = texture(river_foam, foam_uv);
-    vec4 bank_foam = texture(river_foam, foam_uv * vec2(1.0, .76) + vec2(.31, .22));
+    vec3 foam = flowing_foam(foam_uv);
+    vec3 bank_foam = flowing_foam(foam_uv * vec2(1.0, .76) + vec2(.31, .22));
     float bank_gate = clamp(shallows * 1.6 - .45, 0.0, 1.0) * (1.0 - contact);
-    water += (foam.rgb * foam.a * (.60 + .65 * course.g) + bank_foam.rgb * bank_foam.a * bank_gate * .48)
+    water += (foam * (.60 + .65 * course.g) + bank_foam * bank_gate * .48)
         * (.17 + .79 * sun);
     return mix(water,vec3(.035,.124,.161),contact * .76);
 }

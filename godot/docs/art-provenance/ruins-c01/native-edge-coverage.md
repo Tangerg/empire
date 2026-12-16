@@ -7,3 +7,9 @@
 - HUD：独立原生 1920×1080 控件，使用已有生成的按钮与图标；指令、剩余/将失生命预测提示提高字号，主动确认加高并用已有暖金态，前景肖像/图标不经过棋盘的最近邻像素渲染。焦点、悬停、按下和被动态继续由 Godot 的真实控件掌管。
 
 原生 Godot Compatibility 取证：`res://Scenes/NativeCapture.tscn`，分辨率固定为 1920×1080。第一关的进入、棋子卡、鼠标格子与实际走步可由 `--capture-c01-review --c01-pointer` 重现；加 `--c01-edge-motion` 会在走完后用原生中键平移采三帧并检查没有推进一次战斗命令。交战确认和撤销用 `--capture-c01-review --capture-c01-contact`；点灯和撤销用 `--capture-c01-review --capture-ferry --capture-ferry-animation`。
+
+### 衔接动态取证
+
+桥下与岸边水花的素材不换。原来把流水、倒影和白沫先统一量化到九次每秒，再对行进方向取最近邻整行；高反差泡沫会同时跳格。现在只沿生图泡沫实际流动的纹理轴混相邻行（预乘透明度），不横向滤掉像素、不扩大水域遮罩、不模糊桥洞和岩岸。人物、栏杆和崖面继续用清晰的驻留采样与真实深度。
+
+从正式入口用 `--capture-c01-review --capture-ferry --capture-ferry-crossing` 可在两个已合法提交的移动指令中，按固定逻辑步长采样艾琳脚点和原生帧；断言镜头变换稳定、有效脚点不断变化，最后仍验证点灯和撤销。交战用 `--capture-c01-review --capture-c01-contact --capture-c01-preview-switch` 验证真实鼠标退出时预测清除、回到目标仍能确认，状态变化不算下令。
