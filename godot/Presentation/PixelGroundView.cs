@@ -82,11 +82,12 @@ public partial class PixelGroundView : BoardGroundView
     private Node2D? _composition;
     private ProjectedGround? _surface;
     private ShaderMaterial? _standing;
+    private FieldShaderBindings _instanceShaders = null!;
     internal override void LightActor(Node2D actor, Vector2 foot)
     {
         if (_standing is null || _projection is null) return;
         var body = actor.GetNode<SpriteShadows>("AuthoredSprite/SourceSpriteShadows");
-        ValleyLight.Receive(body, _standing, _projection, foot, body.Scale * body.GetParent<Sprite2D>().Scale, true);
+        ValleyLight.Receive(_instanceShaders, body, _standing, _projection, foot, body.Scale * body.GetParent<Sprite2D>().Scale, true);
     }
     internal override void LightSource(Vector2? foot) => _surface?.LightSource(foot);
     private BoardProjection? _projection;
@@ -124,7 +125,8 @@ public partial class PixelGroundView : BoardGroundView
             throw new InvalidOperationException("Shore contour amplitude must be positive and at most one eighth of a tile.");
         return (rules, _) => new PixelGroundView
         {
-            Name = "PixelGround", _art = art, _environment = rules.Environment, _content = rules.Content, _shadows = rules.Shadows, _casters = rules.SunCasters
+            Name = "PixelGround", _art = art, _environment = rules.Environment, _content = rules.Content,
+            _shadows = rules.Shadows, _casters = rules.SunCasters, _instanceShaders = rules.InstanceShaders
         };
     }
 
@@ -305,7 +307,7 @@ public partial class PixelGroundView : BoardGroundView
             : null;
         var surface = ProjectedGround.Create(new(projection, cliff), field, size, waterSurface,
             pixelArt: true, sunCasters: river is null ? null : _casters, standing: _standing, course: course,
-            foam: _art.FoamArt is { } foamArt ? GD.Load<Texture2D>(foamArt) : null, underBridge: underBridge);
+            foam: _art.FoamArt is { } foamArt ? GD.Load<Texture2D>(foamArt) : null, underBridge: underBridge, instanceShaders: _instanceShaders);
         _surface = surface;
         next.AddChild(surface);
         if (_authoredGround is { } ground)
@@ -538,11 +540,7 @@ public partial class PixelGroundView : BoardGroundView
             sprite.Position = foot;
             sprite.Name = $"Waterfall_{upper.X}_{upper.Y}_{lower.X}_{lower.Y}";
             if (flow is not null)
-            {
-                sprite.Material = flow;
-                sprite.SetInstanceShaderParameter("cascade_length", drop);
-                sprite.SetInstanceShaderParameter("source_phase", logical / BoardProjection.TileSize);
-            }
+                _instanceShaders.Bind(sprite, flow, "cascade_length", drop, "source_phase", logical / BoardProjection.TileSize);
             parent.AddChild(sprite);
             _depth.Add(new(sprite,logical+Vector2.One,0));
         }

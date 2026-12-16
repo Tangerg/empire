@@ -37,6 +37,7 @@ public partial class BoardView : Node2D
     private BoardPlaneFactory _createPlane = null!;
     public BoardProjection Projection => _surface ?? throw new InvalidOperationException("Render a canonical snapshot before querying its surface.");
     private ShadowCache _shadows = new();
+    internal FieldShaderBindings InstanceShaders { get; } = new();
     private readonly List<StandingEntry> _authoredStanding = new();
     private readonly List<StandingEntry> _standing = new();
     private readonly List<string> _sceneDiagnostics = new();
@@ -100,6 +101,7 @@ public partial class BoardView : Node2D
         ArgumentNullException.ThrowIfNull(createGround);
         var replacement = createGround(new(_environment, _grid!, _content!, _shadows)
         {
+            InstanceShaders = InstanceShaders,
             SunCasters = _authoredStanding.Where(entry => entry.Node is Sprite2D)
                 .Select(entry => new SunCaster((Sprite2D)entry.Node, entry.Contact)).ToArray()
         }, _scene);

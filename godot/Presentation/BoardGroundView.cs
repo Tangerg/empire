@@ -11,6 +11,7 @@ namespace Empire.Presentation;
 public sealed record BoardGroundRules(EnvironmentCatalog Environment, ITacticalGrid Grid, ReadOnlyContent Content, ShadowCache Shadows)
 {
     internal IReadOnlyList<SunCaster> SunCasters { get; init; } = [];
+    internal FieldShaderBindings InstanceShaders { get; init; } = new();
 }
 public delegate BoardGroundView BoardGroundFactory(BoardGroundRules rules, AuthoredScene scene);
 

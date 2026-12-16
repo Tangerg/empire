@@ -33,7 +33,7 @@ internal partial class ProjectedGround : Node2D
 
     internal static ProjectedGround Create(GroundSurfaceRules rules, Node2D logicalGround, Vector2I size, (Node2D Mask, Shader Shader)? waterSurface = null, bool pixelArt = false,
         IReadOnlyList<SunCaster>? sunCasters = null, ShaderMaterial? standing = null, Texture2D? course = null, Texture2D? foam = null,
-        ShaderMaterial? underBridge = null)
+        ShaderMaterial? underBridge = null, FieldShaderBindings? instanceShaders = null)
     {
         var projection = rules.Projection;
         var result = new ProjectedGround { Name = "ProjectedGround", _cliff = rules.Cliff, _projection = projection, _pixelArt = pixelArt };
@@ -85,7 +85,7 @@ internal partial class ProjectedGround : Node2D
                     if (foam is not null) material.SetShaderParameter("river_foam", foam);
                 }
                 if (sunCasters is not null)
-                    ValleyLight.Bind(result._waterMaterial, projection, size, sunCasters, standing);
+                    ValleyLight.Bind(result._waterMaterial, projection, size, sunCasters, standing, instanceShaders ?? new());
             }
             var normals = new Dictionary<(Vector2 Logical, Vector2 Projected), Vector3>();
             foreach (var triangle in projection.Triangles)

@@ -30,6 +30,7 @@ public partial class GrayFlagGame : Node
     private Control? view;
     private readonly AiTurnPacer computerPacer = new();
     private bool resultOffered;
+    private TextureRect? fieldHandoff;
     private long lifecycleGeneration;
     private Window? applicationWindow;
     private Vector2I inheritedWindowMinimum;
@@ -114,7 +115,7 @@ public partial class GrayFlagGame : Node
 
     private void ProcessBattle(double nowMilliseconds)
     {
-        if (!IsInsideTree() || session is null || (resultOffered && session.IsConcluded))
+        if (!IsInsideTree() || fieldHandoff is not null || session is null || (resultOffered && session.IsConcluded))
             return;
         if (screen is { } currentScreen)
         {
@@ -210,7 +211,7 @@ public partial class GrayFlagGame : Node
 
     public override void _UnhandledKeyInput(InputEvent input)
     {
-        if (!IsInsideTree() || input is not InputEventKey { Pressed: true, Echo: false, CtrlPressed: false, AltPressed: false, MetaPressed: false } key)
+        if (!IsInsideTree() || fieldHandoff is not null || input is not InputEventKey { Pressed: true, Echo: false, CtrlPressed: false, AltPressed: false, MetaPressed: false } key)
             return;
         if (key.Keycode == Key.F5)
             Save();
@@ -385,6 +386,30 @@ public partial class GrayFlagGame : Node
 
     private void Activate(GrayFlagCampaign owner, PreparedCampaignView prepared)
     {
+        var previous = view;
+        var shaderBindings = prepared.Screen?.Board.InstanceShaders;
+        TextureRect? hold = null;
+        if (previous is BattleScreen && shaderBindings is { HasStagedBindings: true })
+        {
+            using var image = GetViewport().GetTexture().GetImage();
+            if (image is null || image.IsEmpty())
+            {
+                RemoveChild(prepared.View);
+                prepared.View.Free();
+                throw new InvalidOperationException("Could not retain the current field while replacing it.");
+            }
+            hold = new TextureRect
+            {
+                Name = "FieldHandoff",
+                Texture = ImageTexture.CreateFromImage(image),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                MouseFilter = Control.MouseFilterEnum.Stop,
+                ZIndex = 4096
+            };
+            AddChild(hold);
+            hold.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        }
+
         DismissViewNotices();
         computerPacer.Cancel();
         if (view is BattleScreen previousBattle)
@@ -400,8 +425,39 @@ public partial class GrayFlagGame : Node
         session = prepared.Session;
         resultOffered = false;
         ApplyWindowMinimum();
-        view.Visible = true;
-        view.ProcessMode = ProcessModeEnum.Inherit;
+        if (hold is not null)
+        {
+            fieldHandoff = hold;
+            PresentAfterRetirement(previous!, prepared.View, shaderBindings!, hold);
+        }
+        else
+        {
+            shaderBindings?.Attach();
+            view.Visible = true;
+            view.ProcessMode = ProcessModeEnum.Inherit;
+        }
+    }
+
+    private async void PresentAfterRetirement(Control previous, Control next, FieldShaderBindings bindings, TextureRect hold)
+    {
+        bool Current() => IsInstanceValid(this) && IsInsideTree() && ReferenceEquals(view, next) && ReferenceEquals(fieldHandoff, hold);
+        // Removal from the tree is not a release of the canvas-item uniform slots.
+        while (IsInstanceValid(previous))
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (!Current()) return;
+        }
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        if (!Current()) return;
+        bindings.Attach();
+        next.Visible = true;
+        // Keep the old plate until the fully lit new field has a completed frame.
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        if (!Current()) return;
+        RemoveChild(hold);
+        hold.QueueFree();
+        fieldHandoff = null;
+        next.ProcessMode = ProcessModeEnum.Inherit;
     }
 
     private void ShowNode(string? battleLogMessage = null, int storyBeatIndex = 0) => Activate(campaign, PrepareNode(campaign, battleLogMessage, storyBeatIndex));
@@ -518,6 +574,8 @@ public partial class GrayFlagGame : Node
         var grid = engine.Grids.Get(level["rules"]?["grid"]?.GetValue<string>() ?? "square4");
         var nextScreen = PrepareMounted(new BattleScreen(), next =>
         {
+            if (DisplayServer.GetName() != "headless" && screen?.Board.InstanceShaders.Used == true)
+                next.Board.InstanceShaders.Stage();
             next.BindSession(
                 new(text, battleText, portraits, boundSession, new(
                     AssetCatalog.Load(actorArtPath: scene.ActorArtPath),
@@ -545,10 +603,12 @@ public partial class GrayFlagGame : Node
                 },
                 () =>
                 {
-                    if (!CurrentBattle() || next.IsInputBlocked)
+                    if (!CurrentBattle() || next.IsInputBlocked || fieldHandoff is not null)
                         return;
-                    owner.RestartBattle();
-                    ShowBattle("");
+                    var restarted = NewCampaign();
+                    restarted.Load(owner.Save());
+                    restarted.RestartBattle();
+                    Activate(restarted, PrepareBattle(restarted, ""));
                 },
                 () =>
                 {
@@ -562,7 +622,7 @@ public partial class GrayFlagGame : Node
     private void Save()
     {
         // The title projects saved progress; its hidden campaign is not an active game to save.
-        if (!IsInsideTree() || view is CampaignMenuScreen || computerPacer.IsRunning || screen?.IsInputBlocked == true)
+        if (!IsInsideTree() || fieldHandoff is not null || view is CampaignMenuScreen || computerPacer.IsRunning || screen?.IsInputBlocked == true)
             return;
         try
         {
@@ -583,7 +643,7 @@ public partial class GrayFlagGame : Node
 
     private void Load()
     {
-        if (!IsInsideTree() || computerPacer.IsRunning || screen?.IsInputBlocked == true)
+        if (!IsInsideTree() || fieldHandoff is not null || computerPacer.IsRunning || screen?.IsInputBlocked == true)
             return;
         var candidate = NewCampaign();
         try

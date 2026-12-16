@@ -34,7 +34,7 @@ internal sealed class ValleyLight
     }
 
     internal static void Bind(ShaderMaterial shader, BoardProjection projection, Vector2I extent,
-        IReadOnlyList<SunCaster> scenery, ShaderMaterial? standing)
+        IReadOnlyList<SunCaster> scenery, ShaderMaterial? standing, FieldShaderBindings bindings)
     {
         var field = new ValleyLight(projection, extent);
         field.Render(scenery);
@@ -56,7 +56,7 @@ internal sealed class ValleyLight
         BindTerrain(standing);
         standing.SetShaderParameter("horizontal_axis", field.horizontal);
         foreach (var (sprite, foot) in scenery)
-            Receive(sprite, standing, projection, foot, sprite.Scale, false);
+            Receive(bindings, sprite, standing, projection, foot, sprite.Scale, false);
     }
 
     internal static void BindPlaneAxes(ShaderMaterial shader, BoardProjection projection)
@@ -67,13 +67,11 @@ internal sealed class ValleyLight
         shader.SetShaderParameter("plane_axis_y", new Vector2(plane.X.Y, plane.Y.Y));
     }
 
-    internal static void Receive(Sprite2D sprite, ShaderMaterial material, BoardProjection projection,
+    internal static void Receive(FieldShaderBindings bindings, Sprite2D sprite, ShaderMaterial material, BoardProjection projection,
         Vector2 foot, Vector2 scale, bool actor)
     {
         var anchor = projection.SurfacePoint(foot, actor ? projection.ProjectActorContact(foot) : projection.Project(foot));
-        if (sprite.Material != material) sprite.Material = material;
-        sprite.SetInstanceShaderParameter("foot", new Vector4(anchor.X, anchor.Y, anchor.Z, actor ? 1 : 0));
-        sprite.SetInstanceShaderParameter("source_scale", scale);
+        bindings.Bind(sprite, material, "foot", new Vector4(anchor.X, anchor.Y, anchor.Z, actor ? 1 : 0), "source_scale", scale);
     }
 
     private void Render(IReadOnlyList<SunCaster> scenery)
