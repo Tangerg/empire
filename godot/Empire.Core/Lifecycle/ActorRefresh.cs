@@ -91,7 +91,7 @@ public sealed class ActorRefresh
     {
         var id = Integer(unit, "id");
         var owner = Integer(unit, "owner");
-        var casting = Objects(state["pendingCasts"], "pendingCasts").Any(cast => Integer(cast, "caster") == id);
+        var casting = PendingCastSchedule.ContainsCaster(state, id);
         return new ActorRefreshComponents(id, owner, cell.At,
             new ActionClock(IsTrue(unit["done"]), casting, Object(unit["weaponState"], "weapon state").Count),
             new RecoverySource(health.Missing, cell.RecoveryRate(owner)));

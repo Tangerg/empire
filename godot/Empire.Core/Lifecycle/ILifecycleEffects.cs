@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Empire.Core.State;
 using static Empire.Core.State.StateJson;
 
 namespace Empire.Core.Lifecycle;
@@ -15,7 +16,7 @@ public sealed class StrictLifecycleEffects : ILifecycleEffects
 {
     public void ResolveDueCasts(JsonObject state, Action<JsonObject> emit)
     {
-        if (Objects(state["pendingCasts"], "pendingCasts").Any(cast => Number(cast["resolveAt"], "resolveAt") <= Number(state["actorTurns"], "actorTurns")))
+        if (PendingCastSchedule.HasDue(state))
             throw new DomainInvariantException("Due spell casts require an ILifecycleEffects combat resolver");
     }
 

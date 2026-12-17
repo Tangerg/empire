@@ -210,11 +210,9 @@ public sealed class BattleDamage
 
     internal void CancelCastOf(JsonObject state, int unitId, Action<JsonObject> emit)
     {
-        var casts = StateJson.Array(state["pendingCasts"], "pendingCasts");
-        var cast = casts.OfType<JsonObject>().FirstOrDefault(candidate => StateJson.Integer(candidate, "caster") == unitId);
+        var cast = PendingCastSchedule.TakeCaster(state, unitId);
         if (cast is null)
             return;
-        casts.Remove(cast);
         emit(new JsonObject
         {
             ["type"] = "castCancelled",

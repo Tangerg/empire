@@ -541,6 +541,12 @@ counts remain valid when continuing a save. The application envelope is schema 4
 and admits only its current nested battle format. See
 `godot/docs/ACTION-PRESENTATION.md` for timing, cancellation and visibility.
 
+In the native Godot engine, `State.PendingCastSchedule` owns per-caster
+membership, the due boundary, and admission and removal from the serialized
+pending-cast queue. Combat still owns cast execution and events, the lifecycle
+owns when to enter the resolution phase, and actor refresh reads membership
+instead of deriving its own rule from the queue.
+
 ## Native Godot initiative handoff after departure
 
 A scheduled initiative slot advances the existing battle clock. If a due cast
