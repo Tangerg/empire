@@ -127,25 +127,22 @@ public sealed partial class BattleCombat
     {
         var structure = StateJson.Objects(state["structures"], "structures").FirstOrDefault(value => StateJson.Text(value, "id") == id)
             ?? throw new DomainInvariantException($"unknown structure \"{id}\"");
-        var hp = StateJson.Number(structure, "hp", 0);
-        if (hp <= 0)
-            return 0;
-        if (!double.IsFinite(raw) || raw < 0)
-            throw new DomainInvariantException($"structure damage must be non-negative, got {raw}");
         var definition = content.Get("structures", StateJson.Text(structure, "type"));
-        var amount = Math.Min(hp, Math.Max(1, StateJson.Round(raw * (1 - StateJson.Number(definition, "defense", 0)))));
-        structure["hp"] = hp - amount;
-        if (hp - amount <= 0)
+        var impact = StructureHealth.ProjectDamage(structure, definition, raw);
+        if (impact.Amount <= 0)
+            return 0;
+        structure["hp"] = impact.HpAfter;
+        if (impact.Destroyed)
             structure["disabled"] = true;
-        emit(new JsonObject { ["type"] = "structureDamaged", ["structure"] = id, ["amount"] = amount, ["hpAfter"] = hp - amount });
-        if (hp - amount <= 0)
+        emit(new JsonObject { ["type"] = "structureDamaged", ["structure"] = id, ["amount"] = impact.Amount, ["hpAfter"] = impact.HpAfter });
+        if (impact.Destroyed)
             emit(new JsonObject
             {
                 ["type"] = "structureDestroyed",
                 ["structure"] = id,
                 ["at"] = TacticalQueries.CoordinateJson(TacticalQueries.Position(structure))
             });
-        return amount;
+        return impact.Amount;
     }
     public void DisableStructure(JsonObject state, string id, Action<JsonObject> emit)
     {

@@ -219,10 +219,8 @@ public sealed class CombatForecasts
             .Any(tag => tag!.GetValue<string>() == StateJson.Text(value, "targetTag"))).Aggregate(1.0, (result, value) => result * StateJson.Number(value, "multiplier", 1));
         var power = StateJson.Number(selected, "power", 0);
         var raw = Math.Max(1, StateJson.Round(power * DefaultCombatModifiers.AttackerStrength(content, attacker) * CombatEffects.CalculateModifiers(content, attacker).AttackMultiplier * commander * bonus));
-        var hp = StateJson.Number(structure, "hp", 0);
-        var damage = Math.Min(hp, Math.Max(1, StateJson.Round(raw * (1 - StateJson.Number(definition, "defense", 0)))));
-        var after = Math.Max(0, hp - damage);
-        return new(StateJson.Integer(attacker, "id"), StateJson.Text(structure, "id"), StateJson.Text(selected, "id"), power, commander, bonus, raw, damage, after, after <= 0);
+        var impact = StructureHealth.ProjectDamage(structure, definition, raw);
+        return new(StateJson.Integer(attacker, "id"), StateJson.Text(structure, "id"), StateJson.Text(selected, "id"), power, commander, bonus, raw, impact.Amount, impact.HpAfter, impact.Destroyed);
     }
     public ReactiveStrike? BestReactiveStrike(JsonObject state, JsonObject reactor, Coord reactorAt, JsonObject target, Coord targetAt, ReactionBehavior stance) =>
         UnitWeapons(reactor).Where(weapon => !(stance.ConservesResources && (weapon["resourceCosts"]!.AsArray().Count > 0 || StateJson.Number(weapon, "cooldown", 0) > 0))
