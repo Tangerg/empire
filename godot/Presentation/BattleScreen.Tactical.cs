@@ -326,9 +326,7 @@ public partial class BattleScreen
                 focused.ReleaseFocus();
                 if (back is not null)
                     HandleHudIntent(back);
-                else if (_focusedObjective is { } keyToClear && _hud.Projection?.Sections
-                    .FirstOrDefault(section => section.Key == "objectives")?.Rows
-                    .Any(row => row.Key == keyToClear && row.DisclosedOnly) == true)
+                else if (!key.Echo && _focusedObjective is not null)
                 {
                     _focusedObjective = null;
                     UpdateTactical();
